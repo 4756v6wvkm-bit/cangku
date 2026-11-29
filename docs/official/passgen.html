@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 口令铸造</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wex:active{background:rgba(var(--gRGB),.2)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px;margin-top:12px;position:relative;overflow:hidden}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;font-weight:400;margin:0}
+.tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
+.out{border:1px solid rgba(var(--gRGB),.36);border-radius:12px;background:rgba(0,0,0,.34);padding:14px 12px;margin-top:12px}
+.out .pw{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;line-height:1.5;letter-spacing:.06em;
+ color:var(--gold);word-break:break-all;min-height:44px;text-align:center}
+.out .pw span{color:var(--dim)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--dim);letter-spacing:.12em;margin-top:8px}
+.bar{height:5px;border-radius:999px;background:rgba(0,0,0,.34);border:1px solid rgba(var(--gRGB),.16);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(var(--gRGB),.4),var(--gold));transition:width .3s}
+.btns{display:flex;gap:8px;margin-top:10px}
+.pri{flex:1;border:1px solid rgba(var(--gRGB),.62);background:linear-gradient(160deg,rgba(var(--gRGB),.28),rgba(var(--gRGB),.12));
+ color:#F3E9D2;border-radius:11px;padding:12px 0;font-size:13px;letter-spacing:.18em;font-family:inherit;cursor:pointer}
+.sec{flex:1;border:1px solid var(--line);background:rgba(var(--gRGB),.09);color:var(--text);border-radius:11px;padding:9px 0;
+ font-size:11px;font-family:inherit;cursor:pointer}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);font-size:11.5px}
+.opt:last-child{border-bottom:0}
+.opt .d{font-size:9.5px;color:var(--dim);margin-top:2px}
+.sw{width:42px;height:24px;flex:0 0 42px;border-radius:999px;border:1px solid rgba(var(--gRGB),.34);background:rgba(0,0,0,.3);position:relative;cursor:pointer;transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#7E7460;transition:.2s}
+.sw.on{border-color:rgba(var(--gRGB),.66);background:rgba(var(--gRGB),.22)}
+.sw.on::after{left:20px;background:var(--gold)}
+.lenrow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.lenrow button{width:34px;height:34px;flex:0 0 34px;border-radius:9px;border:1px solid rgba(var(--gRGB),.34);background:rgba(var(--gRGB),.1);
+ color:var(--gold);font-size:16px;font-family:inherit;cursor:pointer}
+.lenrow .v{flex:1;text-align:center;font-family:ui-monospace,monospace;font-size:17px;color:var(--gold)}
+.lenrow .v small{font-size:9.5px;color:var(--dim);letter-spacing:.1em;display:block}
+input[type=range]{-webkit-appearance:none;width:100%;height:22px;background:transparent;margin-top:2px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:rgba(var(--gRGB),.26)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-7px;
+ box-shadow:0 0 0 3px rgba(var(--gRGB),.16)}
+.batch .b{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.13)}
+.batch .b:last-child{border-bottom:0}
+.batch .b span{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:11px;word-break:break-all;color:#D9CDB4}
+.batch .b button{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.34);background:rgba(var(--gRGB),.08);color:var(--gold);
+ border-radius:999px;padding:4px 10px;font-size:10px;font-family:inherit;cursor:pointer}
+.empty{font-size:10.5px;color:var(--dim);padding:6px 0;line-height:1.7}
+.note{font-size:9.5px;color:var(--dim);line-height:1.8;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:12vh;transform:translate(-50%,10px);background:rgba(20,18,14,.94);border:1px solid rgba(var(--gRGB),.4);
+ color:#EADFC8;padding:9px 16px;border-radius:999px;font-size:11.5px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:9.5px;color:var(--dim);letter-spacing:.14em;margin-top:16px;line-height:2}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>口 令 铸 造</h1>
+<div class="sub">PASSWORD FORGE · 本地随机生成</div>
+<div class="rule"></div>
+
+<div class="out">
+  <div class="pw" id="pw">点下面的「铸 造」</div>
+  <div class="meta"><span id="entTip">熵 —</span><span id="lvTip">—</span></div>
+  <div class="bar"><i id="entBar"></i></div>
+  <div class="btns">
+    <button class="pri" type="button" id="genBtn">铸 造</button>
+    <button class="sec" type="button" id="copyBtn">复制</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>长 度</h2><div class="tag">LENGTH · 6 – 32 位</div>
+  <div class="lenrow">
+    <button type="button" id="minus">−</button>
+    <div class="v"><span id="lenVal">16</span><small>位</small></div>
+    <button type="button" id="plus">＋</button>
+  </div>
+  <input type="range" id="lenRange" min="6" max="32" step="1" value="16">
+</div>
+
+<div class="card">
+  <h2>字 符 组</h2><div class="tag">CHARSET</div>
+  <div class="opt"><div><b>大写字母</b><div class="d">A – Z</div></div><div class="sw on" data-o="up"></div></div>
+  <div class="opt"><div><b>小写字母</b><div class="d">a – z</div></div><div class="sw on" data-o="lo"></div></div>
+  <div class="opt"><div><b>数字</b><div class="d">0 – 9</div></div><div class="sw on" data-o="num"></div></div>
+  <div class="opt"><div><b>符号</b><div class="d">! @ # $ % ^ &amp; * - _ + =</div></div><div class="sw on" data-o="sym"></div></div>
+  <div class="opt"><div><b>排除易混字符</b><div class="d">去掉 0 O o 1 l I | `</div></div><div class="sw" data-o="clean"></div></div>
+  <div class="note">至少保留一种字符组。开关状态与长度会被记住，<b>生成出来的口令不会存到本机</b>。</div>
+</div>
+
+<div class="card">
+  <h2>一 次 五 条</h2><div class="tag">BATCH · 挑一条顺眼的</div>
+  <div class="batch" id="batch"><div class="empty">点「生成五条」，会一次给你五枚候选。</div></div>
+  <div class="btns"><button class="sec" type="button" id="batchBtn">生成五条</button></div>
+</div>
+
+<div class="card">
+  <h2>怎 么 用</h2><div class="tag">HOW TO USE</div>
+  <div class="note">
+    1. 重要账号单独铸一枚，不要一个口令走天下。<br>
+    2. 生成后立刻复制粘贴到目标网站，别在聊天框里传。<br>
+    3. 想让口令更难猜，就加长度；每加 1 位，强度大约翻一倍。<br>
+    4. 本站不联网，随机数取自系统的加密随机源。
+  </div>
+</div>
+
+<div class="foot" id="footTip">本地生成 · 不上传 · 不保存<br>游戏小站 v1.0.57</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function () {
+  'use strict';
+  var KEY='wing.pass.v1';
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object'){
+      o.n=o.n||0; o.len=Number(o.len)||16;
+      o.opt=o.opt||{up:1,lo:1,num:1,sym:1,clean:0}; return o; } }catch(e){}
+    return { n:0, len:16, opt:{up:1,lo:1,num:1,sym:1,clean:0} }; }
+  function wr(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  var S=rd();
+
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n,why){
+    try{ localStorage.setItem('wing.coins.v1', String(coins()+n));
+      var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1', JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why);
+  }
+
+  var SET={
+    up:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    lo:'abcdefghijklmnopqrstuvwxyz',
+    num:'0123456789',
+    sym:'!@#$%^&*-_+='
+  };
+  var CLEAN='0Oo1lI|`';
+
+  /* 无偏随机：拒绝采样 */
+  function rnd(n){
+    var buf=new Uint32Array(1), lim=Math.floor(4294967296/n)*n;
+    if(window.crypto && crypto.getRandomValues){
+      do{ crypto.getRandomValues(buf); }while(buf[0]>=lim);
+      return buf[0] % n;
+    }
+    return Math.floor(Math.random()*n);
+  }
+  function pool(){
+    var p='';
+    for(var k in SET) if(S.opt[k]) p+=SET[k];
+    if(S.opt.clean) p = p.split('').filter(function(c){ return CLEAN.indexOf(c)<0; }).join('');
+    return p;
+  }
+  function make(){
+    var p=pool();
+    if(!p) return '';
+    var len=S.len, out='', last=-1;
+    /* 尽量不让同一字符连着出现两次 */
+    for(var i=0;i<len;i++){
+      var idx=rnd(p.length);
+      for(var t=0;t<3 && idx===last;t++) idx=rnd(p.length);
+      last=idx; out+=p[idx];
+    }
+    return out;
+  }
+  function entropyBits(str, p){
+    var setSize = p ? p.length : 1;
+    return Math.round(str.length * (Math.log(setSize)/Math.log(2)));
+  }
+
+  var pwEl=document.getElementById('pw'), entTip=document.getElementById('entTip'),
+      lvTip=document.getElementById('lvTip'), entBar=document.getElementById('entBar'), cur='';
+
+  function paintStrength(bits){
+    if(!bits){ entTip.textContent='熵 —'; lvTip.textContent='—'; entBar.style.width='0'; return; }
+    entTip.textContent='熵 ≈ '+bits+' bit';
+    var lv, w;
+    if(bits<40){ lv='偏弱'; w=30; }
+    else if(bits<60){ lv='一般'; w=55; }
+    else if(bits<90){ lv='较强'; w=78; }
+    else { lv='极强'; w=100; }
+    lvTip.textContent=lv;
+    entBar.style.width=w+'%';
+  }
+  function show(str){
+    cur=str;
+    /* 分组显示，四位一组，方便核对 */
+    var groups=[]; for(var i=0;i<str.length;i+=4) groups.push(str.slice(i,i+4));
+    pwEl.innerHTML=groups.map(function(g){ return '<span>'+esc(g)+'</span>'; }).join(' ');
+    paintStrength(entropyBits(str, pool()));
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+
+  function gen(){
+    var p=pool();
+    if(!p){ toast('至少开一种字符组'); return; }
+    if(S.len < 4){ toast('长度太短'); return; }
+    show(make());
+    S.n=(S.n||0)+1; wr(S);
+    if(S.n===1) reward(150,'口令铸造 · 第一枚');
+    else if(S.n%20===0) reward(40,'口令铸造 · 第 '+S.n+' 枚');
+  }
+  document.getElementById('genBtn').onclick=gen;
+
+  function copyText(t){
+    if(!t) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast('已复制'); }, fallback);
+    } else fallback();
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制');
+      }catch(e){ toast('复制不了，请长按选中'); }
+    }
+  }
+  document.getElementById('copyBtn').onclick=function(){ if(!cur){ toast('先铸造一枚'); return; } copyText(cur); };
+
+  /* 长度 */
+  var lenVal=document.getElementById('lenVal'), lenRange=document.getElementById('lenRange');
+  function paintLen(){ lenVal.textContent=S.len; lenRange.value=S.len; }
+  function setLen(v){ S.len=Math.max(6,Math.min(32,v)); wr(S); paintLen(); if(cur) gen(); }
+  document.getElementById('minus').onclick=function(){ setLen(S.len-1); };
+  document.getElementById('plus').onclick=function(){ setLen(S.len+1); };
+  lenRange.oninput=function(){ S.len=Number(lenRange.value); wr(S); lenVal.textContent=S.len; };
+
+  /* 开关 */
+  Array.prototype.forEach.call(document.querySelectorAll('.sw'), function(sw){
+    var k=sw.getAttribute('data-o');
+    sw.classList.toggle('on', !!S.opt[k]);
+    sw.onclick=function(){
+      var on=!S.opt[k];
+      if(on===false){
+        var cnt=Object.keys(SET).filter(function(x){ return S.opt[x]; }).length;
+        if(cnt<=1){ toast('至少要保留一种字符组'); return; }
+      }
+      S.opt[k]=on?1:0; wr(S); sw.classList.toggle('on', on);
+      if(cur) gen();
+    };
+  });
+
+  /* 五条 */
+  document.getElementById('batchBtn').onclick=function(){
+    var box=document.getElementById('batch'), p=pool();
+    if(!p){ toast('至少开一种字符组'); return; }
+    var rows=[];
+    for(var i=0;i<5;i++) rows.push(make());
+    box.innerHTML=rows.map(function(r){
+      return '<div class="b"><span>'+esc(r)+'</span><button type="button" data-v="'+esc(r)+'">用这条</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){
+      b.onclick=function(){ show(b.getAttribute('data-v')); toast('已选这条'); };
+    });
+    S.n=(S.n||0)+5; wr(S);
+  };
+
+  paintLen();
+  if(S.n===0){
+    /* 首次进入不自动生成，留个提示 */
+    pwEl.textContent='点下面的「铸 造」';
+  }
+})();
+</script>
+</body>
+</html>
