@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 小站算盘</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wex:active{background:rgba(var(--gRGB),.2)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px;margin-top:12px;position:relative;overflow:hidden}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;font-weight:400;margin:0}
+.tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
+/* 屏幕 */
+.screen{border:1px solid rgba(var(--gRGB),.34);border-radius:12px;background:rgba(0,0,0,.34);padding:12px 12px 10px;margin-top:12px;
+ min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right}
+.screen .exp{font-size:12px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+ min-height:18px;word-break:break-all;line-height:1.4}
+.screen .res{font-size:26px;color:var(--gold);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;
+ margin-top:6px;word-break:break-all;line-height:1.25}
+.screen .res small{font-size:13px;color:var(--dim)}
+.topline{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--dim);letter-spacing:.14em}
+.seg{display:flex;gap:6px}
+.seg button{border:1px solid rgba(var(--gRGB),.3);background:rgba(0,0,0,.2);color:var(--dim);border-radius:999px;padding:2px 9px;
+ font-size:9.5px;font-family:inherit;letter-spacing:.1em;cursor:pointer}
+.seg button.on{color:var(--gold);border-color:rgba(var(--gRGB),.62);background:rgba(var(--gRGB),.14)}
+/* 键盘 */
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.pad.fn{grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px}
+.k{border:1px solid rgba(var(--gRGB),.2);background:rgba(255,255,255,.045);color:var(--text);border-radius:10px;
+ padding:0;height:46px;font:400 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-family:ui-monospace,monospace;
+ cursor:pointer;transition:background .12s,border-color .12s}
+.k:active{background:rgba(var(--gRGB),.26);border-color:rgba(var(--gRGB),.6)}
+.k.f{font-size:11.5px;letter-spacing:.06em;color:#CFC3A8;background:rgba(var(--gRGB),.07);height:40px}
+.k.op{color:var(--gold);border-color:rgba(var(--gRGB),.38)}
+.k.eq{background:linear-gradient(160deg,rgba(var(--gRGB),.30),rgba(var(--gRGB),.14));border-color:rgba(var(--gRGB),.6);color:#F3E9D2;font-weight:600}
+.k.wide{grid-column:span 2}
+/* 历史 */
+.hist{max-height:none}
+.hitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);cursor:pointer}
+.hitem:last-child{border-bottom:0}
+.hitem .e{flex:1;min-width:0;font-size:11px;color:var(--dim);font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitem .r{font-size:12px;color:var(--gold);font-family:ui-monospace,monospace;white-space:nowrap}
+.empty{font-size:10.5px;color:var(--dim);padding:6px 0;line-height:1.7}
+.tools{display:flex;gap:8px;margin-top:10px}
+.mini{flex:1;border:1px solid var(--line);background:rgba(var(--gRGB),.1);color:var(--text);border-radius:9px;padding:9px 0;font-size:11px;font-family:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:12vh;transform:translate(-50%,10px);background:rgba(20,18,14,.94);border:1px solid rgba(var(--gRGB),.4);
+ color:#EADFC8;padding:9px 16px;border-radius:999px;font-size:11.5px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:9.5px;color:var(--dim);letter-spacing:.14em;margin-top:16px;line-height:2}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>小 站 算 盘</h1>
+<div class="sub">CALCULATOR · 全离线运算</div>
+<div class="rule"></div>
+
+<div class="screen">
+  <div class="topline"><span id="modeTip">角度 DEG</span><div class="seg"><button type="button" id="degBtn" class="on">DEG</button><button type="button" id="radBtn">RAD</button></div></div>
+  <div class="exp" id="exp">&nbsp;</div>
+  <div class="res" id="res">0</div>
+</div>
+
+<div class="pad fn" id="fnPad"></div>
+<div class="pad" id="pad"></div>
+
+<div class="card">
+  <h2>历 史 记 录</h2><div class="tag">HISTORY · 点一条可回填</div>
+  <div id="hist"></div>
+  <div class="tools"><button class="mini" type="button" id="clrHist">清空历史</button></div>
+</div>
+
+<div class="foot" id="footTip">全部在本地计算，不上传、不联网<br>游戏小站 v1.0.57</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function () {
+  'use strict';
+  var KEY = 'wing.calc.v1';
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object'){ o.n=o.n||0; o.hist=o.hist||[]; if(typeof o.deg!=='boolean') o.deg=true; return o; } }catch(e){}
+    return { n:0, hist:[], deg:true }; }
+  function wr(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  var S = rd();
+
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function setCoins(v){ try{ localStorage.setItem('wing.coins.v1', String(v)); }catch(e){} }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n, why){
+    setCoins(coins()+n);
+    try{ var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({ n:n, why:why, at:Date.now() }); localStorage.setItem('wing.coins.log.v1', JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why);
+  }
+
+  /* ---------- 表达式求值：递归下降，不使用 eval ---------- */
+  var DEG = S.deg;
+  function norm(src){
+    return String(src||'')
+      .replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/（/g,'(').replace(/）/g,')')
+      .replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3');
+  }
+  function tokenize(s){
+    var out=[], i=0;
+    while(i<s.length){
+      var c=s[i];
+      if(c===' '||c==='\t'){ i++; continue; }
+      if(/[0-9.]/.test(c)){
+        var j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++;
+        var numStr=s.slice(i,j);
+        if((numStr.match(/\./g)||[]).length>1) throw new Error('数字格式有误');
+        out.push({ t:'num', v:parseFloat(numStr) }); i=j; continue;
+      }
+      if(/[a-zA-Z]/.test(c)){
+        var k=i; while(k<s.length && /[a-zA-Z]/.test(s[k])) k++;
+        var w=s.slice(i,k).toLowerCase();
+        if(w==='pi') out.push({ t:'num', v:Math.PI });
+        else if(w==='e') out.push({ t:'num', v:Math.E });
+        else out.push({ t:'fn', v:w });
+        i=k; continue;
+      }
+      if('+-*/^(),!%'.indexOf(c)>=0){ out.push({ t:c }); i++; continue; }
+      throw new Error('不认识的字符 '+c);
+    }
+    return out;
+  }
+  function Parser(tokens){
+    var p=0;
+    function peek(){ return tokens[p]; }
+    function eat(t){ if(tokens[p] && tokens[p].t===t){ p++; return true; } return false; }
+    function expr(){
+      var v=term();
+      while(peek() && (peek().t==='+' || peek().t==='-')){
+        var op=tokens[p++].t;
+        var r=term();
+        v = op==='+' ? v+r : v-r;
+      }
+      return v;
+    }
+    function term(){
+      var v=unary();
+      while(peek() && (peek().t==='*' || peek().t==='/' || peek().t==='%')){
+        var op=tokens[p++].t;
+        var r=unary();
+        if(op==='*') v=v*r;
+        else if(op==='/'){ if(r===0) throw new Error('不能除以 0'); v=v/r; }
+        else { if(r===0) throw new Error('不能对 0 取余'); v=v%r; }
+      }
+      /* 隐式乘法：2(3+4) / 2pi */
+      if(peek() && (peek().t==='(' || peek().t==='fn' || peek().t==='num')) v = v*unary();
+      return v;
+    }
+    function unary(){
+      if(eat('-')) return -unary();
+      if(eat('+')) return unary();
+      return power();
+    }
+    function power(){
+      var base = postfix();
+      if(eat('^')){ var ex = unary(); return Math.pow(base, ex); }
+      return base;
+    }
+    function postfix(){
+      var v = atom();
+      while(peek() && peek().t==='!'){ p++; v = fact(v); }
+      return v;
+    }
+    function fact(x){
+      if(x<0 || Math.abs(x-Math.round(x))>1e-9) throw new Error('阶乘只接受非负整数');
+      if(x>170) throw new Error('阶乘过大');
+      var r=1; for(var i=2;i<=x;i++) r*=i; return r;
+    }
+    function atom(){
+      var tk=peek();
+      if(!tk) throw new Error('表达式不完整');
+      if(tk.t==='num'){ p++; return tk.v; }
+      if(tk.t==='('){ p++; var v=expr(); if(!eat(')')) throw new Error('括号没闭合'); return v; }
+      if(tk.t==='fn'){
+        p++;
+        var name=tk.v;
+        if(eat('(')){ var arg=expr(); if(!eat(')')) throw new Error('函数括号没闭合'); return call(name,arg); }
+        var arg2=unary(); return call(name,arg2);
+      }
+      throw new Error('这里不该出现 '+tk.t);
+    }
+    function call(name, x){
+      var d = DEG ? Math.PI/180 : 1;
+      switch(name){
+        case 'sin': return Math.sin(x*d);
+        case 'cos': return Math.cos(x*d);
+        case 'tan': return Math.tan(x*d);
+        case 'asin': return Math.asin(x)/d;
+        case 'acos': return Math.acos(x)/d;
+        case 'atan': return Math.atan(x)/d;
+        case 'ln':  if(x<=0) throw new Error('对数要大于 0'); return Math.log(x);
+        case 'log': if(x<=0) throw new Error('对数要大于 0'); return Math.log10(x);
+        case 'sqrt':if(x<0) throw new Error('负数不能开平方'); return Math.sqrt(x);
+        case 'abs': return Math.abs(x);
+        case 'exp': return Math.exp(x);
+        case 'round': return Math.round(x);
+        case 'floor': return Math.floor(x);
+        case 'ceil': return Math.ceil(x);
+        default: throw new Error('未知函数 '+name);
+      }
+    }
+    return expr;
+  }
+  function calc(src){
+    var s = norm(src);
+    if(!s.trim()) throw new Error('空');
+    var fn = Parser(tokenize(s));
+    var v = fn();
+    if(typeof v !== 'number' || !isFinite(v)) throw new Error('结果溢出');
+    return v;
+  }
+  function fmt(v){
+    var a=Math.abs(v);
+    if(a!==0 && (a>=1e12 || a<1e-9)) return v.toExponential(8).replace(/\.?0+e/,'e');
+    var s = String(Math.round(v*1e10)/1e10);
+    if(s.indexOf('.')<0) return Number(s).toLocaleString('en-US');
+    var parts = s.split('.');
+    return Number(parts[0]).toLocaleString('en-US') + '.' + parts[1];
+  }
+
+  /* ---------- 键盘 ---------- */
+  var KEYS = [
+    ['C','(',')','DEL'],
+    ['7','8','9','÷'],
+    ['4','5','6','×'],
+    ['1','2','3','−'],
+    ['0','.','%','+']
+  ];
+  var FNS = ['sin','cos','tan','ln','log','√','^','x²'];
+  var fnPad = document.getElementById('fnPad');
+  FNS.forEach(function(f){
+    var b=document.createElement('button'); b.type='button'; b.className='k f'; b.textContent=f;
+    b.onclick=function(){ pressFn(f); };
+    fnPad.appendChild(b);
+  });
+  var pad = document.getElementById('pad');
+  KEYS.forEach(function(row){
+    row.forEach(function(label){
+      var b=document.createElement('button'); b.type='button';
+      var cls='k';
+      if(label==='÷'||label==='×'||label==='−'||label==='+'||label==='%') cls+=' op';
+      if(label==='C'||label==='('||label===')') cls+=' f';
+      if(label==='DEL') cls+=' f';
+      b.className=cls;
+      b.textContent=label;
+      b.onclick=function(){ press(label.trim()); };
+      pad.appendChild(b);
+    });
+  });
+  var eq=document.createElement('button'); eq.type='button'; eq.className='k eq wide'; eq.textContent='= 结 果';
+  eq.onclick=function(){ evalNow(); };
+  var bs=document.createElement('button'); bs.type='button'; bs.className='k f'; bs.textContent='π';
+  bs.onclick=function(){ src += 'π'; paint(); };
+  var fa=document.createElement('button'); fa.type='button'; fa.className='k f'; fa.textContent='n!';
+  fa.onclick=function(){ src += '!'; paint(); };
+  pad.appendChild(bs); pad.appendChild(fa); pad.appendChild(eq);
+
+  var src = '';
+  var expEl=document.getElementById('exp'), resEl=document.getElementById('res');
+  function paint(){
+    expEl.innerHTML = src ? esc(src) : '&nbsp;';
+    if(!src){ resEl.textContent='0'; return; }
+    try{ resEl.innerHTML = fmt(calc(src)) + ' <small>预览</small>'; }
+    catch(e){ resEl.innerHTML = '<small style="color:#B08A78">待输入…</small>'; }
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function press(k){
+    if(k==='C'){ src=''; paint(); return; }
+    if(k==='DEL'){ src=src.slice(0,-1); paint(); return; }
+    if(k==='x²'){ src+='^2'; paint(); return; }
+    if(k==='√'){ src+='√('; paint(); return; }
+    if(k==='ln'||k==='log'||k==='sin'||k==='cos'||k==='tan'){ src+=k+'('; paint(); return; }
+    if(k==='^'){ src+='^'; paint(); return; }
+    src+=k; paint();
+  }
+  function pressFn(f){ press(f); }
+  function evalNow(){
+    var s=src;
+    if(!s.trim()) return;
+    var v;
+    try{ v = calc(s); }
+    catch(e){ toast('算不出来：'+e.message); return; }
+    var rec = { e:s, r:fmt(v), ts:Date.now() };
+    S.hist.unshift(rec); S.hist=S.hist.slice(0,30); S.n=(S.n||0)+1; wr(S);
+    resEl.textContent = fmt(v);
+    src = String(v);
+    expEl.textContent = s;
+    paintHist();
+    /* 第一次算对给一点星尘 */
+    if(S.n===1) reward(120,'小站算盘 · 首次运算');
+    else if(S.n%10===0) reward(30,'小站算盘 · 第 '+S.n+' 次运算');
+  }
+
+  /* 模式 */
+  var degBtn=document.getElementById('degBtn'), radBtn=document.getElementById('radBtn'), modeTip=document.getElementById('modeTip');
+  function paintMode(){
+    degBtn.classList.toggle('on', DEG); radBtn.classList.toggle('on', !DEG);
+    modeTip.textContent = DEG? '角度 DEG' : '弧度 RAD';
+  }
+  degBtn.onclick=function(){ DEG=true; S.deg=true; wr(S); paintMode(); paint(); };
+  radBtn.onclick=function(){ DEG=false; S.deg=false; wr(S); paintMode(); paint(); };
+
+  /* 历史 */
+  function paintHist(){
+    var box=document.getElementById('hist');
+    if(!S.hist.length){ box.innerHTML='<div class="empty">还没有记录。算完之后点「= 结果」，这里会留下每一笔。</div>'; return; }
+    box.innerHTML = S.hist.map(function(h,i){
+      return '<div class="hitem" data-i="'+i+'"><span class="e">'+esc(h.e)+'</span><span class="r">'+esc(h.r)+'</span></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.hitem'),function(el){
+      el.onclick=function(){ src=el.querySelector('.e').textContent; paint(); };
+    });
+  }
+  document.getElementById('clrHist').onclick=function(){ S.hist=[]; wr(S); paintHist(); toast('历史已清空'); };
+
+  /* 物理键盘 */
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); evalNow(); }
+    else if(e.key==='Backspace'){ e.preventDefault(); src=src.slice(0,-1); paint(); }
+    else if(e.key==='Escape'){ src=''; paint(); }
+    else if('0123456789+-*/^().%'.indexOf(e.key)>=0){ src+=e.key; paint(); }
+  });
+
+  paintMode(); paint(); paintHist();
+})();
+</script>
+</body>
+</html>
