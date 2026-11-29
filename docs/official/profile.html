@@ -90,6 +90,11 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
 </div>
 
 <div class="card">
+  <h2>小 站 工 具</h2><div class="tag">TOOLS · 四件零碎小物</div>
+  <div id="toolBox"></div>
+</div>
+
+<div class="card">
   <h2>成 就 墙</h2><div class="tag">ACHIEVEMENTS · 达成即可领金币</div>
   <div class="tools"><button class="mini" id="claimAll" type="button">一键领取可领成就</button></div>
   <div id="achList" style="margin-top:8px"></div>
@@ -105,7 +110,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="favTitles"></div>
 </div>
 
-<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.0.56</div>
+<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.0.57</div>
 
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
@@ -116,7 +121,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     link:'wing.link.v1', recent:'wing.recent', fav:'wing.fav.v1', achv:'wing.ach.v1',
     life:'life-sim-meta-v2', lifeOld:'life-sim-meta-v1', uc:'wodi.ach.v1',
     air:'airline.tycoon.fusion.v1', mf:'air.tycoon.v1', sys:'sys.era.v1', uni:'uni.v1',
-    run:'star.prog.v1', best:'starrunner_best_v1', saves:'polycode.v1.saves.v1', pal:'wing.palette'
+    run:'star.prog.v1', best:'starrunner_best_v1', saves:'polycode.v1.saves.v1', pal:'wing.palette',
+    calc:'wing.calc.v1', pass:'wing.pass.v1', tool:'wing.toolbox.v1', oracle:'wing.oracle.v1'
   };
   function raw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function js(k,d){ try{ var v=raw(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
@@ -159,6 +165,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     var shop=js(K.shop,{});
     var link=js(K.link,null)||{};
     var ck=js(K.checkin,{});
+    var calc=js(K.calc,{})||{}, pass=js(K.pass,{})||{}, tool=js(K.tool,{})||{}, ora=js(K.oracle,{})||{};
     var fav=js(K.fav,{});
     var hist=life.history||[];
     var endings=life.endings||{};
@@ -190,6 +197,9 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       titles: (link.titles||[]).length + (js(K.shop,{}).title?1:0),
       favN: Object.keys(fav).length,
       shopTitle: (js(K.shop,{}).title||''),
+      calcN: num(calc.n,0), passN: num(pass.n,0), toolN: num(tool.n,0),
+      oracleN: num(ora.n,0), oracleLib: (ora.lib||[]).length,
+      toolApps: [num(calc.n,0), num(pass.n,0), num(tool.n,0), num(ora.n,0)].filter(function(x){ return !!x; }).length
       worlds: [life.history && life.history.length, ucst.games||uc.games, (air.routes||[]).length, (mf.models||[]).length, sys.year, (uni.rockets||[]).length, run.lv, saves.length].filter(function(x){ return !!x; }).length
     };
   }
@@ -225,7 +235,13 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       {id:'link3',  n:'联动三级', d:'联动中枢到 Lv.3',              ok:c.linkLv>=3,    r:300},
       {id:'title3', n:'三枚称号', d:'集齐 3 枚称号',                ok:c.titles>=3,    r:500},
       {id:'fav3',   n:'收藏家',   d:'收藏 3 个应用',                ok:c.favN>=3,      r:200},
-      {id:'all8',   n:'八界通行', d:'八个世界都留下过存档',          ok:c.worlds>=8,    r:1500}
+      {id:'all8',   n:'八界通行', d:'八个世界都留下过存档',          ok:c.worlds>=8,    r:1500},
+      {id:'calc3',  n:'算盘上手', d:'小站算盘算 3 次',                ok:c.calcN>=3,     r:150},
+      {id:'pass1',  n:'第一枚口令', d:'口令铸造生成 1 枚',             ok:c.passN>=1,     r:150},
+      {id:'pass10', n:'口令匠',   d:'累计生成 10 枚口令',            ok:c.passN>=10,    r:400},
+      {id:'tool3',  n:'换算熟手', d:'转换室换算 3 次',                ok:c.toolN>=3,     r:200},
+      {id:'ora5',   n:'五签',     d:'求签 5 次',                     ok:c.oracleN>=5,   r:250},
+      {id:'oraOwn', n:'自写一签', d:'签筒里存了自己写的签',          ok:c.oracleLib>=1, r:200}
     ];
   }
 
@@ -259,6 +275,19 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     var has = w.v.some(function(t){ return !/>0</.test(t) && !/>—</.test(t) && !/—/.test(t); });
     return '<div class="gcard"><div class="gh"><b>'+w.n+'</b><em>'+w.e+'</em></div><div class="gv">'+gv(w.v)+'</div></div>';
   }).join('');
+
+  /* ---------- 小站工具 ---------- */
+  var TB=[
+    {n:'小站算盘', e:'CALC', v:['计算 <b>'+fmt(C.calcN)+'</b> 次'], p:'calc.html'},
+    {n:'口令铸造', e:'PASS', v:['铸出 <b>'+fmt(C.passN)+'</b> 枚'], p:'passgen.html'},
+    {n:'转换室',   e:'CONV', v:['换算 <b>'+fmt(C.toolN)+'</b> 次'], p:'toolbox.html'},
+    {n:'求签',     e:'ORACLE', v:['求 <b>'+fmt(C.oracleN)+'</b> 支','自定 <b>'+C.oracleLib+'</b> 支'], p:'oracle.html'}
+  ];
+  document.getElementById('toolBox').innerHTML =
+    '<div class="row" style="border-bottom:0;padding-top:0"><span>已用过的工具</span><em>'+C.toolApps+' / 4</em></div>'+
+    TB.map(function(t){
+      return '<a href="'+t.p+'" style="text-decoration:none;color:inherit"><div class="gcard"><div class="gh"><b>'+t.n+'</b><em>'+t.e+'</em></div><div class="gv">'+gv(t.v)+'</div></div></a>';
+    }).join('');
 
   /* ---------- 成就列表 ---------- */
   function paintAch(){
