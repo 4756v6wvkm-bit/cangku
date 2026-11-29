@@ -63,6 +63,17 @@
     white-space:nowrap;
   }
   .badge b{color:var(--accent);font-weight:600;}
+  /* 窄屏：顶栏全部换行排布，标题不再和返回按钮挤在一起 */
+  @media (max-width:560px){
+    header{gap:9px;align-items:flex-start}
+    header > div:first-child{flex-wrap:wrap;row-gap:8px;min-width:0}
+    header > div:first-child > a{font-size:11px;padding:6px 9px;letter-spacing:.04em}
+    .brand{gap:9px;min-width:0}
+    .logo{width:32px;height:32px;border-radius:9px;font-size:15px}
+    .brand h1{font-size:15px;letter-spacing:.1em;line-height:1.3;white-space:normal}
+    .brand p{font-size:10.5px;letter-spacing:.06em;white-space:normal}
+    .badge{font-size:10.5px;padding:5px 9px;white-space:normal;line-height:1.6;border-radius:8px;width:100%;box-sizing:border-box}
+  }
 
   /* ---------- 语言选择 ---------- */
   .tabs{
@@ -2072,7 +2083,7 @@ window.addEventListener('resize', () => {
    存档
    ========================================================= */
 const SAVE_KEY = 'polycode.v1.saves.v1';
-const SAVE_MAX = 40;
+const SAVE_MAX = (function(){ try{ const o=JSON.parse(localStorage.getItem('wing.shop.v1')||'null'); if(o&&(o.owned||[]).indexOf('vault')>=0) return 100; }catch(e){} return 40; })();
 const svMask = document.getElementById('svMask');
 const svSheet = document.getElementById('svSheet');
 const svList = document.getElementById('svList');
@@ -2168,7 +2179,7 @@ function saveCurrent(){
     if (arr.length > SAVE_MAX){
       arr.sort((a, b) => a.ts - b.ts);
       arr = arr.slice(arr.length - SAVE_MAX);
-      toast('存档上限 ' + SAVE_MAX + ' 条，已清掉最旧的一条');
+      toast('存档上限 ' + SAVE_MAX + ' 条，已清掉最旧的一条' + (SAVE_MAX<100?'（可在金币商店扩容到 100）':''));
     } else {
       toast('已保存「' + name + '」');
     }
