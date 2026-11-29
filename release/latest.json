@@ -1,46 +1,46 @@
 {
  "name": "游戏小站",
- "v": "1.0.47",
- "code": 48,
+ "v": "1.0.48",
+ "code": 49,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "代码工坊统一配色：五种语言共用一套鎏金主题，进入时不再随语言换蓝/紫/橙",
-  "标准输入框、渐变底里残留的冷蓝色一并换成暖黑",
-  "切语言只改语法高亮与文件名，底色、按钮、标签始终同一颜色"
+  "首页与「第七世界」长廊统一配色：原本偏绿的渐变改成中性暖黑，往下滑不再出现绿色色带",
+  "四套配色方案只换强调色，底色统一同一套暖黑，切主题不会再让整页偏色",
+  "留言条、图标底板等处残留的偏绿底色一并校正"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.47.apk",
+   "f": "game-station-v1.0.48.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1260191,
-   "url": "release/v1.0.47/game-station-v1.0.47.apk"
+   "url": "release/v1.0.48/game-station-v1.0.48.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.47-windows-setup.exe",
+   "f": "game-station-v1.0.48-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1170632,
-   "url": "release/v1.0.47/game-station-v1.0.47-windows-setup.exe"
+   "size": 1170165,
+   "url": "release/v1.0.48/game-station-v1.0.48-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.47-windows-portable.zip",
+   "f": "game-station-v1.0.48-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1212205,
-   "url": "release/v1.0.47/game-station-v1.0.47-windows-portable.zip"
+   "size": 1212099,
+   "url": "release/v1.0.48/game-station-v1.0.48-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.47-web.zip",
+   "f": "game-station-v1.0.48-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1135331,
-   "url": "release/v1.0.47/game-station-v1.0.47-web.zip"
+   "size": 1135265,
+   "url": "release/v1.0.48/game-station-v1.0.48-web.zip"
   }
  ]
 }
