@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多语言代码编辑器 · Python / C / C++ / C# / Java</title>
+<style>
+  :root{
+    --bg:#070907;
+    --bg-2:#0c0e0a;
+    --panel:#12140e;
+    --panel-2:#0d0f09;
+    --line:#2a2a1d;
+    --text:#EAE4D3;
+    --muted:#918873;
+    --accent:#C9A96A;
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(900px 500px at 95% 0%, rgba(201,169,106,.10), transparent 70%),
+      var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .app{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    padding:18px clamp(14px,3vw,32px) 20px;
+    gap:14px;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo{
+    width:42px;height:42px;border-radius:12px;
+    display:grid;place-items:center;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:20px;font-weight:700;color:#fff;
+    background:linear-gradient(140deg, color-mix(in srgb, var(--accent) 85%, #fff 5%), color-mix(in srgb, var(--accent) 40%, #101826));
+    box-shadow:0 8px 24px color-mix(in srgb, var(--accent) 30%, transparent);
+    transition:background .35s ease, box-shadow .35s ease;
+  }
+  .brand h1{margin:0;font-size:19px;letter-spacing:.5px;font-weight:600;}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);letter-spacing:.3px;}
+  .badge{
+    font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;background:rgba(255,255,255,.02);
+    white-space:nowrap;
+  }
+  .badge b{color:var(--accent);font-weight:600;}
+
+  /* ---------- 语言选择 ---------- */
+  .tabs{
+    display:flex;gap:8px;overflow-x:auto;
+    padding:6px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(255,255,255,.025);
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    display:flex;align-items:center;gap:8px;
+    padding:9px 16px;border-radius:10px;border:1px solid transparent;
+    background:transparent;color:var(--muted);
+    font-size:13.5px;font-weight:500;cursor:pointer;
+    transition:.2s ease;
+    font-family:inherit;
+  }
+  .tab .dot{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.55;transition:.2s;}
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.05);}
+  .tab.active{
+    color:var(--text);
+    background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border-color:color-mix(in srgb, var(--c) 45%, transparent);
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .tab.active .dot{opacity:1;box-shadow:0 0 10px var(--c);}
+
+  /* ---------- 主区域 ---------- */
+  main{
+    flex:1;min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+    gap:14px;
+  }
+  @media (max-width: 940px){
+    main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,.85fr);}
+    header{flex-direction:column;align-items:flex-start;gap:10px;}
+  }
+  section.panel{
+    display:flex;flex-direction:column;min-height:0;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 18px 46px rgba(0,0,0,.45);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:10px 12px 10px 14px;
+    border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.025);
+    flex-wrap:wrap;
+  }
+  .file{
+    display:flex;align-items:center;gap:8px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;color:var(--muted);
+  }
+  .file i{
+    width:10px;height:10px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+    display:inline-block;transition:.3s;
+  }
+  .file b{color:var(--text);font-weight:500;}
+  .actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .btn{
+    border:1px solid var(--line);border-radius:9px;
+    background:rgba(255,255,255,.04);color:var(--text);
+    padding:7px 12px;font-size:12.5px;cursor:pointer;
+    font-family:inherit;transition:.18s;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);}
+  .btn:active{transform:translateY(1px);}
+  .btn-run{
+    border:none;color:#fff;font-weight:600;padding:8px 18px;
+    background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 90%, #fff 0%), color-mix(in srgb, var(--accent) 45%, #0b1220));
+    box-shadow:0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+    letter-spacing:.4px;transition:.2s;
+  }
+  .btn-run:hover{filter:brightness(1.12);transform:translateY(-1px);}
+  .btn-run:disabled{opacity:.6;cursor:not-allowed;transform:none;filter:none;}
+  .btn-run .spin{
+    width:12px;height:12px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.5);border-top-color:#fff;
+    animation:spin .7s linear infinite;display:none;
+  }
+  .btn-run.running .spin{display:inline-block;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- 编辑器 ---------- */
+  .editor-wrap{position:relative;flex:1;min-height:0;display:flex;background:var(--panel-2);}
+  .gutter{
+    flex:0 0 auto;width:48px;padding:14px 8px 14px 0;
+    text-align:right;overflow:hidden;
+    border-right:1px solid var(--line);
+    background:rgba(255,255,255,.012);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px;line-height:1.65;color:#495468;
+    user-select:none;
+    will-change:transform;
+  }
+  .gutter div{height:var(--lh, 22.28px);}
+  .code-box{position:relative;flex:1;min-width:0;overflow:hidden;}
+  pre#hl, textarea#code{
+    position:absolute;inset:0;
+    margin:0;border:0;outline:none;
+    padding:14px 18px 40px 14px;
+    scrollbar-width:thin;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:13.5px;line-height:1.65;
+    white-space:pre-wrap;word-break:break-word;
+    tab-size:4;
+    letter-spacing:0;
+    overflow-wrap:break-word;
+  }
+  pre#hl{
+    overflow:hidden;color:#c9d1d9;pointer-events:none;
+    background:transparent;
+    padding-right:28px;
+  }
+  textarea#code{
+    background:transparent;
+    color:transparent;
+    caret-color:var(--accent);
+    resize:none;
+    overflow:auto;
+    z-index:2;
+  }
+  textarea#code::selection{background:color-mix(in srgb, var(--accent) 35%, transparent);color:transparent;}
+  textarea#code::-webkit-scrollbar{width:10px;height:10px;}
+  pre#hl::-webkit-scrollbar{width:10px;height:10px;}
+
+  .t-comment{color:#6b7684;font-style:italic;}
+  .t-string{color:#7ee787;}
+  .t-number{color:#d2a8ff;}
+  .t-keyword{color:#ff7b72;}
+  .t-builtin{color:#79c0ff;}
+  .t-type{color:#ffa657;}
+  .t-preproc{color:#ffa657;}
+  .t-annot{color:#79c0ff;}
+  .t-decorator{color:#d2a8ff;}
+
+  .stdin-box{
+    border-top:1px solid var(--line);
+    background:rgba(255,255,255,.02);
+    padding:8px 12px 10px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .stdin-box label{font-size:12px;color:var(--muted);padding-top:8px;white-space:nowrap;}
+  textarea#stdin{
+    flex:1;min-height:38px;height:38px;max-height:110px;
+    resize:vertical;border:1px solid var(--line);border-radius:8px;
+    background:#0a0f18;color:var(--text);
+    padding:9px 10px;font-size:12.5px;line-height:1.5;
+    font-family:ui-monospace,Menlo,Consolas,monospace;outline:none;
+  }
+  textarea#stdin:focus{border-color:color-mix(in srgb, var(--accent) 55%, transparent);}
+
+  /* ---------- 输出 ---------- */
+  .output-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .status{
+    font-size:11.5px;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03);
+  }
+  .status.ok{color:#3fb950;border-color:rgba(63,185,80,.35);background:rgba(63,185,80,.1);}
+  .status.err{color:#ff7b72;border-color:rgba(255,123,114,.35);background:rgba(255,123,114,.1);}
+  .status.run{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 40%, transparent);background:color-mix(in srgb, var(--accent) 12%, transparent);}
+  .console{
+    flex:1;min-height:0;overflow:auto;
+    padding:14px 16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px;line-height:1.7;
+    white-space:pre-wrap;word-break:break-word;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.012) 0 1px, transparent 1px 22px);
+  }
+  .console .ph{
+    color:#5a6678;font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:12.5px;line-height:1.9;
+  }
+  .console .stderr{color:#ff9d97;}
+  .console .sys{color:var(--muted);}
+  .console .err-title{color:#ff7b72;font-weight:600;}
+  .console::-webkit-scrollbar{width:9px;height:9px;}
+  .console::-webkit-scrollbar-thumb{background:#243044;border-radius:6px;}
+
+  .tips{
+    padding:9px 14px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.6;
+    background:rgba(255,255,255,.015);
+  }
+  .tips b{color:#a7b3c4;font-weight:500;}
+@media (max-width:640px){
+  html,body{height:auto;overflow-y:auto;}
+  .app{height:auto;min-height:100%;padding:12px 12px 14px;gap:10px;}
+  .editor-wrap{min-height:44vh;}
+  .console{min-height:24vh;}
+  #stdin{height:54px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <a href="home.html" data-go="home.html" style="flex:0 0 auto;text-decoration:none;color:var(--accent);font-size:13px;letter-spacing:.08em;border:1px solid rgba(201,169,106,.35);border-radius:9px;padding:7px 12px;background:rgba(201,169,106,.06)">‹ 游戏小站</a>
+    <div class="brand">
+      <div class="logo" id="logo">&lt;/&gt;</div>
+      <div>
+        <h1>多语言代码编辑器</h1>
+        <p>选择语言 · 写代码 · 直接运行</p>
+      </div>
+    </div>
+    </div>
+    <div class="badge">当前语言：<b id="curLang">Python</b> · 代码自动保存在本地</div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main>
+    <!-- 编辑器 -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="file"><i></i><b id="fileName">main.py</b></div>
+        <div class="actions">
+          <button class="btn" id="btnCopy" type="button">复制代码</button>
+          <button class="btn" id="btnDownload" type="button">下载文件</button>
+          <button class="btn" id="btnReset" type="button">恢复模板</button>
+          <button class="btn btn-run" id="btnRun" type="button">
+            <span class="spin"></span><span id="runLabel">▶ 运行</span>
+          </button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="gutter" id="gutter"></div>
+        <div class="code-box">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+      </div>
+      <div class="stdin-box">
+        <label for="stdin">标准输入</label>
+        <textarea id="stdin" placeholder="程序需要的输入（stdin），可留空"></textarea>
+      </div>
+    </section>
+
+    <!-- 输出 -->
+    <section class="panel">
+      <div class="panel-head output-head">
+        <div class="output-head">
+          <span style="font-size:13px;font-weight:600;letter-spacing:.4px;">运行结果</span>
+          <span class="status" id="status">未运行</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnClear" type="button">清空</button>
+        </div>
+      </div>
+      <div class="console" id="console">
+        <div class="ph">点击右上角「运行」，程序输出会显示在这里。<br><br>提示：Ctrl / Cmd + Enter 也可以直接运行当前代码。</div>
+      </div>
+      <div class="tips" id="tips">运行走在线编译服务，需要联网；断网时只能编辑与保存，不影响代码本身。语言：Python 3 / C / C++ / Java / C#。</div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   语言配置
+   ========================================================= */
+const LANGS = [
+  {
+    id: 'python', label: 'Python', color: '#4b9fdd', file: 'main.py', piston: 'python',
+    tokens: [
+      ['comment', String.raw`#[^\n]*`],
+      ['string', String.raw`"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`],
+      ['decorator', String.raw`@[A-Za-z_][\w.]*`],
+      ['keyword', String.raw`\b(?:def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|try|except|finally|with|lambda|yield|global|nonlocal|pass|break|continue|raise|assert|del|is|None|True|False|async|await|match|case)\b`],
+      ['builtin', String.raw`\b(?:print|len|range|int|float|str|list|dict|set|tuple|input|open|enumerate|zip|map|filter|sum|sorted|abs|type|isinstance|super|max|min|self)\b`],
+      ['number', String.raw`\b0[xX][0-9a-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?j?\b`]
+    ],
+    sample: `def greet(name: str) -> None:\n    print(f"你好，{name}！")\n\n\nif __name__ == "__main__":\n    greet("Python")\n    for i in range(1, 4):\n        print("计数：", i)\n`
+  },
+  {
+    id: 'c', label: 'C', color: '#5b8fd6', file: 'main.c', piston: 'c',
+    tokens: [
+      ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
+      ['preproc', String.raw`^\s*#[^\n]*`],
+      ['string', String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`],
+      ['keyword', String.raw`\b(?:auto|break|case|char|const|continue|default|do|double|else|enum|extern|float|for|goto|if|inline|int|long|register|restrict|return|short|signed|sizeof|static|struct|switch|typedef|union|unsigned|void|volatile|while|include|define|NULL)\b`],
+      ['type', String.raw`\b(?:printf|scanf|malloc|free|strlen|strcpy|memset|puts|putchar|getchar|fopen|fclose|fprintf|sprintf)\b`],
+      ['number', String.raw`\b0[xX][0-9a-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*\b`]
+    ],
+    sample: `#include <stdio.h>\n\nint main(void) {\n    printf("你好，C 语言！\\n");\n    for (int i = 1; i <= 3; i++) {\n        printf("计数：%d\\n", i);\n    }\n    return 0;\n}\n`
+  },
+  {
+    id: 'cpp', label: 'C++', color: '#7b8cff', file: 'main.cpp', piston: 'c++',
+    tokens: [
+      ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
+      ['preproc', String.raw`^\s*#[^\n]*`],
+      ['string', String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`],
+      ['keyword', String.raw`\b(?:alignas|alignof|auto|bool|break|case|catch|char|class|const|constexpr|continue|decltype|default|delete|do|double|else|enum|explicit|extern|false|float|for|friend|goto|if|inline|int|long|mutable|namespace|new|nullptr|operator|private|protected|public|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typename|union|unsigned|using|virtual|void|volatile|while|std|cout|cin|endl|string|vector|map|set|include)\b`],
+      ['type', String.raw`\b(?:size_t|uint8_t|uint32_t|int64_t|shared_ptr|unique_ptr)\b`],
+      ['number', String.raw`\b0[xX][0-9a-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*\b`]
+    ],
+    sample: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "你好，C++！" << endl;\n    for (int i = 1; i <= 3; i++) {\n        cout << "计数：" << i << endl;\n    }\n    return 0;\n}\n`
+  },
+  {
+    id: 'java', label: 'Java', color: '#e8963c', file: 'Main.java', piston: 'java',
+    tokens: [
+      ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
+      ['string', String.raw`"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`],
+      ['annot', String.raw`@[A-Za-z_][\w.]*`],
+      ['keyword', String.raw`\b(?:abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|var|void|volatile|while|true|false|null|record|sealed|yield)\b`],
+      ['builtin', String.raw`\b(?:String|System|Math|Integer|Double|Character|Object|List|ArrayList|Map|HashMap|Set|HashSet|Arrays|Collections|Scanner|out|println|printf|length|StringBuilder)\b`],
+      ['number', String.raw`\b0[xX][0-9a-fA-F]+[lL]?\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b`]
+    ],
+    sample: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("你好，Java！");\n        for (int i = 1; i <= 3; i++) {\n            System.out.println("计数：" + i);\n        }\n    }\n}\n`
+  },
+  {
+    id: 'csharp', label: 'C#', color: '#a97bff', file: 'Main.cs', piston: 'csharp',
+    tokens: [
+      ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
+      ['string', String.raw`@?"(?:[^"\\\n]|\\.|"")*"|'(?:[^'\\\n]|\\.)*'`],
+      ['preproc', String.raw`^\s*#[^\n]*`],
+      ['keyword', String.raw`\b(?:abstract|as|base|bool|break|byte|case|catch|char|checked|class|const|continue|decimal|default|delegate|do|double|else|enum|event|explicit|extern|finally|fixed|float|for|foreach|goto|if|implicit|in|int|interface|internal|is|lock|long|namespace|new|object|operator|out|override|params|private|protected|public|readonly|ref|return|sbyte|sealed|short|sizeof|stackalloc|static|string|struct|switch|this|throw|try|typeof|uint|ulong|unchecked|unsafe|ushort|using|var|virtual|void|volatile|while|true|false|null|async|await|get|set)\b`],
+      ['builtin', String.raw`\b(?:Console|WriteLine|Write|String|Math|List|Dictionary|DateTime|Linq|Enumerable|ToString|Parse|Length)\b`],
+      ['number', String.raw`\b0[xX][0-9a-fA-F]+[uUlL]*\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMuUlL]*\b`]
+    ],
+    sample: `using System;\n\npublic class Program {\n    public static void Main() {\n        Console.WriteLine("你好，C#！");\n        for (int i = 1; i <= 3; i++) {\n            Console.WriteLine($"计数：{i}");\n        }\n    }\n}\n`
+  }
+];
+
+const LS_PREFIX = 'polycode.v1.';
+
+/* =========================================================
+   基础 DOM
+   ========================================================= */
+const tabsEl   = document.getElementById('tabs');
+const codeEl   = document.getElementById('code');
+const hlEl     = document.getElementById('hl');
+const gutterEl = document.getElementById('gutter');
+const stdinEl  = document.getElementById('stdin');
+const consoleEl= document.getElementById('console');
+const statusEl = document.getElementById('status');
+const fileNameEl = document.getElementById('fileName');
+const curLangEl  = document.getElementById('curLang');
+const btnRun   = document.getElementById('btnRun');
+const runLabel = document.getElementById('runLabel');
+const tipsEl   = document.getElementById('tips');
+const logoEl   = document.getElementById('logo');
+
+let current = 'python';
+let running = false;
+
+/* =========================================================
+   语言切换
+   ========================================================= */
+function langById(id){
+  return LANGS.find(l => l.id === id) || LANGS[0];
+}
+
+function buildTabs(){
+  tabsEl.innerHTML = '';
+  LANGS.forEach(l => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab';
+    b.style.setProperty('--c', l.color);
+    b.dataset.id = l.id;
+    b.innerHTML = `<span class="dot"></span>${l.label}`;
+    b.addEventListener('click', () => switchLang(l.id));
+    tabsEl.appendChild(b);
+  });
+}
+
+function switchLang(id){
+  if (running) return;
+  // 保存当前语言代码与输入
+  localStorage.setItem(LS_PREFIX + 'code_' + current, codeEl.value);
+  localStorage.setItem(LS_PREFIX + 'stdin_' + current, stdinEl.value);
+
+  current = id;
+  const l = langById(id);
+
+  document.documentElement.style.setProperty('--accent', l.color);
+  curLangEl.textContent = l.label;
+  fileNameEl.textContent = l.file;
+  logoEl.textContent = l.id === 'python' ? 'Py' :
+                       l.id === 'java' ? 'Jv' :
+                       l.id === 'csharp' ? 'C#' :
+                       l.id === 'cpp' ? '++' : 'C';
+  logoEl.style.fontSize = '18px';
+
+  [...tabsEl.children].forEach(t => t.classList.toggle('active', t.dataset.id === id));
+
+  const saved = localStorage.getItem(LS_PREFIX + 'code_' + id);
+  codeEl.value = (saved !== null && saved !== '') ? saved : l.sample;
+  stdinEl.value = localStorage.getItem(LS_PREFIX + 'stdin_' + id) || '';
+
+  render();
+  codeEl.scrollTop = 0; codeEl.scrollLeft = 0;
+  syncScroll();
+
+  tipsEl.innerHTML = l.id === 'java'
+    ? '运行依赖在线编译服务，需要联网环境。<b>Java 文件名固定为 Main.java</b>，主类名也必须是 <b>Main</b>，否则无法运行。'
+    : '运行走在线编译服务，需要联网；断网时只能编辑与保存，不影响代码本身。语言：Python 3 / C / C++ / Java / C#。';
+}
+
+/* =========================================================
+   语法高亮
+   ========================================================= */
+function escapeHtml(s){
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function buildRegex(tokens){
+  return new RegExp(tokens.map(t => '(' + t[1] + ')').join('|'), 'gm');
+}
+
+function getRegex(lang){
+  if (!lang.__re) lang.__re = buildRegex(lang.tokens);
+  return lang.__re;
+}
+
+function highlight(code, lang){
+  const re = getRegex(lang);
+  re.lastIndex = 0;
+  let out = '';
+  let last = 0;
+  let m;
+  let guard = 0;
+  while ((m = re.exec(code)) !== null){
+    if (guard++ > 200000) break;
+    if (m[0] === ''){
+      re.lastIndex++;
+      continue;
+    }
+    let groupIdx = -1;
+    for (let i = 1; i < m.length; i++){
+      if (m[i] !== undefined){ groupIdx = i; break; }
+    }
+    if (groupIdx < 0) continue;
+    const cls = lang.tokens[groupIdx - 1][0];
+    out += escapeHtml(code.slice(last, m.index));
+    out += '<span class="t-' + cls + '">' + escapeHtml(m[0]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  out += escapeHtml(code.slice(last));
+  return out;
+}
+
+/* =========================================================
+   渲染 / 行号 / 滚动同步
+   ========================================================= */
+let renderTimer = null;
+function render(){
+  const l = langById(current);
+  const text = codeEl.value;
+  hlEl.innerHTML = highlight(text, l) + '\n';
+  const lines = text.split('\n').length;
+  let g = '';
+  for (let i = 1; i <= lines; i++) g += '<div>' + i + '</div>';
+  gutterEl.innerHTML = g;
+  syncScroll();
+}
+
+function syncScroll(){
+  hlEl.scrollTop = codeEl.scrollTop;
+  hlEl.scrollLeft = codeEl.scrollLeft;
+  gutterEl.style.transform = 'translateY(' + (-codeEl.scrollTop) + 'px)';
+}
+
+function syncGutterMetrics(){
+  const lh = parseFloat(getComputedStyle(codeEl).lineHeight);
+  if (lh && !isNaN(lh)){
+    document.documentElement.style.setProperty('--lh', lh + 'px');
+  }
+}
+
+codeEl.addEventListener('input', () => {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 30);
+});
+codeEl.addEventListener('scroll', syncScroll);
+codeEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    const start = codeEl.selectionStart;
+    const end = codeEl.selectionEnd;
+    codeEl.value = codeEl.value.slice(0, start) + '    ' + codeEl.value.slice(end);
+    codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+    render();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+    e.preventDefault();
+    run();
+  }
+});
+
+/* =========================================================
+   输出
+   ========================================================= */
+function setStatus(text, kind){
+  statusEl.textContent = text;
+  statusEl.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+function printSys(text){
+  const d = document.createElement('div');
+  d.className = 'sys';
+  d.textContent = text;
+  consoleEl.appendChild(d);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+function clearConsole(){
+  consoleEl.innerHTML = '';
+}
+
+function printBlock(title, text, isError){
+  if (title){
+    const t = document.createElement('div');
+    t.className = isError ? 'err-title' : 'sys';
+    t.textContent = title;
+    consoleEl.appendChild(t);
+  }
+  if (text){
+    const d = document.createElement('div');
+    if (isError) d.className = 'stderr';
+    d.textContent = text;
+    consoleEl.appendChild(d);
+  }
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+/* =========================================================
+   Piston 在线执行
+   ========================================================= */
+const PISTON = 'https://emkc.org/api/v2/piston';
+let runtimeCache = null;
+
+function cmpVer(a, b){
+  const pa = a.split('.').map(n => parseInt(n, 10) || 0);
+  const pb = b.split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++){
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x - y;
+  }
+  return 0;
+}
+
+async function resolveRuntime(langId){
+  if (!runtimeCache){
+    const resp = await fetch(PISTON + '/runtimes', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('无法获取运行时列表（HTTP ' + resp.status + '）');
+    runtimeCache = await resp.json();
+  }
+  let list = runtimeCache.filter(r => r.language === langId);
+  let id = langId;
+  if (!list.length && langId === 'csharp'){
+    // 部分部署把 C# 运行时命名为 csharp.net
+    list = runtimeCache.filter(r => r.language === 'csharp.net');
+    id = 'csharp.net';
+  }
+  if (!list.length) throw new Error('在线服务暂不支持该语言：' + langId);
+  list.sort((a, b) => cmpVer(a.version, b.version));
+  return { language: id, version: list[list.length - 1].version };
+}
+
+function fetchWithTimeout(url, opts, ms){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, Object.assign({}, opts, { signal: ctrl.signal }))
+    .finally(() => clearTimeout(timer));
+}
+
+async function run(){
+  if (running) return;
+  const l = langById(current);
+  const code = codeEl.value;
+  if (!code.trim()){
+    clearConsole();
+    setStatus('没有代码', 'err');
+    printBlock('', '编辑器里还没有代码，先写点什么吧。', true);
+    return;
+  }
+
+  running = true;
+  btnRun.disabled = true;
+  btnRun.classList.add('running');
+  runLabel.textContent = '运行中';
+  setStatus('运行中…', 'run');
+  clearConsole();
+  printSys('正在提交代码到在线运行时…');
+
+  const t0 = performance.now();
+  try {
+    const rt = await resolveRuntime(l.piston);
+    const body = {
+      language: rt.language,
+      version: rt.version,
+      files: [{ name: l.file, content: code }],
+      stdin: stdinEl.value || '',
+      compile_timeout: 10000,
+      run_timeout: 8000,
+      compile_memory_limit: -1,
+      run_memory_limit: -1
+    };
+
+    const resp = await fetchWithTimeout(PISTON + '/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }, 20000);
+
+    if (!resp.ok){
+      let msg = 'HTTP ' + resp.status;
+      try { const j = await resp.json(); msg = (j.message || j.error || msg); } catch(e){}
+      throw new Error(msg);
+    }
+
+    const data = await resp.json();
+    const cost = Math.round(performance.now() - t0) + ' ms';
+    clearConsole();
+
+    const compile = data.compile;
+    if (compile && compile.stderr && compile.stderr.trim()){
+      printBlock('编译信息', compile.stderr.trim(), true);
+    }
+    if (compile && compile.code !== 0 && !compile.stderr){
+      printBlock('编译失败（退出码 ' + compile.code + '）', '', true);
+    }
+
+    const runRes = data.run || {};
+    const out = (runRes.stdout || '');
+    const err = (runRes.stderr || '');
+
+    if (out.trim()) printBlock('', out);
+    if (err.trim()) printBlock('', err, true);
+
+    const exitCode = runRes.code;
+    const failed = (compile && compile.code !== 0) || exitCode !== 0;
+    const label = failed ? '运行结束（退出码 ' + exitCode + '）' : '运行成功';
+
+    setStatus(failed ? '有错误' : '成功', failed ? 'err' : 'ok');
+    printBlock('—— ' + label + ' · 耗时 ' + cost + ' · 语言版本 ' + (data.version || rt.version), '', false);
+
+    if (!out.trim() && !err.trim() && !failed){
+      printBlock('', '（程序没有输出内容）', false);
+    }
+    if (runRes.signal){
+      printBlock('', '进程被信号终止：' + runRes.signal, true);
+    }
+  } catch (e){
+    clearConsole();
+    const isAbort = e && e.name === 'AbortError';
+    setStatus('执行失败', 'err');
+    printBlock('无法完成运行', isAbort
+      ? '请求超时（20 秒）。在线编译服务可能在排队或被限流，稍后再试一次。'
+      : '错误：' + (e && e.message ? e.message : e), true);
+    printBlock('', '常见原因：当前网络无法访问在线编译服务（emkc.org），或该服务临时限流。可检查网络后重试，或把代码复制到本地 IDE 运行。', false);
+  } finally {
+    running = false;
+    btnRun.disabled = false;
+    btnRun.classList.remove('running');
+    runLabel.textContent = '▶ 运行';
+  }
+}
+
+/* =========================================================
+   按钮
+   ========================================================= */
+document.getElementById('btnRun').addEventListener('click', run);
+
+document.getElementById('btnCopy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(codeEl.value);
+    const b = document.getElementById('btnCopy');
+    const old = b.textContent;
+    b.textContent = '已复制 ✓';
+    setTimeout(() => b.textContent = old, 1400);
+  } catch(e){
+    codeEl.focus();
+    codeEl.select();
+    document.execCommand && document.execCommand('copy');
+  }
+});
+
+document.getElementById('btnDownload').addEventListener('click', () => {
+  const l = langById(current);
+  const blob = new Blob([codeEl.value], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = l.file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  const l = langById(current);
+  if (!confirm('确定恢复「' + l.label + '」的示例模板？当前代码会被替换。')) return;
+  codeEl.value = l.sample;
+  render();
+});
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  clearConsole();
+  setStatus('未运行');
+  const p = document.createElement('div');
+  p.className = 'ph';
+  p.textContent = '已清空。点击「运行」查看新的输出。';
+  consoleEl.appendChild(p);
+});
+
+stdinEl.addEventListener('input', () => {
+  localStorage.setItem(LS_PREFIX + 'stdin_' + current, stdinEl.value);
+});
+
+window.addEventListener('beforeunload', () => {
+  localStorage.setItem(LS_PREFIX + 'code_' + current, codeEl.value);
+});
+
+window.addEventListener('resize', () => {
+  syncGutterMetrics();
+  render();
+});
+
+/* =========================================================
+   初始化
+   ========================================================= */
+buildTabs();
+syncGutterMetrics();
+const initial = localStorage.getItem(LS_PREFIX + 'last');
+switchLang(LANGS.some(l => l.id === initial) ? initial : 'python');
+// 记录最后使用的语言
+tabsEl.addEventListener('click', () => {
+  localStorage.setItem(LS_PREFIX + 'last', current);
+});
+syncScroll();
+</script>
+</body>
+</html>
