@@ -1,47 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.44",
- "code": 45,
+ "v": "1.0.45",
+ "code": 46,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "新增「官方网站」页面（站内『官网』入口）：简介、内置图鉴、更新日志、下载列表一次看全",
-  "官网直接读取仓库 release/latest.json，每次发版后版本号、说明、产物自动同步",
-  "官网内即可发布新版本：上传四端产物并填写说明，自动归档到 release/v版本/ 并更新清单",
-  "发布令牌以密文内置，管理口令解锁后只在本机内存生效；令牌不写入仓库、不存进存档"
+  "官方网站换到在线地址 4756v6wvkm-bit.github.io/cangku/official/，首页页脚与设置面板的「官方网站」入口都跳这个站",
+  "新增云应用「代码工坊」：多语言代码编辑器（Python / C / C++ / C# / Java），首页与官网图鉴各有一张卡，点开新窗口进入",
+  "云应用卡支持外链，内置游戏与站外作品混排在同一张网格里",
+  "Windows 安装包补齐《宇宙纪元》与官网页面（上一版漏装，装了看不到这两页）"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.44.apk",
+   "f": "game-station-v1.0.45.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1235500,
-   "url": "release/v1.0.44/game-station-v1.0.44.apk"
+   "size": 1248604,
+   "url": "release/v1.0.45/game-station-v1.0.45.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.44-windows-setup.exe",
-   "hint": "NSIS 安装 · 自动建桌面快捷方式",
-   "size": 1130725,
-   "url": "release/v1.0.44/game-station-v1.0.44-windows-setup.exe"
+   "f": "game-station-v1.0.45-windows-setup.exe",
+   "hint": "NSIS 安装 · 桌面快捷方式",
+   "size": 1164055,
+   "url": "release/v1.0.45/game-station-v1.0.45-windows-setup.exe"
   },
   {
-   "k": "winzip",
+   "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.44-windows-portable.zip",
-   "hint": "解压即用 · 绿色版",
-   "size": 1186059,
-   "url": "release/v1.0.44/game-station-v1.0.44-windows-portable.zip"
+   "f": "game-station-v1.0.45-windows-portable.zip",
+   "hint": "解压即玩 · 免安装",
+   "size": 1201949,
+   "url": "release/v1.0.45/game-station-v1.0.45-windows-portable.zip"
   },
   {
    "k": "web",
-   "n": "网页版（文件夹）",
-   "f": "game-station-v1.0.44-web.zip",
-   "hint": "解压后用浏览器打开 index.html",
-   "size": 1109832,
-   "url": "release/v1.0.44/game-station-v1.0.44-web.zip"
+   "n": "网页版",
+   "f": "game-station-v1.0.45-web.zip",
+   "hint": "解压后打开 index.html",
+   "size": 1125180,
+   "url": "release/v1.0.45/game-station-v1.0.45-web.zip"
   }
  ]
 }
