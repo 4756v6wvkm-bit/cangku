@@ -1,46 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.43",
- "code": 44,
+ "v": "1.0.44",
+ "code": 45,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "《宇宙纪元》：箭体直径、长度、构型（1 级至 3 级半）全部可调，运力/成本/可靠性实时联动",
-  "发射合同标注轨道级数门槛：近地 1 级、太阳同步 2 级、同步转移与深空 3 级",
-  "《宇宙纪元》整页改用航空纪元/系统纪元同一套墨黑鎏金版式"
+  "新增「官方网站」页面（站内『官网』入口）：简介、内置图鉴、更新日志、下载列表一次看全",
+  "官网直接读取仓库 release/latest.json，每次发版后版本号、说明、产物自动同步",
+  "官网内即可发布新版本：上传四端产物并填写说明，自动归档到 release/v版本/ 并更新清单",
+  "发布令牌以密文内置，管理口令解锁后只在本机内存生效；令牌不写入仓库、不存进存档"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.43.apk",
+   "f": "game-station-v1.0.44.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1223141,
-   "url": "release/v1.0.43/game-station-v1.0.43.apk"
+   "size": 1235500,
+   "url": "release/v1.0.44/game-station-v1.0.44.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.43-windows-setup.exe",
+   "f": "game-station-v1.0.44-windows-setup.exe",
    "hint": "NSIS 安装 · 自动建桌面快捷方式",
-   "size": 1130248,
-   "url": "release/v1.0.43/game-station-v1.0.43-windows-setup.exe"
+   "size": 1130639,
+   "url": "release/v1.0.44/game-station-v1.0.44-windows-setup.exe"
   },
   {
    "k": "winzip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.43-windows-portable.zip",
+   "f": "game-station-v1.0.44-windows-portable.zip",
    "hint": "解压即用 · 绿色版",
-   "size": 1174377,
-   "url": "release/v1.0.43/game-station-v1.0.43-windows-portable.zip"
+   "size": 1185860,
+   "url": "release/v1.0.44/game-station-v1.0.44-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版（文件夹）",
-   "f": "game-station-v1.0.43-web.zip",
+   "f": "game-station-v1.0.44-web.zip",
    "hint": "解压后用浏览器打开 index.html",
-   "size": 1098150,
-   "url": "release/v1.0.43/game-station-v1.0.43-web.zip"
+   "size": 1109633,
+   "url": "release/v1.0.44/game-station-v1.0.44-web.zip"
   }
  ]
 }
