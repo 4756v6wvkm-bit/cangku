@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 转换室</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wex:active{background:rgba(var(--gRGB),.2)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tab{border:1px solid rgba(var(--gRGB),.24);background:rgba(0,0,0,.2);color:var(--dim);border-radius:11px;padding:10px 4px;
+ font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer;line-height:1.5}
+.tab b{display:block;font-size:12.5px;font-weight:400;color:var(--text)}
+.tab span{display:block;font-size:8.5px;letter-spacing:.14em;margin-top:2px}
+.tab.on{border-color:rgba(var(--gRGB),.66);background:rgba(var(--gRGB),.16)}
+.tab.on b{color:var(--gold)}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px;margin-top:12px;position:relative;overflow:hidden}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;font-weight:400;margin:0}
+.tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
+label.lb{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--dim);margin:10px 0 5px}
+input[type=text],textarea{width:100%;border-radius:10px;border:1px solid rgba(var(--gRGB),.28);background:rgba(0,0,0,.3);
+ color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:10px;line-height:1.6}
+textarea{min-height:88px;resize:vertical}
+input[type=datetime-local]{width:100%;border-radius:10px;border:1px solid rgba(var(--gRGB),.28);background:rgba(0,0,0,.3);
+ color:var(--text);font-family:ui-monospace,monospace;font-size:12px;padding:9px}
+select{width:100%;border-radius:10px;border:1px solid rgba(var(--gRGB),.28);background:#141210;color:var(--text);
+ font-size:12px;padding:9px;font-family:inherit}
+.btns{display:flex;gap:8px;margin-top:10px}
+.pri{flex:1;border:1px solid rgba(var(--gRGB),.62);background:linear-gradient(160deg,rgba(var(--gRGB),.28),rgba(var(--gRGB),.12));
+ color:#F3E9D2;border-radius:11px;padding:11px 0;font-size:12.5px;letter-spacing:.16em;font-family:inherit;cursor:pointer}
+.sec{flex:1;border:1px solid var(--line);background:rgba(var(--gRGB),.09);color:var(--text);border-radius:11px;padding:9px 0;
+ font-size:11px;font-family:inherit;cursor:pointer}
+.outbox{border:1px solid rgba(var(--gRGB),.3);border-radius:11px;background:rgba(0,0,0,.3);padding:10px;margin-top:10px;
+ font-family:ui-monospace,monospace;font-size:12px;line-height:1.7;color:#E9DFC6;word-break:break-all;min-height:44px}
+.outbox .dimtxt{color:var(--dim);font-size:10.5px;font-family:inherit}
+.rowk{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);font-size:11.5px}
+.rowk:last-child{border-bottom:0}
+.rowk em{font-style:normal;color:var(--gold);font-family:ui-monospace,monospace;font-size:11px;text-align:right;word-break:break-all}
+.note{font-size:9.5px;color:var(--dim);line-height:1.8;margin-top:8px}
+.empty{font-size:10.5px;color:var(--dim);padding:6px 0;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:12vh;transform:translate(-50%,10px);background:rgba(20,18,14,.94);border:1px solid rgba(var(--gRGB),.4);
+ color:#EADFC8;padding:9px 16px;border-radius:999px;font-size:11.5px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:9.5px;color:var(--dim);letter-spacing:.14em;margin-top:16px;line-height:2}
+.pane{display:none}
+.pane.on{display:block}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>转 换 室</h1>
+<div class="sub">CONVERTER · 摩斯 / 大写 / 时间</div>
+<div class="rule"></div>
+
+<div class="tabs">
+  <button class="tab on" type="button" data-t="morse"><b>摩 斯</b><span>MORSE</span></button>
+  <button class="tab" type="button" data-t="money"><b>大 写</b><span>AMOUNT</span></button>
+  <button class="tab" type="button" data-t="time"><b>时 间</b><span>TIMESTAMP</span></button>
+</div>
+
+<!-- 摩斯 -->
+<div class="card pane on" id="pane-morse">
+  <h2>摩 斯 电 码</h2><div class="tag">MORSE · 字母 / 数字 / 常用标点</div>
+  <label class="lb">方向</label>
+  <select id="mDir">
+    <option value="e">文字 → 电码</option>
+    <option value="d">电码 → 文字</option>
+  </select>
+  <label class="lb" id="mLbIn">输入文字</label>
+  <textarea id="mIn" placeholder="HELLO 小站"></textarea>
+  <div class="btns"><button class="pri" type="button" id="mGo">转 换</button><button class="sec" type="button" id="mCopy">复制结果</button></div>
+  <label class="lb">输出</label>
+  <div class="outbox" id="mOut"><span class="dimtxt">结果会出现在这里。字母之间用空格，词之间用 / 分隔。</span></div>
+  <div class="note">只支持 A–Z、0–9 和常用标点；中文暂时转不了。解码时 <b>/</b> 代表词间空格。</div>
+</div>
+
+<!-- 大写 -->
+<div class="card pane" id="pane-money">
+  <h2>人 民 币 大 写</h2><div class="tag">AMOUNT IN WORDS · 到分</div>
+  <label class="lb">金额（元）</label>
+  <input type="text" id="mny" placeholder="1234.56" inputmode="decimal">
+  <div class="btns"><button class="pri" type="button" id="mnyGo">转 换</button><button class="sec" type="button" id="mnyCopy">复制结果</button></div>
+  <label class="lb">大写</label>
+  <div class="outbox" id="mnyOut"><span class="dimtxt">例如 1234.56 → 壹仟贰佰叁拾肆元伍角陆分</span></div>
+  <div class="note">按财务常见写法：整元用「元整」，角位为零而分不为零时补「零」。金额上限到「万亿」段。</div>
+</div>
+
+<!-- 时间 -->
+<div class="card pane" id="pane-time">
+  <h2>时 间 戳</h2><div class="tag">UNIX TIME · 本地 / UTC</div>
+  <label class="lb">时间戳（秒或毫秒，自动识别）</label>
+  <input type="text" id="tsIn" placeholder="1764000000">
+  <div class="btns"><button class="pri" type="button" id="tsGo">转 换</button><button class="sec" type="button" id="tsNow">用现在</button></div>
+  <div class="outbox" id="tsOut"><div class="rowk"><span>本地时间</span><em>—</em></div><div class="rowk"><span>UTC</span><em>—</em></div></div>
+  <label class="lb">反过来：日期 → 时间戳</label>
+  <input type="datetime-local" id="dtIn">
+  <div class="btns"><button class="pri" type="button" id="dtGo">算 时 间 戳</button><button class="sec" type="button" id="dtCopy">复制</button></div>
+  <div class="outbox" id="dtOut"><span class="dimtxt">会给出秒与毫秒两个值。</span></div>
+</div>
+
+<div class="foot" id="footTip">全部本地换算 · 不联网<br>游戏小站 v1.0.57</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function () {
+  'use strict';
+  var KEY='wing.toolbox.v1';
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object'){ o.n=o.n||0; o.tab=o.tab||'morse'; return o; } }catch(e){}
+    return { n:0, tab:'morse' }; }
+  function wr(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  var S=rd();
+
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n,why){
+    try{ localStorage.setItem('wing.coins.v1', String(coins()+n));
+      var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1', JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function bump(){
+    S.n=(S.n||0)+1; wr(S);
+    if(S.n===1) reward(120,'转换室 · 第一次换算');
+    else if(S.n===20) reward(100,'转换室 · 第 20 次换算');
+    else if(S.n===100) reward(300,'转换室 · 第 100 次换算');
+  }
+  function copyText(t){
+    if(!t){ toast('没有可复制的内容'); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast('已复制'); }, fb);
+    } else fb();
+    function fb(){
+      try{ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制');
+      }catch(e){ toast('复制不了，请长按选中'); } }
+  }
+
+  /* --- tabs --- */
+  function setTab(t){
+    S.tab=t; wr(S);
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-t')===t);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.pane'), function(p){
+      p.classList.toggle('on', p.id==='pane-'+t);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
+    b.onclick=function(){ setTab(b.getAttribute('data-t')); };
+  });
+
+  /* --- 摩斯 --- */
+  var M={
+    'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---',
+    'K':'-.-','L':'-..-','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-',
+    'U':'..-','V':'...-','W':'.-','X':'-..-','Y':'-.--','Z':'--..',
+    '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'..---.',
+    '7':'...--.','8':'....--','9':'.....',
+    '.':'.--.--',',':'--..--','?':'..--..','!':'-.-.--','-':'-....-','/':'-..-.','(':'-.--.','_':'..--.-','@':'.--.-.'
+  };
+  var RM={}; for(var k in M) RM[M[k]]=k;
+
+  function toMorse(s){
+    var unknown=[];
+    var out = s.toUpperCase().split(/\s+/).map(function(word){
+      return word.split('').map(function(ch){
+        if(M[ch]) return M[ch];
+        /* 中文等无法转换，用 ? 占位并记下 */
+        unknown.push(ch); return '?';
+      }).join(' ');
+    }).join(' / ');
+    return { text: out, unknown: unknown };
+  }
+  function fromMorse(s){
+    var s2=s.replace(/\s*\/\s*/g,' | ').replace(/\s+/g,' ').trim();
+    var bad=0;
+    var out = s2.split(' ').map(function(tk){
+      if(tk==='|') return '\u00a0';
+      if(RM[tk]) return RM[tk];
+      if(tk==='?') return '?';
+      if(tk==='') return '';
+      bad++; return '·?';
+    }).join('');
+    return { text: out.replace(/\u00a0/g,' '), bad: bad };
+  }
+
+  var mDir=document.getElementById('mDir'), mIn=document.getElementById('mIn'), mOut=document.getElementById('mOut'),
+      mLbIn=document.getElementById('mLbIn');
+  mDir.onchange=function(){
+    mLbIn.textContent = mDir.value==='e' ? '输入文字' : '输入电码（字母间空格，词间用 /）';
+    mIn.placeholder = mDir.value==='e' ? 'HELLO 小站' : '.... . .-.. .-.. ---';
+  };
+  document.getElementById('mGo').onclick=function(){
+    var v=mIn.value.trim();
+    if(!v){ toast('先输入点内容'); return; }
+    if(mDir.value==='e'){
+      var r=toMorse(v);
+      mOut.innerHTML = esc(r.text);
+      if(r.unknown.length){
+        var uniq = r.unknown.filter(function(x,i,a){ return a.indexOf(x)===i; }).slice(0,6).join(' ');
+        mOut.innerHTML += '<div class="dimtxt" style="margin-top:6px">有 '+r.unknown.length+' 个字符转不了（如 '+esc(uniq)+'），已用 ? 占位。摩斯只认字母和数字。</div>';
+      }
+    } else {
+      var r2=fromMorse(v);
+      mOut.innerHTML = esc(r2.text);
+      if(r2.bad) mOut.innerHTML += '<div class="dimtxt" style="margin-top:6px">有 '+r2.bad+' 段电码对不上，已标成 ·? 。</div>';
+    }
+    bump();
+  };
+  document.getElementById('mCopy').onclick=function(){ copyText(mOut.textContent.trim()); };
+
+  /* --- 人民币大写 --- */
+  var D=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'];
+  var U=['','拾','佰','仟'];
+  var SEC=['','万','亿','万亿'];
+
+  function intCn(str){
+    str = String(str).replace(/^0+/,'');
+    if(!str) return '';
+    var secs=[];
+    while(str.length>0){ secs.unshift(str.slice(-4)); str=str.slice(0,-4); }
+    var out='';
+    for(var i=0;i<secs.length;i++){
+      var s=secs[i];
+      while(s.length<4) s='0'+s;
+      var part='', zero=false;
+      for(var j=0;j<4;j++){
+        var d=+s.charAt(j);
+        if(d===0){ zero=true; continue; }
+        if(zero && part) part+='零';
+        part += D[d] + U[3-j];
+        zero=false;
+      }
+      if(part){
+        if(out && s.charAt(0)==='0') out += '零';
+        out += part + SEC[secs.length-1-i];
+      }
+    }
+    return out;
+  }
+  function moneyCn(input){
+    var raw=String(input||'').replace(/[,，\s]/g,'').replace(/[￥¥元]/g,'');
+    if(!/^\d*\.?\d*$/.test(raw) || !raw) throw new Error('只能填数字，例如 1234.56');
+    var parts=raw.split('.');
+    var ip=parts[0]||'0';
+    var fp=(parts[1]||'');
+    if(fp.length>2) throw new Error('最多两位小数（到分）');
+    while(fp.length<2) fp+='0';
+    if(ip.length>16) throw new Error('金额太大了');
+    var jiao=+fp.charAt(0), fen=+fp.charAt(1);
+    var head = intCn(ip);
+    head = head ? head+'元' : '零元';
+    if(jiao===0 && fen===0) return (head||'零元')+'整';
+    var tail='';
+    if(jiao) tail += D[jiao]+'角';
+    else if(fen) tail += '零';
+    if(fen) tail += D[fen]+'分';
+    return head + tail;
+  }
+  document.getElementById('mnyGo').onclick=function(){
+    var v=document.getElementById('mny').value.trim();
+    var box=document.getElementById('mnyOut');
+    if(!v){ toast('先填个金额'); return; }
+    try{
+      var r=moneyCn(v);
+      box.innerHTML = esc(r);
+      bump();
+    }catch(e){
+      box.innerHTML = '<span class="dimtxt">'+esc(e.message)+'</span>';
+    }
+  };
+  document.getElementById('mny').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('mnyGo').click(); });
+  document.getElementById('mnyCopy').onclick=function(){ copyText(document.getElementById('mnyOut').textContent.trim()); };
+
+  /* --- 时间戳 --- */
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function fmtLocal(d){
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '
+      +pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  function showTs(n){
+    var num=Number(n);
+    if(!isFinite(num) || !num && String(n).trim()!=='0') throw new Error('这不是一个时间戳');
+    var ms = String(Math.abs(num)).replace(/\./g,'').length >= 12 ? num : num*1000;
+    var d=new Date(ms);
+    if(isNaN(d.getTime())) throw new Error('超出可识别范围');
+    var out='';
+    out += '<div class="rowk"><span>本地时间</span><em>'+esc(fmtLocal(d))+'</em></div>';
+    out += '<div class="rowk"><span>UTC</span><em>'+esc(d.toISOString().replace('T',' ').slice(0,19))+'</em></div>';
+    out += '<div class="rowk"><span>ISO 8601</span><em>'+esc(d.toISOString())+'</em></div>';
+    out += '<div class="rowk"><span>星期</span><em>'+esc('星期'+'日一二三四五六'.charAt(d.getDay()))+'</em></div>';
+    out += '<div class="rowk"><span>秒 / 毫秒</span><em>'+Math.floor(ms/1000)+' / '+ms+'</em></div>';
+    var now=Date.now(), diff=Math.round((ms-now)/1000);
+    var rel = diff===0? '就是现在' : (diff>0? (Math.abs(diff)<3600? Math.round(Math.abs(diff)/60)+' 分钟后' : Math.abs(diff)<86400? Math.round(Math.abs(diff)/3600)+' 小时后' : Math.round(Math.abs(diff)/86400)+' 天后') : (Math.abs(diff)<3600? Math.round(Math.abs(diff)/60)+' 分钟前' : Math.abs(diff)<86400? Math.round(Math.abs(diff)/3600)+' 小时前' : Math.round(Math.abs(diff)/86400)+' 天前'));
+    out += '<div class="rowk"><span>相对现在</span><em>'+esc(rel)+'</em></div>';
+    return out;
+  }
+  var tsIn=document.getElementById('tsIn'), tsOut=document.getElementById('tsOut');
+  document.getElementById('tsGo').onclick=function(){
+    var v=tsIn.value.trim();
+    if(!v){ toast('先填时间戳'); return; }
+    try{ tsOut.innerHTML=showTs(v); bump(); }
+    catch(e){ tsOut.innerHTML='<span class="dimtxt">'+esc(e.message)+'</span>'; }
+  };
+  document.getElementById('tsNow').onclick=function(){
+    tsIn.value=String(Date.now());
+    tsOut.innerHTML=showTs(Date.now()); bump();
+  };
+  function paintNow(){
+    if(!tsIn.value){ tsOut.innerHTML=showTs(Date.now()); }
+  }
+
+  var dtIn=document.getElementById('dtIn'), dtOut=document.getElementById('dtOut');
+  function fillNowForInput(){
+    var d=new Date();
+    dtIn.value = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  document.getElementById('dtGo').onclick=function(){
+    if(!dtIn.value){ toast('先选个日期'); return; }
+    var d=new Date(dtIn.value);
+    if(isNaN(d.getTime())){ dtOut.innerHTML='<span class="dimtxt">日期格式不对</span>'; return; }
+    var ms=d.getTime();
+    dtOut.innerHTML =
+      '<div class="rowk"><span>毫秒</span><em>'+ms+'</em></div>'+
+      '<div class="rowk"><span>秒</span><em>'+Math.floor(ms/1000)+'</em></div>'+
+      '<div class="dimtxt" style="margin-top:6px">按手机本地时区换算。</div>';
+    bump();
+  };
+  document.getElementById('dtCopy').onclick=function(){ copyText((dtOut.textContent.match(/\d{6,}/)||[''])[0]); };
+
+  setTab(S.tab||'morse');
+  fillNowForInput();
+  paintNow();
+})();
+</script>
+</body>
+</html>
