@@ -1,48 +1,49 @@
 {
  "name": "游戏小站",
- "v": "1.0.54",
- "code": 55,
+ "v": "1.0.55",
+ "code": 56,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "代码工坊新增「存档」：给代码起个名字保存，随时载入，跨语言也能互相载入（存档会记住语言）",
-  "存档保存在本机，最多 40 条；同名会覆盖，满了自动清最旧的一条",
-  "每条存档显示语言、保存时间、行数与字符数；支持载入、下载成源文件、删除",
-  "编辑器顶栏实时显示行数和字符数；Ctrl/Cmd+S 直接打开存档或保存，Esc 关闭面板",
-  "运行依旧是本地离线解释器，不联网"
+  "新增「我的档案」页：八个世界的数据统计、成就墙、最近游玩、收藏与称号，一页看全",
+  "成就墙扩到 29 项，覆盖人生、航空、制造、卧底、系统、宇宙、跑酷、代码工坊和小站金币；每项达成后可领金币，支持一键领取（每项只领一次）",
+  "首页图标加到 9 个（新增「我的档案」），档案弹层里也能一键跳转",
+  "金币商店扩到 10 件：星尘十连（4500，保底出称号）、代码存档扩容（40→100 条）、青碧 / 朱砂 / 紫藤 / 晨光四套皮肤、双倍签到券、鎏金陈列边、称号牌",
+  "皮肤在设置里上锁显示，商店买过才能切换；买皮肤会立刻换上",
+  "代码工坊存档上限按扩容状态自动切换，满了会提示可以扩容"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.54.apk",
+   "f": "game-station-v1.0.55.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1288863,
-   "url": "release/v1.0.54/game-station-v1.0.54.apk"
+   "size": 1305392,
+   "url": "release/v1.0.55/game-station-v1.0.55.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.54-windows-setup.exe",
+   "f": "game-station-v1.0.55-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1193095,
-   "url": "release/v1.0.54/game-station-v1.0.54-windows-setup.exe"
+   "size": 1202932,
+   "url": "release/v1.0.55/game-station-v1.0.55-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.54-windows-portable.zip",
+   "f": "game-station-v1.0.55-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1165441,
-   "url": "release/v1.0.54/game-station-v1.0.54-windows-portable.zip"
+   "size": 1228717,
+   "url": "release/v1.0.55/game-station-v1.0.55-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.54-web.zip",
+   "f": "game-station-v1.0.55-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1164761,
-   "url": "release/v1.0.54/game-station-v1.0.54-web.zip"
+   "size": 1228037,
+   "url": "release/v1.0.55/game-station-v1.0.55-web.zip"
   }
  ]
 }
