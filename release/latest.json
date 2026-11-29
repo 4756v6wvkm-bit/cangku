@@ -1,49 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.55",
+ "v": "1.0.56",
  "code": 56,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "新增「我的档案」页：八个世界的数据统计、成就墙、最近游玩、收藏与称号，一页看全",
-  "成就墙扩到 29 项，覆盖人生、航空、制造、卧底、系统、宇宙、跑酷、代码工坊和小站金币；每项达成后可领金币，支持一键领取（每项只领一次）",
-  "首页图标加到 9 个（新增「我的档案」），档案弹层里也能一键跳转",
-  "金币商店扩到 10 件：星尘十连（4500，保底出称号）、代码存档扩容（40→100 条）、青碧 / 朱砂 / 紫藤 / 晨光四套皮肤、双倍签到券、鎏金陈列边、称号牌",
-  "皮肤在设置里上锁显示，商店买过才能切换；买皮肤会立刻换上",
-  "代码工坊存档上限按扩容状态自动切换，满了会提示可以扩容"
+  "首页顶部「档案 / 存档 / 设置」不再固定悬浮，改为随页面滚动排布，滑到下面时不会压住游戏名和图标",
+  "代码工坊窄屏重排：返回按钮、标题、语言徽标不再挤在一行，标题不再被按钮盖住",
+  "星空跑酷顶栏改成单行不换行，英文副标题超长自动省略，「第 N 关」信息条不再被顶栏挡住",
+  "小站与档案页在 320 / 360 窄屏下逐页复检，无横向溢出、无文字叠压",
+  "我的档案页脚文案精简，避免换行后单字落单"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.55.apk",
+   "f": "game-station-v1.0.56.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1305392,
-   "url": "release/v1.0.55/game-station-v1.0.55.apk"
+   "url": "release/v1.0.56/game-station-v1.0.56.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.55-windows-setup.exe",
+   "f": "game-station-v1.0.56-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1202693,
-   "url": "release/v1.0.55/game-station-v1.0.55-windows-setup.exe"
+   "size": 1202441,
+   "url": "release/v1.0.56/game-station-v1.0.56-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.55-windows-portable.zip",
+   "f": "game-station-v1.0.56-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1228495,
-   "url": "release/v1.0.55/game-station-v1.0.55-windows-portable.zip"
+   "size": 1228939,
+   "url": "release/v1.0.56/game-station-v1.0.56-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.55-web.zip",
+   "f": "game-station-v1.0.56-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1227815,
-   "url": "release/v1.0.55/game-station-v1.0.55-web.zip"
+   "size": 1228259,
+   "url": "release/v1.0.56/game-station-v1.0.56-web.zip"
   }
  ]
 }
