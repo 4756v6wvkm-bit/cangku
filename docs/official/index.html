@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>游戏小站 · 官方网站</title>
+<meta name="description" content="游戏小站：八个世界，一块屏幕。人生模拟器、航空纪元、谁是卧底、系统纪元、宇宙纪元、跑酷、总览中枢，进度本地保存，覆盖安装不丢档。">
+<style>
+:root{
+ --ink:#0A0C08; --ink2:#12160F; --ink3:#171B12; --paper:#EDE2C9; --gold:#C9A96A; --dim:#8C8272;
+ --line:rgba(201,169,106,.2); --red:#C6553F; --green:#7C9A76;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+ background-image:radial-gradient(90% 600px at 50% -160px,rgba(201,169,106,.16),transparent 72%);
+ background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.serif{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+.gold{color:var(--gold)}
+
+/* 顶栏 */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(10,12,8,.93);backdrop-filter:blur(12px);
+ border-bottom:1px solid rgba(201,169,106,.16)}
+.hdr-in{display:flex;align-items:center;gap:16px;height:62px}
+.mark{width:34px;height:34px;border-radius:9px;border:1px solid rgba(201,169,106,.4);
+ background:linear-gradient(160deg,#1C2115,#0F120C);display:flex;align-items:center;justify-content:center;
+ font-family:Georgia,"Songti SC",serif;font-size:17px;color:var(--gold)}
+.brand{font-family:Georgia,"Songti SC",serif;font-size:17px;letter-spacing:.16em}
+.brand em{font-style:normal;color:var(--gold)}
+.nav{display:flex;gap:22px;margin-left:auto;font-size:12.5px;letter-spacing:.06em;color:#A29885}
+.nav a:hover{color:var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+ border:1px solid rgba(201,169,106,.3);font-size:11px;color:#D9CDB2;letter-spacing:.05em;white-space:nowrap}
+.chip b{color:var(--gold);font-weight:500}
+
+/* Hero */
+.hero{padding:66px 0 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:46px;align-items:center}
+.kicker{font-size:10.5px;letter-spacing:.34em;color:#8B8171;margin-bottom:18px}
+.h1{font-family:Georgia,"Songti SC",serif;font-size:46px;line-height:1.22;letter-spacing:.06em;color:#F3E8CF}
+.h1 em{font-style:normal;color:var(--gold);display:block;font-size:34px;letter-spacing:.12em;margin-top:8px}
+.hero-p{font-size:14px;line-height:2.05;color:#ABA08B;margin-top:22px;max-width:520px}
+.hero-p b{color:#E2D5B9;font-weight:500}
+.acts{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;
+ border:1px solid rgba(232,200,140,.5);background:linear-gradient(180deg,#DCC290,#B8964F);color:#241D10;
+ font-family:"Songti SC",Georgia,serif;font-size:13.5px;letter-spacing:.18em;font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:#D6C9AB;border:1px solid rgba(201,169,106,.32);font-weight:400}
+.btn.sm{padding:8px 14px;font-size:11.5px;letter-spacing:.1em}
+/* 右侧“设备”卡 */
+.dev{border:1px solid rgba(201,169,106,.24);border-radius:16px;padding:16px;background:linear-gradient(165deg,#151910,#0C0F0A);
+ box-shadow:0 30px 60px -40px rgba(0,0,0,.9)}
+.dev-t{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;color:#8B8171;margin-bottom:12px}
+.dev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dev-cell{aspect-ratio:1;border:1px solid rgba(201,169,106,.18);border-radius:10px;display:flex;
+ align-items:center;justify-content:center;background:linear-gradient(160deg,#191D14,#101309);overflow:hidden}
+.dev-cell img{width:100%;height:100%;object-fit:cover}
+.dev-cell span{font-family:Georgia,"Songti SC",serif;font-size:13px;color:var(--gold)}
+.dev-f{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:10.5px;color:#8B8171;letter-spacing:.05em}
+.dev-f b{font-family:Georgia,serif;color:#D9CDB2;font-size:12px}
+
+/* 通用段落标题 */
+.sec{padding:52px 0 0}
+.sec-h{display:flex;align-items:baseline;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(201,169,106,.16)}
+.sec-h h2{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.18em;font-weight:500}
+.sec-h em{font-style:normal;font-size:10px;letter-spacing:.28em;color:#7C7362;margin-left:auto}
+.sec-p{font-size:13px;line-height:2;color:#9E9482;margin-top:18px;max-width:760px}
+.sec-p b{color:#DFD2B6;font-weight:500}
+
+/* 简介 */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:22px}
+.about p{font-size:13px;line-height:2.05;color:#A29885}
+.about p+p{margin-top:14px}
+.about b{color:#E2D5B9;font-weight:500}
+
+/* 游戏卡 */
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.g{background:linear-gradient(160deg,#151910,#0D100B);border:1px solid rgba(201,169,106,.2);
+ border-radius:12px;padding:15px;display:flex;gap:12px;align-items:flex-start}
+.g .ic{width:42px;height:42px;border-radius:9px;border:1px solid rgba(201,169,106,.24);overflow:hidden;flex:0 0 auto;
+ background:#0E120C;display:flex;align-items:center;justify-content:center}
+.g .ic img{width:100%;height:100%;object-fit:cover}
+.g .ic span{font-family:Georgia,"Songti SC",serif;color:var(--gold);font-size:15px}
+.g .tx{min-width:0}
+.g .nm{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.06em;color:#EADFC5}
+.g .ds{font-size:10.5px;color:#8C8272;line-height:1.6;margin-top:5px}
+.g .tag{display:inline-block;margin-top:7px;padding:1px 7px;border-radius:5px;border:1px solid rgba(201,169,106,.22);
+ font-size:9px;color:#B6AB97;letter-spacing:.06em}
+
+/* 特性 */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+.f{padding:18px 16px;border:1px solid rgba(201,169,106,.18);border-radius:12px;background:linear-gradient(160deg,#131710,#0D100B)}
+.f i{font-style:normal;font-family:Georgia,serif;font-size:11px;color:var(--gold);letter-spacing:.2em}
+.f h3{font-family:Georgia,"Songti SC",serif;font-size:14px;letter-spacing:.08em;margin:9px 0 8px;font-weight:500}
+.f p{font-size:11.5px;line-height:1.85;color:#8C8272}
+
+/* 更新 */
+.rel{margin-top:24px;border:1px solid rgba(201,169,106,.22);border-radius:14px;overflow:hidden;background:linear-gradient(165deg,#151910,#0C0F0A)}
+.rel-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(201,169,106,.14)}
+.rel-v{font-family:Georgia,serif;font-size:22px;color:var(--gold);letter-spacing:.04em}
+.rel-meta{font-size:11px;color:#8B8171;line-height:1.7}
+.rel-body{padding:16px 18px 18px}
+.rel-notes{list-style:none}
+.rel-notes li{font-size:12.5px;line-height:1.9;color:#B7AC97;padding-left:16px;position:relative}
+.rel-notes li+li{margin-top:8px}
+.rel-notes li::before{content:"◆";position:absolute;left:0;top:0;color:rgba(201,169,106,.55);font-size:9px}
+.rel-notes li b{color:#E4D8BE;font-weight:500}
+.hist{margin-top:20px}
+.hrow{border-top:1px solid rgba(201,169,106,.12);padding:13px 0}
+.hrow .hv{font-family:Georgia,serif;font-size:13px;color:#DCCFB3}
+.hrow .hd{font-size:10.5px;color:#7C7362;margin-left:9px;letter-spacing:.05em}
+.hrow ul{list-style:none;margin-top:7px}
+.hrow li{font-size:11.5px;color:#8C8272;line-height:1.85;padding-left:13px;position:relative}
+.hrow li::before{content:"·";position:absolute;left:0;color:rgba(201,169,106,.5)}
+
+/* 下载 */
+.dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
+.d{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid rgba(201,169,106,.2);
+ border-radius:12px;background:linear-gradient(160deg,#151910,#0D100B);transition:border-color .15s}
+.d:hover{border-color:rgba(201,169,106,.55)}
+.d .dt{flex:1;min-width:0}
+.d .dn{font-family:Georgia,"Songti SC",serif;font-size:14px;letter-spacing:.06em;color:#EADFC5}
+.d .dd{font-size:10.5px;color:#8C8272;line-height:1.65;margin-top:5px}
+.d .dmeta{font-size:10px;color:#7C7362;margin-top:6px;letter-spacing:.04em}
+.d .go{flex:0 0 auto;padding:7px 13px;border-radius:8px;border:1px solid rgba(201,169,106,.35);
+ font-size:11px;color:var(--gold);letter-spacing:.08em;white-space:nowrap}
+.dl-tip{font-size:11px;color:#7C7362;line-height:1.9;margin-top:14px}
+.hint{font-size:10.5px;color:#7C7362;margin-top:7px;line-height:1.7}
+.skel{height:110px;border-radius:12px;border:1px dashed rgba(201,169,106,.22);display:flex;align-items:center;
+ justify-content:center;font-size:11px;color:#6E6559;letter-spacing:.1em}
+
+/* 发布 */
+.pub{margin-top:26px;border:1px solid rgba(201,169,106,.2);border-radius:14px;background:linear-gradient(165deg,#131710,#0C0F0A);overflow:hidden}
+.pub-h{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer}
+.pub-h h3{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.14em;font-weight:500}
+.pub-h span{margin-left:auto;font-size:10.5px;color:#7C7362;letter-spacing:.06em}
+.pub-b{display:none;padding:0 18px 18px}
+.pub.on .pub-b{display:block}
+.fld{margin-top:12px}
+.fld label{display:block;font-size:10px;letter-spacing:.14em;color:#8B8171;margin-bottom:6px}
+.inp,textarea,select{width:100%;background:#0E120C;border:1px solid rgba(201,169,106,.24);color:var(--paper);
+ border-radius:9px;padding:10px 12px;font-size:12.5px;font-family:inherit;outline:none}
+.inp:focus,textarea:focus{border-color:rgba(201,169,106,.6)}
+textarea{min-height:86px;resize:vertical;line-height:1.8}
+.file{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px dashed rgba(201,169,106,.24);
+ border-radius:9px;margin-top:8px;font-size:11.5px;color:#9E9482}
+.file input{font-size:11px;color:#8C8272;max-width:100%}
+.file .fk{flex:0 0 96px;color:#C9A96A;font-size:10.5px;letter-spacing:.06em}
+.log{margin-top:14px;font-size:11px;line-height:1.9;color:#8C8272;font-family:ui-monospace,Menlo,monospace;
+ background:#080A07;border:1px solid rgba(201,169,106,.14);border-radius:9px;padding:10px 12px;max-height:170px;overflow:auto;display:none}
+.log.on{display:block}
+.note{font-size:10.5px;color:#7C7362;line-height:1.85;margin-top:10px}
+
+/* 页脚 */
+.ft{margin-top:70px;border-top:1px solid rgba(201,169,106,.16);padding:24px 0 40px;
+ display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:11px;color:#746B5C}
+.ft a{color:#A29885}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:999;padding:9px 17px;border-radius:999px;
+ background:rgba(20,18,14,.96);border:1px solid rgba(201,169,106,.24);color:#EADFC8;font-size:12px;opacity:0;
+ transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;padding-top:40px;gap:30px}
+ .h1{font-size:34px}.h1 em{font-size:26px}
+ .games{grid-template-columns:1fr 1fr}
+ .feat{grid-template-columns:1fr 1fr}
+ .about{grid-template-columns:1fr;gap:16px}
+ .nav{display:none}
+ .dl{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+ .wrap{padding:0 16px}
+ .h1{font-size:29px}
+ .games,.feat{grid-template-columns:1fr}
+ .sec{padding-top:40px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="mark">游</div>
+    <div class="brand">游戏<em>小站</em></div>
+    <nav class="nav">
+      <a href="#about">简介</a>
+      <a href="#games">内置游戏</a>
+      <a href="#release">更新日志</a>
+      <a href="#download">下载</a>
+      <a href="#publish">发布</a>
+    </nav>
+    <span class="chip" id="vChip">读取版本中…</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker">A CLOUD GAME STATION · 云端合辑</div>
+      <h1 class="h1">八个世界<em>一块屏幕</em></h1>
+      <p class="hero-p">从<b>一生抉择</b>到<b>自己造火箭</b>，六个游戏世界、一个总览中枢、一块云应用区，装在同一个深色书卷里。
+        进度存在本机，覆盖安装不丢档；每一轮更新都把最新版推到这个仓库。</p>
+      <div class="acts">
+        <a class="btn" id="heroDl" href="#download">下 载 最 新 版</a>
+        <a class="btn ghost" href="#release">看 更 新 日 志</a>
+        <a class="btn ghost" href="https://github.com/4756v6wvkm-bit/cangku" target="_blank" rel="noopener">仓 库</a>
+      </div>
+    </div>
+    <aside class="dev">
+      <div class="dev-t"><span>内置图鉴</span><span id="devV">v1.0.43</span></div>
+      <div class="dev-grid" id="devGrid"></div>
+      <div class="dev-f"><span>六个世界 + 中枢 + 云</span><b id="devSize">—</b></div>
+    </aside>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="sec-h"><h2>简 介</h2><em>WHAT THIS IS</em></div>
+    <div class="about">
+      <div>
+        <p>游戏小站是一个<b>自制的移动 / 桌面游戏合集</b>：外壳是一层深色书卷界面，里面是六款风格一致的单机游戏，
+        以及一块可以放别人作品的云应用区。所有游戏共用同一套墨黑鎏金视觉、同一套存档与设置，换游戏不用换手感。</p>
+        <p>它不联网也能玩：断网时会自动进入离线提示，云应用会变暗拦截，单机部分照常。联网时能上传作品、给作品评分点赞、
+        看全站排行榜。</p>
+      </div>
+      <div>
+        <p>这一版的重点是<b>《宇宙纪元》</b>——你是一家火箭公司的全部：定品牌、定官网域名、定箭体直径与长度、
+        选 1 级到 3 级半的构型，把火箭攒出来，再去接合同、发射、修论坛、投研发。</p>
+        <p>每次发版都会把 <b>APK / Windows 安装包 / 免安装包 / 网页版</b> 一起传进仓库的 <b>release/</b> 目录，
+        本页读的就是仓库里的 <b>latest.json</b>，所以你看到的版本号永远是最新那份。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="games">
+    <div class="sec-h"><h2>内 置 游 戏</h2><em>EIGHT WORLDS</em></div>
+    <div class="games" id="gameGrid"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>特 性</h2><em>FEATURES</em></div>
+    <div class="feat">
+      <div class="f"><i>01</i><h3>存档不丢</h3><p>进度写在本机 localStorage，覆盖安装、换版本都还在；也能一键备份成文件。</p></div>
+      <div class="f"><i>02</i><h3>多端同源</h3><p>安卓、Windows 安装版、免安装版、网页版共用一套页面，改一次全端同步。</p></div>
+      <div class="f"><i>03</i><h3>云端应用区</h3><p>玩家可以上传自己的 HTML 作品，带封面、更新说明、审核与评分。</p></div>
+      <div class="f"><i>04</i><h3>全站排行榜</h3><p>跑酷最高分、小站金币、成就数量、云应用体验次数，同一设备只留最高。</p></div>
+      <div class="f"><i>05</i><h3>离线可用</h3><p>断网自动提示，已缓存的云应用照常打开，单机游戏不受影响。</p></div>
+      <div class="f"><i>06</i><h3>中英双语</h3><p>设置里一键切 EN，界面文案整套替换，游戏内文案保持原味。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="release">
+    <div class="sec-h"><h2>更 新 日 志</h2><em>RELEASES</em></div>
+    <div class="rel" id="relBox">
+      <div class="rel-h">
+        <div class="rel-v" id="relV">—</div>
+        <div class="rel-meta"><div id="relName">正在读取仓库…</div><div id="relAt">—</div></div>
+      </div>
+      <div class="rel-body"><ul class="rel-notes" id="relNotes"><li>正在读取 latest.json…</li></ul></div>
+    </div>
+    <div class="hist" id="histBox"></div>
+  </section>
+
+  <section class="sec" id="download">
+    <div class="sec-h"><h2>下 载</h2><em>DOWNLOAD</em></div>
+    <div class="sec-p" id="dlIntro">正在读取仓库里的最新产物…</div>
+    <div class="dl" id="dlGrid"><div class="skel">载入中…</div></div>
+    <div class="dl-tip">下载链接指向仓库 <b>release/</b> 目录里的对应版本文件，稳定可长期使用；安卓覆盖安装不会清档。</div>
+  </section>
+
+  <section class="sec" id="publish">
+    <div class="pub" id="pubBox">
+      <div class="pub-h" id="pubHead">
+        <h3>发 布 新 版 本</h3>
+        <span id="pubState">需要发布口令</span>
+      </div>
+      <div class="pub-b">
+        <div class="fld">
+          <label>管理口令</label>
+          <div style="display:flex;gap:8px">
+            <input class="inp" id="pPass" type="password" placeholder="输入管理口令后解锁" autocomplete="off" style="margin:0">
+            <button class="btn sm" id="pUnlock" type="button" style="flex:0 0 auto;margin:0;padding:0 18px">解 锁</button>
+          </div>
+          <div class="hint" id="pTokState">仓库令牌以密文内置在本页，解锁后只存在于内存：不写入存档，也不会提交到仓库。</div>
+        </div>
+        <div class="fld">
+          <label>版本号</label>
+          <input class="inp" id="pVer" placeholder="如 1.0.44">
+        </div>
+        <div class="fld">
+          <label>更新说明（每行一条）</label>
+          <textarea id="pNotes" placeholder="新增了……&#10;修复了……"></textarea>
+        </div>
+        <div class="fld">
+          <label>选择本版产物</label>
+          <div class="file"><span class="fk">Android APK</span><input type="file" id="fApk" accept=".apk"></div>
+          <div class="file"><span class="fk">Windows 安装包</span><input type="file" id="fExe" accept=".exe"></div>
+          <div class="file"><span class="fk">Windows 免安装</span><input type="file" id="fWinzip" accept=".zip"></div>
+          <div class="file"><span class="fk">网页版 zip</span><input type="file" id="fWeb" accept=".zip"></div>
+        </div>
+        <div class="acts" style="margin-top:16px">
+          <button class="btn" id="pGo">上 传 并 发 布</button>
+          <button class="btn ghost" id="pRefresh">重新读取仓库</button>
+        </div>
+        <div class="log" id="pLog"></div>
+        <div class="note">上传会写入 <b>release/v&lt;版本&gt;/</b> 并更新 <b>release/latest.json</b> 与 <b>release/history.json</b>，页面随即刷新。
+          单文件版体积大，仓库只收前四端；单文件版由作者单独分发。令牌不会出现在仓库任何文件里。</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ft">
+    <div>游戏小站 · 官方网站 · <span id="ftV">v—</span></div>
+    <div><a href="home.html">进入游戏小站 →</a> &nbsp;·&nbsp; <a href="https://github.com/4756v6wvkm-bit/cangku" target="_blank" rel="noopener">GitHub 仓库</a></div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(s){ return document.querySelector(s); };
+  var $$=function(s){ return [].slice.call(document.querySelectorAll(s)); };
+  var OWNER='4756v6wvkm-bit', REPO='cangku', BR='main', ROOT='release';
+  var RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BR+'/';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+  /* 令牌加密存放：口令 -> PBKDF2 -> AES-GCM 解出，仅存在内存 */
+  var ENC={salt:"hMqsgeqbYrHzu0RaBd09zA==",iv:"DKF3ycxQDx45c1q2",ct:"sxuRWTKbZ87B9zA6ZHoF7ea2vv9btwDuIQM2J6LVR65zgCLNdiGMlhOKV86yzWauVNCXCvwzhn5UOr7vtpE2/g1OKz9Sy4suJBFv3nAdpII2e95pcHbRNp07vwmMaiEVKvFGtsHuJihE0BQWtQ==",iter:150000};
+  var token=null;
+  var LATEST=null;
+
+  function b64ToBytes(b64){
+    var bin=atob(b64.replace(/-/g,'+').replace(/_/g,'/')), out=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  function decryptToken(pass){
+    if(!(window.crypto&&crypto.subtle)) return Promise.reject(new Error('当前环境不支持 WebCrypto'));
+    return crypto.subtle.importKey('raw',new TextEncoder().encode(pass),{name:'PBKDF2'},false,['deriveKey'])
+      .then(function(base){
+        return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64ToBytes(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},
+          base,{name:'AES-GCM',length:256},false,['decrypt']);
+      })
+      .then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(ENC.iv)},key,b64ToBytes(ENC.ct)); })
+      .then(function(buf){ return new TextDecoder().decode(buf); });
+  }
+
+  var GAMES=[
+    {n:'人生模拟器',d:'从出生到落幕的一生抉择',g:'模拟',ic:'icons/life.png',c:'生'},
+    {n:'航空纪元',d:'经营航司与造飞机',g:'经营',ic:'icons/aviation.png',c:'航'},
+    {n:'谁是卧底',d:'聚会推理，词库随机',g:'推理',ic:'icons/undercover.png',c:'卧'},
+    {n:'系统纪元',d:'从内核到生态，自创操作系统',g:'经营',ic:'icons/system.png',c:'系'},
+    {n:'宇宙纪元',d:'自己造火箭、发合同、办官网',g:'经营',ic:'icons/universe.png',c:'宇'},
+    {n:'星尘跑酷',d:'一屏躲闪，刷最高分',g:'跑酷',ic:'icons/runner.png',c:'跑'},
+    {n:'总览中枢',d:'跨游戏档案与传承一览',g:'工具',ic:'icons/overview.png',c:'览'},
+    {n:'云应用区',d:'玩家上传的 HTML 作品，可评分可点赞',g:'云',ic:'icons/star.png',c:'云'},
+  ];
+
+  function toast(t){
+    var el=$('#toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },2200);
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function mb(n){ if(!n) return '—'; return n<1048576? (n/1024).toFixed(0)+' KB' : (n/1048576).toFixed(1)+' MB'; }
+
+  /* ---------- 读仓库 ---------- */
+  function getJson(path){
+    var t=Date.now();
+    var viaApi=function(){
+      var h={ 'Accept':'application/vnd.github.raw' };
+      if(token) h.Authorization='Bearer '+token;
+      return fetch(API+encodeURI(path)+'?ref='+BR+'&t='+t,{headers:h,cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('api '+r.status);
+        return r.text();
+      }).then(function(txt){ return JSON.parse(txt); });
+    };
+    var viaRaw=function(){
+      return fetch(RAW+path+'?t='+t,{cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('raw '+r.status);
+        return r.json();
+      });
+    };
+    return viaApi().catch(viaRaw).then(function(j){
+      try{ localStorage.setItem('wing.offline.'+path, JSON.stringify(j)); }catch(e){}
+      return j;
+    }).catch(function(e){
+      var off=null; try{ off=JSON.parse(localStorage.getItem('wing.offline.'+path)||'null'); }catch(x){}
+      if(off) return off;
+      throw e;
+    });
+  }
+
+  function paintGames(){
+    $('#devGrid').innerHTML=GAMES.map(function(g){
+      return '<div class="dev-cell"><img src="'+g.ic+'" alt="" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span>\'+this.alt+\'</span>\'"></div>';
+    }).join('');
+    // devGrid 图像 onerror 兜底：直接把图标换成字
+    $$('#devGrid img').forEach(function(img,i){
+      img.onerror=function(){ img.parentNode.innerHTML='<span>'+GAMES[i].c+'</span>'; };
+      img.alt=GAMES[i].c;
+    });
+    $('#gameGrid').innerHTML=GAMES.map(function(g){
+      return '<div class="g"><div class="ic"><img src="'+g.ic+'" alt="'+g.c+'" onerror="this.parentNode.innerHTML=\'<span>'+g.c+'</span>\'"></div>'+
+        '<div class="tx"><div class="nm">'+g.n+'</div><div class="ds">'+g.d+'</div><span class="tag">'+g.g+'</span></div></div>';
+    }).join('');
+  }
+
+  function paintLatest(d){
+    LATEST=d;
+    $('#vChip').innerHTML='最新 <b>v'+esc(d.v)+'</b>';
+    $('#relV').textContent='v'+d.v;
+    $('#relName').textContent=(d.name||'游戏小站')+' · '+(d.tagline||'');
+    $('#relAt').textContent=(d.at||'')+(d.code?(' · versionCode '+d.code):'');
+    $('#relNotes').innerHTML=(d.notes||[]).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')||'<li>本版暂无说明</li>';
+    $('#devV').textContent='v'+d.v;
+    $('#ftV').textContent='v'+d.v;
+    var files=d.files||[];
+    $('#dlIntro').innerHTML='当前最新版 <b>v'+d.v+'</b>，共 '+files.length+' 个产物，合计 '+
+      mb(files.reduce(function(a,f){ return a+(f.size||0); },0))+'。挑一个平台下载即可。';
+    $('#devSize').textContent=mb(files.reduce(function(a,f){ return a+(f.size||0); },0));
+    $('#dlGrid').innerHTML=files.map(function(f){
+      return '<div class="d"><div class="dt"><div class="dn">'+esc(f.n)+'</div>'+
+        '<div class="dd">'+esc(f.hint||'')+'</div><div class="dmeta">'+esc(f.f)+' · '+mb(f.size)+'</div></div>'+
+        '<a class="go" href="'+RAW+f.url+'" target="_blank" rel="noopener" download>下 载</a></div>';
+    }).join('');
+    $('#heroDl').onclick=function(){ if(files[0]) window.open(RAW+files[0].url,'_blank'); };
+    $('#heroDl').textContent='下 载 APK v'+d.v;
+  }
+
+  function paintHist(h){
+    if(!h || !h.length){ $('#histBox').innerHTML=''; return; }
+    $('#histBox').innerHTML='<div class="sec-h" style="margin-top:34px"><h2 style="font-size:15px">更 早 的 版 本</h2><em>HISTORY</em></div>'+
+      h.map(function(x){
+        return '<div class="hrow"><span class="hv">v'+esc(x.v)+'</span><span class="hd">'+esc(x.at||'')+'</span>'+
+          '<ul>'+((x.notes||[]).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')||'<li>—</li>')+'</ul></div>';
+      }).join('');
+  }
+
+  function loadAll(){
+    return getJson(ROOT+'/latest.json').then(function(d){
+      paintLatest(d);
+      return getJson(ROOT+'/history.json').then(function(h){
+        paintHist(h.filter? h.filter(function(x){ return x.v!==d.v; }) : []);
+      }).catch(function(){});
+    }).catch(function(e){
+      $('#vChip').textContent='读取失败';
+      $('#relNotes').innerHTML='<li>仓库暂时读不到，检查网络或仓库是否公开。</li>';
+      $('#dlGrid').innerHTML='<div class="skel">读取失败，稍后重试</div>';
+      console.log(e);
+    });
+  }
+
+  /* ---------- 发布 ---------- */
+  var unlocked=false;
+  $('#pubHead').onclick=function(){ $('#pubBox').classList.toggle('on'); };
+  $('#pRefresh').onclick=function(){ toast('正在重新读取…'); loadAll().then(function(){ toast('已刷新'); }); };
+  $('#pUnlock').onclick=function(){
+    var pass=($('#pPass').value||'').trim();
+    if(!pass){ toast('先输入管理口令'); return; }
+    $('#pTokState').textContent='解密中…';
+    decryptToken(pass).then(function(tk){
+      if(!/^github_pat_|^ghp_/.test(tk)) throw new Error('凭据格式异常');
+      token=tk; unlocked=true;
+      $('#pPass').value='';
+      $('#pubState').textContent='已解锁 · 可发布';
+      $('#pubState').className='gold';
+      $('#pTokState').textContent='已解锁，令牌仅在本页内存中，关掉页面即消失。';
+      toast('已解锁');
+    }).catch(function(e){
+      unlocked=false; token=null;
+      $('#pTokState').textContent='口令不对，或当前环境无法解密（'+e.message+'）';
+      toast('口令不对');
+    });
+  };
+ ['pVer','pNotes'].forEach(function(id){
+    try{ var v=localStorage.getItem('wing.pub.'+id); if(v) $('#'+id).value=v; }catch(e){}
+    var el=$('#'+id);
+    el.addEventListener('input',function(){ try{ localStorage.setItem('wing.pub.'+id,el.value); }catch(e){} });
+  });
+
+  function log(t){
+    var b=$('#pLog'); b.classList.add('on'); b.textContent+= '> '+t+'\n'; b.scrollTop=b.scrollHeight;
+  }
+  function b64(file){
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){ res(String(r.result).split(',')[1]); };
+      r.onerror=rej; r.readAsDataURL(file);
+    });
+  }
+  function putFile(path, content, msg, sha){
+    var body={ message:msg, content:content, branch:BR };
+    if(sha) body.sha=sha;
+    return fetch(API+encodeURI(path),{ method:'PUT',
+      headers:{ 'Authorization':'Bearer '+token, 'Content-Type':'application/json' },
+      body:JSON.stringify(body)
+    }).then(function(r){
+      if(!r.ok) return r.json().then(function(j){ throw new Error(path+': '+(j.message||r.status)); });
+      return r.json();
+    });
+  }
+  function getSha(path){
+    return fetch(API+encodeURI(path)+'?ref='+BR,{ headers:{ 'Authorization':'Bearer '+token } }).then(function(r){
+      if(r.status===404) return null;
+      return r.ok? r.json().then(function(j){ return j.sha; }) : null;
+    }).catch(function(){ return null; });
+  }
+  function b64Json(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o,null,1)))); }
+
+  var FILES=[
+    {k:'apk',   inp:'#fApk',    suf:'.apk',            n:'Android 安装包', hint:'安卓 8.0+ · 覆盖安装不丢存档'},
+    {k:'exe',   inp:'#fExe',    suf:'-windows-setup.exe', n:'Windows 安装包', hint:'NSIS 安装 · 自动建快捷方式'},
+    {k:'winzip',inp:'#fWinzip', suf:'-windows-portable.zip', n:'Windows 免安装', hint:'解压即用 · 绿色版'},
+    {k:'web',   inp:'#fWeb',    suf:'-web.zip',        n:'网页版（文件夹）', hint:'解压后用浏览器打开 index.html'}
+  ];
+
+  $('#pGo').onclick=function(){
+    if(!unlocked || !token){ toast('先输入管理口令解锁'); return; }
+    var ver=$('#pVer').value.trim().replace(/^v/,'');
+    if(!/^\d+\.\d+(\.\d+)?$/.test(ver)){ toast('版本号写成 1.0.44 这样'); return; }
+    var picked=FILES.filter(function(f){ var el=$(f.inp); return el.files && el.files[0]; });
+    if(!picked.length){ toast('至少选一个产物'); return; }
+    var notes=$('#pNotes').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+
+    var btn=$('#pGo'); btn.disabled=true; $('#pLog').textContent='';
+    log('开始发布 v'+ver+'，共 '+picked.length+' 个文件');
+    var filesMeta=[];
+    var chain=Promise.resolve();
+    picked.forEach(function(f){
+      chain=chain.then(function(){
+        var file=$(f.inp).files[0];
+        var name='game-station-v'+ver+f.suf;
+        var path=ROOT+'/v'+ver+'/'+name;
+        log('读取 '+file.name+'（'+mb(file.size)+'）');
+        return b64(file).then(function(content){
+          log('上传 '+path);
+          return getSha(path).then(function(sha){
+            return putFile(path, content, 'release: v'+ver+' '+name, sha);
+          });
+        }).then(function(){
+          filesMeta.push({ k:f.k, n:f.n, f:name, hint:f.hint, size:file.size, url:path });
+          log('完成 '+name);
+        });
+      });
+    });
+
+    chain.then(function(){
+      var latest={ name:'游戏小站', v:ver, code:(LATEST&&LATEST.code? LATEST.code+1 : undefined), at:new Date().toISOString().slice(0,10),
+        tagline:(LATEST&&LATEST.tagline)||'', notes:notes, files:filesMeta };
+      log('更新 latest.json');
+      return getSha(ROOT+'/latest.json').then(function(sha){
+        return putFile(ROOT+'/latest.json', b64Json(latest), 'release: v'+ver+' latest.json', sha);
+      });
+    }).then(function(){
+      var oldHist=[]; try{ oldHist=JSON.parse(localStorage.getItem('wing.offline.release/history.json')||'[]'); }catch(e){}
+      var hist=[{ v:ver, at:new Date().toISOString().slice(0,10), notes:notes }].concat(oldHist||[]).slice(0,20);
+      log('更新 history.json');
+      return getSha(ROOT+'/history.json').then(function(sha){
+        return putFile(ROOT+'/history.json', b64Json(hist), 'release: v'+ver+' history.json', sha);
+      });
+    }).then(function(){
+      log('全部完成，正在重新读取…');
+      return loadAll();
+    }).then(function(){
+      toast('已发布 v'+ver);
+      log('已发布 v'+ver);
+    }).catch(function(e){
+      log('失败：'+e.message);
+      toast('发布失败：'+e.message);
+    }).then(function(){ btn.disabled=false; });
+  };
+
+  paintGames();
+  loadAll();
+})();
+</script>
+</body>
+</html>
