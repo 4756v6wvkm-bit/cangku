@@ -1,48 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.53",
- "code": 54,
+ "v": "1.0.54",
+ "code": 55,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "代码工坊改成完全本地离线运行：不再连 emkc 在线编译，断网、弱网、国外域名被墙都不会再弹网络错误",
-  "本地解释器覆盖 Python / C / C++ / Java / C#：变量、算术、字符串、if/while/for、函数、数组、标准输入都能跑",
-  "报错带行号，死循环会被步数上限拦住，不会把页面卡死",
-  "编辑器不再软换行，长代码横向滚动，行号和代码严格对齐",
-  "局限：教学级子集，多线程、文件读写、自定义类、第三方库这类高级语法仍需要本地 IDE"
+  "代码工坊新增「存档」：给代码起个名字保存，随时载入，跨语言也能互相载入（存档会记住语言）",
+  "存档保存在本机，最多 40 条；同名会覆盖，满了自动清最旧的一条",
+  "每条存档显示语言、保存时间、行数与字符数；支持载入、下载成源文件、删除",
+  "编辑器顶栏实时显示行数和字符数；Ctrl/Cmd+S 直接打开存档或保存，Esc 关闭面板",
+  "运行依旧是本地离线解释器，不联网"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.53.apk",
+   "f": "game-station-v1.0.54.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1288863,
-   "url": "release/v1.0.53/game-station-v1.0.53.apk"
+   "url": "release/v1.0.54/game-station-v1.0.54.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.53-windows-setup.exe",
+   "f": "game-station-v1.0.54-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1191220,
-   "url": "release/v1.0.53/game-station-v1.0.53-windows-setup.exe"
+   "size": 1193095,
+   "url": "release/v1.0.54/game-station-v1.0.54-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.53-windows-portable.zip",
+   "f": "game-station-v1.0.54-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1162552,
-   "url": "release/v1.0.53/game-station-v1.0.53-windows-portable.zip"
+   "size": 1165441,
+   "url": "release/v1.0.54/game-station-v1.0.54-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.53-web.zip",
+   "f": "game-station-v1.0.54-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1161872,
-   "url": "release/v1.0.53/game-station-v1.0.53-web.zip"
+   "size": 1164761,
+   "url": "release/v1.0.54/game-station-v1.0.54-web.zip"
   }
  ]
 }
