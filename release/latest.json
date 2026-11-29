@@ -1,49 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.52",
- "code": 53,
+ "v": "1.0.53",
+ "code": 54,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "网页版修好了：除首页外各页都带着 /site/ 绝对路径，解压到文件夹里图标和跳转会坏，现在全部改相对路径",
-  "金币存档不再被总览写成对象：每日挑战与联动奖励统一写纯数字，奖励也记进同一本流水",
-  "签到、任务奖励都进流水了；连签满七日额外 +1500",
-  "双倍签到券只存一张，重复购买会提示先用掉；称号牌改成站内输入框（安卓不会点不出输入框）",
-  "备份补上金币、商店、签到、联动这些存档，不再只备份游戏本体",
-  "签到行与卧底页头部在 360 窄屏不再挤出屏幕"
+  "代码工坊改成完全本地离线运行：不再连 emkc 在线编译，断网、弱网、国外域名被墙都不会再弹网络错误",
+  "本地解释器覆盖 Python / C / C++ / Java / C#：变量、算术、字符串、if/while/for、函数、数组、标准输入都能跑",
+  "报错带行号，死循环会被步数上限拦住，不会把页面卡死",
+  "编辑器不再软换行，长代码横向滚动，行号和代码严格对齐",
+  "局限：教学级子集，多线程、文件读写、自定义类、第三方库这类高级语法仍需要本地 IDE"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.52.apk",
+   "f": "game-station-v1.0.53.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1272479,
-   "url": "release/v1.0.52/game-station-v1.0.52.apk"
+   "size": 1288863,
+   "url": "release/v1.0.53/game-station-v1.0.53.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.52-windows-setup.exe",
+   "f": "game-station-v1.0.53-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1179731,
-   "url": "release/v1.0.52/game-station-v1.0.52-windows-setup.exe"
+   "size": 1191220,
+   "url": "release/v1.0.53/game-station-v1.0.53-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.52-windows-portable.zip",
+   "f": "game-station-v1.0.53-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1224477,
-   "url": "release/v1.0.52/game-station-v1.0.52-windows-portable.zip"
+   "size": 1162552,
+   "url": "release/v1.0.53/game-station-v1.0.53-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.52-web.zip",
+   "f": "game-station-v1.0.53-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1147690,
-   "url": "release/v1.0.52/game-station-v1.0.52-web.zip"
+   "size": 1161872,
+   "url": "release/v1.0.53/game-station-v1.0.53-web.zip"
   }
  ]
 }
