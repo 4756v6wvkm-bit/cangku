@@ -50,7 +50,7 @@
     display:grid;place-items:center;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:20px;font-weight:700;color:#fff;
-    background:linear-gradient(140deg, color-mix(in srgb, var(--accent) 85%, #fff 5%), color-mix(in srgb, var(--accent) 40%, #101826));
+    background:linear-gradient(140deg, color-mix(in srgb, var(--accent) 85%, #fff 5%), color-mix(in srgb, var(--accent) 40%, #141206));
     box-shadow:0 8px 24px color-mix(in srgb, var(--accent) 30%, transparent);
     transition:background .35s ease, box-shadow .35s ease;
   }
@@ -139,7 +139,7 @@
   .btn:active{transform:translateY(1px);}
   .btn-run{
     border:none;color:#fff;font-weight:600;padding:8px 18px;
-    background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 90%, #fff 0%), color-mix(in srgb, var(--accent) 45%, #0b1220));
+    background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 90%, #fff 0%), color-mix(in srgb, var(--accent) 45%, #12100A));
     box-shadow:0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
     letter-spacing:.4px;transition:.2s;
   }
@@ -216,7 +216,7 @@
   textarea#stdin{
     flex:1;min-height:38px;height:38px;max-height:110px;
     resize:vertical;border:1px solid var(--line);border-radius:8px;
-    background:#0a0f18;color:var(--text);
+    background:#0c0e09;color:var(--text);
     padding:9px 10px;font-size:12.5px;line-height:1.5;
     font-family:ui-monospace,Menlo,Consolas,monospace;outline:none;
   }
@@ -336,7 +336,7 @@
    ========================================================= */
 const LANGS = [
   {
-    id: 'python', label: 'Python', color: '#4b9fdd', file: 'main.py', piston: 'python',
+    id: 'python', label: 'Python', color: '#C9A96A', file: 'main.py', piston: 'python',
     tokens: [
       ['comment', String.raw`#[^\n]*`],
       ['string', String.raw`"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`],
@@ -348,7 +348,7 @@ const LANGS = [
     sample: `def greet(name: str) -> None:\n    print(f"你好，{name}！")\n\n\nif __name__ == "__main__":\n    greet("Python")\n    for i in range(1, 4):\n        print("计数：", i)\n`
   },
   {
-    id: 'c', label: 'C', color: '#5b8fd6', file: 'main.c', piston: 'c',
+    id: 'c', label: 'C', color: '#C9A96A', file: 'main.c', piston: 'c',
     tokens: [
       ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
       ['preproc', String.raw`^\s*#[^\n]*`],
@@ -360,7 +360,7 @@ const LANGS = [
     sample: `#include <stdio.h>\n\nint main(void) {\n    printf("你好，C 语言！\\n");\n    for (int i = 1; i <= 3; i++) {\n        printf("计数：%d\\n", i);\n    }\n    return 0;\n}\n`
   },
   {
-    id: 'cpp', label: 'C++', color: '#7b8cff', file: 'main.cpp', piston: 'c++',
+    id: 'cpp', label: 'C++', color: '#C9A96A', file: 'main.cpp', piston: 'c++',
     tokens: [
       ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
       ['preproc', String.raw`^\s*#[^\n]*`],
@@ -372,7 +372,7 @@ const LANGS = [
     sample: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "你好，C++！" << endl;\n    for (int i = 1; i <= 3; i++) {\n        cout << "计数：" << i << endl;\n    }\n    return 0;\n}\n`
   },
   {
-    id: 'java', label: 'Java', color: '#e8963c', file: 'Main.java', piston: 'java',
+    id: 'java', label: 'Java', color: '#C9A96A', file: 'Main.java', piston: 'java',
     tokens: [
       ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
       ['string', String.raw`"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`],
@@ -384,7 +384,7 @@ const LANGS = [
     sample: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("你好，Java！");\n        for (int i = 1; i <= 3; i++) {\n            System.out.println("计数：" + i);\n        }\n    }\n}\n`
   },
   {
-    id: 'csharp', label: 'C#', color: '#a97bff', file: 'Main.cs', piston: 'csharp',
+    id: 'csharp', label: 'C#', color: '#C9A96A', file: 'Main.cs', piston: 'csharp',
     tokens: [
       ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
       ['string', String.raw`@?"(?:[^"\\\n]|\\.|"")*"|'(?:[^'\\\n]|\\.)*'`],
