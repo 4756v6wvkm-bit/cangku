@@ -195,6 +195,39 @@
   textarea#code::-webkit-scrollbar{width:10px;height:10px;}
   pre#hl::-webkit-scrollbar{width:10px;height:10px;}
 
+
+  /* ===== 存档面板 ===== */
+  .sv-mask{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s;}
+  .sv-mask.on{opacity:1;pointer-events:auto;}
+  .sv-sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:78vh;display:flex;flex-direction:column;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));border-top:1px solid var(--line);
+    border-radius:18px 18px 0 0;box-shadow:0 -16px 40px rgba(0,0,0,.55);
+    transform:translateY(102%);transition:transform .22s cubic-bezier(.2,.8,.2,1);}
+  .sv-sheet.on{transform:translateY(0);}
+  .sv-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--line);}
+  .sv-head b{font-size:14px;letter-spacing:1px;}
+  .sv-head span{font-size:11px;color:var(--muted);margin-left:8px;}
+  .sv-x{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;}
+  .sv-new{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);}
+  .sv-new input{flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;font-size:13px;outline:none;}
+  .sv-new input:focus{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));}
+  .sv-btn{background:var(--accent);color:#171208;border:0;border-radius:9px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .sv-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500;}
+  .sv-list{overflow:auto;padding:6px 10px 16px;-webkit-overflow-scrolling:touch;}
+  .sv-empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.8;}
+  .sv-item{border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin:8px 4px;background:color-mix(in srgb, var(--panel) 70%, transparent);}
+  .sv-item.cur{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));}
+  .sv-top{display:flex;align-items:center;gap:8px;}
+  .sv-name{font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sv-lang{font-size:10.5px;color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);border-radius:6px;padding:2px 6px;}
+  .sv-time{font-size:11px;color:var(--muted);margin-left:auto;}
+  .sv-meta{font-size:11px;color:var(--muted);margin:4px 0 8px;}
+  .sv-acts{display:flex;gap:8px;}
+  .sv-acts button{flex:1;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 0;font-size:12px;cursor:pointer;}
+  .sv-acts button.main{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));}
+  .sv-acts .del{color:#e07a6a;border-color:rgba(224,122,106,.35);}
+  .meta-line{font-size:11px;color:var(--muted);margin-left:10px;white-space:nowrap;}
+
   .t-comment{color:#6b7684;font-style:italic;}
   .t-string{color:#7ee787;}
   .t-number{color:#d2a8ff;}
@@ -287,11 +320,12 @@
     <!-- 编辑器 -->
     <section class="panel">
       <div class="panel-head">
-        <div class="file"><i></i><b id="fileName">main.py</b></div>
+        <div class="file"><i></i><b id="fileName">main.py</b><span class="meta-line" id="metaLine"></span></div>
         <div class="actions">
           <button class="btn" id="btnCopy" type="button">复制代码</button>
           <button class="btn" id="btnDownload" type="button">下载文件</button>
           <button class="btn" id="btnReset" type="button">恢复模板</button>
+          <button class="btn" id="btnSaves" type="button">存档 <b id="svCount">0</b></button>
           <button class="btn btn-run" id="btnRun" type="button">
             <span class="spin"></span><span id="runLabel">▶ 运行</span>
           </button>
@@ -326,6 +360,20 @@
       </div>
       <div class="tips" id="tips">本地离线解释器：变量、算术、字符串、if / while / for、函数、数组、标准输入都能跑，<b>完全不需要联网</b>。教学级子集，多线程、文件读写、自定义类等高级语法请到本地 IDE。</div>
     </section>
+
+  <!-- 存档面板 -->
+  <div class="sv-mask" id="svMask"></div>
+  <div class="sv-sheet" id="svSheet" aria-hidden="true">
+    <div class="sv-head">
+      <div><b>存档</b><span id="svHint">保存当前代码，随时载入</span></div>
+      <button class="sv-x" id="svClose" type="button">×</button>
+    </div>
+    <div class="sv-new">
+      <input id="svName" maxlength="18" placeholder="给这一段起个名字，例如：快排练习">
+      <button class="sv-btn" id="svSave" type="button">保存</button>
+    </div>
+    <div class="sv-list" id="svList"></div>
+  </div>
   </main>
 </div>
 
@@ -1844,6 +1892,8 @@ function render(){
   for (let i = 1; i <= lines; i++) g += '<div>' + i + '</div>';
   gutterEl.innerHTML = g;
   syncScroll();
+  const metaEl = document.getElementById('metaLine');
+  if (metaEl) metaEl.textContent = lines + ' 行 · ' + text.length + ' 字符';
 }
 
 function syncScroll(){
@@ -2017,6 +2067,176 @@ window.addEventListener('resize', () => {
   render();
 });
 
+
+/* =========================================================
+   存档
+   ========================================================= */
+const SAVE_KEY = 'polycode.v1.saves.v1';
+const SAVE_MAX = 40;
+const svMask = document.getElementById('svMask');
+const svSheet = document.getElementById('svSheet');
+const svList = document.getElementById('svList');
+const svName = document.getElementById('svName');
+const svCount = document.getElementById('svCount');
+
+function loadSaves(){
+  try {
+    const a = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch (e){ return []; }
+}
+function writeSaves(a){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(a)); } catch (e){
+    toast('本地存储空间不足，删几条旧存档再试');
+  }
+  svCount.textContent = a.length;
+}
+function fmtTime(ts){
+  const d = new Date(ts), now = new Date();
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return sameDay ? '今天 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+}
+function toast(msg){
+  let t = document.getElementById('svToast');
+  if (!t){
+    t = document.createElement('div');
+    t.id = 'svToast';
+    t.style.cssText = 'position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:80;'
+      + 'background:rgba(20,22,15,.94);border:1px solid #2a2a1d;color:#efe7d6;font-size:12.5px;'
+      + 'padding:9px 14px;border-radius:999px;opacity:0;transition:opacity .18s;pointer-events:none;max-width:80vw;text-align:center;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t.__tm);
+  t.__tm = setTimeout(() => { t.style.opacity = '0'; }, 1700);
+}
+
+function renderSaves(){
+  const arr = loadSaves();
+  svCount.textContent = arr.length;
+  if (!arr.length){
+    svList.innerHTML = '<div class="sv-empty">还没有存档。<br>写点代码，上面填个名字，点「保存」即可留档；<br>存档保存在本机，换语言、关页面都不会丢。</div>';
+    return;
+  }
+  arr.sort((a, b) => b.ts - a.ts);
+  svList.innerHTML = arr.map(it => {
+    const lines = it.code.split('\n').length;
+    const isCur = it.lang === current && it.code === codeEl.value;
+    const langLabel = (LANGS.find(l => l.id === it.lang) || { label: it.lang }).label;
+    return '<div class="sv-item' + (isCur ? ' cur' : '') + '" data-id="' + it.id + '">'
+      + '<div class="sv-top"><div class="sv-name">' + escapeHtml(it.name) + '</div>'
+      + '<div class="sv-lang">' + langLabel + '</div><div class="sv-time">' + fmtTime(it.ts) + '</div></div>'
+      + '<div class="sv-meta">' + lines + ' 行 · ' + it.code.length + ' 字符' + (isCur ? ' · 当前内容' : '') + '</div>'
+      + '<div class="sv-acts">'
+      + '<button class="main" data-act="load">载入</button>'
+      + '<button data-act="down">下载</button>'
+      + '<button class="del" data-act="del">删除</button>'
+      + '</div></div>';
+  }).join('');
+}
+
+function openSaves(){
+  renderSaves();
+  svMask.classList.add('on');
+  svSheet.classList.add('on');
+  svSheet.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => svName.focus(), 240);
+}
+function closeSaves(){
+  svMask.classList.remove('on');
+  svSheet.classList.remove('on');
+  svSheet.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+function saveCurrent(){
+  const code = codeEl.value;
+  if (!code.trim()){ toast('编辑器是空的，先写点代码'); return; }
+  const raw = svName.value.trim();
+  const name = raw || (langById(current).label + ' 存档');
+  let arr = loadSaves();
+  const same = arr.find(it => it.name === name);
+  if (same){
+    same.lang = current; same.code = code; same.ts = Date.now();
+    toast('已覆盖同名存档「' + name + '」');
+  } else {
+    arr.push({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, lang: current, code: code, ts: Date.now() });
+    if (arr.length > SAVE_MAX){
+      arr.sort((a, b) => a.ts - b.ts);
+      arr = arr.slice(arr.length - SAVE_MAX);
+      toast('存档上限 ' + SAVE_MAX + ' 条，已清掉最旧的一条');
+    } else {
+      toast('已保存「' + name + '」');
+    }
+  }
+  writeSaves(arr);
+  svName.value = '';
+  renderSaves();
+}
+
+function loadSave(id){
+  const it = loadSaves().find(x => x.id === id);
+  if (!it) return;
+  if (it.lang !== current){
+    // switchLang 会先把当前语言内容写回本地草稿，不会丢
+    switchLang(it.lang);
+  }
+  codeEl.value = it.code;
+  localStorage.setItem(LS_PREFIX + 'code_' + it.lang, it.code);
+  render();
+  closeSaves();
+  toast('已载入「' + it.name + '」');
+}
+function downloadSave(id){
+  const it = loadSaves().find(x => x.id === id);
+  if (!it) return;
+  const l = LANGS.find(x => x.id === it.lang) || { file: 'code.txt' };
+  const blob = new Blob([it.code], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = it.name.replace(/[\\/:*?"<>|]/g, '_') + '_' + l.file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function delSave(id){
+  let arr = loadSaves();
+  const it = arr.find(x => x.id === id);
+  if (!it) return;
+  arr = arr.filter(x => x.id !== id);
+  writeSaves(arr);
+  renderSaves();
+  toast('已删除「' + it.name + '」');
+}
+
+document.getElementById('btnSaves').addEventListener('click', openSaves);
+document.getElementById('svClose').addEventListener('click', closeSaves);
+svMask.addEventListener('click', closeSaves);
+document.getElementById('svSave').addEventListener('click', saveCurrent);
+svName.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveCurrent(); } });
+svList.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const card = b.closest('.sv-item');
+  const id = card && card.getAttribute('data-id');
+  const act = b.getAttribute('data-act');
+  if (!id) return;
+  if (act === 'load') loadSave(id);
+  else if (act === 'down') downloadSave(id);
+  else if (act === 'del') delSave(id);
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && svSheet.classList.contains('on')) closeSaves();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
+    e.preventDefault();
+    if (!svSheet.classList.contains('on')) openSaves();
+    else saveCurrent();
+  }
+});
+
 /* =========================================================
    初始化
    ========================================================= */
@@ -2029,6 +2249,7 @@ tabsEl.addEventListener('click', () => {
   localStorage.setItem(LS_PREFIX + 'last', current);
 });
 syncScroll();
+svCount.textContent = loadSaves().length;
 </script>
 </body>
 </html>
