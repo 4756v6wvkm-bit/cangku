@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 求签</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wex:active{background:rgba(var(--gRGB),.2)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px;margin-top:12px;position:relative;overflow:hidden}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;font-weight:400;margin:0}
+.tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
+
+/* 签筒 */
+.tube{position:relative;height:196px;margin-top:6px;display:grid;place-items:center;user-select:none}
+.tube .body{position:relative;width:88px;height:120px;border-radius:10px 10px 8px 8px;
+ background:linear-gradient(160deg,#5B3A22,#331F12 55%,#241109);border:1px solid rgba(var(--gRGB),.5);
+ box-shadow:inset 0 0 18px rgba(0,0,0,.6),0 12px 26px rgba(0,0,0,.5);cursor:pointer}
+.tube .body::before,.tube .body::after{content:"";position:absolute;left:-3px;right:-3px;height:9px;border-radius:6px;
+ background:linear-gradient(180deg,rgba(var(--gRGB),.55),rgba(var(--gRGB),.18));border:1px solid rgba(var(--gRGB),.35)}
+.tube .body::before{top:-4px}
+.tube .body::after{bottom:-4px}
+.tube .sig{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:Georgia,"Songti SC",serif;
+ font-size:22px;color:rgba(201,169,106,.85);letter-spacing:.2em;writing-mode:vertical-rl}
+.tube.shake .body{animation:shake .42s ease-in-out 2}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+.tube .hint{position:absolute;bottom:-2px;font-size:9.5px;letter-spacing:.2em;color:var(--dim)}
+.drawBtn{width:100%;margin-top:8px;border:1px solid rgba(var(--gRGB),.62);color:#F3E9D2;border-radius:12px;padding:13px 0;
+ font-size:13.5px;letter-spacing:.3em;font-family:inherit;cursor:pointer;
+ background:linear-gradient(160deg,rgba(var(--gRGB),.30),rgba(var(--gRGB),.12))}
+.drawBtn:disabled{opacity:.5}
+/* 签牌 */
+.slip{border:1px solid rgba(var(--gRGB),.5);border-radius:14px;padding:16px 15px 14px;margin-top:12px;
+ background:linear-gradient(165deg,rgba(201,169,106,.16),rgba(201,169,106,.03) 60%,rgba(0,0,0,.2));
+ position:relative;overflow:hidden}
+.slip::after{content:"";position:absolute;inset:6px;border:1px solid rgba(var(--gRGB),.18);border-radius:9px;pointer-events:none}
+.slip .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.slip .no{font-family:Georgia,"Songti SC",serif;font-size:12px;letter-spacing:.22em;color:var(--dim)}
+.slip .lv{font-family:Georgia,"Songti SC",serif;font-size:15px;color:var(--gold);letter-spacing:.2em;border:1px solid rgba(var(--gRGB),.5);
+ border-radius:999px;padding:2px 12px;background:rgba(var(--gRGB),.1);white-space:nowrap}
+.slip .ti{font-family:Georgia,"Songti SC",serif;font-size:22px;letter-spacing:.3em;text-align:center;margin:14px 0 10px;color:#F0E4C8}
+.slip .po{font-family:Georgia,"Songti SC",serif;font-size:14px;line-height:2.1;letter-spacing:.14em;text-align:center;color:#DCCFB4}
+.slip .jie{font-size:11px;line-height:1.9;color:#BFB49B;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(var(--gRGB),.22);letter-spacing:.03em}
+.slip .jie b{color:var(--gold);font-weight:400;letter-spacing:.14em}
+.slip .selfTag{font-size:9px;letter-spacing:.16em;color:var(--dim);margin-top:8px;text-align:right}
+.hitem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);font-size:11px}
+.hitem:last-child{border-bottom:0}
+.hitem .k{flex:0 0 auto;font-size:9.5px;color:var(--gold);border:1px solid rgba(var(--gRGB),.34);border-radius:999px;padding:1px 8px}
+.hitem .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitem em{font-style:normal;color:var(--dim);font-size:9.5px}
+.empty{font-size:10.5px;color:var(--dim);padding:6px 0;line-height:1.7}
+.tools{display:flex;gap:8px;margin-top:10px}
+.mini{flex:1;border:1px solid var(--line);background:rgba(var(--gRGB),.1);color:var(--text);border-radius:9px;padding:9px 0;
+ font-size:11px;font-family:inherit;cursor:pointer}
+label.lb{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--dim);margin:10px 0 5px}
+input[type=text],textarea,select{width:100%;border-radius:10px;border:1px solid rgba(var(--gRGB),.28);background:rgba(0,0,0,.3);
+ color:var(--text);font-size:12px;padding:10px;font-family:inherit;letter-spacing:.04em}
+textarea{min-height:70px;line-height:1.8;resize:vertical}
+select{background:#141210}
+.own{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);font-size:11px}
+.own:last-child{border-bottom:0}
+.own .m{flex:1;min-width:0;line-height:1.7;color:#CFC3A8;word-break:break-all}
+.own button{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.3);background:none;color:var(--dim);border-radius:999px;
+ padding:3px 9px;font-size:10px;font-family:inherit;cursor:pointer}
+.note{font-size:9.5px;color:var(--dim);line-height:1.8;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:12vh;transform:translate(-50%,10px);background:rgba(20,18,14,.94);border:1px solid rgba(var(--gRGB),.4);
+ color:#EADFC8;padding:9px 16px;border-radius:999px;font-size:11.5px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:9.5px;color:var(--dim);letter-spacing:.14em;margin-top:16px;line-height:2}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>求 签</h1>
+<div class="sub">ORACLE · 摇一摇，抽一支</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="tube" id="tube">
+    <div class="body" id="tubeBody"><span class="sig">签</span></div>
+    <div class="hint" id="hint">点 一 下 签 筒</div>
+  </div>
+  <button class="drawBtn" type="button" id="drawBtn">摇 签</button>
+</div>
+
+<div class="slip" id="slip" style="display:none">
+  <div class="hd"><span class="no" id="sNo">第 〇 签</span><span class="lv" id="sLv">中</span></div>
+  <div class="ti" id="sTi">—</div>
+  <div class="po" id="sPo"></div>
+  <div class="jie" id="sJie"></div>
+  <div class="selfTag" id="sSelf" style="display:none">自定义签语</div>
+</div>
+
+<div class="card">
+  <h2>抽 签 记 录</h2><div class="tag">HISTORY · 最近 10 次</div>
+  <div id="hist"></div>
+  <div class="tools"><button class="mini" type="button" id="clrHist">清空记录</button></div>
+</div>
+
+<div class="card">
+  <h2>自 定 义 签 语</h2><div class="tag">MY OWN SIGNS · 只存在本机</div>
+  <label class="lb">签题（四字最好）</label>
+  <input type="text" id="ownTi" maxlength="12" placeholder="比如：雨过天青">
+  <label class="lb">等级</label>
+  <select id="ownLv">
+    <option value="上上">上上</option>
+    <option value="上">上</option>
+    <option value="中" selected>中</option>
+    <option value="中下">中下</option>
+    <option value="下">下</option>
+  </select>
+  <label class="lb">签诗（每行一句，最多四行）</label>
+  <textarea id="ownPo" maxlength="160" placeholder="一句话写一行，留空也行"></textarea>
+  <label class="lb">解语</label>
+  <textarea id="ownJie" maxlength="200" placeholder="想说给自己听的那一句"></textarea>
+  <div class="tools"><button class="mini" type="button" id="ownAdd">存 入 签 筒</button></div>
+  <div id="ownList" style="margin-top:10px"></div>
+  <div class="note">自定义签语会混进签筒一起抽，也能单独删除。签诗按行显示，最多四行。</div>
+</div>
+
+<div class="foot" id="footTip">签文为本站自编，仅供娱乐，不必当真<br>游戏小站 v1.0.57</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function () {
+  'use strict';
+  var KEY='wing.oracle.v1';
+
+  var SIGNS=[
+    {n:1, lv:'上上', t:'云开见月', p:['积雾终须散','长空自开颜','所行无所碍','一步一重山'], j:'先前压着的事会自己散开，越往后越顺；不必急着解释，等它明朗。'},
+    {n:2, lv:'上上', t:'春江初暖', p:['冰消水自流','暖意入扁舟','此去风正好','千帆不必求'], j:'旧的僵局开始化开。手上那件拖了很久的事，可以重新开始了。'},
+    {n:3, lv:'上上', t:'桂影盈庭', p:['月满照高台','清辉落满怀','所种皆有应','秋来果自开'], j:'付出正在变成结果，只是还没到看得见的时辰。稳住，别改方向。'},
+    {n:4, lv:'上上', t:'星河入户', p:['夜半有天光','落进旧轩窗','无心所得处','竟是最难忘'], j:'真正的好事多半不是争来的。放下那点执念，反而会遇见。'},
+    {n:5, lv:'上', t:'松风入怀', p:['松高不争春','风过自成音','心宽天地阔','何须较短长'], j:'和别人比会累，和自己比才准。此签主「放宽」，不是退让。'},
+    {n:6, lv:'上', t:'雁塔题名', p:['笔下有青云','十年磨一经','名姓终须到','门前自有声'], j:'该来的认可会来，只是时辰未到。继续把手上的功课做扎实。'},
+    {n:7, lv:'上', t:'灯下有人', p:['一灯照小窗','有人候门旁','路远不觉冷','归处即家乡'], j:'身边有靠得住的人，别一个人硬扛。开口求助，比硬撑划算。'},
+    {n:8, lv:'上', t:'舟行顺水', p:['船轻水自推','岸远不必催','顺流非侥幸','是早把帆备'], j:'现在顺，是之前欠的功课做够了。趁顺多走一段，别停下来观望。'},
+    {n:9, lv:'上', t:'石阶向天', p:['石阶高百级','一步一沾衣','莫问几时到','抬头已半山'], j:'慢没关系，只要不停。这签主「笨办法有效」。'},
+    {n:10, lv:'中', t:'石上苔深', p:['石冷苔自生','日久见其深','不言而有力','静处有回音'], j:'眼下没有动静，不等于没有进展。这签主「沉住气」。'},
+    {n:11, lv:'中', t:'竹影微摇', p:['竹影过窗前','风来只半帘','事有三分动','且看七分闲'], j:'局势在动，但还没定。别急着押注，先留一手。'},
+    {n:12, lv:'中', t:'炉火初红', p:['炉小火初红','汤沸尚需工','味在慢里出','急火反成空'], j:'事情能成，但快不了。火太猛会糊，耐心是这道菜的主料。'},
+    {n:13, lv:'中', t:'溪桥半掩', p:['桥断水仍流','绕行亦可渡','路不只有一','转身即是途'], j:'原来的路走不通，换个走法。这不叫失败，叫绕路。'},
+    {n:14, lv:'中', t:'檐前夜雨', p:['夜雨打檐前','声密不成眠','心事说与谁','天明自会浅'], j:'烦是烦，但会过去。今晚别做决定，睡一觉再看。'},
+    {n:15, lv:'中', t:'灯尽余温', p:['灯尽有余温','残光尚可亲','力已用八成','留二成与人'], j:'你已经很尽力了，剩下的交给时间或者别人。别把自己榨干。'},
+    {n:16, lv:'中', t:'沙上留痕', p:['沙上印浅深','潮来即无痕','所争多是影','回头看皆轻'], j:'这件让你在意的事，过后大概不值一提。松一松手。'},
+    {n:17, lv:'中', t:'半山回望', p:['行到半山处','回头见来途','已非当日客','不必再踌躇'], j:'回头看看自己走了多远，你会发现比想象中强。'},
+    {n:18, lv:'中下', t:'雾锁长堤', p:['雾锁十里堤','看不真前路','且慢勿争先','雾散自见渡'], j:'看不清就先别冲。等一等，等到能看见再走。'},
+    {n:19, lv:'中下', t:'叶落无声', p:['叶落不闻声','枝空方觉秋','失去未必坏','空处好栽新'], j:'有些东西在悄悄离开。腾出来的位置，正好放新的。'},
+    {n:20, lv:'中下', t:'井水微凉', p:['井深水自凉','照见旧模样','欲取须俯身','不劳不得尝'], j:'想要的得低头去拿，不会自己浮上来。这签主「动身」。'},
+    {n:21, lv:'中下', t:'风起南窗', p:['风从南面来','推窗未及开','机至不由人','手慢即成灰'], j:'机会已经在门口了。犹豫太久，它就走。'},
+    {n:22, lv:'下', t:'寒潭无底', p:['潭深不见底','投石不问声','此事莫深涉','退半步为赢'], j:'眼下这件事越往里越难收。及时停手，不算输。'},
+    {n:23, lv:'下', t:'孤灯待晓', p:['长夜灯独明','更鼓数到零','熬到天光处','此劫自成尘'], j:'难，但会结束。撑过去之后，这段就成了旧事。'},
+    {n:24, lv:'下', t:'残局未终', p:['棋残子未收','胜负犹在心','不如拂枰去','再摆一局新'], j:'这盘棋不值得再争。放下重开，比扳回这一局划算。'}
+  ];
+
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object'){
+      o.n=o.n||0; o.hist=o.hist||[]; o.lib=o.lib||[]; return o; } }catch(e){}
+    return { n:0, hist:[], lib:[] }; }
+  function wr(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  var S=rd();
+
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n,why){
+    try{ localStorage.setItem('wing.coins.v1', String(coins()+n));
+      var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1', JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function rnd(n){
+    var buf=new Uint32Array(1), lim=Math.floor(4294967296/n)*n;
+    if(window.crypto && crypto.getRandomValues){ do{ crypto.getRandomValues(buf); }while(buf[0]>=lim); return buf[0]%n; }
+    return Math.floor(Math.random()*n);
+  }
+  function cnNum(x){
+    var D=['〇','一','二','三','四','五','六','七','八','九'];
+    if(x<10) return D[x];
+    if(x<20) return '十'+(x%10?D[x%10]:'');
+    return D[Math.floor(x/10)]+'十'+(x%10?D[x%10]:'');
+  }
+
+  function allSigns(){
+    var extra = (S.lib||[]).map(function(x,i){
+      return { n:'自'+(i+1), lv:x.lv, t:x.t, p:(x.p||'').split(/\n+/).filter(function(a){ return a.trim(); }).slice(0,4),
+        j:x.j||'', self:true };
+    });
+    return SIGNS.concat(extra);
+  }
+
+  var slip=document.getElementById('slip');
+  function show(s){
+    document.getElementById('sNo').textContent = s.self ? ('第 '+s.n+' 签') : ('第 '+cnNum(s.n)+' 签');
+    document.getElementById('sLv').textContent = s.lv;
+    document.getElementById('sTi').textContent = s.t || '无 题';
+    document.getElementById('sPo').innerHTML = (s.p||[]).map(function(l){ return esc(l); }).join('<br>') || '<span style="color:#9A917C;font-size:11px">这支签没有签诗</span>';
+    document.getElementById('sJie').innerHTML = s.j ? '<b>解 语</b><br>'+esc(s.j) : '<b>解 语</b><br>没有写解语，自己想一想。';
+    document.getElementById('sSelf').style.display = s.self ? 'block' : 'none';
+    slip.style.display='block';
+    slip.scrollIntoView({ block:'nearest' });
+  }
+
+  var busy=false;
+  function draw(){
+    if(busy) return;
+    busy=true;
+    var tube=document.getElementById('tube'), hint=document.getElementById('hint'), btn=document.getElementById('drawBtn');
+    tube.classList.add('shake'); btn.disabled=true; hint.textContent='摇 签 中 …';
+    if(navigator.vibrate){ try{ navigator.vibrate([18,40,18]); }catch(e){} }
+    setTimeout(function(){
+      tube.classList.remove('shake');
+      var pool=allSigns();
+      var s=pool[rnd(pool.length)];
+      show(s);
+      S.hist.unshift({ n:s.n, lv:s.lv, t:s.t, self:!!s.self, at:Date.now() });
+      S.hist=S.hist.slice(0,10);
+      S.n=(S.n||0)+1; wr(S);
+      paintHist();
+      hint.textContent='再 摇 一 次';
+      btn.disabled=false; busy=false;
+      if(S.n===1) reward(100,'求签 · 第一支');
+      else if(S.n===10) reward(150,'求签 · 第十支');
+      else if(S.n%25===0) reward(80,'求签 · 第 '+S.n+' 支');
+    }, 900);
+  }
+  document.getElementById('drawBtn').onclick=draw;
+  document.getElementById('tubeBody').onclick=draw;
+
+  function paintHist(){
+    var box=document.getElementById('hist');
+    if(!S.hist.length){ box.innerHTML='<div class="empty">还没有抽过。点上面那支签筒，摇一摇。</div>'; return; }
+    box.innerHTML=S.hist.map(function(h){
+      var d=new Date(h.at);
+      var tm=(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+      return '<div class="hitem"><span class="k">'+esc(h.lv)+'</span><span class="t">'+esc(h.t||'无题')+'</span><em>'+tm+'</em></div>';
+    }).join('');
+  }
+  document.getElementById('clrHist').onclick=function(){ S.hist=[]; wr(S); paintHist(); toast('记录已清空'); };
+
+  /* 自定义 */
+  function paintOwn(){
+    var box=document.getElementById('ownList');
+    if(!(S.lib||[]).length){ box.innerHTML='<div class="empty">还没有自己的签。写一支，它就住进签筒里了。</div>'; return; }
+    box.innerHTML=S.lib.map(function(x,i){
+      return '<div class="own"><div class="m"><b style="color:#C9A96A;font-weight:400">'+esc(x.lv)+' · '+esc(x.t)+'</b><br>'+esc((x.p||'').replace(/\n/g,' / '))+'</div>'+
+        '<button type="button" data-i="'+i+'">删</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){
+      b.onclick=function(){
+        var i=Number(b.getAttribute('data-i'));
+        S.lib.splice(i,1); wr(S); paintOwn(); toast('已删掉');
+      };
+    });
+  }
+  document.getElementById('ownAdd').onclick=function(){
+    var t=document.getElementById('ownTi').value.trim();
+    if(!t){ toast('先写个签题'); return; }
+    if((S.lib||[]).length>=30){ toast('最多存 30 支'); return; }
+    S.lib.push({
+      t:t.slice(0,12),
+      lv:document.getElementById('ownLv').value,
+      p:document.getElementById('ownPo').value.trim(),
+      j:document.getElementById('ownJie').value.trim()
+    });
+    wr(S); paintOwn();
+    document.getElementById('ownTi').value='';
+    document.getElementById('ownPo').value='';
+    document.getElementById('ownJie').value='';
+    toast('已存入签筒 · 现在能抽到它了');
+  };
+
+  paintHist(); paintOwn();
+})();
+</script>
+</body>
+</html>
