@@ -1,47 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.49",
- "code": 50,
+ "v": "1.0.50",
+ "code": 51,
  "at": "2026-11-29",
  "tagline": "八个世界，一块屏幕",
  "notes": [
-  "新增「联动中枢」：七个应用接成一张网，各自存档折算成联动声望，等级从 Lv.1 一路到 Lv.7",
-  "总览中枢可见七节点状态、贡献值与称号；首页顶部徽章同步显示联动等级与最新称号",
-  "每日三条跨应用联动任务（人生再活一世 / 航空或宇宙扩产线 / 代码工坊写新代码），达成即领小站金币",
-  "声望按人生世数、航线与机型、对局、系统年份、火箭与合同、跑酷最高分、代码存量实时换算"
+  "新增金币中心：首页签到卡下面多了一条余额条，带「商店」和「流水」两个入口",
+  "商店四件货：星尘盲盒（500 一抽，有概率翻出 2000 金币或称号）、双倍签到券（1200，下次签到拿 2000）、鎏金陈列边（800，图标带金边光晕）、称号牌（1500，自定义六字称号）",
+  "金币流水记账：签到、盲盒、商店、联动任务每一笔都留痕，可回看最近 60 条",
+  "金币改用统一数字存储，总览与首页余额不再对不上；联动任务奖励直接进同一个钱袋"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.49.apk",
+   "f": "game-station-v1.0.50.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1264287,
-   "url": "release/v1.0.49/game-station-v1.0.49.apk"
+   "size": 1268383,
+   "url": "release/v1.0.50/game-station-v1.0.50.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.49-windows-setup.exe",
+   "f": "game-station-v1.0.50-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1173886,
-   "url": "release/v1.0.49/game-station-v1.0.49-windows-setup.exe"
+   "size": 1175015,
+   "url": "release/v1.0.50/game-station-v1.0.50-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.49-windows-portable.zip",
+   "f": "game-station-v1.0.50-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1215722,
-   "url": "release/v1.0.49/game-station-v1.0.49-windows-portable.zip"
+   "size": 1218781,
+   "url": "release/v1.0.50/game-station-v1.0.50-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.49-web.zip",
+   "f": "game-station-v1.0.50-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1138888,
-   "url": "release/v1.0.49/game-station-v1.0.49-web.zip"
+   "size": 1141947,
+   "url": "release/v1.0.50/game-station-v1.0.50-web.zip"
   }
  ]
 }
