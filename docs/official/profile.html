@@ -199,7 +199,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       shopTitle: (js(K.shop,{}).title||''),
       calcN: num(calc.n,0), passN: num(pass.n,0), toolN: num(tool.n,0),
       oracleN: num(ora.n,0), oracleLib: (ora.lib||[]).length,
-      toolApps: [num(calc.n,0), num(pass.n,0), num(tool.n,0), num(ora.n,0)].filter(function(x){ return !!x; }).length
+      toolApps: [num(calc.n,0), num(pass.n,0), num(tool.n,0), num(ora.n,0)].filter(function(x){ return !!x; }).length,
       worlds: [life.history && life.history.length, ucst.games||uc.games, (air.routes||[]).length, (mf.models||[]).length, sys.year, (uni.rockets||[]).length, run.lv, saves.length].filter(function(x){ return !!x; }).length
     };
   }
