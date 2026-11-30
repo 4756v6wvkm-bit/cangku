@@ -110,13 +110,14 @@ select{width:100%;border-radius:10px;border:1px solid rgba(var(--gRGB),.28);back
   <input type="text" id="tsIn" placeholder="1764000000">
   <div class="btns"><button class="pri" type="button" id="tsGo">转 换</button><button class="sec" type="button" id="tsNow">用现在</button></div>
   <div class="outbox" id="tsOut"><div class="rowk"><span>本地时间</span><em>—</em></div><div class="rowk"><span>UTC</span><em>—</em></div></div>
+  <div class="btns"><button class="sec" type="button" id="tsCopySec">复制秒</button><button class="sec" type="button" id="tsCopyMs">复制毫秒</button></div>
   <label class="lb">反过来：日期 → 时间戳</label>
   <input type="datetime-local" id="dtIn">
   <div class="btns"><button class="pri" type="button" id="dtGo">算 时 间 戳</button><button class="sec" type="button" id="dtCopy">复制</button></div>
   <div class="outbox" id="dtOut"><span class="dimtxt">会给出秒与毫秒两个值。</span></div>
 </div>
 
-<div class="foot" id="footTip">全部本地换算 · 不联网<br>游戏小站 v1.0.57</div>
+<div class="foot" id="footTip">全部本地换算 · 不联网<br>游戏小站 v1.0.58</div>
 
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
@@ -260,7 +261,11 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     return out;
   }
   function moneyCn(input){
-    var raw=String(input||'').replace(/[,，\s]/g,'').replace(/[￥¥元]/g,'');
+    var raw=String(input||'').replace(/[,，\s]/g,'').replace(/[￥¥元]/g,'').trim();
+    if(!raw) throw new Error('只能填数字，例如 1234.56');
+    var neg=false;
+    if(raw.charAt(0)==='-'){ neg=true; raw=raw.slice(1); }
+    if(raw.indexOf('负')===0){ neg=true; raw=raw.slice(1); }
     if(!/^\d*\.?\d*$/.test(raw) || !raw) throw new Error('只能填数字，例如 1234.56');
     var parts=raw.split('.');
     var ip=parts[0]||'0';
@@ -271,12 +276,12 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     var jiao=+fp.charAt(0), fen=+fp.charAt(1);
     var head = intCn(ip);
     head = head ? head+'元' : '零元';
-    if(jiao===0 && fen===0) return (head||'零元')+'整';
+    if(jiao===0 && fen===0) return (neg?'负':'')+(head||'零元')+'整';
     var tail='';
     if(jiao) tail += D[jiao]+'角';
     else if(fen) tail += '零';
     if(fen) tail += D[fen]+'分';
-    return head + tail;
+    return (neg?'负':'') + head + tail;
   }
   document.getElementById('mnyGo').onclick=function(){
     var v=document.getElementById('mny').value.trim();
@@ -295,6 +300,11 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
 
   /* --- 时间戳 --- */
   function pad(n){ return n<10?'0'+n:''+n; }
+  function parsedMs(n){
+    var num=Number(n);
+    if(!isFinite(num)) return 0;
+    return String(Math.abs(num)).replace(/\./g,'').length >= 12 ? num : num*1000;
+  }
   function fmtLocal(d){
     return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '
       +pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
@@ -320,16 +330,24 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   document.getElementById('tsGo').onclick=function(){
     var v=tsIn.value.trim();
     if(!v){ toast('先填时间戳'); return; }
-    try{ tsOut.innerHTML=showTs(v); bump(); }
+    try{ tsOut.innerHTML=showTs(v); lastMs = parsedMs(v); bump(); }
     catch(e){ tsOut.innerHTML='<span class="dimtxt">'+esc(e.message)+'</span>'; }
   };
   document.getElementById('tsNow').onclick=function(){
     tsIn.value=String(Date.now());
-    tsOut.innerHTML=showTs(Date.now()); bump();
+    tsOut.innerHTML=showTs(Date.now()); lastMs=Date.now(); bump();
   };
   function paintNow(){
     if(!tsIn.value){ tsOut.innerHTML=showTs(Date.now()); }
   }
+
+  var lastMs = 0;
+  function tsCopy(unit){
+    if(!lastMs){ toast('先转一次再说'); return; }
+    copyText(String(unit==='s' ? Math.floor(lastMs/1000) : lastMs));
+  }
+  document.getElementById('tsCopySec').onclick=function(){ tsCopy('s'); };
+  document.getElementById('tsCopyMs').onclick=function(){ tsCopy('ms'); };
 
   var dtIn=document.getElementById('dtIn'), dtOut=document.getElementById('dtOut');
   function fillNowForInput(){
