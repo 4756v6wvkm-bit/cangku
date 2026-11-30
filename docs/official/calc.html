@@ -88,7 +88,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div class="tools"><button class="mini" type="button" id="clrHist">清空历史</button></div>
 </div>
 
-<div class="foot" id="footTip">全部在本地计算，不上传、不联网<br>游戏小站 v1.0.57</div>
+<div class="foot" id="footTip">全部在本地计算，不上传、不联网<br>游戏小站 v1.0.58</div>
 
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
@@ -158,15 +158,21 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     }
     function term(){
       var v=unary();
-      while(peek() && (peek().t==='*' || peek().t==='/' || peek().t==='%')){
-        var op=tokens[p++].t;
-        var r=unary();
-        if(op==='*') v=v*r;
-        else if(op==='/'){ if(r===0) throw new Error('不能除以 0'); v=v/r; }
-        else { if(r===0) throw new Error('不能对 0 取余'); v=v%r; }
+      for(;;){
+        var tk=peek();
+        if(!tk) break;
+        if(tk.t==='*' || tk.t==='/' || tk.t==='%'){
+          var op=tokens[p++].t;
+          var r=unary();
+          if(op==='*') v=v*r;
+          else if(op==='/'){ if(r===0) throw new Error('不能除以 0'); v=v/r; }
+          else { if(r===0) throw new Error('不能对 0 取余'); v=v%r; }
+          continue;
+        }
+        /* 隐式乘法：2(3+4) / 2π / 3sin(30)，与乘号同级、从左往右算 */
+        if(tk.t==='(' || tk.t==='fn' || tk.t==='num'){ v = v*unary(); continue; }
+        break;
       }
-      /* 隐式乘法：2(3+4) / 2pi */
-      if(peek() && (peek().t==='(' || peek().t==='fn' || peek().t==='num')) v = v*unary();
       return v;
     }
     function unary(){
@@ -304,9 +310,11 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     try{ v = calc(s); }
     catch(e){ toast('算不出来：'+e.message); return; }
     var rec = { e:s, r:fmt(v), ts:Date.now() };
+    /* 抹掉二进制浮点的尾巴，避免 0.30000000000000004 这种结果 */
+    var clean = Math.round(v*1e10)/1e10;
     S.hist.unshift(rec); S.hist=S.hist.slice(0,30); S.n=(S.n||0)+1; wr(S);
     resEl.textContent = fmt(v);
-    src = String(v);
+    src = String(clean);
     expEl.textContent = s;
     paintHist();
     /* 第一次算对给一点星尘 */
