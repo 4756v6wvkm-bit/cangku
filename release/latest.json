@@ -1,42 +1,52 @@
 {
  "name": "游戏小站",
- "v": "1.0.57",
- "code": 58,
- "at": "2026-11-29",
+ "v": "1.0.58",
+ "code": 59,
+ "at": "2026-11-30",
  "tagline": "八个世界，外加四件小器物",
- "notes": "notes=[\"新增四件内置小工具，都在首页图标里：小站算盘、口令铸造、转换室、求签\",\n \"小站算盘：四则、括号、幂、开方、阶乘、三角与对数，可切 DEG / RAD，支持手机键盘与电脑键盘，历史记录点一条可回填\",\n \"口令铸造：6–32 位，四类字符组自由开关，排除易混字符，显示熵值强度，可一次生成五条挑一条，生成的口令不存本机\",\n \"转换室：摩斯电码双向、人民币大写（到分）、时间戳与日期互转，三页签切换\",\n \"求签：24 支自编签文，摇签筒出签，记录最近十次，还能自己写签存进签筒一起抽\",\n \"四件工具都接入小站金币与成就墙：首次使用、累计次数、自写签都有对应成就可领\",\n \"首页新增「工具 / 娱乐」两个筛选分类，我的档案新增「小站工具」数据卡\",\n \"全部离线运行，断网也能用；覆盖安装不丢已有存档与新工具的本地数据\"]",
+ "notes": [
+  "修好算盘的运算次序：2(3+4)×4 现在等于 56，1÷2(3) 等于 1.5，不会再漏算后面一段",
+  "算盘结果去掉浮点尾巴：0.1+0.2 直接显示 0.3，不再出现 0.30000000000000004",
+  "算盘补上 π 与阶乘 n! 按键，阶乘、负数开方、除零都有中文提示",
+  "口令铸造改为「每个开着的字符组至少出现一位」，大小写数字符号都在，不再出现整串没数字的情况；五连生成同样遵守",
+  "转换室的金额支持负数，显示为「负壹仟贰佰叁拾肆元伍角陆分」，零元金额补全成「零元零伍分」",
+  "时间戳结果旁加了「复制秒 / 复制毫秒」两个按钮，不用手动长按",
+  "修掉存档中心的老漏洞：原来只导出六项，现在覆盖金币流水、商店、签到、联动、最近游玩、收藏、成就、昵称、代码存档和四件小工具的数据",
+  "存档导入不再用 alert 与 confirm（安卓 WebView 里必失效），改成站内弹层提示，导入完会告诉你写入了多少项",
+  "新增成就「四器齐用」：四件小工具都打开过一次可领 300 金币"
+ ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.57.apk",
+   "f": "game-station-v1.0.58.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1375596,
-   "url": "release/v1.0.57/game-station-v1.0.57.apk"
+   "url": "release/v1.0.58/game-station-v1.0.58.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.57-windows-setup.exe",
+   "f": "game-station-v1.0.58-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1250847,
-   "url": "release/v1.0.57/game-station-v1.0.57-windows-setup.exe"
+   "size": 1250809,
+   "url": "release/v1.0.58/game-station-v1.0.58-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.57-windows-portable.zip",
+   "f": "game-station-v1.0.58-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1318173,
-   "url": "release/v1.0.57/game-station-v1.0.57-windows-portable.zip"
+   "size": 1319029,
+   "url": "release/v1.0.58/game-station-v1.0.58-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.57-web.zip",
+   "f": "game-station-v1.0.58-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1241946,
-   "url": "release/v1.0.57/game-station-v1.0.57-web.zip"
+   "size": 1242802,
+   "url": "release/v1.0.58/game-station-v1.0.58-web.zip"
   }
  ]
 }
