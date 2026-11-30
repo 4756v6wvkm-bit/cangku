@@ -110,7 +110,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="favTitles"></div>
 </div>
 
-<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.0.57</div>
+<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.0.58</div>
 
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
@@ -241,7 +241,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       {id:'pass10', n:'口令匠',   d:'累计生成 10 枚口令',            ok:c.passN>=10,    r:400},
       {id:'tool3',  n:'换算熟手', d:'转换室换算 3 次',                ok:c.toolN>=3,     r:200},
       {id:'ora5',   n:'五签',     d:'求签 5 次',                     ok:c.oracleN>=5,   r:250},
-      {id:'oraOwn', n:'自写一签', d:'签筒里存了自己写的签',          ok:c.oracleLib>=1, r:200}
+      {id:'oraOwn', n:'自写一签', d:'签筒里存了自己写的签',          ok:c.oracleLib>=1, r:200},
+      {id:'toolAll', n:'四器齐用', d:'四件小工具都打开过一次',        ok:c.toolApps>=4,  r:300}
     ];
   }
 
