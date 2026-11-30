@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="gold">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>云翼编年 · 小站中枢</title>
+<style>
+:root{--bg:#0B120F;--card:#141B16;--line:rgba(201,169,106,.22);--gold:#C9A96A;--text:#E8DCC2;--dim:#8C8168;--accent:#C9A96A;--gRGB:201,169,106}
+html[data-theme="cyber"]{--bg:#080B14;--card:#0F1424;--line:rgba(90,215,255,.2);--gold:#5AD7FF;--text:#D6E9F5;--dim:#7389A0;--accent:#5AD7FF;--gRGB:90,215,255}
+html[data-theme="paper"]{--bg:#EFE7D6;--card:#F7F1E3;--line:rgba(90,70,40,.2);--gold:#7A5B32;--text:#33291B;--dim:#7B6B52;--accent:#7A5B32;--gRGB:122,91,50}
+html[data-theme="mono"]{--bg:#121212;--card:#1B1B1B;--line:rgba(255,255,255,.14);--gold:#DADADA;--text:#E9E9E9;--dim:#8A8A8A;--accent:#DADADA;--gRGB:218,218,218}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#182019,var(--bg) 62%);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:18px 14px 34px;-webkit-tap-highlight-color:transparent}
+h1{font-family:Georgia,"Songti SC",serif;font-size:17px;letter-spacing:.18em;margin:0 0 4px}
+.sub{font-size:10.5px;color:var(--dim);letter-spacing:.1em;margin-bottom:16px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);
+border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 2px;letter-spacing:.12em;color:var(--gold);font-family:Georgia,"Songti SC",serif}
+.tag{font-size:9.5px;color:var(--dim);letter-spacing:.14em;margin-bottom:8px}
+.grid{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.kpi{flex:1 1 30%;min-width:88px;background:rgba(0,0,0,.22);border:1px solid rgba(var(--gRGB),0.20);border-radius:11px;padding:8px 9px}
+.kpi b{display:block;font-size:15px;font-family:ui-monospace,monospace;color:var(--text)}
+.kpi span{display:block;font-size:9.5px;color:var(--dim);margin-top:3px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#A79B83;padding:7px 0;border-bottom:1px dashed rgba(var(--gRGB),0.16);align-items:center}
+.row:last-child{border-bottom:0}
+.row em{font-style:normal;color:var(--text)}
+.empty{font-size:11px;color:var(--dim);line-height:1.7;margin-top:8px}
+button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(var(--gRGB),0.45);background:rgba(var(--gRGB),0.12);
+color:var(--text);font-size:11.5px;letter-spacing:.06em;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.45}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{font-size:10.5px;padding:6px 10px;flex:0 0 auto}
+.chip{display:inline-block;font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid rgba(var(--gRGB),0.30);color:var(--gold);margin:3px 4px 0 0}
+.chip.off{opacity:.4;border-style:dashed}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(var(--gRGB),0.14)}
+.task:last-child{border-bottom:0}
+.task .t{flex:1}
+.task b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.03em}
+.task span{display:block;font-size:10px;color:var(--dim);margin-top:3px;line-height:1.5}
+.task button{flex:0 0 auto;align-self:center;padding:6px 10px;font-size:10.5px}
+.badge{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),0.14)}
+.badge:last-child{border-bottom:0}
+.badge .g{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+border:1px solid rgba(var(--gRGB),0.40);color:var(--gold);background:rgba(0,0,0,.2)}
+.badge .m{flex:1;min-width:0}
+.badge .m b{display:block;font-size:11.5px}
+.badge .p{white-space:nowrap}
+.badge .m span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.badge .p{font-size:10.5px;color:var(--gold);font-family:ui-monospace,monospace}
+.foot{font-size:9.5px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.8}
+textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);
+font-family:ui-monospace,monospace;font-size:10.5px;padding:9px;resize:vertical;line-height:1.5}
+.sheet{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{width:100%;max-width:540px;max-height:82vh;overflow:auto;background:var(--card);border:1px solid var(--line);
+border-radius:18px 18px 0 0;padding:16px 16px 26px;color:var(--text)}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet .hd b{font-size:15px;letter-spacing:.08em;font-family:Georgia,"Songti SC",serif;color:var(--gold)}
+.sheet .hd button{background:none;border:0;color:var(--gold);font-size:20px;flex:0 0 auto;padding:0 6px}
+.th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.th button{flex:1 1 40%;padding:11px 10px;text-align:left;line-height:1.5}
+.th b{display:block;font-size:12px}
+.th span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px}
+.th button.on{border-color:var(--gold);background:rgba(var(--gRGB),0.22)}
+
+.lk-bar{height:8px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),0.22);overflow:hidden;margin-top:10px}
+.lk-bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--gRGB),.5),var(--gold));transition:width .5s ease}
+.lk-n{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),0.14)}
+.lk-n:last-child{border-bottom:0}
+.lk-n .d{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;font-size:11px;
+border:1px solid rgba(var(--gRGB),0.38);color:var(--gold);background:rgba(0,0,0,.2);font-family:Georgia,"Songti SC",serif}
+.lk-n .m{flex:1;min-width:0}
+.lk-n b{display:block;font-size:11.5px}
+.lk-n span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.lk-n .p{font-size:10.5px;font-family:ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+</style>
+<style>
+.wex{display:inline-flex;margin:8px 0 0 10px;align-items:center;gap:5px;border:1px solid rgba(201,169,106,.42);background:rgba(12,10,8,.86);color:#DCCFB4;border-radius:14px;padding:4px 10px 4px 8px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.wex:active{background:rgba(201,169,106,.2)}
+</style>
+<script>function wingExit(){var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html';try{if(window.__wingSave)window.__wingSave();}catch(e){}location.href=u;}</script>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>游 戏 小 站</h1>
+<div class="sub">STATION HUB · 小站中枢</div>
+
+<div class="card">
+  <h2>今日挑战</h2><div class="tag">DAILY TRIALS · 每日 0 点刷新</div>
+  <div id="dailyList"><div class="empty">载入中…</div></div>
+  <div class="row" style="margin-top:6px"><span>小站金币</span><em><b id="coinNum" style="font-family:ui-monospace,monospace;font-size:15px">0</b> 枚</em></div>
+</div>
+
+<div class="card">
+  <h2>成就墙</h2><div class="tag">ACROSS FIVE WORLDS</div>
+  <div class="grid" id="achKpi"></div>
+  <div id="achList" style="margin-top:8px"></div>
+</div>
+
+<div class="card" id="lifeCard">
+  <h2>人生模拟器</h2><div class="tag">ONE LIFE, MANY ENDINGS</div>
+  <div class="grid" id="lifeKpi"></div>
+  <div id="lifeList" style="margin-top:10px"></div>
+</div>
+
+<div class="card" id="ucCard">
+  <h2>谁是卧底</h2><div class="tag">WORDS UNDER COVER</div>
+  <div class="grid" id="ucKpi"></div>
+  <div id="ucList" style="margin-top:10px"></div>
+</div>
+
+<div class="card" id="airCard">
+  <h2>云翼编年 · 航空</h2><div class="tag">AIRLINE & MANUFACTURER</div>
+  <div class="grid" id="airKpi"></div>
+  <div id="airList" style="margin-top:10px"></div>
+</div>
+
+<div class="card" id="sysCard">
+  <h2>系统纪元</h2><div class="tag">KERNEL TO ECOSYSTEM</div>
+  <div class="grid" id="sysKpi"></div>
+  <div id="sysList" style="margin-top:10px"></div>
+</div>
+
+<div class="card" id="runCard">
+  <h2>星空跑酷</h2><div class="tag">STAR RUN · 100 LEVELS</div>
+  <div class="grid" id="runKpi"></div>
+  <div id="runList" style="margin-top:10px"></div>
+</div>
+
+
+<div class="card" id="linkCard">
+  <h2>联 动 中 枢</h2><div class="tag">LINKAGE · 七个应用共用一份档案</div>
+  <div class="grid" id="lkKpi"></div>
+  <div class="lk-bar"><i id="lkBar" style="width:0%"></i></div>
+  <div id="lkNodes" style="margin-top:12px"></div>
+  <div class="tag" style="margin-top:14px">今 日 联 动</div>
+  <div id="lkTasks"></div>
+  <div class="tools"><button class="mini" id="lkSync" type="button">重新扫描七个应用</button></div>
+  <div class="empty" id="lkTitles" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>存档中心</h2><div class="tag">SAVE VAULT</div>
+  <div class="empty" style="margin-top:4px">把全部存档打包成一段文本，换设备或重装前先导出来。</div>
+  <div class="tools">
+    <button type="button" id="expBtn">导出全部存档</button>
+    <button type="button" id="impBtn">导入存档文本</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>小站设置</h2><div class="tag">STATION SETTINGS</div>
+  <div class="row"><span>界面主题</span><em id="themeName">墨金</em></div>
+  <div class="tools">
+    <button type="button" class="mini" data-theme-set="gold">墨金</button>
+    <button type="button" class="mini" data-theme-set="cyber">赛博蓝</button>
+    <button type="button" class="mini" data-theme-set="paper">旧纸</button>
+    <button type="button" class="mini" data-theme-set="mono">极简</button>
+  </div>
+  <div class="row" style="margin-top:12px"><span>背景音乐</span><em id="musState">开</em></div>
+  <div class="row" style="margin-top:12px"><span>界面音效</span><em id="sndState">开</em></div>
+  <div class="row"><span>点击震动（安卓）</span><em id="vibState">开</em></div>
+  <div class="row"><span>新手指引提示</span><em id="tipState">开</em></div>
+  <div class="tools">
+    <button type="button" id="musBtn">切换音乐</button>
+    <button type="button" id="sndBtn">切换音效</button>
+    <button type="button" id="vibBtn">切换震动</button>
+    <button type="button" id="tipBtn">切换提示</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>前往</h2><div class="tag">JUMP TO</div>
+  <div class="tools" style="margin-top:10px;flex-wrap:wrap">
+    <a href="life.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">人生模拟器</a>
+    <a href="aviation.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">航空纪元</a>
+    <a href="undercover.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">谁是卧底</a>
+    <a href="system.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">系统纪元</a>
+    <a href="profile.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">我的档案</a>
+  </div>
+  <div class="tools" style="margin-top:8px;flex-wrap:wrap">
+    <a href="calc.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">小站算盘</a>
+    <a href="passgen.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">口令铸造</a>
+    <a href="toolbox.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">转换室</a>
+    <a href="oracle.html" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:rgba(var(--gRGB),0.12);color:var(--text);font-size:11.5px;text-decoration:none">求签</a>
+  </div>
+</div>
+
+<div class="foot">数据来自本机五个页面的存档 · 换设备请用「存档中心」导出<br>游戏小站 v1.0.58</div>
+
+<script>
+/* ---------- 小站中枢：金币 / 每日挑战 / 成就墙 / 存档中心 / 设置 ---------- */
+(function () {
+  'use strict';
+  var K = {
+    coins: 'wing.coins.v1', daily: 'wing.daily.v1', theme: 'wing.theme',
+    snd: 'wing.sound', vib: 'wing.vibe', tip: 'wing.tips'
+  };
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function n(v) { return (v == null || isNaN(v)) ? '—' : Math.round(Number(v)).toLocaleString(); }
+  function money(v) {
+    var a = Math.abs(Number(v) || 0);
+    if (a >= 1e8) return (v / 1e8).toFixed(2) + ' 亿';
+    if (a >= 1e4) return (v / 1e4).toFixed(1) + ' 万';
+    return Math.round(a) + ' 万';
+  }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function seedOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+
+  /* ---------- 读取四个游戏的存档 ---------- */
+  function saves() {
+    return {
+      life: read('life-sim-meta-v2') || read('life-sim-meta-v1'),
+      uc: read('wodi.ach.v1'),
+      air: read('airline.tycoon.fusion.v1'),
+      mfr: read('air.tycoon.v1'),
+      sys: read('sys.era.v1')
+    };
+  }
+  function statsOf(s) {
+    var lifeEnds = s.life ? Object.keys(s.life.endings || {}).length : 0;
+    var lives = s.life && s.life.history ? s.life.history.length : 0;
+    var ucGames = s.uc && s.uc.stats ? (s.uc.stats.games || 0) : 0;
+    var ucWins = s.uc && s.uc.stats ? (s.uc.stats.wins || 0) : 0;
+    var fleet = s.air && s.air.fleet ? s.air.fleet.length : 0;
+    var routes = s.air && s.air.routes ? s.air.routes.length : 0;
+    var models = s.mfr && s.mfr.models ? s.mfr.models.length : 0;
+    var sysYear = s.sys ? (s.sys.year || 0) : 0;
+    var sysUsers = s.sys ? (s.sys.users || 0) : 0;
+    var sysAch = s.sys && s.sys.ach ? s.sys.ach.length : 0;
+    return { lifeEnds: lifeEnds, lives: lives, ucGames: ucGames, ucWins: ucWins, fleet: fleet, routes: routes,
+      models: models, sysYear: sysYear, sysUsers: sysUsers, sysAch: sysAch };
+  }
+
+  /* ---------- 小站金币 ---------- */
+  /* 小站金币：统一存成纯数字字符串，流水另存 wing.coins.log.v1 */
+  function coins() {
+    var raw = localStorage.getItem(K.coins);
+    if (raw == null) return 0;
+    try { var j = JSON.parse(raw); if (j && typeof j === 'object' && j.n != null) return Number(j.n) || 0; return Number(raw) || 0; }
+    catch (e) { return 0; }
+  }
+  function addCoins(v, why) {
+    var n = coins() + v;
+    try { localStorage.setItem(K.coins, String(n)); } catch (e) {}
+    try {
+      var lg = JSON.parse(localStorage.getItem('wing.coins.log.v1') || '[]') || [];
+      lg.unshift({ t: why, v: v, at: Date.now() });
+      if (lg.length > 60) lg.length = 60;
+      localStorage.setItem('wing.coins.log.v1', JSON.stringify(lg));
+    } catch (e) {}
+    paintCoins();
+  }
+  function paintCoins() { var el = document.getElementById('coinNum'); if (el) el.textContent = coins(); }
+
+  /* ---------- 每日挑战 ---------- */
+  var POOL = [
+    { id: 'life1', g: '生', t: '再走完一世人生', d: '当天在人生模拟器里结束任意一世', r: 30,
+      ok: function (s, base) { return s.life && s.life.history && s.life.history.length > (base.lives || 0); } },
+    { id: 'lifeEnd', g: '生', t: '多收一个结局', d: '结局图鉴比今天早上多一项', r: 40,
+      ok: function (s, base) { return Object.keys(s.life ? s.life.endings || {} : {}).length > (base.lifeEnds || 0); } },
+    { id: 'ucGame', g: '卧', t: '开一桌卧底', d: '当天完成一局对局', r: 25,
+      ok: function (s, base) { return s.uc && s.uc.stats && (s.uc.stats.games || 0) > (base.ucGames || 0); } },
+    { id: 'ucWin', g: '卧', t: '赢下一局', d: '当天赢一局（平民或卧底都算）', r: 35,
+      ok: function (s, base) { return s.uc && s.uc.stats && (s.uc.stats.wins || 0) > (base.ucWins || 0); } },
+    { id: 'airRoute', g: '航', t: '新开一条航线', d: '航线数比今天早上多一条', r: 40,
+      ok: function (s, base) { return s.air && s.air.routes && s.air.routes.length > (base.routes || 0); } },
+    { id: 'airFleet', g: '航', t: '接一架新飞机', d: '机队规模比今天早上多一架', r: 30,
+      ok: function (s, base) { return s.air && s.air.fleet && s.air.fleet.length > (base.fleet || 0); } },
+    { id: 'airModel', g: '航', t: '造出一款新机型', d: '机型库比今天早上多一款', r: 45,
+      ok: function (s, base) { return s.mfr && s.mfr.models && s.mfr.models.length > (base.models || 0); } },
+    { id: 'sysYear', g: '系', t: '让系统再走一年', d: '系统纪元年份向前推进', r: 35,
+      ok: function (s, base) { return s.sys && (s.sys.year || 0) > (base.sysYear || 0); } },
+    { id: 'sysAch', g: '系', t: '拿一个系统成就', d: '系统纪元成就数增加一项', r: 40,
+      ok: function (s, base) { return s.sys && s.sys.ach && s.sys.ach.length > (base.sysAch || 0); } }
+  ];
+  function dailyState() {
+    var st = read(K.daily);
+    var day = today();
+    if (!st || st.day !== day) {
+      var seed = seedOf(day);
+      var picked = [], idx = seed % POOL.length;
+      for (var i = 0; i < 3; i++) picked.push(POOL[(idx + i * 3) % POOL.length]);
+      // 去重
+      picked = picked.filter(function (p, j) { return picked.findIndex(function (q) { return q.id === p.id; }) === j; });
+      st = { day: day, base: statsOf(saves()), done: {}, picked: picked.map(function (p) { return p.id; }) };
+      write(K.daily, st);
+    }
+    return st;
+  }
+  function renderDaily() {
+    var box = document.getElementById('dailyList');
+    var st = dailyState(), s = saves();
+    var list = st.picked.map(function (id) { return POOL.find(function (p) { return p.id === id; }); }).filter(Boolean);
+    if (!list.length) { box.innerHTML = '<div class="empty">今天没有任务，明天再来。</div>'; return; }
+    box.innerHTML = list.map(function (p) {
+      var ok = false;
+      try { ok = p.ok(s, st.base || {}); } catch (e) { ok = false; }
+      var got = st.done[p.id];
+      return '<div class="task"><div class="t"><b>' + p.t + '</b><span>' + p.g + ' · ' + p.d + ' · 奖励 ' + p.r + ' 金币</span></div>' +
+        '<button type="button" data-claim="' + p.id + '" ' + (got ? 'disabled' : (ok ? '' : 'disabled')) + '>' +
+        (got ? '已领' : (ok ? '领取' : '未完成')) + '</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-claim]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-claim');
+        var st2 = dailyState();
+        if (st2.done[id]) return;
+        var p = POOL.find(function (q) { return q.id === id; });
+        if (!p || !p.ok(saves(), st2.base || {})) return;
+        st2.done[id] = today();
+        write(K.daily, st2);
+        addCoins(p.r, '每日挑战 · ' + p.t);
+        renderDaily();
+      };
+    });
+  }
+
+  /* ---------- 成就墙 ---------- */
+  var WALL = [
+    { n: '初世', d: '完成第一世人生', ok: function (k) { return k.lives >= 1; } },
+    { n: '三世为人', d: '累计走完三世', ok: function (k) { return k.lives >= 3; } },
+    { n: '十世轮回', d: '累计走完十世', ok: function (k) { return k.lives >= 10; } },
+    { n: '结局收藏家', d: '收集 6 个结局', ok: function (k) { return k.lifeEnds >= 6; } },
+    { n: '全结局', d: '收集 12 个结局', ok: function (k) { return k.lifeEnds >= 12; } },
+    { n: '开局一桌', d: '卧底对局 1 场', ok: function (k) { return k.ucGames >= 1; } },
+    { n: '老桌长', d: '卧底对局 20 场', ok: function (k) { return k.ucGames >= 20; } },
+    { n: '半数胜率', d: '卧底胜率 ≥ 50%（满 10 局）', ok: function (k) { return k.ucGames >= 10 && k.ucWins / k.ucGames >= .5; } },
+    { n: '首航', d: '开通第一条航线', ok: function (k) { return k.routes >= 1; } },
+    { n: '航线网络', d: '在营航线 10 条', ok: function (k) { return k.routes >= 10; } },
+    { n: '机队十架', d: '机队规模 10 架', ok: function (k) { return k.fleet >= 10; } },
+    { n: '造机者', d: '造出第一款机型', ok: function (k) { return k.models >= 1; } },
+    { n: '型号家族', d: '机型库 5 款', ok: function (k) { return k.models >= 5; } },
+    { n: '系统元年', d: '系统纪元走过 5 年', ok: function (k) { return k.sysYear >= 5; } },
+    { n: '生态成型', d: '系统用户 1 亿', ok: function (k) { return k.sysUsers >= 1e8; } },
+    { n: '四界通行', d: '四个游戏都留下过存档', ok: function (k) { return k.lives > 0 && k.ucGames > 0 && (k.routes > 0 || k.models > 0) && k.sysYear > 0; } }
+  ];
+  function renderAch() {
+    var k = statsOf(saves());
+    var okCount = 0;
+    var html = WALL.map(function (w) {
+      var on = false;
+      try { on = w.ok(k); } catch (e) { on = false; }
+      if (on) okCount++;
+      return '<div class="badge"><div class="g" style="' + (on ? '' : 'opacity:.35') + '">' + (on ? '✦' : '○') + '</div>' +
+        '<div class="m" style="' + (on ? '' : 'opacity:.55') + '"><b>' + w.n + '</b><span>' + w.d + '</span></div>' +
+        '<div class="p">' + (on ? '已达成' : '未达成') + '</div></div>';
+    }).join('');
+    document.getElementById('achKpi').innerHTML =
+      '<div class="kpi"><b>' + okCount + ' / ' + WALL.length + '</b><span>成就进度</span></div>' +
+      '<div class="kpi"><b>' + n(k.lives) + '</b><span>人生局数</span></div>' +
+      '<div class="kpi"><b>' + n(k.lifeEnds) + '</b><span>收集结局</span></div>';
+    document.getElementById('achList').innerHTML = '<div style="max-height:230px;overflow:auto">' + html + '</div>';
+  }
+
+  /* ---------- 各游戏卡片 ---------- */
+  function renderLife() {
+    var meta = read('life-sim-meta-v2') || read('life-sim-meta-v1');
+    var kpi = document.getElementById('lifeKpi'), list = document.getElementById('lifeList');
+    if (!meta) { kpi.innerHTML = ''; list.innerHTML = '<div class="empty">还没有人生存档。去「人生模拟器」开一局。</div>'; return; }
+    var ends = meta.endings || {}, hist = meta.history || [];
+    var achieved = Object.keys(ends).length, best = 0, bestName = '—';
+    hist.forEach(function (h) { if ((h.score || 0) > best) { best = h.score; bestName = h.name || '—'; } });
+    kpi.innerHTML =
+      '<div class="kpi"><b>' + n(hist.length) + '</b><span>累计过完的人生</span></div>' +
+      '<div class="kpi"><b>' + n(achieved) + '</b><span>收集的结局</span></div>' +
+      '<div class="kpi"><b>' + n(meta.soul || 0) + '</b><span>灵魂点</span></div>';
+    var top = hist.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); }).slice(0, 3);
+    list.innerHTML = top.length ? top.map(function (h, i) {
+      return '<div class="row"><span>' + (i + 1) + '. ' + (h.name || '无名') + ' · ' + (h.ending || '') + '</span><em>' + n(h.score) + ' 分</em></div>';
+    }).join('') : '<div class="empty">最高分：' + best + '（' + bestName + '）</div>';
+  }
+  function renderUc() {
+    var d = read('wodi.ach.v1');
+    var kpi = document.getElementById('ucKpi'), list = document.getElementById('ucList');
+    if (!d) { kpi.innerHTML = ''; list.innerHTML = '<div class="empty">还没有对局记录。去「谁是卧底」开一桌。</div>'; return; }
+    var st = d.stats || {}, games = st.games || 0, wins = st.wins || 0;
+    var rate = games ? Math.round(wins / games * 100) : 0;
+    kpi.innerHTML =
+      '<div class="kpi"><b>' + n(games) + '</b><span>总对局</span></div>' +
+      '<div class="kpi"><b>' + rate + '%</b><span>胜率</span></div>' +
+      '<div class="kpi"><b>' + n((d.unlocked || []).length) + '</b><span>成就</span></div>';
+    var hs = (d.history || []).slice(0, 3);
+    list.innerHTML = hs.length ? hs.map(function (h) {
+      var role = h.role === 'spy' ? '卧底' : '平民';
+      return '<div class="row"><span>' + (h.mode === 'offline' ? '线下 ' + (h.n || 6) + ' 人' : 'AI ' + (h.n || 6) + ' 人') + ' · ' + role + '</span><em>' + (h.win ? '胜' : '负') + ' · ' + (h.rd || 0) + ' 轮</em></div>';
+    }).join('') : '<div class="empty">还没有历史对局。</div>';
+  }
+  function renderAir() {
+    var al = read('airline.tycoon.fusion.v1'), mf = read('air.tycoon.v1');
+    var kpi = document.getElementById('airKpi'), list = document.getElementById('airList');
+    var parts = [], rows = [];
+    if (al && al.name) {
+      parts.push('<div class="kpi"><b>' + (al.year || '—') + '</b><span>航司年份</span></div>');
+      parts.push('<div class="kpi"><b>' + n((al.routes || []).length) + '</b><span>在营航线</span></div>');
+      parts.push('<div class="kpi"><b>' + money(al.cash) + '</b><span>现金</span></div>');
+      rows.push('<div class="row"><span>' + al.name + ' · 声誉 ' + n(al.rep) + '</span><em>' + n((al.fleet || []).length) + ' 架飞机</em></div>');
+    }
+    if (mf && (mf.models || mf.cash != null)) {
+      parts.push('<div class="kpi"><b>' + (mf.year || '—') + '</b><span>制造商年份</span></div>');
+      parts.push('<div class="kpi"><b>' + n((mf.models || []).length) + '</b><span>机型数</span></div>');
+      parts.push('<div class="kpi"><b>' + n(mf.brand || 0) + '</b><span>品牌</span></div>');
+      rows.push('<div class="row"><span>' + (mf.name || '制造商') + ' · 已收购 ' + n((mf.bought || []).length) + ' 家</span><em>' + money(mf.cash) + '</em></div>');
+    }
+    kpi.innerHTML = parts.join('');
+    list.innerHTML = rows.length ? rows.join('') : '<div class="empty">还没有航空存档。去「航空纪元」开一家公司。</div>';
+  }
+  function renderSys() {
+    var s = read('sys.era.v1');
+    var kpi = document.getElementById('sysKpi'), list = document.getElementById('sysList');
+    if (!s) { kpi.innerHTML = ''; list.innerHTML = '<div class="empty">还没有系统存档。去「系统纪元」立项。</div>'; return; }
+    var tracks = s.tracks || {};
+    var sum = 0; Object.keys(tracks).forEach(function (k) { sum += (tracks[k] || 0); });
+    kpi.innerHTML =
+      '<div class="kpi"><b>第 ' + (s.year || 1) + ' 年</b><span>经营年份</span></div>' +
+      '<div class="kpi"><b>' + n(s.users) + '</b><span>装机用户</span></div>' +
+      '<div class="kpi"><b>' + n(sum) + '</b><span>研发总等级</span></div>';
+    list.innerHTML =
+      '<div class="row"><span>' + (s.co || '公司') + ' · ' + (s.name || '系统') + ' ' + (s.ver || 1) + '.0</span><em>' + money(s.cash) + '</em></div>' +
+      '<div class="row"><span>自研机型 ' + n((s.models || []).length) + ' 款 · 子系统 ' + n((s.subs || []).length) + ' 个</span><em>成就 ' + n((s.ach || []).length) + '</em></div>';
+  }
+
+  function renderRun() {
+    var r = read('wing.runner.v1');
+    var kpi = document.getElementById('runKpi'), list = document.getElementById('runList');
+    if (!kpi) return;
+    if (!r) { kpi.innerHTML = ''; list.innerHTML = '<div class="empty">还没有跑酷记录。去「星空跑酷」跑一局。</div>'; return; }
+    kpi.innerHTML =
+      '<div class="kpi"><b>' + n(r.best || 0) + '</b><span>最高分</span></div>' +
+      '<div class="kpi"><b>' + n(r.runs || 0) + '</b><span>总跑数</span></div>' +
+      '<div class="kpi"><b>' + n(r.stars || 0) + '</b><span>累计星星</span></div>';
+    var prog = read('star.prog.v1') || {};
+    list.innerHTML = '<div class="row"><span>上一局 ' + n(r.last || 0) + ' 分</span><em>' + (r.best ? '距最高 ' + Math.max(0, (r.best || 0) - (r.last || 0)) + ' 分' : '还没跑过') + '</em></div>' +
+      '<div class="row"><span>当前关卡 第 ' + n(prog.lv || 1) + ' 关 · 已通关 ' + n(prog.clear || 0) + ' / 100</span><em>金币 ' + n(prog.coins || 0) + '</em></div>';
+  }
+
+  /* ---------- 音乐开关 ---------- */
+  (function(){
+    var b=document.getElementById('musBtn'), st=document.getElementById('musState');
+    function paint(){ var on=localStorage.getItem('wing.music')!=='0'; st.textContent=on?'开':'关'; }
+    if(b){ b.onclick=function(){ var on=localStorage.getItem('wing.music')!=='0';
+      localStorage.setItem('wing.music', on?'0':'1');
+      if(window.__wingMusicSet) window.__wingMusicSet(!on); paint(); }; paint(); }
+  })();
+
+  /* ---------- 设置 ---------- */
+  var THEMES = { gold: '墨金', cyber: '赛博蓝', paper: '旧纸', mono: '极简' };
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var nm = document.getElementById('themeName'); if (nm) nm.textContent = THEMES[t] || '墨金';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-theme-set') === t);
+    });
+  }
+  function initTheme() {
+    var t = localStorage.getItem(K.theme) || 'gold';
+    if (!THEMES[t]) t = 'gold';
+    applyTheme(t);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) {
+    b.onclick = function () { var t = b.getAttribute('data-theme-set'); localStorage.setItem(K.theme, t); applyTheme(t); };
+  });
+  function snd() {
+    var v = localStorage.getItem(K.snd);
+    document.getElementById('sndState').textContent = v === '0' ? '关' : '开';
+  }
+  function vib() {
+    var v = localStorage.getItem(K.vib);
+    document.getElementById('vibState').textContent = v === '0' ? '关' : '开';
+  }
+  function tips() {
+    var v = localStorage.getItem(K.tip);
+    document.getElementById('tipState').textContent = v === '0' ? '关' : '开';
+  }
+  document.getElementById('sndBtn').onclick = function () {
+    var v = localStorage.getItem(K.snd);
+    localStorage.setItem(K.snd, v === '0' ? '1' : '0'); snd();
+  };
+  document.getElementById('vibBtn').onclick = function () {
+    var v = localStorage.getItem(K.vib);
+    localStorage.setItem(K.vib, v === '0' ? '1' : '0'); vib();
+  };
+  document.getElementById('tipBtn').onclick = function () {
+    var v = localStorage.getItem(K.tip);
+    localStorage.setItem(K.tip, v === '0' ? '1' : '0'); tips();
+  };
+
+  /* ---------- 存档中心 ---------- */
+  var SAVE_KEYS = [
+    'wing.runner.v1',
+    'life-sim-meta-v2', 'life-sim-meta-v1', 'life-active', 'life-sim-active-v2',
+    'wodi.ach.v1', 'wisi.packs.v1', 'wisi.cfg',
+    'airline.tycoon.fusion.v1', 'air.tycoon.v1', 'air.tycoon.audio.v1',
+    'sys.era.v1', 'sys.era.meta.v1', 'wing.coins.v1', 'wing.daily.v1', 'wing.theme',
+    /* 小站全局档案：金币流水、商店、签到、联动、最近、收藏、成就、昵称与端 ID */
+    'wing.coins.log.v1', 'wing.shop.v1', 'wing.checkin.v1', 'wing.link.v1',
+    'wing.recent', 'wing.fav.v1', 'wing.ach.v1', 'wing.palette', 'wing.seen.apps',
+    'wing.nick', 'wing.nick.reg.v1', 'wing.end.v1', 'wing.hide.v1', 'wing.backup.v1',
+    /* 代码工坊存档与草稿 */
+    'polycode.v1.saves.v1',
+    /* 四件小工具 */
+    'wing.calc.v1', 'wing.pass.v1', 'wing.toolbox.v1', 'wing.oracle.v1'
+  ];
+  function packAll() {
+    var o = { v: 1, at: Date.now(), data: {} };
+    SAVE_KEYS.forEach(function (k) {
+      var v = localStorage.getItem(k);
+      if (v != null) o.data[k] = v;
+    });
+    return JSON.stringify(o);
+  }
+  function sheet(title, bodyHtml) {
+    var old = document.getElementById('stSheet'); if (old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'stSheet'; box.className = 'sheet';
+    box.innerHTML = '<div class="box"><div class="hd"><b>' + title + '</b><button type="button" data-x>×</button></div>' + bodyHtml + '</div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) {
+      if (e.target === box || (e.target.hasAttribute && e.target.hasAttribute('data-x'))) box.remove();
+    });
+    return box;
+  }
+  document.getElementById('expBtn').onclick = function () {
+    var b = sheet('导出存档', '<div class="empty">全选复制下面这段文字，存到网盘或笔记里。含各世界存档、金币、商店、签到、成就与四件小工具的数据。</div>' +
+      '<textarea id="expTa" rows="7" readonly></textarea>' +
+      '<div class="tools"><button type="button" id="expCopy">全选</button></div>');
+    var ta = b.querySelector('#expTa'); ta.value = packAll();
+    b.querySelector('#expCopy').onclick = function () { ta.focus(); ta.select(); document.execCommand && document.execCommand('copy'); };
+  };
+  document.getElementById('impBtn').onclick = function () {
+    var b = sheet('导入存档', '<div class="empty">粘贴导出的文本，会覆盖同名的本地存档。</div>' +
+      '<textarea id="impTa" rows="7" placeholder="粘贴存档文本…"></textarea>' +
+      '<div class="tools"><button type="button" id="impGo">导入并覆盖</button></div>');
+    var tip = document.createElement('div');
+    tip.className = 'empty'; tip.style.marginTop = '8px'; tip.textContent = '';
+    b.querySelector('.box').appendChild(tip);
+    b.querySelector('#impGo').onclick = function () {
+      var txt = (b.querySelector('#impTa').value || '').trim();
+      if (!txt) { tip.textContent = '先把存档文本粘贴进来。'; return; }
+      var o;
+      try { o = JSON.parse(txt); } catch (e) { tip.textContent = '格式不对，检查一下是否复制完整（要以 { 开头）。'; return; }
+      if (!o || !o.data) { tip.textContent = '这段文本不是小站存档。'; return; }
+      var keys = Object.keys(o.data), n = 0;
+      keys.forEach(function (k) {
+        try { localStorage.setItem(k, o.data[k]); n++; } catch (e) {}
+      });
+      tip.textContent = '已写入 ' + n + ' 项存档，回到各页面刷新即可看到。';
+      renderLife(); renderUc(); renderAir(); renderSys(); renderRun(); renderAch(); renderDaily(); paintCoins();
+    };
+  };
+
+  initTheme();
+  renderLife(); renderUc(); renderAir(); renderSys(); renderAch(); renderDaily();
+  snd(); vib(); tips(); paintCoins();
+  setInterval(renderDaily, 8000);
+})();
+</script>
+<script>
+/* 点击音效：所有页面共用，读取 wing.sound 开关；同时按 wing.vibe 触发轻微震动 */
+(function () {
+  var last = 0;
+  function on() { return localStorage.getItem('wing.sound') !== '0'; }
+  function vb() {
+    if (localStorage.getItem('wing.vibe') === '0') return;
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  }
+  function blip(freq, dur, vol) {
+    try {
+      var ctx = window.__wingAudio;
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ctx = window.__wingAudio = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    vb();
+    if (!on()) return;
+    var t = Date.now();
+    if (t - last < 90) return;
+    last = t;
+    if (b.disabled) return;
+    var txt = (b.innerText || '') + '';
+    if (/确定|开始|开通|购入|研 发|推进|结算|保存|领取/.test(txt)) blip(660, .22, .05);
+    else if (/关闭|取消|删|×/.test(txt)) blip(392, .12, .03);
+    else blip(520, .1, .028);
+  }, true);
+})();
+</script>
+<script>
+/* 主题：页面加载即套用 wing.theme（总览以外页面也同样生效于本页附加面板） */
+(function () {
+  var t = localStorage.getItem('wing.theme');
+  if (t) document.documentElement.setAttribute('data-theme', t);
+  var st = document.createElement('style');
+  st.textContent =
+    'html[data-theme="cyber"]{--gold:#5AD7FF!important;--line:rgba(90,215,255,.22)!important;--accent:#5AD7FF!important}' +
+    'html[data-theme="paper"] body{background:#EFE7D6!important;color:#33291B!important}' +
+    'html[data-theme="mono"] body{background:#101010!important;color:#E9E9E9!important}';
+  document.head.appendChild(st);
+})();
+</script>
+
+<script>
+/* 全站配色：wing.palette = gold / cyan / verm / violet / mono */
+(function(){
+  function apply(){
+    var p='gold'; try{ p=localStorage.getItem('wing.palette')||'gold'; }catch(e){}
+    var el=document.getElementById('wingTint');
+    var root=document.documentElement;
+    if(!el){
+      el=document.createElement('div');
+      el.id='wingTint';
+      el.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2147481000;mix-blend-mode:color;display:none';
+      document.body.appendChild(el);
+    }
+    root.style.filter='';
+    var map={cyan:'rgba(45,190,205,0.62)',verm:'rgba(215,85,55,0.55)',violet:'rgba(150,105,220,0.55)'};
+    if(p==='gold'){ el.style.display='none'; }
+    else if(p==='mono'){ el.style.display='none'; root.style.filter='saturate(0.42)'; }
+    else { el.style.display='block'; el.style.background=map[p]||''; }
+  }
+  apply();
+  window.__wingPalette=apply;
+  window.addEventListener('storage', function(e){ if(e.key==='wing.palette') apply(); });
+})();
+</script>
+<script>
+/* 背景音乐：WebAudio 合成的环境氛围（无音频文件，离线可用） */
+(function(){
+  var KEY = 'wing.music';
+  function enabled(){ try{ return (localStorage.getItem(KEY)||'1') !== '0'; }catch(e){ return true; } }
+  var ctx=null, master=null, padTimer=null, pluckTimer=null, started=false;
+  var SCALE=[293.66,329.63,369.99,440.00,493.88,587.33];
+  var PADS=[[110.00,164.81],[98.00,146.83],[123.47,185.00],[87.31,130.81]];
+
+  function make(){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    master.gain.linearRampToValueAtTime(.85, ctx.currentTime + 2.4);
+    window.__wingMusicCtx = ctx;
+
+    var padIdx = 0;
+    function pad(){
+      if (!ctx) return;
+      var ch = PADS[padIdx++ % PADS.length];
+      ch.forEach(function(f){
+        var o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter();
+        o.type='sine'; o.frequency.value=f;
+        lp.type='lowpass'; lp.frequency.value=430; lp.Q.value=.6;
+        o.connect(lp); lp.connect(g); g.connect(master);
+        g.gain.value=0; o.start();
+        g.gain.linearRampToValueAtTime(.055, ctx.currentTime + 1.4);
+        setTimeout(function(){
+          try{
+            g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.3);
+            setTimeout(function(){ try{ o.stop(); }catch(e){} }, 1500);
+          }catch(e){}
+        }, 6600);
+      });
+    }
+    pad();
+    padTimer = setInterval(function(){ if (enabled()) pad(); }, 8200);
+
+    pluckTimer = setInterval(function(){
+      if (!ctx || !enabled()) return;
+      var f = SCALE[Math.floor(Math.random()*SCALE.length)];
+      var o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter();
+      o.type='triangle'; o.frequency.value=f;
+      lp.type='lowpass'; lp.frequency.value=880;
+      o.connect(lp); lp.connect(g); g.connect(master);
+      g.gain.value=0; o.start();
+      try{
+        g.gain.linearRampToValueAtTime(.032, ctx.currentTime + .09);
+        g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + 2.3);
+        o.stop(ctx.currentTime + 2.5);
+      }catch(e){}
+    }, 2600);
+  }
+
+  function start(){
+    if (started || !enabled()) return;
+    if (!ctx){
+      try{ make(); }catch(e){ return; }
+    } else if (ctx.state === 'suspended') {
+      ctx.resume().catch(function(){});
+    }
+    started = true;
+  }
+  window.__wingMusicStart = start;
+  window.__wingMusicSet = function(on){
+    try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(e){}
+    if (on){ started = false; start(); }
+    else {
+      if (master && ctx){
+        try{ master.gain.linearRampToValueAtTime(0, ctx.currentTime + .4); }catch(e){}
+        setTimeout(function(){ try{ if(ctx && ctx.suspend) ctx.suspend(); }catch(e){}
+          try{ clearInterval(padTimer); clearInterval(pluckTimer); }catch(e){}
+          master=null; ctx=null; started=false;
+        }, 600);
+      }
+    }
+  };
+  window.__wingMusicOn = enabled;
+
+  // 自动播放受限时，首个手势立即开声
+  ['pointerdown','touchstart','keydown','mousemove'].forEach(function(ev){
+    window.addEventListener(ev, start, { passive: true, once: false });
+  });
+  setTimeout(start, 260);
+  document.addEventListener('visibilitychange', function(){
+    if (!ctx) return;
+    if (document.hidden) { try{ ctx.suspend(); }catch(e){} }
+    else if (enabled()) { try{ ctx.resume(); }catch(e){} }
+  });
+})();
+</script>
+
+<script>
+/* ================= 联动中枢 ================= */
+(function(){
+  'use strict';
+  var KEY='wing.link.v1', COINK='wing.coins.v1';
+  function rd(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function wr(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function pad(x){ return x<10?'0'+x:''+x; }
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function num(v){ return Math.round(Number(v)||0); }
+
+  function life(){ var m=rd('life-sim-meta-v2')||rd('life-sim-meta-v1')||{};
+    return { lives:(m.history||[]).length, ends:Object.keys(m.endings||{}).length, at:(m.history||[]).slice(-1)[0] }; }
+  function uc(){ var a=rd('wodi.ach.v1')||{};
+    return { games:(a.stats||{}).games||0, wins:(a.stats||{}).wins||0 }; }
+  function air(){ var al=rd('airline.tycoon.fusion.v1')||{}, mf=rd('air.tycoon.v1')||{};
+    return { name:al.name, routes:(al.routes||[]).length, fleet:(al.fleet||[]).length, models:(mf.models||[]).length, year:al.year }; }
+  function sys(){ var s=rd('sys.era.v1')||{};
+    return { year:s.year||0, users:s.users||0, ach:(s.ach||[]).length }; }
+  function uni(){ var u=rd('uni.v1')||{};
+    return { rockets:(u.rockets||[]).length, orders:(u.orders||[]).length, funds:u.funds||0, brand:(u.site||{}).name }; }
+  function run(){ var p=rd('star.prog.v1')||{}, best=rd('starrunner_best_v1');
+    var lv=(p.lv||p.level||p.cleared||0); if(typeof lv!=='number') lv=0;
+    var b=typeof best==='number'?best:(best&&best.best)||0;
+    return { level:lv, best:b }; }
+  function code(){ var n=0; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i);
+      if(k.indexOf('polycode.v1.code_')===0 && (localStorage.getItem(k)||'').length>40) n++; } }catch(e){}
+    return { files:n }; }
+
+  var NODES=[
+    {id:'life',  c:'生', n:'人生模拟器', d:'编年档案 · 传承码喂给航空', v:function(){ var x=life(); return x.lives*40+x.ends*60; }, note:function(){ var x=life(); return x.lives?('已历 '+x.lives+' 世 · '+x.ends+' 种终局'):'还没有人生记录'; }},
+    {id:'air',   c:'航', n:'航空纪元', d:'航线网络 · 客流喂给宇宙合同', v:function(){ var x=air(); return x.routes*30+x.fleet*20+x.models*25; }, note:function(){ var x=air(); return x.name?(x.name+' · '+x.routes+' 线 · '+x.models+' 机型'):'还没有航司存档'; }},
+    {id:'uc',    c:'卧', n:'谁是卧底', d:'对局记录 · 胜局算进系统声望', v:function(){ var x=uc(); return x.games*10+x.wins*15; }, note:function(){ var x=uc(); return x.games?('对局 '+x.games+' · 胜 '+x.wins):'还没有对局'; }},
+    {id:'sys',   c:'系', n:'系统纪元', d:'生态数据 · 用户量喂给发射节奏', v:function(){ var x=sys(); return x.ach*20+Math.min(x.year,200)*10; }, note:function(){ var x=sys(); return x.year?('第 '+x.year+' 年 · '+x.ach+' 成就'):'还没有系统存档'; }},
+    {id:'uni',   c:'宇', n:'宇宙纪元', d:'发射履历 · 合同数反哺小站金币', v:function(){ var x=uni(); return x.rockets*40+x.orders*30; }, note:function(){ var x=uni(); return x.rockets?('火箭 '+x.rockets+' · 合同 '+x.orders):'还没有火箭'; }},
+    {id:'run',   c:'跑', n:'星空跑酷', d:'最高分 · 等级算进联动声望', v:function(){ var x=run(); return Math.min(x.best,6000)/10+x.level*5; }, note:function(){ var x=run(); return x.best?('最高 '+num(x.best)+' · 第 '+(x.level||1)+' 关'):'还没有成绩'; }},
+    {id:'code',  c:'码', n:'代码工坊', d:'写过的代码 · 计入创造声望', v:function(){ return code().files*15; }, note:function(){ var x=code(); return x.files?('已存 '+x.files+' 段代码'):'还没有写过代码'; }}
+  ];
+  var LV=[0,60,180,360,700,1200,2000];
+  var TITLES=['初入七界','跨域行者','编年史官','七界同频','世界之眼','星尘共主','七界造物主'];
+
+  function load(){
+    var st=rd(KEY)||{};
+    st.nodes=st.nodes||{};
+    st.titles=st.titles||[];
+    return st;
+  }
+  function lvOf(total){ var l=1; for(var i=0;i<LV.length;i++) if(total>=LV[i]) l=i+1; return l; }
+  function bar(cur,next,prev){ if(next==null) return '100%'; return Math.max(0,Math.min(100,(cur-prev)/(next-prev)*100))+'%'; }
+
+  function scan(){
+    var st=load(), tot=0, res=[];
+    NODES.forEach(function(nd){ var v=num(nd.v()); tot+=v; st.nodes[nd.id]={v:v,at:today()}; res.push({nd:nd,v:v}); });
+    st.total=tot; st.lv=lvOf(tot);
+    var t=TITLES.slice(0,st.lv);
+    st.titles=t;
+    if(st.daily && st.daily.d===today() && st.daily.base){/* keep */}
+    else { st.daily={d:today(),base:{},done:{}}; res.forEach(function(r){ st.daily.base[r.nd.id]=r.v; }); st.daily.base.__tot=tot; }
+    if(!st.daily.base.__tot) st.daily.base.__tot=tot;
+    wr(KEY,st);
+    paint(st,res);
+  }
+
+  function paint(st,res){
+    res=res||NODES.map(function(nd){ return {nd:nd,v:num((st.nodes[nd.id]||{}).v||nd.v())}; });
+    var next=LV[st.lv]||null, prev=LV[st.lv-1]||0;
+    document.getElementById('lkKpi').innerHTML=
+      '<div class="kpi"><b>Lv.'+st.lv+'</b><span>联动等级</span></div>'+
+      '<div class="kpi"><b>'+num(st.total)+'</b><span>联动声望</span></div>'+
+      '<div class="kpi"><b>'+st.titles.length+'</b><span>已获称号</span></div>';
+    document.getElementById('lkBar').style.width=bar(num(st.total),next,prev);
+    document.getElementById('lkNodes').innerHTML=res.map(function(r){
+      var open=r.v>0?'':' style="opacity:.55"';
+      return '<div class="lk-n"'+open+'><div class="d">'+r.nd.c+'</div><div class="m"><b>'+r.nd.n+'</b>'+
+        '<span>'+r.nd.note()+'</span></div><div class="p">'+r.v+'</div></div>';
+    }).join('')+ '<div class="empty" style="margin-top:8px">'+NODES.length+' 个应用已接入：'+
+      (next?('再攒 '+(next-num(st.total))+' 声望升 Lv.'+(st.lv+1)):'已达最高等级')+'</div>';
+
+    var d=st.daily||{}, base=d.base||{};
+    var lifeV=(res[0]||{}).v||0, airV=(res[1]||{}).v||0, uniV=(res[4]||{}).v||0, codeV=(res[6]||{}).v||0;
+    var dl=lifeV-num(base.life), da=airV-num(base.air)+uniV-num(base.uni), dc=codeV-num(base.code);
+    var tasks=[
+      {k:'t1',n:'在《人生模拟器》再活完一世',s:'当前 '+num(base.life)+' → '+lifeV, ok:dl>=40, rew:1200},
+      {k:'t2',n:'在《航空纪元》或《宇宙纪元》扩一条产线',s:'增量 '+num(da), ok:da>=30, rew:1500},
+      {k:'t3',n:'在《代码工坊》写下一段新代码',s:'增量 '+num(dc), ok:dc>=15, rew:1000}
+    ];
+    document.getElementById('lkTasks').innerHTML=tasks.map(function(t){
+      var done=d.done&&d.done[t.k];
+      return '<div class="task"><div class="t"><b>'+t.n+'</b><span>'+t.s+' · 奖励 '+t.rew+' 金币</span></div>'+
+        '<button type="button" data-task="'+t.k+'" data-rew="'+t.rew+'"'+(done||!t.ok?' disabled':'')+'>'+(done?'已领取':(t.ok?'领取':'未达成'))+'</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#lkTasks button'),function(b){
+      b.onclick=function(){
+        var st2=load(); st2.daily=st2.daily||{done:{}}; st2.daily.done=st2.daily.done||{};
+        var k=b.getAttribute('data-task'); if(st2.daily.done[k]) return;
+        st2.daily.done[k]=true; st2.dust=num(st2.dust)+num(b.getAttribute('data-rew'));
+        var n0=coins(), add=num(b.getAttribute('data-rew'));
+        try{ localStorage.setItem(COINK, String(n0+add)); }catch(e){}
+        try{ var lg=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]')||[];
+          lg.unshift({t:'联动任务奖励',v:add,at:Date.now()}); if(lg.length>60) lg.length=60;
+          localStorage.setItem('wing.coins.log.v1',JSON.stringify(lg)); }catch(e){}
+        wr(KEY,st2);
+        b.disabled=true; b.textContent='已领取';
+        var cn=document.getElementById('coinNum'); if(cn) cn.textContent=coins().toLocaleString();
+        toast('已领取 '+b.getAttribute('data-rew')+' 小站金币');
+      };
+    });
+    document.getElementById('lkTitles').innerHTML=st.titles.length?
+      ('称号：'+st.titles.map(function(t){ return '<span class="chip">'+t+'</span>'; }).join('')):'再攒一点声望就能拿到第一个称号。';
+  }
+
+  function toast(t){
+    var el=document.createElement('div'); el.textContent=t;
+    el.style.cssText='position:fixed;left:50%;bottom:42px;transform:translateX(-50%);background:rgba(20,18,14,.95);'+
+      'border:1px solid rgba(201,169,106,.6);color:#EADFC8;font-size:12px;padding:9px 14px;border-radius:999px;z-index:400';
+    document.body.appendChild(el); setTimeout(function(){ el.style.opacity='0'; el.style.transition='opacity .4s'; },1200);
+    setTimeout(function(){ el.remove(); },1800);
+  }
+
+  var sync=document.getElementById('lkSync');
+  if(sync) sync.onclick=function(){ scan(); toast('已重新扫描七个应用'); };
+  scan();
+})();
+</script>
+</body>
+</html>
