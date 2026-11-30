@@ -121,7 +121,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
   </div>
 </div>
 
-<div class="foot" id="footTip">本地生成 · 不上传 · 不保存<br>游戏小站 v1.0.57</div>
+<div class="foot" id="footTip">本地生成 · 不上传 · 不保存<br>游戏小站 v1.0.58</div>
 
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
@@ -163,23 +163,28 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     }
     return Math.floor(Math.random()*n);
   }
+  function groupSet(k){
+    var set=SET[k];
+    if(S.opt.clean) set = set.split('').filter(function(c){ return CLEAN.indexOf(c)<0; }).join('');
+    return set;
+  }
   function pool(){
     var p='';
-    for(var k in SET) if(S.opt[k]) p+=SET[k];
-    if(S.opt.clean) p = p.split('').filter(function(c){ return CLEAN.indexOf(c)<0; }).join('');
+    for(var k in SET) if(S.opt[k]) p+=groupSet(k);
     return p;
   }
   function make(){
     var p=pool();
     if(!p) return '';
-    var len=S.len, out='', last=-1;
-    /* 尽量不让同一字符连着出现两次 */
-    for(var i=0;i<len;i++){
-      var idx=rnd(p.length);
-      for(var t=0;t<3 && idx===last;t++) idx=rnd(p.length);
-      last=idx; out+=p[idx];
-    }
-    return out;
+    /* 先保证每个开着的字符组至少出现一次，再随机补满，最后打乱 */
+    var need=[];
+    for(var k in SET) if(S.opt[k]){ var g=groupSet(k); if(g) need.push(g); }
+    var len=Math.max(S.len, need.length);
+    var arr=[];
+    need.forEach(function(g){ arr.push(g.charAt(rnd(g.length))); });
+    while(arr.length<len) arr.push(p.charAt(rnd(p.length)));
+    for(var i=arr.length-1;i>0;i--){ var j=rnd(i+1); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+    return arr.join('').slice(0,len);
   }
   function entropyBits(str, p){
     var setSize = p ? p.length : 1;
