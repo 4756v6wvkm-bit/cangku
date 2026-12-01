@@ -1,47 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.59",
+ "v": "1.0.60",
  "code": 60,
- "at": "2026-11-30",
+ "at": "2026-12-01",
  "tagline": "八个世界，外加四件小器物",
  "notes": [
-  "修好设置面板卡死：原来面板比屏幕高，上半截被顶出屏外又滚不动，现在面板最高 88vh 且内部可滚动",
-  "设置面板标题栏改成吸顶，往下翻到最底也能随时点 × 关闭",
-  "上传云应用的面板同样加了高度上限与滚动，内容多时不会再被顶出屏幕",
-  "面板内滚动不再带动背后的首页，滚动到底也不会甩出页面"
+  "点开应用先看「健康游戏忠告」：黑底白字五段忠告，停留 3 秒后自动淡出进入首页",
+  "忠告页可点任意处立即跳过，不用干等倒计时",
+  "每次启动只出现一次，从游戏返回首页不会反复闪屏",
+  "关闭忠告页时会自动解除页面滚动锁，不会出现进不去首页的情况"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.59.apk",
+   "f": "game-station-v1.0.60.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1375596,
-   "url": "release/v1.0.59/game-station-v1.0.59.apk"
+   "url": "release/v1.0.60/game-station-v1.0.60.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.59-windows-setup.exe",
+   "f": "game-station-v1.0.60-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1251121,
-   "url": "release/v1.0.59/game-station-v1.0.59-windows-setup.exe"
+   "size": 1251394,
+   "url": "release/v1.0.60/game-station-v1.0.60-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.59-windows-portable.zip",
+   "f": "game-station-v1.0.60-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1319084,
-   "url": "release/v1.0.59/game-station-v1.0.59-windows-portable.zip"
+   "size": 1319895,
+   "url": "release/v1.0.60/game-station-v1.0.60-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.59-web.zip",
+   "f": "game-station-v1.0.60-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1242857,
-   "url": "release/v1.0.59/game-station-v1.0.59-web.zip"
+   "size": 1243668,
+   "url": "release/v1.0.60/game-station-v1.0.60-web.zip"
   }
  ]
 }
