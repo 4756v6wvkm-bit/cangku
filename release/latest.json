@@ -1,48 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.61",
- "code": 62,
+ "v": "1.0.62",
+ "code": 63,
  "at": "2026-12-01",
  "tagline": "八个世界，外加四件小器物",
  "notes": [
-  "首页不再随应用变多而无限拉长：默认只摆一屏 3 行 9 格（8 个应用 + 上传位）",
-  "其余应用收在「展开全部 N 个应用」按钮下，点一下就展开，再点回到 9 格",
-  "自己上传的云应用优先占格，不会被折叠埋在最下面",
-  "首页图标改成固定三列等宽，320 宽的小屏也是整整齐齐三列，不再忽大忽小",
-  "搜索、分类筛选、收藏页签下自动显示全部结果，不受折叠影响；计数显示「共 N 个」"
+  "修好了 Windows 版首页图标大小不一：上传的云应用、内置应用现在同宽同高",
+  "宽窗口下三列图标尺寸统一，不再出现云应用图标明显偏小",
+  "「上传应用」方块也跟内置图标一样大，首字母和＋号会随格子自动缩放",
+  "小屏 320/360 宽同样整齐，折叠逻辑与九格布局不变"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.61.apk",
+   "f": "game-station-v1.0.62.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1371500,
-   "url": "release/v1.0.61/game-station-v1.0.61.apk"
+   "url": "release/v1.0.62/game-station-v1.0.62.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.61-windows-setup.exe",
+   "f": "game-station-v1.0.62-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1252161,
-   "url": "release/v1.0.61/game-station-v1.0.61-windows-setup.exe"
+   "size": 1252216,
+   "url": "release/v1.0.62/game-station-v1.0.62-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.61-windows-portable.zip",
+   "f": "game-station-v1.0.62-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1316959,
-   "url": "release/v1.0.61/game-station-v1.0.61-windows-portable.zip"
+   "size": 1317011,
+   "url": "release/v1.0.62/game-station-v1.0.62-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.61-web.zip",
+   "f": "game-station-v1.0.62-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1240820,
-   "url": "release/v1.0.61/game-station-v1.0.61-web.zip"
+   "size": 1240872,
+   "url": "release/v1.0.62/game-station-v1.0.62-web.zip"
   }
  ]
 }
