@@ -1,47 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.64",
- "code": 65,
+ "v": "1.0.65",
+ "code": 66,
  "at": "2026-12-02",
  "tagline": "八个世界，外加四件小器物",
  "notes": [
-  "《星宿翻牌》改成内置应用，直接打进安装包里，手机上不再依赖联网拉列表",
-  "离线也能点开玩，不会再出现电脑看得到、手机看不到的情况",
-  "顺带修掉一个隐患：原来那条云上传记录装的其实是 GitHub 接口返回的 JSON，不是游戏本体",
-  "云应用列表已清空，上传功能仍保留；账户与跨设备存档沿用 v1.0.63"
+  "《宇宙纪元》右下角新增年份键，跟《航空纪元》同款：一枚鎏金圆钮，点一下直接跳到下一年",
+  "跨年时自动刷新合同市场、论坛出一条年度复盘帖，声望 +1",
+  "顶部仍是按天计数，年份在右下角单独显示（365 天算一年），存档格式不变",
+  "五端同步重建，旧存档照常读取"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.64.apk",
+   "f": "game-station-v1.0.65.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1392192,
-   "url": "release/v1.0.64/game-station-v1.0.64.apk"
+   "size": 1396288,
+   "url": "release/v1.0.65/game-station-v1.0.65.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.64-windows-setup.exe",
+   "f": "game-station-v1.0.65-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1263687,
-   "url": "release/v1.0.64/game-station-v1.0.64-windows-setup.exe"
+   "size": 1263743,
+   "url": "release/v1.0.65/game-station-v1.0.65-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.64-windows-portable.zip",
+   "f": "game-station-v1.0.65-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1339272,
-   "url": "release/v1.0.64/game-station-v1.0.64-windows-portable.zip"
+   "size": 1343924,
+   "url": "release/v1.0.65/game-station-v1.0.65-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.64-web.zip",
+   "f": "game-station-v1.0.65-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1263133,
-   "url": "release/v1.0.64/game-station-v1.0.64-web.zip"
+   "size": 1268127,
+   "url": "release/v1.0.65/game-station-v1.0.65-web.zip"
   }
  ]
 }
