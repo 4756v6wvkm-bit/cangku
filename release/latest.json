@@ -1,48 +1,49 @@
 {
  "name": "游戏小站",
- "v": "1.0.67",
- "code": 68,
+ "v": "1.0.68",
+ "code": 69,
  "at": "2026-12-02",
- "tagline": "八个世界，外加四件小器物",
+ "tagline": "十款内置游戏，一块屏幕",
  "notes": [
-  "《宇宙纪元》新增「里程碑」卡片：首次入轨、十次发射、深空首单、机队五型、科技五十级、声望 60、亿元年营收、百次发射，达成后可一键领取奖金与声望",
-  "跨年时新增「年度事件」：补贴窗口、竞品抢单、工程师被挖、回收失利、深空询价、媒体专访，每个都带两个选择，效果立刻结算",
-  "这两套机制分别照着《航空纪元》的目标奖励和《系统纪元》的研发/决策风格做的，数值都接进了现有资金、声望、合同和科技体系",
-  "里程碑与事件状态随存档保存，旧存档打开后自动补上，不影响原有进度",
-  "五端同步重建"
+  "新增《星际拓荒》：月球南极建基地，采矿/太阳能/制氧/居住/研究五类设施各 10 级，按天推进，人口 14 升基地、30 升城市",
+  "新增《侦探手记》：三个案件，每案 5 条线索、4 名嫌疑人，行动点有限，选错扣点，破案给小站金币",
+  "新增《余烬十五日》：末日文字生存，体力/口粮/饮水/精神四项状态，撑到第 15 天救援，每日行动换资源",
+  "新增《机库值班》：航空维修排故，每天三张工单，每个故障三个处理方案，修对收维修费与信誉，修错赔材料掉信誉",
+  "四款新应用带各自图标，首页共 18 个内置入口；单文件版与安装包已内联，断网可玩",
+  "五端同步重建，旧存档不受影响"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.67.apk",
+   "f": "game-station-v1.0.68.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1400384,
-   "url": "release/v1.0.67/game-station-v1.0.67.apk"
+   "size": 1581188,
+   "url": "release/v1.0.68/game-station-v1.0.68.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.67-windows-setup.exe",
+   "f": "game-station-v1.0.68-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1267226,
-   "url": "release/v1.0.67/game-station-v1.0.67-windows-setup.exe"
+   "size": 1434715,
+   "url": "release/v1.0.68/game-station-v1.0.68-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.67-windows-portable.zip",
+   "f": "game-station-v1.0.68-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1348686,
-   "url": "release/v1.0.67/game-station-v1.0.67-windows-portable.zip"
+   "size": 1529721,
+   "url": "release/v1.0.68/game-station-v1.0.68-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.67-web.zip",
+   "f": "game-station-v1.0.68-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1272889,
-   "url": "release/v1.0.67/game-station-v1.0.67-web.zip"
+   "size": 1453582,
+   "url": "release/v1.0.68/game-station-v1.0.68-web.zip"
   }
  ]
 }
