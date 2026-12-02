@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 卡罗牌</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent;letter-spacing:.02em}
+.bar{display:flex;gap:8px}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit;text-decoration:none}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.spreads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px}
+.sp{border:1px solid rgba(var(--gRGB),.24);border-radius:10px;padding:9px 6px;text-align:center;cursor:pointer;background:rgba(0,0,0,.18)}
+.sp.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.1)}
+.sp b{display:block;font-size:11.5px;color:#EADFC5;font-weight:400;letter-spacing:.06em}
+.sp em{display:block;font-style:normal;font-size:9px;color:var(--dim);margin-top:3px;line-height:1.5}
+.btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
+ color:#F3E9D2;border-radius:10px;padding:11px 12px;font-size:11.5px;letter-spacing:.12em;font-family:inherit;cursor:pointer;width:100%;margin-top:12px}
+.cards{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.tc{flex:0 0 92px;border:1px solid rgba(var(--gRGB),.5);border-radius:10px;padding:8px 6px;text-align:center;
+ background:linear-gradient(165deg,#1C1813,#0D0C0A);position:relative}
+.tc.rev{background:linear-gradient(165deg,#0D0C0A,#1C1813)}
+.tc .num{font-size:9px;letter-spacing:.14em;color:#8E8471}
+.tc .nm{font-family:Georgia,"Songti SC",serif;font-size:15px;color:#EFE2C3;letter-spacing:.18em;margin:7px 0 4px}
+.tc .rv{font-size:8.5px;letter-spacing:.12em;color:#A98F62}
+.tc.rev .rv{color:#B97C63}
+.tc::after{content:'';position:absolute;inset:3px;border:1px solid rgba(var(--gRGB),.16);border-radius:7px;pointer-events:none}
+.pos{font-size:9px;color:var(--dim);text-align:center;letter-spacing:.1em}
+.read{font-size:11px;line-height:1.85;color:#BCB19A;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(var(--gRGB),.16)}
+.read b{color:var(--gold);font-weight:400;letter-spacing:.08em}
+.read em{font-style:normal;color:#8E8471;font-size:10px}
+.log{font-size:10.5px;color:#948A78;line-height:1.9;max-height:150px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px dashed rgba(var(--gRGB),.12)}
+.log b{color:var(--gold);font-weight:400}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.94);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="wex" type="button" onclick="wingExit()">← 退出</button>
+  <a class="wex" href="tarot-rules.html" style="margin-left:auto">规则 · 牌意</a>
+</div>
+<h1>卡 罗 牌</h1>
+<div class="sub" id="sub">TAROT · 抽牌 0 次 · 22 张大牌</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="card-h"><h2>选 一 个 牌 阵</h2><span class="card-n" id="spN">三张牌</span></div>
+  <div class="spreads" id="spreads"></div>
+  <button class="btn" id="drawBtn" type="button">静 心 · 抽 牌</button>
+</div>
+
+<div id="out"></div>
+
+<div class="card">
+  <div class="card-h"><h2>占 卜 记 录</h2><span class="card-n">最近 8 次</span></div>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+  'use strict';
+  var KEY='wing.tarot.v1';
+  var DECK=[
+    {n:'愚者',  u:'带着行李往崖边走，什么都不怕。新的开始，先迈出去再说。', r:'不是勇敢是莽撞，行李还没打开就上路了。'},
+    {n:'魔术师',u:'桌上的工具都齐了，只看你动不动手。', r:'话说得漂亮，工具一件没动。'},
+    {n:'女祭司',u:'有些答案在表面之下，安静比提问有用。', r:'直觉被自己的解释盖住了。'},
+    {n:'皇后',  u:'丰盛与照料，先把身边的东西养活。', r:'照料变成了过度操心，自己空了。'},
+    {n:'皇帝',  u:'需要规则和边界，把秩序立起来。', r:'控制欲过头，规矩压过了人。'},
+    {n:'教皇',  u:'有现成的路径和前辈，照着走不丢人。', r:'照搬规矩，忘了自己要去哪。'},
+    {n:'恋人',  u:'要做一个选择，且是心里真正想要的那个。', r:'选择拖着不做，两边都在耗。'},
+    {n:'战车',  u:'意志推着走，方向定了就别回头看。', r:'用力过猛，缰绳扯断。'},
+    {n:'力量',  u:'不是压住猛兽，是慢慢安抚它。', r:'硬撑到极限，反被情绪咬了一口。'},
+    {n:'隐者',  u:'退到灯下自己想，答案不在人群里。', r:'独处成了躲，灯一直没点。'},
+    {n:'命运之轮',u:'局面自己在转，抓一个正在经过的机会。', r:'等轮子转回来，位置已经没了。'},
+    {n:'正义',  u:'要算一笔账，权衡之后承担结果。', r:'账算偏了，或者不敢认。'},
+    {n:'倒吊人',u:'停一下，换个角度看，代价是时间。', r:'停太久，成了不动。'},
+    {n:'死神',  u:'有一件事必须结束，结束才有位置给新的。', r:'抓着不放，腐烂在原地。'},
+    {n:'节制',  u:'把两股力量调匀，不急不慢。', r:'一边倒，节奏乱了。'},
+    {n:'恶魔',  u:'有东西绑着你，先看清锁链是谁系的。', r:'明知道是锁，还往里靠。'},
+    {n:'塔',    u:'旧的撑不住了，塌了反而看清地基。', r:'塌得不彻底，还在废墟上住。'},
+    {n:'星星',  u:'希望很淡但还在，慢慢恢复。', r:'光被雾遮住，暂时看不见。'},
+    {n:'月亮',  u:'雾里走，别急着下结论。', r:'雾被当成真相，自己吓自己。'},
+    {n:'太阳',  u:'事情明朗，可以大方地往前走。', r:'光太强，反而看不清细节。'},
+    {n:'审判',  u:'该清点一次了，把旧账结掉。', r:'听见了召唤，装作没听见。'},
+    {n:'世界',  u:'一个循环走完，可以收尾了。', r:'差最后一步，始终没收上。'}
+  ];
+  var ROMAN=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+  var SPREADS=[
+    {k:'one', n:'一张牌', d:'今日指引', pos:['今日'], tip:'问一件具体的事，抽一张看它现在的样子。'},
+    {k:'three', n:'三张牌', d:'过去 · 现在 · 未来', pos:['过去','现在','未来'], tip:'看一件事怎么走到今天，又会往哪去。'},
+    {k:'five', n:'五张牌', d:'根源 · 现状 · 阻碍 · 建议 · 结果', pos:['根源','现状','阻碍','建议','结果'], tip:'复杂局面的完整推演，五张一起读。'}
+  ];
+  function def(){ return {n:0, sp:'three', log:[], last:null, today:''}; }
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&typeof o.n==='number'){ if(!Array.isArray(o.log)) o.log=[]; if(!o.sp) o.sp='three'; if(typeof o.today!=='string') o.today=''; return o; } }catch(e){}
+    return def(); }
+  function wr(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  var S=rd();
+  var today=new Date().toISOString().slice(0,10);
+  if(S.today!==today){ S.today=today; S.todayN=0; }
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function spreadOf(k){ for(var i=0;i<SPREADS.length;i++) if(SPREADS[i].k===k) return SPREADS[i]; return SPREADS[1]; }
+  function paintSpreads(){
+    var cur=spreadOf(S.sp);
+    document.getElementById('spN').textContent=cur.n+' · '+cur.pos.length+' 张';
+    document.getElementById('spreads').innerHTML=SPREADS.map(function(s){
+      return '<div class="sp'+(s.k===S.sp?' on':'')+'" data-s="'+s.k+'"><b>'+s.n+'</b><em>'+s.d+'</em></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-s]'),function(el){
+      el.onclick=function(){ S.sp=el.getAttribute('data-s'); wr(); paintSpreads(); };
+    });
+  }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function draw(){
+    var sp=spreadOf(S.sp);
+    var pool=shuffle(DECK.map(function(_,i){ return i; }));
+    var picks=pool.slice(0,sp.pos.length).map(function(id){ return {id:id, rev:Math.random()<0.32?1:0}; });
+    S.n++; if(!S.todayN) S.todayN=0; S.todayN++;
+    S.last={sp:sp.k, at:Date.now(), picks:picks};
+    var names=picks.map(function(p){ return DECK[p.id].n+(p.rev?'（逆）':''); }).join(' · ');
+    S.log.unshift('第 '+S.n+' 次 · '+sp.n+' · '+names);
+    S.log=S.log.slice(0,8);
+    wr(); render(); toast('已抽 '+picks.length+' 张 · '+sp.n);
+  }
+  function render(){
+    paintSpreads();
+    document.getElementById('sub').textContent='TAROT · 抽牌 '+S.n+' 次 · 今日 '+(S.todayN||0)+' 次 · 22 张大牌';
+    var out=document.getElementById('out');
+    if(!S.last){ out.innerHTML=''; }
+    else {
+      var sp=spreadOf(S.last.sp);
+      var cards=S.last.picks.map(function(p,i){
+        var c=DECK[p.id];
+        return '<div><div class="tc'+(p.rev?' rev':'')+'"><div class="num">'+ROMAN[p.id]+'</div><div class="nm">'+c.n+
+          '</div><div class="rv">'+(p.rev?'逆 位':'正 位')+'</div></div><div class="pos">'+(sp.pos[i]||'')+'</div></div>';
+      }).join('');
+      var reads=S.last.picks.map(function(p,i){
+        var c=DECK[p.id];
+        return '<div class="read"><b>'+(sp.pos[i]||'')+' · '+c.n+(p.rev?'（逆位）':'（正位）')+'</b><br>'+
+          (p.rev?c.r:c.u)+'<br><em>'+sp.n+' 第 '+(i+1)+' 张</em></div>';
+      }).join('');
+      out.innerHTML='<div class="card"><div class="card-h"><h2>牌 面</h2><span class="card-n">'+sp.n+'</span></div>'+
+        '<div class="cards">'+cards+'</div>'+reads+
+        '<div class="read" style="border-top:0;color:#8E8471">'+(S.last.picks.length>1?'把几张放在一起看，别只挑自己爱听的那张。':'一张牌就是一句话，别追问太多。')+'</div></div>';
+    }
+    document.getElementById('log').innerHTML=S.log.map(function(x){ return '<div>'+x+'</div>'; }).join('')
+      || '<div>还没有记录。第一次抽牌会留在这里。</div>';
+  }
+  document.getElementById('drawBtn').onclick=draw;
+  render();
+})();
+</script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+</body>
+</html>
