@@ -1,48 +1,49 @@
 {
  "name": "游戏小站",
- "v": "1.0.70",
- "code": 71,
+ "v": "1.0.71",
+ "code": 72,
  "at": "2026-12-02",
- "tagline": "十款游戏，一套图标",
+ "tagline": "选一个机场，选一处落脚点",
  "notes": [
-  "全站 18 个应用图标统一重绘：同一套墨黑底 + 单层鎏金圆角描边 + 居中衬线大字，尺寸都是 256×256",
-  "统一后不再出现「有的图标大字、有的只是一行小字」的割裂，官网与客户端用的是同一批 PNG",
-  "《余烬十五日》为避与《人生模拟器》撞字，图标字改为「烬」",
-  "官网补传了全部图标文件，应用图鉴不再掉图",
-  "五端同步重建，其它功能与存档不变"
+  "机库值班新增驻场机场选择：重庆江北 / 北京大兴 / 上海浦东 / 成都天府 / 广州白云 / 昆明长水，随时可换基地",
+  "每次工单的停靠机位随机生成，机位越远步行越久，最短 1.0 秒、最长 3.0 秒；走过去才能开始排故",
+  "跨航站楼、远端字母、大编号都会让步行时间变长 —— 机场本身的布局决定了你这一天有多累",
+  "余烬十五日新增开局落脚点：便利店废墟 / 地铁检修井 / 医院药房 / 图书馆 / 郊外农场 / 河堤泵站",
+  "落脚点决定初始口粮饮水体力精神，并给一项日常行动加成本地加成（如农场搜粮 +2、泵站净水 +2）",
+  "五端同步重建，原有存档与其它功能不变"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.70.apk",
+   "f": "game-station-v1.0.71.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1577156,
-   "url": "release/v1.0.70/game-station-v1.0.70.apk"
+   "url": "release/v1.0.71/game-station-v1.0.71.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.70-windows-setup.exe",
+   "f": "game-station-v1.0.71-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1406826,
-   "url": "release/v1.0.70/game-station-v1.0.70-windows-setup.exe"
+   "size": 1409394,
+   "url": "release/v1.0.71/game-station-v1.0.71-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.70-windows-portable.zip",
+   "f": "game-station-v1.0.71-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1523736,
-   "url": "release/v1.0.70/game-station-v1.0.70-windows-portable.zip"
+   "size": 1526796,
+   "url": "release/v1.0.71/game-station-v1.0.71-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.70-web.zip",
+   "f": "game-station-v1.0.71-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1447597,
-   "url": "release/v1.0.70/game-station-v1.0.70-web.zip"
+   "size": 1450657,
+   "url": "release/v1.0.71/game-station-v1.0.71-web.zip"
   }
  ]
 }
