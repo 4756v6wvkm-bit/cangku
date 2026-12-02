@@ -1,48 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.69",
- "code": 70,
+ "v": "1.0.70",
+ "code": 69,
  "at": "2026-12-02",
- "tagline": "十款游戏，一段背景乐",
+ "tagline": "十款游戏，一套图标",
  "notes": [
-  "新增背景音乐：纯 WebAudio 程序化合成的环境音（铺底和弦 + 随机铃声），不依赖任何音频文件，断网照响",
-  "左下角一枚 ♪ 圆钮随时开关，记忆开关状态；进入任何一款游戏音乐都不断，单独打开某一页也照样有",
-  "首页新增「骰子 · 随机一局」，随机挑一款应用直接进，掷骰有旋转动效",
-  "隐藏彩蛋：连点标题 7 次触发金光粒子，首次解锁奖励 30 小站金币",
-  "五端同步重建，音量克制（约 -25dB），不会盖过阅读与操作"
+  "全站 18 个应用图标统一重绘：同一套墨黑底 + 单层鎏金圆角描边 + 居中衬线大字，尺寸都是 256×256",
+  "统一后不再出现「有的图标大字、有的只是一行小字」的割裂，官网与客户端用的是同一批 PNG",
+  "《余烬十五日》为避与《人生模拟器》撞字，图标字改为「烬」",
+  "官网补传了全部图标文件，应用图鉴不再掉图",
+  "五端同步重建，其它功能与存档不变"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.69.apk",
+   "f": "game-station-v1.0.70.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1585348,
-   "url": "release/v1.0.69/game-station-v1.0.69.apk"
+   "size": 1577156,
+   "url": "release/v1.0.70/game-station-v1.0.70.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.69-windows-setup.exe",
+   "f": "game-station-v1.0.70-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1437371,
-   "url": "release/v1.0.69/game-station-v1.0.69-windows-setup.exe"
+   "size": 1406826,
+   "url": "release/v1.0.70/game-station-v1.0.70-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.69-windows-portable.zip",
+   "f": "game-station-v1.0.70-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1533582,
-   "url": "release/v1.0.69/game-station-v1.0.69-windows-portable.zip"
+   "size": 1523736,
+   "url": "release/v1.0.70/game-station-v1.0.70-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.69-web.zip",
+   "f": "game-station-v1.0.70-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1457443,
-   "url": "release/v1.0.69/game-station-v1.0.69-web.zip"
+   "size": 1447597,
+   "url": "release/v1.0.70/game-station-v1.0.70-web.zip"
   }
  ]
 }
