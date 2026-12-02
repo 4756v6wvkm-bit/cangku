@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>游戏小站 · 官方网站</title>
-<meta name="description" content="游戏小站：八个世界，一块屏幕。人生模拟器、航空纪元、谁是卧底、系统纪元、宇宙纪元、跑酷、总览中枢，进度本地保存，覆盖安装不丢档。">
+<meta name="description" content="游戏小站：六个游戏世界、总览中枢、代码工坊、四件小器物与星宿翻牌，墨黑鎏金书卷风合集；本机存档覆盖安装不丢，云端账户可跨设备同步。">
 <style>
 :root{
  --ink:#0A0C08; --ink2:#12160F; --ink3:#171B12; --paper:#EDE2C9; --gold:#C9A96A; --dim:#8C8272;
@@ -201,8 +201,8 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
     <div>
       <div class="kicker">A CLOUD GAME STATION · 云端合辑</div>
       <h1 class="h1">八个世界<em>一块屏幕</em></h1>
-      <p class="hero-p">从<b>一生抉择</b>到<b>自己造火箭</b>，六个游戏世界、一个总览中枢、一块云应用区、一座代码工坊，装在同一个深色书卷里。
-        进度存在本机，覆盖安装不丢档；每一轮更新都把最新版推到这个仓库。</p>
+      <p class="hero-p">从<b>一生抉择</b>到<b>自己造火箭</b>，六个游戏世界、一个总览中枢、一座代码工坊，外加四件小器物和一局星宿翻牌，装在同一个深色书卷里。
+        本机进度覆盖安装不丢档；建一个云端账户，换设备输入昵称密码就能取回存档；每一轮更新都把最新版推到这个仓库。</p>
       <div class="acts">
         <a class="btn" id="heroDl" href="#download">下 载 最 新 版</a>
         <a class="btn ghost" href="#release">看 更 新 日 志</a>
@@ -212,7 +212,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
     <aside class="dev">
       <div class="dev-t"><span>内置图鉴</span><span id="devV">v1.0.64</span></div>
       <div class="dev-grid" id="devGrid"></div>
-      <div class="dev-f"><span>六个世界 + 中枢 + 云 + 工坊</span><b id="devSize">—</b></div>
+      <div class="dev-f"><span>六个世界 + 中枢 + 工坊 + 小器物</span><b id="devSize">—</b></div>
     </aside>
   </section>
 
@@ -220,10 +220,10 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
     <div class="sec-h"><h2>简 介</h2><em>WHAT THIS IS</em></div>
     <div class="about">
       <div>
-        <p>游戏小站是一个<b>自制的移动 / 桌面游戏合集</b>：外壳是一层深色书卷界面，里面是六款风格一致的单机游戏，
-        以及一块可以放别人作品的云应用区。所有游戏共用同一套墨黑鎏金视觉、同一套存档与设置，换游戏不用换手感。</p>
-        <p>它不联网也能玩：断网时会自动进入离线提示，云应用会变暗拦截，单机部分照常。联网时能上传作品、给作品评分点赞、
-        看全站排行榜。</p>
+        <p>游戏小站是一个<b>自制的移动 / 桌面游戏合集</b>：外壳是一层深色书卷界面，里面是六款风格一致的单机游戏、
+        总览中枢、代码工坊与四件小器物，外加一局星宿翻牌。所有游戏共用同一套墨黑鎏金视觉、同一套存档与设置，换游戏不用换手感。</p>
+        <p>它不联网也能玩：断网时单机部分照常。联网时可以建云端账户，把存档加密存进仓库，在另一台设备输入同一昵称密码即可读取；
+        也可以上传自己的 HTML 作品、给作品评分点赞、看全站排行榜。</p>
       </div>
       <div>
         <p>这一版的重点是<b>《宇宙纪元》</b>——你是一家火箭公司的全部：定品牌、定官网域名、定箭体直径与长度、
@@ -235,7 +235,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
   </section>
 
   <section class="sec" id="games">
-    <div class="sec-h"><h2>内 置 游 戏</h2><em>EIGHT WORLDS · PLUS CLOUD</em></div>
+    <div class="sec-h"><h2>内 置 游 戏</h2><em>WORLDS · TOOLS · GAMES</em></div>
     <div class="games" id="gameGrid"></div>
   </section>
 
@@ -244,10 +244,11 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
     <div class="feat">
       <div class="f"><i>01</i><h3>存档不丢</h3><p>进度写在本机 localStorage，覆盖安装、换版本都还在；也能一键备份成文件。</p></div>
       <div class="f"><i>02</i><h3>多端同源</h3><p>安卓、Windows 安装版、免安装版、网页版共用一套页面，改一次全端同步。</p></div>
-      <div class="f"><i>03</i><h3>云端应用区</h3><p>玩家可以上传自己的 HTML 作品，带封面、更新说明、审核与评分。</p></div>
-      <div class="f"><i>04</i><h3>全站排行榜</h3><p>跑酷最高分、小站金币、成就数量、云应用体验次数，同一设备只留最高。</p></div>
-      <div class="f"><i>05</i><h3>离线可用</h3><p>断网自动提示，已缓存的云应用照常打开，单机游戏不受影响。</p></div>
-      <div class="f"><i>06</i><h3>中英双语</h3><p>设置里一键切 EN，界面文案整套替换，游戏内文案保持原味。</p></div>
+      <div class="f"><i>03</i><h3>云端账户存档</h3><p>建号后存档加密存进仓库，换设备输入同一昵称密码即可取回；本机进度覆盖安装不丢档。</p></div>
+      <div class="f"><i>04</i><h3>云端应用区</h3><p>玩家可以上传自己的 HTML 作品，带封面、更新说明、审核与评分；当前云区为空，随时可传。</p></div>
+      <div class="f"><i>05</i><h3>全站排行榜</h3><p>跑酷最高分、小站金币、成就数量，同一设备只留最高。</p></div>
+      <div class="f"><i>06</i><h3>离线可用</h3><p>断网自动提示，单机游戏与内置小器物不受影响。</p></div>
+      <div class="f"><i>07</i><h3>中英双语</h3><p>设置里一键切 EN，界面文案整套替换，游戏内文案保持原味。</p></div>
     </div>
   </section>
 
@@ -356,8 +357,13 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
     {n:'宇宙纪元',d:'自己造火箭、发合同、办官网',g:'经营',ic:'icons/universe.png',c:'宇'},
     {n:'星尘跑酷',d:'一屏躲闪，刷最高分',g:'跑酷',ic:'icons/runner.png',c:'跑'},
     {n:'总览中枢',d:'跨游戏档案与传承一览',g:'工具',ic:'icons/overview.png',c:'览'},
-    {n:'云应用区',d:'玩家上传的 HTML 作品，可评分可点赞',g:'云',ic:'icons/star.png',c:'云'},
     {n:'代码工坊',d:'多语言代码编辑器，Python / C / C++ / C# / Java',g:'工具',ic:'icons/code.png',c:'码'},
+    {n:'我的档案',d:'昵称、成就、金币与备份中心',g:'工具',ic:'icons/profile.png',c:'档'},
+    {n:'小站算盘',d:'随身四则与百分比计算器',g:'工具',ic:'icons/calc.png',c:'算'},
+    {n:'口令铸造',d:'随机生成高强度密码',g:'工具',ic:'icons/passgen.png',c:'令'},
+    {n:'转换室',d:'单位、进制与格式互转',g:'工具',ic:'icons/toolbox.png',c:'转'},
+    {n:'求签',d:'摇签问事，解签随缘',g:'娱乐',ic:'icons/oracle.png',c:'签'},
+    {n:'星宿翻牌',d:'翻牌配对星象，步数越少越好',g:'娱乐',ic:'icons/starcard.png',c:'宿'},
   ];
 
   function toast(t){
