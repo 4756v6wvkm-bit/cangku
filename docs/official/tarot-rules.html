@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 卡罗牌 · 规则与牌意</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;-webkit-tap-highlight-color:transparent;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit;text-decoration:none}
+h1{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:.2em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 6px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.18em;font-weight:400;margin:0 0 6px;color:#EADFC5}
+p{margin:6px 0;font-size:11.5px;line-height:1.9;color:#BCB19A}
+p b{color:var(--gold);font-weight:400}
+.card{border:1px solid var(--line);border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.03),rgba(255,255,255,.006));padding:13px;margin-top:11px}
+.mrow{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.mrow:last-child{border-bottom:0}
+.mrow .rn{flex:0 0 62px;font-family:Georgia,"Songti SC",serif;font-size:12px;color:#EADFC5;letter-spacing:.08em}
+.mrow .rt{flex:1;font-size:10.5px;line-height:1.75;color:#A79C88}
+.mrow .rt em{font-style:normal;color:#8E8471}
+.mrow .rt .rv{color:#B98A72}
+.note{font-size:10.5px;color:#8E8471;line-height:1.9;margin-top:10px}
+.btn{border:1px solid rgba(var(--gRGB),.5);background:rgba(var(--gRGB),.1);color:#EFE2C4;border-radius:10px;padding:10px;
+ font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer;width:100%;margin-top:14px;text-decoration:none;display:block;text-align:center;box-sizing:border-box}
+</style>
+</head>
+<body>
+<a class="wex" href="tarot.html">← 回到牌桌</a>
+<h1>卡 罗 牌 · 规 则</h1>
+<div class="sub">RULES &amp; MEANINGS · 22 张大牌</div>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>怎 么 抽</h2>
+  <p>牌堆一共 <b>22 张大牌</b>（0 愚者 到 XXI 世界）。每次抽牌前先选牌阵，然后点「静心 · 抽牌」，系统从牌堆里不重复地取牌。</p>
+  <p>每张牌有 <b>约三成</b> 的概率以「逆位」出现。正位读它原本的意思，逆位读它被卡住、过头或者迟迟不动的样子。</p>
+  <p>同一次抽牌里不会出现重复的牌；抽过的牌不会从牌堆里消失，下次照样可能再抽到。</p>
+</div>
+
+<div class="card">
+  <h2>三 个 牌 阵</h2>
+  <p><b>一张牌</b> —— 问一件具体的事，只看它今天的样子。适合早上出门前问一句。</p>
+  <p><b>三张牌</b> —— 过去 / 现在 / 未来。看一件事怎么走到今天，又会往哪儿去。</p>
+  <p><b>五张牌</b> —— 根源 / 现状 / 阻碍 / 建议 / 结果。复杂局面用这个，五张一起读，别只挑爱听的那张。</p>
+</div>
+
+<div class="card">
+  <h2>怎 么 读</h2>
+  <p>牌不预言，只给一个看事情的角度。同一张牌在不同问题里读法不一样，位置比牌本身更重要。</p>
+  <p>逆位不等于「坏」，多数时候是「这件事的能量没走顺」—— 要么使不上劲，要么用力过头。</p>
+  <p>抽完可以对照下面的牌意，但先自己想一遍，再看解释，通常更准。</p>
+</div>
+
+<div class="card">
+  <h2>二 十 二 张 牌 意</h2>
+  <div id="list"></div>
+</div>
+
+<div class="note">这只是一副纸牌，用来把心里已经有的答案说出口。真正要做的决定，还是你自己做。</div>
+<a class="btn" href="tarot.html">回 到 牌 桌</a>
+
+<script>
+(function(){
+  var DECK=[
+    ['0 · 愚者','带着行李往崖边走，什么都不怕。','不是勇敢是莽撞，行李还没打开就上路了。'],
+    ['I · 魔术师','工具都齐了，只看你动不动手。','话说得漂亮，工具一件没动。'],
+    ['II · 女祭司','答案在表面之下，安静比提问有用。','直觉被自己的解释盖住了。'],
+    ['III · 皇后','丰盛与照料，先把身边的东西养活。','照料变成过度操心，自己空了。'],
+    ['IV · 皇帝','需要规则和边界，把秩序立起来。','控制欲过头，规矩压过了人。'],
+    ['V · 教皇','有现成的路径和前辈，照着走不丢人。','照搬规矩，忘了自己要去哪。'],
+    ['VI · 恋人','要做一个选择，且是心里真正想要的那个。','拖着不做，两边都在耗。'],
+    ['VII · 战车','意志推着走，方向定了就别回头看。','用力过猛，缰绳扯断。'],
+    ['VIII · 力量','不是压住猛兽，是慢慢安抚它。','硬撑到极限，反被情绪咬了一口。'],
+    ['IX · 隐者','退到灯下自己想，答案不在人群里。','独处成了躲，灯一直没点。'],
+    ['X · 命运之轮','局面自己在转，抓一个经过的机会。','等轮子转回来，位置已经没了。'],
+    ['XI · 正义','要算一笔账，权衡之后承担结果。','账算偏了，或者不敢认。'],
+    ['XII · 倒吊人','停一下换个角度，代价是时间。','停太久，成了不动。'],
+    ['XIII · 死神','有一件事必须结束，才有位置给新的。','抓着不放，腐烂在原地。'],
+    ['XIV · 节制','把两股力量调匀，不急不慢。','一边倒，节奏乱了。'],
+    ['XV · 恶魔','有东西绑着你，先看清锁链是谁系的。','明知是锁，还往里靠。'],
+    ['XVI · 塔','旧的撑不住了，塌了反而看清地基。','塌得不彻底，还在废墟上住。'],
+    ['XVII · 星星','希望很淡但还在，慢慢恢复。','光被雾遮住，暂时看不见。'],
+    ['XVIII · 月亮','雾里走，别急着下结论。','雾被当成真相，自己吓自己。'],
+    ['XIX · 太阳','事情明朗，可以大方往前走。','光太强，反而看不清细节。'],
+    ['XX · 审判','该清点一次了，把旧账结掉。','听见召唤，装作没听见。'],
+    ['XXI · 世界','一个循环走完，可以收尾了。','差最后一步，始终没收上。']
+  ];
+  document.getElementById('list').innerHTML=DECK.map(function(d){
+    return '<div class="mrow"><div class="rn">'+d[0]+'</div><div class="rt">正位：'+d[1]+
+      '<br><span class="rv">逆位：'+d[2]+'</span></div></div>';
+  }).join('');
+})();
+</script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+</body>
+</html>
