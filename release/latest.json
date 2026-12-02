@@ -25,7 +25,7 @@
    "n": "Windows 安装包",
    "f": "game-station-v1.0.75-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1436052,
+   "size": 1435876,
    "url": "release/v1.0.75/game-station-v1.0.75-windows-setup.exe"
   },
   {
@@ -33,7 +33,7 @@
    "n": "Windows 免安装",
    "f": "game-station-v1.0.75-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1556299,
+   "size": 1556293,
    "url": "release/v1.0.75/game-station-v1.0.75-windows-portable.zip"
   },
   {
@@ -41,7 +41,7 @@
    "n": "网页版",
    "f": "game-station-v1.0.75-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1480160,
+   "size": 1480154,
    "url": "release/v1.0.75/game-station-v1.0.75-web.zip"
   }
  ]
