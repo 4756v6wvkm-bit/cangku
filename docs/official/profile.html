@@ -110,7 +110,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="favTitles"></div>
 </div>
 
-<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.0.74</div>
+<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.0.75</div>
 
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
@@ -122,7 +122,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     life:'life-sim-meta-v2', lifeOld:'life-sim-meta-v1', uc:'wodi.ach.v1',
     air:'airline.tycoon.fusion.v1', mf:'air.tycoon.v1', sys:'sys.era.v1', uni:'uni.v1',
     run:'star.prog.v1', best:'starrunner_best_v1', saves:'polycode.v1.saves.v1', pal:'wing.palette',
-    calc:'wing.calc.v1', pass:'wing.pass.v1', tool:'wing.toolbox.v1', oracle:'wing.oracle.v1'
+    calc:'wing.tarot.v1', pass:'wing.pass.v1', tool:'wing.toolbox.v1', oracle:'wing.oracle.v1'
   };
   function raw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function js(k,d){ try{ var v=raw(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
@@ -236,7 +236,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       {id:'title3', n:'三枚称号', d:'集齐 3 枚称号',                ok:c.titles>=3,    r:500},
       {id:'fav3',   n:'收藏家',   d:'收藏 3 个应用',                ok:c.favN>=3,      r:200},
       {id:'all8',   n:'八界通行', d:'八个世界都留下过存档',          ok:c.worlds>=8,    r:1500},
-      {id:'calc3',  n:'算盘上手', d:'小站算盘算 3 次',                ok:c.calcN>=3,     r:150},
+      {id:'calc3',  n:'牌面初识', d:'卡罗牌抽 3 次',                ok:c.calcN>=3,     r:150},
       {id:'pass1',  n:'第一枚口令', d:'口令铸造生成 1 枚',             ok:c.passN>=1,     r:150},
       {id:'pass10', n:'口令匠',   d:'累计生成 10 枚口令',            ok:c.passN>=10,    r:400},
       {id:'tool3',  n:'换算熟手', d:'转换室换算 3 次',                ok:c.toolN>=3,     r:200},
@@ -279,7 +279,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
 
   /* ---------- 小站工具 ---------- */
   var TB=[
-    {n:'小站算盘', e:'CALC', v:['计算 <b>'+fmt(C.calcN)+'</b> 次'], p:'calc.html'},
+    {n:'卡罗牌', e:'TAROT', v:['抽牌 <b>'+fmt(C.calcN)+'</b> 次'], p:'tarot.html'},
     {n:'口令铸造', e:'PASS', v:['铸出 <b>'+fmt(C.passN)+'</b> 枚'], p:'passgen.html'},
     {n:'转换室',   e:'CONV', v:['换算 <b>'+fmt(C.toolN)+'</b> 次'], p:'toolbox.html'},
     {n:'求签',     e:'ORACLE', v:['求 <b>'+fmt(C.oracleN)+'</b> 支','自定 <b>'+C.oracleLib+'</b> 支'], p:'oracle.html'}
@@ -358,5 +358,6 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
 
 <script src="bgm.js" defer></script>
 <script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
 </body>
 </html>
