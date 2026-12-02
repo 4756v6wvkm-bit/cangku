@@ -1,48 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.63",
- "code": 64,
- "at": "2026-12-01",
+ "v": "1.0.64",
+ "code": 65,
+ "at": "2026-12-02",
  "tagline": "八个世界，外加四件小器物",
  "notes": [
-  "第一次进入会弹窗：填昵称和密码就能建账户，存档加密后存进仓库",
-  "在另一台设备（电脑/手机）填同一个昵称和密码，就能把这台设备的存档取回来",
-  "仓库里只存加密后的存档，不存明文密码，也不存解密密钥",
-  "设设置里的「账户」可以随时立即同步、从云端拉取、或退出账号",
-  "首页新增云应用状态条：连上就显示「云应用 N 个」，连不上可以点刷新重试"
+  "《星宿翻牌》改成内置应用，直接打进安装包里，手机上不再依赖联网拉列表",
+  "离线也能点开玩，不会再出现电脑看得到、手机看不到的情况",
+  "顺带修掉一个隐患：原来那条云上传记录装的其实是 GitHub 接口返回的 JSON，不是游戏本体",
+  "云应用列表已清空，上传功能仍保留；账户与跨设备存档沿用 v1.0.63"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.63.apk",
+   "f": "game-station-v1.0.64.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1379757,
-   "url": "release/v1.0.63/game-station-v1.0.63.apk"
+   "size": 1392192,
+   "url": "release/v1.0.64/game-station-v1.0.64.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.63-windows-setup.exe",
+   "f": "game-station-v1.0.64-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1252827,
-   "url": "release/v1.0.63/game-station-v1.0.63-windows-setup.exe"
+   "size": 1263687,
+   "url": "release/v1.0.64/game-station-v1.0.64-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.63-windows-portable.zip",
+   "f": "game-station-v1.0.64-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1325975,
-   "url": "release/v1.0.63/game-station-v1.0.63-windows-portable.zip"
+   "size": 1339272,
+   "url": "release/v1.0.64/game-station-v1.0.64-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.63-web.zip",
+   "f": "game-station-v1.0.64-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1249836,
-   "url": "release/v1.0.63/game-station-v1.0.63-web.zip"
+   "size": 1263133,
+   "url": "release/v1.0.64/game-station-v1.0.64-web.zip"
   }
  ]
 }
