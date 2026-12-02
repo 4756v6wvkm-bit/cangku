@@ -1,47 +1,49 @@
 {
  "name": "游戏小站",
- "v": "1.0.65",
- "code": 66,
+ "v": "1.0.66",
+ "code": 67,
  "at": "2026-12-02",
  "tagline": "八个世界，外加四件小器物",
  "notes": [
-  "《宇宙纪元》右下角新增年份键，跟《航空纪元》同款：一枚鎏金圆钮，点一下直接跳到下一年",
-  "跨年时自动刷新合同市场、论坛出一条年度复盘帖，声望 +1",
-  "顶部仍是按天计数，年份在右下角单独显示（365 天算一年），存档格式不变",
+  "跳过一年时先弹出年度总结页：发射次数、成功/失败、合同收入、赔偿、制造与研发支出、年度净结余、声望与机队变化，点「进入下一年」才真正跨年",
+  "年度统计（ystats）随存档保存，旧存档首次打开时自动从当前年份起算，不会报错",
+  "科技树扩到 8 项：材料工艺、发动机研发、回收复用，加上四项虚构技术——离子推进、自愈蒙皮、量子导航、轨道电梯、曲率前驱",
+  "每项科技上限统一提到 100 级，成本按 1.12~1.17 倍逐级递增，支持一次升 1 级或升 5 级",
+  "虚构技术全部接入实际数值：可靠性、失败赔偿、合同报价、官网访问、高轨/深空报价加成",
   "五端同步重建，旧存档照常读取"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.65.apk",
+   "f": "game-station-v1.0.66.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1396288,
-   "url": "release/v1.0.65/game-station-v1.0.65.apk"
+   "url": "release/v1.0.66/game-station-v1.0.66.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.65-windows-setup.exe",
+   "f": "game-station-v1.0.66-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1263743,
-   "url": "release/v1.0.65/game-station-v1.0.65-windows-setup.exe"
+   "size": 1264926,
+   "url": "release/v1.0.66/game-station-v1.0.66-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.65-windows-portable.zip",
+   "f": "game-station-v1.0.66-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1343924,
-   "url": "release/v1.0.65/game-station-v1.0.65-windows-portable.zip"
+   "size": 1345894,
+   "url": "release/v1.0.66/game-station-v1.0.66-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.65-web.zip",
+   "f": "game-station-v1.0.66-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1268127,
-   "url": "release/v1.0.65/game-station-v1.0.65-web.zip"
+   "size": 1270097,
+   "url": "release/v1.0.66/game-station-v1.0.66-web.zip"
   }
  ]
 }
