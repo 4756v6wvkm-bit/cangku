@@ -1,46 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.73",
- "code": 74,
+ "v": "1.0.74",
+ "code": 75,
  "at": "2026-12-02",
- "tagline": "三字码四字码，都能查",
+ "tagline": "十八个游戏，一个开发者模式",
  "notes": [
-  "机库驻场搜索同时支持三字码与四字码：ZUCK、ZSPD、ZULS 都能直接定位，列表里两个码并排显示",
-  "43 座机场每座都补了 ICAO 四字码，卡面标签与顶部驻场信息一并显示",
-  "五端同步重建，其它功能与存档不变"
+  "开发者模式改成全站统一：首页多了一个「⚙ 开发者模式」入口，列出全部 18 个内置游戏，勾选谁开谁",
+  "在首页勾好之后，从首页点进去的游戏会自动带开发者模式；游戏里右下角会亮起 DEV·ON 角标",
+  "游戏内的 DEV 面板能直接看本游戏存档 JSON、改完保存、清空存档、资源拉满（数值字段一次拉高）、金币 +9999、刷新生效",
+  "关掉开发者模式后角标变回灰色 DEV，点了也能单独为本游戏开启，不用回首页",
+  "五端同步重建，存档键不变；普通模式完全不受影响"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.73.apk",
+   "f": "game-station-v1.0.74.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1581252,
-   "url": "release/v1.0.73/game-station-v1.0.73.apk"
+   "size": 1642828,
+   "url": "release/v1.0.74/game-station-v1.0.74.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.73-windows-setup.exe",
+   "f": "game-station-v1.0.74-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1412194,
-   "url": "release/v1.0.73/game-station-v1.0.73-windows-setup.exe"
+   "size": 1413120,
+   "url": "release/v1.0.74/game-station-v1.0.74-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.73-windows-portable.zip",
+   "f": "game-station-v1.0.74-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1530896,
-   "url": "release/v1.0.73/game-station-v1.0.73-windows-portable.zip"
+   "size": 1537092,
+   "url": "release/v1.0.74/game-station-v1.0.74-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.73-web.zip",
+   "f": "game-station-v1.0.74-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1454757,
-   "url": "release/v1.0.73/game-station-v1.0.73-web.zip"
+   "size": 1460953,
+   "url": "release/v1.0.74/game-station-v1.0.74-web.zip"
   }
  ]
 }
