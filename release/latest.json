@@ -1,48 +1,46 @@
 {
  "name": "游戏小站",
- "v": "1.0.75",
- "code": 76,
+ "v": "1.0.76",
+ "code": 77,
  "at": "2026-12-02",
- "tagline": "十八个游戏，一副卡罗牌",
+ "tagline": "十八个游戏，展开收放自如",
  "notes": [
-  "计算器下线，换成新的《卡罗牌》：22 张大牌、正逆位牌意、三种牌阵（今日一张 / 过去现在未来 / 根源现状阻碍建议结果），右上角有独立的「规则 · 牌意」页",
-  "开发者入口收回隐藏：上一版首页那个「⚙ 开发者模式」入口已删除，改成在首页标题上连点 10 下才会弹出密码框，口令不变（zhuoxuan540888），进去还是原来那套 18 个游戏的开关面板",
-  "新增「字体自动反色」：按每处实际背景亮度自动校验对比度，日间模式下浅底上的浅字、深底上的深字都会自动换成看得清的颜色；设置里可以关掉",
-  "全站图标、图鉴、成就、存档联动都已把计算器换成卡罗牌，旧存档不受影响",
-  "五端同步重建到 v1.0.75"
+  "修好了首页「展开全部」按钮：之前点开一次后它会自己消失，回不到常用 9 格；现在展开后按钮变成「收起 · 回到常用 9 格」，可以来回切换",
+  "其余不变：计算器已下线、《卡罗牌》带规则与牌意页、开发者入口仍是标题连点 10 下 + 口令、字体自动反色全站生效",
+  "五端同步到 v1.0.76，覆盖安装不丢存档"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.75.apk",
+   "f": "game-station-v1.0.76.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1663520,
-   "url": "release/v1.0.75/game-station-v1.0.75.apk"
+   "url": "release/v1.0.76/game-station-v1.0.76.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.75-windows-setup.exe",
+   "f": "game-station-v1.0.76-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1435876,
-   "url": "release/v1.0.75/game-station-v1.0.75-windows-setup.exe"
+   "size": 1436113,
+   "url": "release/v1.0.76/game-station-v1.0.76-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.75-windows-portable.zip",
+   "f": "game-station-v1.0.76-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
    "size": 1556293,
-   "url": "release/v1.0.75/game-station-v1.0.75-windows-portable.zip"
+   "url": "release/v1.0.76/game-station-v1.0.76-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.75-web.zip",
+   "f": "game-station-v1.0.76-web.zip",
    "hint": "解压后打开 index.html",
    "size": 1480154,
-   "url": "release/v1.0.75/game-station-v1.0.75-web.zip"
+   "url": "release/v1.0.76/game-station-v1.0.76-web.zip"
   }
  ]
 }
