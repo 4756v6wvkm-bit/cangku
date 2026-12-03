@@ -178,6 +178,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
  .sec{padding-top:40px}
 }
 </style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
 </head>
 <body>
 
@@ -210,7 +211,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
       </div>
     </div>
     <aside class="dev">
-      <div class="dev-t"><span>内置图鉴</span><span id="devV">v1.0.78</span></div>
+      <div class="dev-t"><span>内置图鉴</span><span id="devV">v1.0.79</span></div>
       <div class="dev-grid" id="devGrid"></div>
       <div class="dev-f"><span>十个世界 + 中枢 + 工坊 + 小器物</span><b id="devSize">—</b></div>
     </aside>
@@ -314,7 +315,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
 
   <footer class="ft">
     <div>游戏小站 · 官方网站 · <span id="ftV">v—</span></div>
-    <div><a href="home.html">进入游戏小站 →</a> &nbsp;·&nbsp; <a href="https://github.com/4756v6wvkm-bit/cangku" target="_blank" rel="noopener">GitHub 仓库</a></div>
+    <div><a href="index.html">进入游戏小站 →</a> &nbsp;·&nbsp; <a href="https://github.com/4756v6wvkm-bit/cangku" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </footer>
 </div>
 
@@ -394,7 +395,8 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
         return r.json();
       });
     };
-    return viaApi().catch(viaRaw).then(function(j){
+    /* 未登录时走公开 raw，先读成功就不打 GitHub API（避免匿名 403 限流） */
+    return (token ? viaApi().catch(viaRaw) : viaRaw().catch(viaApi)).then(function(j){
       try{ localStorage.setItem('wing.offline.'+path, JSON.stringify(j)); }catch(e){}
       return j;
     }).catch(function(e){
