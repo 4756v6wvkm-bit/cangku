@@ -2,7 +2,7 @@
    联网时读取 release/latest.json，发现更高版本就提示，点一下跳官网页。 */
 (function () {
   if (window.__wingUpd) return; window.__wingUpd = 1;
-  var CUR = '1.0.78';
+  var CUR = '1.0.79';
   var SITE = 'https://4756v6wvkm-bit.github.io/cangku/official/';
   var K = 'wing.upd.skip';
   var SRC = [
@@ -22,7 +22,7 @@
     try { if (localStorage.getItem(K) === v) return; } catch (e) {}
     var bar = document.createElement('div');
     bar.id = 'wingUpdBar';
-    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9998;'
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:9998;'
       + 'display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;'
       + 'background:linear-gradient(160deg,#241F17,#12100C);border:1px solid rgba(201,169,106,.55);'
       + 'box-shadow:0 10px 30px rgba(0,0,0,.5);font:12px/1.5 -apple-system,"PingFang SC",sans-serif;color:#EADFC6;'
@@ -55,17 +55,19 @@
     (document.body || document.documentElement).appendChild(bar);
     requestAnimationFrame(function () { bar.style.opacity = 1; bar.style.transform = 'translateY(0)'; });
   }
-  function check(i) {
-    if (i >= SRC.length) return;
+  function check(i, cb) {
+    if (i >= SRC.length) { if (cb) cb('fail'); return; }
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
     fetch(SRC[i] + (SRC[i].indexOf('?') < 0 ? '?t=' : '&t=') + Date.now(), ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (d) {
         clearTimeout(timer);
-        if (d && d.v && cmp(d.v, CUR) > 0) show(String(d.v).replace(/^v/i, ''));
+        var newer = !!(d && d.v && cmp(d.v, CUR) > 0);
+        if (newer) show(String(d.v).replace(/^v/i, ''));
+        if (cb) cb(newer ? 'new' : 'latest');
       })
-      .catch(function () { clearTimeout(timer); check(i + 1); });
+      .catch(function () { clearTimeout(timer); check(i + 1, cb); });
   }
   function boot() {
     try {
@@ -76,6 +78,10 @@
     } catch (e) {}
     check(0);
   }
+  window.__wingUpdCheck = function () {
+    try { localStorage.removeItem('wing.upd.at'); } catch (e) {}
+    return new Promise(function (res) { check(0, res); });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 1200); });
   else setTimeout(boot, 1200);
 })();
