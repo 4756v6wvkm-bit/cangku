@@ -1,48 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.79",
- "code": 80,
- "at": "2026-12-02",
- "tagline": "十八个游戏，检查更新一键搞定",
+ "v": "1.0.80",
+ "code": 81,
+ "at": "2026-12-03",
+ "tagline": "更稳更顺，更新弹窗焕新",
  "notes": [
   "修了一处会拖慢官网的漏洞：官网读版本日志时先打 GitHub API，匿名访问容易被限流 403；现在未登录直接用公开 raw 地址，只有发布时才走 API",
   "检查更新改成可手动：设置面板新增「检查更新」，点一下立刻联网比对，显示 已最新 / 有新版本 / 网络失败；自动提示仍在，位置也上移避开底部音乐按钮",
   "修复网页版和单文件版里几处「返回首页」链接失效（原来指向只有安卓包内才有的 home.html）",
   "屏蔽了三个内置应用对不存在云端接口的请求，控制台不再刷 404 和 JSON 解析报错；补上全站 favicon，删掉计算器遗留图标，安装包小了 40KB",
-  "五端同步到 v1.0.79，覆盖安装不丢存档"
+  "修继续玩图标闪烁，更新提示改居中弹窗"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.79.apk",
+   "f": "game-station-v1.0.80.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1651227,
-   "url": "release/v1.0.79/game-station-v1.0.79.apk"
+   "size": 1704683,
+   "url": "release/v1.0.80/game-station-v1.0.80.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.79-windows-setup.exe",
+   "f": "game-station-v1.0.80-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1423185,
-   "url": "release/v1.0.79/game-station-v1.0.79-windows-setup.exe"
+   "size": 1422865,
+   "url": "release/v1.0.80/game-station-v1.0.80-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.79-windows-portable.zip",
+   "f": "game-station-v1.0.80-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1544503,
-   "url": "release/v1.0.79/game-station-v1.0.79-windows-portable.zip"
+   "size": 1598973,
+   "url": "release/v1.0.80/game-station-v1.0.80-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.79-web.zip",
+   "f": "game-station-v1.0.80-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1468364,
-   "url": "release/v1.0.79/game-station-v1.0.79-web.zip"
+   "size": 1522834,
+   "url": "release/v1.0.80/game-station-v1.0.80-web.zip"
   }
  ]
 }
