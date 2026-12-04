@@ -1,49 +1,46 @@
 {
  "name": "游戏小站",
- "v": "1.0.84",
- "code": 85,
+ "v": "1.0.85",
+ "code": 86,
  "at": "2026-12-04",
- "tagline": "塔台指挥：天气系统、28 座机场与语音播报",
+ "tagline": "塔台指挥新增暂停：随时冻住航班与计时",
  "notes": [
-  "塔台指挥天气系统：每班随机晴、侧风、低云、雷雨、降雪，风向风速、能见度、跑道关闭都真实影响放行，卡片与跑道图同步显示",
-  "恶劣天气会封闭跑道：低云和降雪只开主跑道，雷雨关掉一半，被关的跑道在状态条上灰掉，航班自动改派到开放跑道",
-  "天气改变节奏：侧风进近快约两成、低云降雪放行距离加 2 海里、雷雨等待时间从 46 秒缩到 34 秒，恶劣天气得分上浮 12%–30%",
-  "机场从 16 座扩到 28 座：新增天津滨海、青岛胶东、厦门高崎、福州长乐、长沙黄花、郑州新郑、大连周水子、兰州中川、西宁曹家堡、贵阳龙洞堡、三亚凤凰、济南遥墙",
-  "语音播报上线：开班、可以落地、可以起飞、开始除冰、复飞都会用中文念出呼号与跑道号，右上角一键开关，设置会记住",
-  "跑道两端编号修正为正读，雨丝与风雪粒子按天气切换，低云时整幅图压一层薄雾"
+  "塔台指挥新增暂停：右上角「⏸ 暂停」一点，航班、计时、除冰、跑道占用全部冻住，画面压暗并显示已暂停",
+  "暂停期间点落地、起飞、除冰会提示先继续，不会误操作；再点「▶ 继续」从冻结点接着走，倒计时不跳秒",
+  "暂停不会打乱本班进度：恢复后等待时间、进近距离、跑道占用都从原处继续，结算分数不受影响"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.84.apk",
+   "f": "game-station-v1.0.85.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1655097,
-   "url": "release/v1.0.84/game-station-v1.0.84.apk"
+   "size": 1659193,
+   "url": "release/v1.0.85/game-station-v1.0.85.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.84-windows-setup.exe",
+   "f": "game-station-v1.0.85-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1384638,
-   "url": "release/v1.0.84/game-station-v1.0.84-windows-setup.exe"
+   "size": 1385006,
+   "url": "release/v1.0.85/game-station-v1.0.85-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.84-windows-portable.zip",
+   "f": "game-station-v1.0.85-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1547187,
-   "url": "release/v1.0.84/game-station-v1.0.84-windows-portable.zip"
+   "size": 1547689,
+   "url": "release/v1.0.85/game-station-v1.0.85-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.84-web.zip",
+   "f": "game-station-v1.0.85-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1471048,
-   "url": "release/v1.0.84/game-station-v1.0.84-web.zip"
+   "size": 1471550,
+   "url": "release/v1.0.85/game-station-v1.0.85-web.zip"
   }
  ]
 }
