@@ -18,7 +18,7 @@
     { p: 'detective',  n: '侦探手记',     keys: ['wing.detective.v1'] },
     { p: 'survival',   n: '余烬十五日',   keys: ['wing.survival.v1'] },
     { p: 'maint',      n: '机库值班',     keys: ['wing.maint.v1'] },
-    { p: 'tower',      n: '塔台指挥',     keys: ['wing.tower.v1'] }
+    { p: 'tower',      n: '塔台指挥',     keys: ['wing.tower.v2','wing.tower.v1'] }
   ];
   var NOBOOST = /^(day|days|year|years|month|age|hour|minute|second|ts|time|at|date|stamp|seed|id|uid|ver|vercode)$/i;
 
