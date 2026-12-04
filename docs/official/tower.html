@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 塔台指挥</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.st{border:1px solid rgba(var(--gRGB),.2);border-radius:9px;padding:7px 2px;text-align:center;background:rgba(255,255,255,.02)}
+.st em{display:block;font-style:normal;font-size:9px;color:var(--dim);letter-spacing:.08em}
+.st b{font-size:13px;font-family:Georgia,"Songti SC",serif;color:#EADFC5}
+.st b.low{color:#D7897A}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:12px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:9.5px;color:var(--dim);letter-spacing:.06em;text-align:right}
+.aps{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.aps::-webkit-scrollbar{display:none}
+.ap{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.24);background:rgba(0,0,0,.22);border-radius:9px;padding:6px 9px;
+ color:#C6BAA1;font-size:9.5px;letter-spacing:.03em;font-family:inherit;cursor:pointer;text-align:left;line-height:1.35;min-width:66px}
+.ap b{display:block;font-family:Georgia,serif;font-size:11.5px;letter-spacing:.1em;color:#E6D8B6;font-weight:400}
+.ap.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.12)}
+.ap.on b{color:#F2E4C2}
+.ap i{display:block;font-style:normal;font-size:8.5px;color:#8C8168;margin-top:1px}
+.apq{display:flex;align-items:center;gap:6px;margin-top:9px;border:1px solid rgba(var(--gRGB),.24);border-radius:9px;
+ background:rgba(0,0,0,.26);padding:0 9px}
+.apq input{flex:1;border:0;background:transparent;color:#EADFC5;font:inherit;font-size:11px;letter-spacing:.04em;
+ padding:8px 0;outline:none;min-width:0}
+.apq input::placeholder{color:#6E6757;letter-spacing:.06em}
+.apq .qc{font-size:9px;color:#8C8168;white-space:nowrap;letter-spacing:.04em}
+.apq .qc.hit{color:var(--gold)}
+.fl .tg.emg{border-color:rgba(214,120,96,.7);color:#EAA189;background:rgba(214,120,96,.12)}
+.fl .tg.vip{border-color:rgba(232,205,130,.8);color:#F0DDA6;background:rgba(232,205,130,.12)}
+.fl.urgent{border-color:rgba(214,120,96,.5);background:rgba(214,120,96,.05)}
+#cv{display:block;width:100%;height:330px;border-radius:11px;margin-top:9px;background:#0B0B09;
+ border:1px solid rgba(var(--gRGB),.18)}
+.rwbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;font-size:10px;color:#9C927E}
+.rwbar .rw{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.18);border-radius:7px;padding:3px 7px}
+.rwdot{width:6px;height:6px;border-radius:50%;background:#7FA36E;box-shadow:0 0 6px rgba(127,163,110,.7);flex:0 0 auto}
+.rwdot.busy{background:#C9774F;box-shadow:0 0 6px rgba(201,119,79,.7)}
+.rw b{color:var(--gold);font-weight:400}
+.apnote{font-size:9.5px;color:#8C8168;margin-top:7px;letter-spacing:.03em;line-height:1.7}
+.fl{border:1px solid rgba(var(--gRGB),.22);border-radius:11px;padding:9px 10px;margin-top:8px;background:rgba(0,0,0,.2);
+ display:flex;align-items:center;gap:6px}
+.fl .cs{font-family:Georgia,serif;font-size:11.5px;color:#EADFC5;letter-spacing:.04em;min-width:54px}
+.fl .tg{font-size:8.5px;border:1px solid rgba(var(--gRGB),.36);border-radius:5px;padding:0 4px;color:var(--gold);letter-spacing:.03em;white-space:nowrap}
+.fl .tg.arr{border-color:rgba(140,180,210,.42);color:#9FC0D2}
+.fl .md{font-size:8.5px;color:#8C8168;white-space:nowrap}
+.fl .info{flex:1;font-size:9.5px;color:#948A78;text-align:right;line-height:1.5}
+.fl .info b{color:#DCCFB4;font-weight:400}
+.fl button{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.22),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:8px;padding:6px 8px;font-size:9.5px;letter-spacing:.03em;font-family:inherit;cursor:pointer;white-space:nowrap}
+.fl button:disabled{opacity:.42;cursor:default}
+.fl button.dim{opacity:.46;border-style:dashed}
+.fl button.ice{border-color:rgba(150,190,215,.55);color:#B9D2E4;background:linear-gradient(160deg,rgba(150,190,215,.16),rgba(150,190,215,.04))}
+.empty{font-size:11px;color:var(--dim);line-height:1.9;padding:8px 0;text-align:center}
+.btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
+ color:#F3E9D2;border-radius:10px;padding:11px 12px;font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer;width:100%;margin-top:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.log{font-size:10.5px;color:#948A78;line-height:1.85;max-height:132px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(var(--gRGB),.12)}
+.log b{color:var(--gold);font-weight:400}
+.log i{font-style:normal;color:#C08A7A}
+.log .ok{color:#A9C08F}
+.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#btnPause.on{border-color:rgba(201,119,79,.7);color:#E6B49A;background:rgba(201,119,79,.14)}
+#btnOps.on{border-color:rgba(214,120,96,.78);color:#F0B49B;background:rgba(214,120,96,.16)}
+.fl button.tx{border-color:rgba(150,190,215,.5);color:#B9D2E4;background:linear-gradient(160deg,rgba(150,190,215,.14),rgba(150,190,215,.04));padding:6px 7px}
+.fl button.tx.busy{border-style:dashed;opacity:.6}
+body.pz .fl button{opacity:.38;pointer-events:none}
+body.pz .fl{opacity:.9}
+.wxbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:9.5px;color:#9C927E}
+.wx{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(var(--gRGB),.2);border-radius:7px;padding:3px 7px;background:rgba(0,0,0,.16)}
+.wx b{color:#DCCFB4;font-weight:400}
+.wx.warn{border-color:rgba(201,119,79,.45);color:#C98A6B}
+.wx.warn b{color:#E2A585}
+.wx.closed{border-color:rgba(201,119,79,.3);color:#A87862;text-decoration:line-through;text-decoration-color:rgba(201,119,79,.5)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.94);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mask{position:fixed;inset:0;background:rgba(6,6,5,.78);z-index:120;display:none;align-items:center;justify-content:center;padding:22px}
+.mask.on{display:flex}
+.pop{width:100%;max-width:330px;border:1px solid rgba(var(--gRGB),.4);border-radius:16px;padding:20px 18px;
+ background:linear-gradient(165deg,#1A1712,#121110);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.pop h3{font-family:Georgia,"Songti SC",serif;font-weight:400;font-size:16px;letter-spacing:.2em;color:#EADFC5;margin:0 0 4px}
+.pop .p-sub{font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
+.pop .rows{margin:14px 0 4px;text-align:left;font-size:11.5px;color:#B9AF98}
+.pop .rows div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.pop .rows b{color:var(--gold);font-weight:400}
+</style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<div class="topbar">
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<button class="wex" type="button" id="btnTts">🔊 播报</button>
+<button class="wex" type="button" id="btnOps" style="display:none">🐦 驱鸟</button>
+<button class="wex" type="button" id="btnPause">⏸ 暂停</button>
+</div>
+<h1>塔台指挥</h1>
+<div class="sub" id="sub">TOWER · 第 1 班</div>
+<div class="rule"></div>
+
+<div class="stats">
+  <div class="st"><em>本班</em><b id="sDone">0/6</b></div>
+  <div class="st"><em>得分</em><b id="sScore">0</b></div>
+  <div class="st"><em>信誉</em><b id="sRep">60</b></div>
+  <div class="st"><em>最高</em><b id="sBest">0</b></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2 id="apTitle">CKG · 重庆江北</h2><span class="card-n" id="apCode">ZUCK · TWR 118.1</span></div>
+  <div class="apq"><span style="font-size:11px;color:#8C8168">⌕</span><input id="apQ" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜机场 · CKG / ZUCK / LAX"><span class="qc" id="apQc">101 座</span></div>
+  <div class="aps" id="apList"></div>
+  <canvas id="cv"></canvas>
+  <div class="rwbar" id="rwBars"></div>
+  <div class="wxbar" id="wxBar"></div>
+  <div class="apnote" id="apNote"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>管 制 席</h2><span class="card-n" id="qN">0 架</span></div>
+  <div id="flights"></div>
+  <button class="btn" id="nextShift" type="button" disabled>本班进行中…</button>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>通 话 记 录</h2><span class="card-n">最近 14 条</span></div>
+  <div class="log" id="log"></div>
+</div>
+
+<div class="mask" id="mask"><div class="pop">
+  <h3 id="popT">本班结束</h3><div class="p-sub" id="popS">SHIFT CLOSED</div>
+  <div class="rows" id="popRows"></div>
+  <button class="btn" id="popBtn" type="button">下 一 班</button>
+</div></div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+</script>
+<script>
+(function(){
+  'use strict';
+  var KEY='wing.tower.v2', OLD='wing.tower.v1';
+
+  /* ---------- 机场 ---------- */
+  var AIRPORTS=[
+    {k:'CKG',icao:'ZUCK',n:'重庆江北',city:'重庆',rws:[['02L','20R'],['02R','20L']],tier:2,twr:'118.1',
+     note:'两江夹着，夏天雷雨来得快',winter:0},
+    {k:'PKX',icao:'ZBAD',n:'北京大兴',city:'北京',rws:[['17L','35R'],['17R','35L'],['01','19']],tier:3,twr:'118.6',
+     note:'三条平行跑道，指廊拉得很开',winter:1},
+    {k:'PEK',icao:'ZBAA',n:'北京首都',city:'北京',rws:[['18L','36R'],['18R','36L'],['01','19']],tier:3,twr:'118.5',
+     note:'三跑道满负荷，冬季除冰排队',winter:1},
+    {k:'PVG',icao:'ZSPD',n:'上海浦东',city:'上海',rws:[['16L','34R'],['16R','34L'],['17','35']],tier:3,twr:'118.8',
+     note:'三跑道，海风侧风常见',winter:0},
+    {k:'CAN',icao:'ZGGG',n:'广州白云',city:'广州',rws:[['02L','20R'],['02R','20L']],tier:2,twr:'118.1',
+     note:'双跑道，台风季容易压港',winter:0},
+    {k:'SZX',icao:'ZGSZ',n:'深圳宝安',city:'深圳',rws:[['15','33'],['16','34']],tier:2,twr:'118.45',
+     note:'填海机场，两条跑道挨得近',winter:0},
+    {k:'CTU',icao:'ZUUU',n:'成都双流',city:'成都',rws:[['02L','20R'],['02R','20L']],tier:2,twr:'118.85',
+     note:'盆地低云，能见度常年在边缘',winter:0},
+    {k:'KMG',icao:'ZPPP',n:'昆明长水',city:'昆明',rws:[['03','21'],['04','22']],tier:2,twr:'118.1',
+     note:'高原机场，午后风切变多',winter:0},
+    {k:'XIY',icao:'ZLXY',n:'西安咸阳',city:'西安',rws:[['05L','23R'],['05R','23L']],tier:2,twr:'118.3',
+     note:'双跑道，冬天起雾就压班',winter:1},
+    {k:'HRB',icao:'ZYHB',n:'哈尔滨太平',city:'哈尔滨',rws:[['05','23']],tier:1,twr:'118.7',
+     note:'单跑道，除冰坪排起长队',winter:1},
+    {k:'URC',icao:'ZWWW',n:'乌鲁木齐地窝堡',city:'乌鲁木齐',rws:[['07','25']],tier:1,twr:'118.1',
+     note:'单跑道，风沙天能见度低',winter:1},
+    {k:'LXA',icao:'ZULS',n:'拉萨贡嘎',city:'拉萨',rws:[['09','27']],tier:3,twr:'118.1',
+     note:'高高原单跑道，进近慢、复飞难',winter:0},
+    {k:'HAK',icao:'ZJHK',n:'海口美兰',city:'海口',rws:[['09','27'],['10','28']],tier:1,twr:'118.6',
+     note:'双跑道，海风平顺，节奏快',winter:0},
+    {k:'SHE',icao:'ZYTX',n:'沈阳桃仙',city:'沈阳',rws:[['06','24']],tier:2,twr:'118.1',
+     note:'单跑道，冬季除冰不过关不放行',winter:1},
+    {k:'WUH',icao:'ZHHH',n:'武汉天河',city:'武汉',rws:[['04','22'],['04R','22L']],tier:1,twr:'118.1',
+     note:'双跑道，夏天雷暴来得急',winter:0},
+    {k:'HGH',icao:'ZSHC',n:'杭州萧山',city:'杭州',rws:[['07','25'],['06','24']],tier:2,twr:'118.6',
+     note:'双跑道，梅雨季低云压得很低',winter:0},
+    {k:'TSN',icao:'ZBTJ',n:'天津滨海',city:'天津',rws:[['16L','34R'],['16R','34L']],tier:2,twr:'118.1',
+     note:'双跑道，冬季海风夹雪',winter:1},
+    {k:'TAO',icao:'ZSQD',n:'青岛胶东',city:'青岛',rws:[['17','35'],['17L','35R']],tier:2,twr:'118.4',
+     note:'靠海双跑道，侧风常年偏大',winter:0},
+    {k:'XMN',icao:'ZSAM',n:'厦门高崎',city:'厦门',rws:[['05','23']],tier:2,twr:'118.1',
+     note:'单跑道挨着市区，节奏极紧',winter:0},
+    {k:'FOC',icao:'ZSFZ',n:'福州长乐',city:'福州',rws:[['03','21'],['04','22']],tier:1,twr:'118.6',
+     note:'海边双跑道，台风季常压港',winter:0},
+    {k:'CSX',icao:'ZGHA',n:'长沙黄花',city:'长沙',rws:[['18','36'],['18L','36R']],tier:2,twr:'118.55',
+     note:'双跑道，夏季雷雨来得急',winter:0},
+    {k:'CGO',icao:'ZHCC',n:'郑州新郑',city:'郑州',rws:[['12L','30R'],['12R','30L']],tier:2,twr:'118.6',
+     note:'平原双跑道，冬季雾霾压低能见度',winter:1},
+    {k:'DLC',icao:'ZYTL',n:'大连周水子',city:'大连',rws:[['10','28']],tier:2,twr:'118.1',
+     note:'单跑道，冬季海风裹着雪',winter:1},
+    {k:'LHW',icao:'ZLLL',n:'兰州中川',city:'兰州',rws:[['18','36'],['18L','36R']],tier:1,twr:'118.4',
+     note:'高原双跑道，风沙天多',winter:1},
+    {k:'XNN',icao:'ZLXN',n:'西宁曹家堡',city:'西宁',rws:[['11','29']],tier:2,twr:'118.3',
+     note:'高高原单跑道，冬季除冰必做',winter:1},
+    {k:'KWE',icao:'ZUGY',n:'贵阳龙洞堡',city:'贵阳',rws:[['01L','19R'],['01R','19L']],tier:2,twr:'118.3',
+     note:'山地双跑道，低云是常态',winter:0},
+    {k:'SYX',icao:'ZJSY',n:'三亚凤凰',city:'三亚',rws:[['08','26'],['09','27']],tier:1,twr:'118.4',
+     note:'海边双跑道，热对流午后起',winter:0},
+    {k:'TNA',icao:'ZSJN',n:'济南遥墙',city:'济南',rws:[['01','19'],['02','20']],tier:1,twr:'118.1',
+     note:'双跑道，冬季结霜要除冰',winter:1},
+    {k:'NKG',icao:'ZSNJ',n:'南京禄口',city:'南京',rws:[['06','24'],['07','25']],tier:3,twr:'118.3',
+     note:'双跑道，禄口冬季雾日多',winter:1},
+    {k:'HFE',icao:'ZSOF',n:'合肥新桥',city:'合肥',rws:[['14','32']],tier:1,twr:'118.2',
+     note:'单跑道，平原机场节奏稳',winter:0},
+    {k:'TYN',icao:'ZBYN',n:'太原武宿',city:'太原',rws:[['13','31']],tier:1,twr:'118.1',
+     note:'单跑道，冬季路面结冰快',winter:1},
+    {k:'INC',icao:'ZLIC',n:'银川河东',city:'银川',rws:[['03','21']],tier:1,twr:'118.2',
+     note:'单跑道，风沙天能见度掉得快',winter:1},
+    {k:'HET',icao:'ZBHH',n:'呼和浩特白塔',city:'呼和浩特',rws:[['08','26'],['08R','26L']],tier:1,twr:'118.5',
+     note:'高原风大，冬季吹雪',winter:1},
+    {k:'SJW',icao:'ZBSJ',n:'石家庄正定',city:'石家庄',rws:[['15','33']],tier:1,twr:'118.4',
+     note:'单跑道，冬雾压场常压港',winter:1},
+    {k:'NGB',icao:'ZSNB',n:'宁波栎社',city:'宁波',rws:[['13','31']],tier:2,twr:'118.5',
+     note:'单跑道，台风季侧风不小',winter:0},
+    {k:'WNZ',icao:'ZSWZ',n:'温州龙湾',city:'温州',rws:[['03','21']],tier:2,twr:'118.6',
+     note:'填海单跑道，海风常年大',winter:0},
+    {k:'JJN',icao:'ZSQZ',n:'泉州晋江',city:'泉州',rws:[['03','21']],tier:1,twr:'118.1',
+     note:'单跑道靠市区，起飞要抢窗口',winter:0},
+    {k:'NNG',icao:'ZGNN',n:'南宁吴圩',city:'南宁',rws:[['05','23'],['06','24']],tier:1,twr:'118.3',
+     note:'双跑道，夏天雷雨来得急',winter:0},
+    {k:'KWL',icao:'ZGKL',n:'桂林两江',city:'桂林',rws:[['01','19']],tier:1,twr:'118.5',
+     note:'山间单跑道，低云常见',winter:0},
+    {k:'SWA',icao:'ZGOW',n:'揭阳潮汕',city:'揭阳',rws:[['04','22']],tier:1,twr:'118.2',
+     note:'单跑道，海边侧风大',winter:0},
+    {k:'ZUH',icao:'ZGSD',n:'珠海金湾',city:'珠海',rws:[['04','22']],tier:1,twr:'118.3',
+     note:'单跑道，海风平顺但台风季凶',winter:0},
+    {k:'LJG',icao:'ZPLJ',n:'丽江三义',city:'丽江',rws:[['02','20']],tier:2,twr:'118.1',
+     note:'高原单跑道，午后风切变多',winter:0},
+    {k:'DLU',icao:'ZPDL',n:'大理荒草坝',city:'大理',rws:[['17','35']],tier:2,twr:'118.4',
+     note:'高原谷地，进近慢、复飞难',winter:0},
+    {k:'DYG',icao:'ZGDY',n:'张家界荷花',city:'张家界',rws:[['04','22']],tier:1,twr:'118.2',
+     note:'山地单跑道，低云压得低',winter:0},
+    {k:'YNT',icao:'ZSYT',n:'烟台蓬莱',city:'烟台',rws:[['05','23']],tier:1,twr:'118.6',
+     note:'沿海单跑道，冬季海风夹雪',winter:1},
+    {k:'WUX',icao:'ZSWX',n:'无锡硕放',city:'无锡',rws:[['03','21']],tier:1,twr:'118.1',
+     note:'单跑道，梅雨季能见度差',winter:0},
+    {k:'CGQ',icao:'ZYCC',n:'长春龙嘉',city:'长春',rws:[['06','24']],tier:2,twr:'118.1',
+     note:'单跑道，冬天除冰排队最长',winter:1},
+    {k:'MDG',icao:'ZYMD',n:'牡丹江海浪',city:'牡丹江',rws:[['12','30']],tier:2,twr:'118.4',
+     note:'寒区单跑道，雪后滑跑长',winter:1},
+    {k:'BAV',icao:'ZBOW',n:'包头东河',city:'包头',rws:[['11','29']],tier:1,twr:'118.3',
+     note:'单跑道，春秋风沙多',winter:1},
+    {k:'AKU',icao:'ZWAK',n:'阿克苏红旗坡',city:'阿克苏',rws:[['09','27']],tier:1,twr:'118.5',
+     note:'西部单跑道，浮尘天能见度低',winter:1},
+    /* ---- 美国 ---- */
+    {k:'LAX',icao:'KLAX',n:'洛杉矶',city:'洛杉矶',rws:[['06L','24R'],['06R','24L'],['07L','25R'],['07R','25L']],tier:3,twr:'120.95',
+     note:'四条跑道两两成对，南侧组常年最挤',winter:0},
+    {k:'JFK',icao:'KJFK',n:'纽约肯尼迪',city:'纽约',rws:[['04L','22R'],['04R','22L'],['13L','31R'],['13R','31L']],tier:3,twr:'119.1',
+     note:'交叉跑道，冬季风雪一起压场',winter:1},
+    {k:'ORD',icao:'KORD',n:'芝加哥奥黑尔',city:'芝加哥',rws:[['09L','27R'],['09C','27C'],['09R','27L'],['10L','28R'],['10C','28C'],['10R','28L'],['04L','22R'],['04R','22L']],tier:3,twr:'120.75',
+     note:'六条平行加两条斜向，滑行能走十分钟',winter:1},
+    {k:'SFO',icao:'KSFO',n:'旧金山',city:'旧金山',rws:[['01L','19R'],['01R','19L'],['10L','28R'],['10R','28L']],tier:3,twr:'120.5',
+     note:'两条近距平行，海雾一来就压班',winter:0},
+    {k:'ATL',icao:'KATL',n:'亚特兰大',city:'亚特兰大',rws:[['08L','26R'],['08R','26L'],['09L','27R'],['09R','27L'],['10','28']],tier:3,twr:'119.1',
+     note:'五条平行，靠南侧两条分流最忙',winter:0},
+    {k:'DFW',icao:'KDFW',n:'达拉斯沃斯堡',city:'达拉斯',rws:[['17L','35R'],['17C','35C'],['17R','35L'],['18L','36R'],['18R','36L'],['13L','31R'],['13R','31L']],tier:3,twr:'124.15',
+     note:'七条跑道铺得极开，夏季雷暴成片',winter:0},
+    {k:'DEN',icao:'KDEN',n:'丹佛',city:'丹佛',rws:[['16L','34R'],['16R','34L'],['17L','35R'],['17R','35L'],['07','25'],['08','26']],tier:3,twr:'132.35',
+     note:'高原六跑道，冬季吹雪封半边',winter:1},
+    {k:'SEA',icao:'KSEA',n:'西雅图塔科马',city:'西雅图',rws:[['16L','34R'],['16C','34C'],['16R','34L']],tier:2,twr:'119.9',
+     note:'三条平行，冬雨低云是常态',winter:0},
+    {k:'MIA',icao:'KMIA',n:'迈阿密',city:'迈阿密',rws:[['08L','26R'],['08R','26L'],['09','27'],['12','30']],tier:3,twr:'118.3',
+     note:'四条跑道，午后对流来得急',winter:0},
+    {k:'BOS',icao:'KBOS',n:'波士顿洛根',city:'波士顿',rws:[['04L','22R'],['04R','22L'],['09','27'],['15L','33R'],['15R','33L']],tier:2,twr:'128.8',
+     note:'伸进海湾的交叉跑道，冬季海风裹雪',winter:1},
+    {k:'IAD',icao:'KIAD',n:'华盛顿杜勒斯',city:'华盛顿',rws:[['01L','19R'],['01C','19C'],['01R','19L'],['12','30']],tier:3,twr:'120.1',
+     note:'三条近距平行，冬季除冰慢',winter:1},
+    {k:'LAS',icao:'KLAS',n:'拉斯维加斯',city:'拉斯维加斯',rws:[['01L','19R'],['01R','19L'],['08L','26R'],['08R','26L']],tier:2,twr:'118.7',
+     note:'沙漠四跑道，夏天热浪扭曲视线',winter:0},
+    {k:'PHX',icao:'KPHX',n:'凤凰城天港',city:'凤凰城',rws:[['07L','25R'],['07R','25L'],['08','26']],tier:2,twr:'118.7',
+     note:'沙漠三跑道，高温减性能',winter:0},
+    {k:'IAH',icao:'KIAH',n:'休斯顿',city:'休斯顿',rws:[['08L','26R'],['08R','26L'],['09','27'],['15L','33R'],['15R','33L']],tier:3,twr:'118.1',
+     note:'五条跑道，雷雨季节奏多变',winter:0},
+    {k:'HNL',icao:'PHNL',n:'檀香山',city:'檀香山',rws:[['04L','22R'],['04R','22L'],['08L','26R'],['08R','26L']],tier:2,twr:'118.1',
+     note:'海岛上四跑道，信风稳定',winter:0},
+    {k:'ANC',icao:'PANC',n:'安克雷奇',city:'安克雷奇',rws:[['07L','25R'],['07R','25L'],['15','33']],tier:2,twr:'118.3',
+     note:'寒区货运枢纽，雪后滑跑长',winter:1},
+    /* ---- 美国（更多） ---- */
+    {k:'MSP',icao:'KMSP',n:'明尼阿波利斯圣保罗',city:'明尼阿波利斯',rws:[['12L','30R'],['12R','30L'],['17','35']],tier:2,twr:'119.1',
+     note:'冬季寒潮，除冰坪比跑道还忙',winter:1},
+    {k:'DTW',icao:'KDTW',n:'底特律大都会',city:'底特律',rws:[['03L','21R'],['03R','21L'],['04L','22R'],['04R','22L']],tier:2,twr:'118.4',
+     note:'四条平行拉成两对，间距很宽',winter:1},
+    {k:'CLT',icao:'KCLT',n:'夏洛特道格拉斯',city:'夏洛特',rws:[['18L','36R'],['18C','36C'],['18R','36L'],['05','23']],tier:3,twr:'118.1',
+     note:'三条近距平行，南向运行最顺',winter:0},
+    {k:'PHL',icao:'KPHL',n:'费城',city:'费城',rws:[['09L','27R'],['09R','27L'],['17','35']],tier:2,twr:'118.5',
+     note:'近距平行加一条斜向，冬季除冰慢',winter:1},
+    {k:'LGA',icao:'KLGA',n:'拉瓜迪亚',city:'纽约',rws:[['04','22'],['13','31']],tier:2,twr:'118.7',
+     note:'两条交叉短跑道，挤在市区边上',winter:1},
+    {k:'EWR',icao:'KEWR',n:'纽瓦克自由',city:'纽瓦克',rws:[['04L','22R'],['04R','22L'],['11','29']],tier:3,twr:'118.3',
+     note:'三跑道，纽约空域最挤的一块',winter:1},
+    {k:'SAN',icao:'KSAN',n:'圣迭戈林德伯格',city:'圣迭戈',rws:[['09','27']],tier:2,twr:'118.3',
+     note:'单跑道，一头是海一头是市区',winter:0},
+    {k:'PDX',icao:'KPDX',n:'波特兰',city:'波特兰',rws:[['10L','28R'],['10R','28L'],['03','21']],tier:2,twr:'118.7',
+     note:'双平行加一条斜向，冬雨低云',winter:0},
+    {k:'SLC',icao:'KSLC',n:'盐湖城',city:'盐湖城',rws:[['16L','34R'],['16R','34L'],['17','35']],tier:3,twr:'119.1',
+     note:'山谷里的三跑道，冬季吹雪',winter:1},
+    {k:'AUS',icao:'KAUS',n:'奥斯汀伯格斯特罗姆',city:'奥斯汀',rws:[['17L','35R'],['17R','35L'],['18L','36R']],tier:2,twr:'119.5',
+     note:'三条平行，夏季午后雷暴成片',winter:0},
+    {k:'MSY',icao:'KMSY',n:'新奥尔良',city:'新奥尔良',rws:[['11','29'],['02','20']],tier:1,twr:'119.5',
+     note:'填海双跑道，飓风季压港',winter:0},
+    {k:'TPA',icao:'KTPA',n:'坦帕',city:'坦帕',rws:[['01L','19R'],['01R','19L'],['10','28']],tier:2,twr:'119.9',
+     note:'双平行加一条横向，海边对流快',winter:0},
+    {k:'MCO',icao:'KMCO',n:'奥兰多',city:'奥兰多',rws:[['17L','35R'],['17R','35L'],['18L','36R'],['18R','36L']],tier:3,twr:'118.7',
+     note:'四条平行，旅游旺季满负荷',winter:0},
+    {k:'FLL',icao:'KFLL',n:'劳德代尔堡',city:'劳德代尔堡',rws:[['10L','28R'],['10R','28L']],tier:2,twr:'118.4',
+     note:'近距双平行，午后阵雨打断节奏',winter:0},
+    {k:'STL',icao:'KSTL',n:'圣路易斯兰伯特',city:'圣路易斯',rws:[['12L','30R'],['12R','30L'],['06','24']],tier:1,twr:'118.7',
+     note:'双平行加一条斜向，冬季结冰',winter:1},
+    {k:'MDW',icao:'KMDW',n:'芝加哥中途',city:'芝加哥',rws:[['13C','31C'],['22L','04R']],tier:2,twr:'118.7',
+     note:'短跑道挤在城边，冬季风雪最凶',winter:1},
+    {k:'BWI',icao:'KBWI',n:'巴尔的摩',city:'巴尔的摩',rws:[['10','28'],['15R','33L'],['15L','33R']],tier:1,twr:'118.6',
+     note:'交叉跑道，冬雾压低能见度',winter:1},
+    {k:'DCA',icao:'KDCA',n:'华盛顿里根',city:'华盛顿',rws:[['01','19'],['15','33'],['04','22']],tier:2,twr:'120.75',
+     note:'紧贴市区与禁飞区，进近要抠距离',winter:1},
+    {k:'CLE',icao:'KCLE',n:'克利夫兰霍普金斯',city:'克利夫兰',rws:[['06L','24R'],['06R','24L']],tier:1,twr:'119.5',
+     note:'双平行，冬季湖效应雪突袭',winter:1},
+    {k:'MEM',icao:'KMEM',n:'孟菲斯',city:'孟菲斯',rws:[['18L','36R'],['18C','36C'],['18R','36L'],['09','27']],tier:2,twr:'118.7',
+     note:'货运枢纽，凌晨三点最忙',winter:0},
+    {k:'SDF',icao:'KSDF',n:'路易斯维尔',city:'路易斯维尔',rws:[['17L','35R'],['17R','35L'],['11','29']],tier:1,twr:'118.6',
+     note:'货运为主，夜间波次很密',winter:0},
+    {k:'OAK',icao:'KOAK',n:'奥克兰',city:'奥克兰',rws:[['12','30'],['10','28']],tier:1,twr:'118.3',
+     note:'两条交叉，隔海与旧金山抢空域',winter:0},
+    {k:'SJC',icao:'KSJC',n:'圣何塞',city:'圣何塞',rws:[['12L','30R'],['12R','30L']],tier:1,twr:'120.7',
+     note:'近距双平行，周边住宅限噪',winter:0},
+    {k:'SMF',icao:'KSMF',n:'萨克拉门托',city:'萨克拉门托',rws:[['16L','34R'],['16R','34L']],tier:1,twr:'119.5',
+     note:'双平行，夏季干热气流颠',winter:0},
+    {k:'GUM',icao:'PGUM',n:'关岛',city:'关岛',rws:[['06L','24R'],['06R','24L']],tier:1,twr:'118.1',
+     note:'太平洋岛上的双跑道，台风季首当其冲',winter:0},
+    {k:'OGG',icao:'PHOG',n:'卡胡卢伊',city:'茂宜岛',rws:[['02','20'],['05','23']],tier:1,twr:'118.7',
+     note:'两山之间夹着，信风穿谷',winter:0},
+    {k:'KOA',icao:'PHKO',n:'科纳',city:'科纳',rws:[['17','35']],tier:1,twr:'118.1',
+     note:'火山熔岩上的单跑道，侧风常变',winter:0},
+    {k:'FAI',icao:'PAFA',n:'费尔班克斯',city:'费尔班克斯',rws:[['02L','20R'],['02R','20L']],tier:1,twr:'118.3',
+     note:'极寒极夜，除冰不过关绝不放行',winter:1},
+    /* ---- 国际 ---- */
+    {k:'NRT',icao:'RJAA',n:'东京成田',city:'东京',rws:[['16R','34L'],['16L','34R']],tier:3,twr:'118.2',
+     note:'双平行，跨洋航班波次集中',winter:0},
+    {k:'HND',icao:'RJTT',n:'东京羽田',city:'东京',rws:[['16R','34L'],['16L','34R'],['05','23'],['04','22']],tier:3,twr:'118.1',
+     note:'四条跑道贴着东京湾，节奏极紧',winter:0},
+    {k:'ICN',icao:'RKSI',n:'首尔仁川',city:'首尔',rws:[['15L','33R'],['15R','33L'],['16','34']],tier:3,twr:'118.1',
+     note:'填海双平行加一条，冬季海雾',winter:1},
+    {k:'SIN',icao:'WSSS',n:'新加坡樟宜',city:'新加坡',rws:[['02L','20R'],['02C','20C']],tier:3,twr:'118.6',
+     note:'近距双平行，午后雷阵雨准点来',winter:0},
+    {k:'LHR',icao:'EGLL',n:'伦敦希思罗',city:'伦敦',rws:[['09L','27R'],['09R','27L']],tier:3,twr:'118.7',
+     note:'两条平行满负荷，低云就压班',winter:0},
+    {k:'CDG',icao:'LFPG',n:'巴黎戴高乐',city:'巴黎',rws:[['08L','26R'],['08R','26L'],['09L','27R'],['09R','27L']],tier:3,twr:'119.25',
+     note:'两对平行，冬季晨雾常延误',winter:0},
+    {k:'DXB',icao:'OMDB',n:'迪拜',city:'迪拜',rws:[['12L','30R'],['12R','30L']],tier:3,twr:'118.75',
+     note:'沙漠双平行，夏季高温减性能',winter:0}
+  ];
+;
+  function apBy(k){ for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===k) return AIRPORTS[i]; return AIRPORTS[0]; }
+
+  /* ---------- 存档 ---------- */
+  function load(){
+    var o={day:1,rep:60,best:0,total:0,shifts:0,ap:'CKG'};
+    try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&typeof j==='object'){ for(var k in o) if(j[k]!=null) o[k]=j[k]; } }catch(e){}
+    try{
+      var o1=JSON.parse(localStorage.getItem(OLD)||'null');
+      if(o1&&typeof o1==='object'){
+        o.day=Math.max(o.day,o1.day||1); o.best=Math.max(o.best,o1.best||0);
+        o.total=Math.max(o.total,o1.total||0); o.rep=o1.rep||o.rep; o.shifts=Math.max(o.shifts,o1.shifts||0);
+      }
+    }catch(e){}
+    return o;
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(SV)); }catch(e){} }
+  var SV=load();
+
+  /* ---------- 工具 ---------- */
+  function $(id){ return document.getElementById(id); }
+  function toast(t){
+    var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },400); },1500);
+  }
+  function blip(f,ms){
+    if(localStorage.getItem('wing.sound')==='0') return;
+    try{
+      var ctx=window.__wingAudio||(window.__wingAudio=new (window.AudioContext||window.webkitAudioContext)());
+      if(ctx.state==='suspended') ctx.resume();
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f||600; g.gain.value=.05;
+      o.connect(g); g.connect(ctx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+((ms||200)/1000));
+      o.stop(ctx.currentTime+((ms||200)/1000));
+    }catch(e){}
+  }
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function clock(){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+
+  var CALLS=['CA1432','MU5421','3U8802','CZ3456','HU7181','SC4912','MF8402','9C8901','ZH9102','GS7855','KY3002','EU6677','GJ8911','PN6205','CA4101','MU2333'];
+  var MODELS=['A320','A321','B738','B737','A333','B789','C919','ARJ21'];
+  var used={};
+  function pickCall(){
+    for(var i=0;i<40;i++){ var c=CALLS[Math.floor(Math.random()*CALLS.length)]; if(!used[c]){ used[c]=1; return c; } }
+    return 'W'+Math.floor(Math.random()*900+100);
+  }
+
+  /* ---------- 天气 ---------- */
+  var WX={
+    clear:{n:'晴',vis:'10 km',spd:[2,8],mul:1.00,score:1.00,note:'能见度好，正常放行'},
+    wind :{n:'侧风',vis:'9 km',spd:[18,30],mul:1.14,score:1.12,note:'侧风大，进近略快，决断要早'},
+    low  :{n:'低云',vis:'1.6 km',spd:[3,9],mul:0.92,score:1.18,note:'低云压场，只开主跑道，放行要更近'},
+    storm:{n:'雷雨',vis:'4 km',spd:[14,26],mul:1.18,score:1.30,note:'雷雨绕飞，间隔拉大，等待更短'},
+    snow :{n:'降雪',vis:'2 km',spd:[4,12],mul:0.86,score:1.22,note:'跑道积雪，除冰与放行都慢'}
+  };
+  function pickWx(ap){
+    var r=Math.random();
+    if(ap.winter){
+      if(r<0.32) return 'snow';
+      if(r<0.54) return 'low';
+      if(r<0.72) return 'wind';
+      if(r<0.84) return 'storm';
+      return 'clear';
+    }
+    if(r<0.26) return 'wind';
+    if(r<0.46) return 'low';
+    if(r<0.60) return 'storm';
+    return 'clear';
+  }
+
+  /* ---------- 语音播报 ---------- */
+  var CH={'CA':'国航','MU':'东航','CZ':'南航','3U':'川航','HU':'海航','SC':'山航','MF':'厦航','9C':'春秋',
+    'ZH':'深航','GS':'天津','KY':'昆明','EU':'成都','GJ':'长龙','PN':'西部'};
+  var D={'0':'洞','1':'幺','2':'两','3':'三','4':'四','5':'五','6':'六','7':'拐','8':'八','9':'九'};
+  var ttsOn=(localStorage.getItem('wing.tts')!=='0');
+  function sayNum(v){ return String(v).split('').map(function(c){ return D[c]||c; }).join(''); }
+  function sayCall(cs){ return (CH[cs.slice(0,2)]||cs.slice(0,2))+sayNum(cs.slice(2)); }
+  function sayRun(rn){ return '跑道 '+rn.replace(/L/g,'左').replace(/R/g,'右').replace(/C/g,'中').replace(/[0-9]/g,function(c){ return D[c]; }); }
+  function speak(t){
+    if(!ttsOn||!window.speechSynthesis) return;
+    try{
+      var q=window.speechSynthesis;
+      if(q.pending) q.cancel();
+      var u=new SpeechSynthesisUtterance(t);
+      u.lang='zh-CN'; u.rate=1.15; u.pitch=1;
+      q.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- 本班 ---------- */
+  var S={need:6,done:0,score:0,rep:60,active:false,spawnAt:0,spawned:0,over:false,spec:0,
+         rws:[],busy:[],closed:[],night:false,ap:null,wxk:'clear',wx:WX.clear,
+         windDir:0,windSpd:6,limit:46,paused:false,frozen:0,acc:0,
+         birds:{rw:-1,active:false,clearing:false,clearEnd:0,next:0},birdsDone:0,taxi:[],txConf:0};
+
+  /* ---------- 暂停时钟 ---------- */
+  function gnow(){ return S.paused?S.frozen:(performance.now()-S.acc); }
+  var PL=[];
+  var logEl=$('log');
+  function addLog(txt,cls){
+    var d=document.createElement('div');
+    d.innerHTML=cls==='bad'?('<i>'+txt+'</i>'):(cls==='ok'?('<span class="ok">'+txt+'</span>'):txt);
+    var t=document.createElement('span'); t.style.cssText='float:right;font-size:9px;color:#6E6757'; t.textContent=clock();
+    d.appendChild(t);
+    logEl.insertBefore(d,logEl.firstChild);
+    while(logEl.children.length>14) logEl.removeChild(logEl.lastChild);
+  }
+
+  /* ---------- 机场条 ---------- */
+  var apQ='';
+  function matchAp(a,q){
+    if(!q) return true;
+    var s=(a.k+' '+a.icao+' '+a.n+' '+a.city+' '+a.twr).toUpperCase();
+    return s.indexOf(q)>=0;
+  }
+  function paintAirports(){
+    var q=(apQ||'').trim().toUpperCase().replace(/\s+/g,'');
+    var list=AIRPORTS.filter(function(a){ return matchAp(a,q); });
+    if(!list.length){
+      $('apList').innerHTML='<div class="empty" style="padding:6px 2px;font-size:10px">没有匹配的机场 · 试试 CKG / ZUCK / 重庆</div>';
+    } else {
+      $('apList').innerHTML=list.map(function(a){
+        return '<button class="ap'+(a.k===SV.ap?' on':'')+'" type="button" data-k="'+a.k+'"><b>'+a.k+'</b>'+a.n+
+          '<i>'+a.icao+' · '+a.rws.length+' 跑道 · '+'★'.repeat(a.tier)+(a.winter?' 冷':'')+'</i></button>';
+      }).join('');
+    }
+    var qc=$('apQc');
+    if(qc){ qc.textContent=q?(list.length+' 座'):(AIRPORTS.length+' 座'); qc.className='qc'+(q?' hit':''); }
+    Array.prototype.forEach.call($('apList').querySelectorAll('[data-k]'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-k');
+        if(k===SV.ap) return;
+        SV.ap=k; save();
+        startShift();
+        addLog('调任 <b>'+k+'</b> · '+apBy(k).n);
+      };
+    });
+  }
+  var apQEl=$('apQ');
+  if(apQEl){
+    apQEl.addEventListener('input',function(){ apQ=apQEl.value; paintAirports(); });
+    apQEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){ apQEl.blur(); } });
+  }
+
+  function startShift(){
+    var ap=apBy(SV.ap); S.ap=ap;
+    var n=ap.rws.length;
+    S.need=Math.min(4+Math.round(SV.day*0.55)+(ap.tier-1)*2+n,18);
+    S.done=0; S.score=0; S.spec=0; S.rep=SV.rep; S.active=true; S.over=false; S.spawned=0;
+    S.rws=ap.rws.map(function(r){ return r; });
+    S.busy=ap.rws.map(function(){ return {on:false,until:0}; });
+    S.night=(SV.day%3===0);
+    /* 天气抽签 */
+    S.wxk=pickWx(ap); S.wx=WX[S.wxk];
+    S.windDir=Math.floor(Math.random()*36)*10;
+    S.windSpd=Math.round(S.wx.spd[0]+Math.random()*(S.wx.spd[1]-S.wx.spd[0]));
+    S.limit=(S.wxk==='storm')?34:46;
+    /* 恶劣天气封闭部分跑道 */
+    S.closed=S.rws.map(function(){ return false; });
+    if(S.rws.length>1){
+      if(S.wxk==='low'||S.wxk==='snow'){
+        for(var ci=1;ci<S.rws.length;ci++) S.closed[ci]=true;
+      } else if(S.wxk==='storm'){
+        var openN=Math.max(1,Math.ceil(S.rws.length/2));
+        for(var ci2=openN;ci2<S.rws.length;ci2++) S.closed[ci2]=true;
+      }
+    }
+    S.birds={rw:-1,active:false,clearing:false,clearEnd:0,next:0};
+    S.birdsDone=0; S.txConf=0; S.taxi=[null,null];
+    if(Math.random()<0.75) S.birds.next=gnow()+9000+Math.random()*22000;
+    S.spawnAt=gnow()+1100;
+    PL=[]; used={};
+    $('sub').textContent='TOWER · 第 '+SV.day+' 班'+(S.night?' · 夜航':'');
+    $('apTitle').textContent=ap.k+' · '+ap.n;
+    $('apCode').textContent=ap.icao+' · TWR '+ap.twr;
+    $('apNote').textContent=ap.note+' · '+S.wx.note+(S.night?' · 夜航放行 6 海里':'');
+    S.paused=false; S.acc=performance.now(); S.frozen=0; paintPause();
+    $('nextShift').disabled=true; $('nextShift').textContent='本班进行中…';
+    paintAirports(); paintRunways(); paintWx();
+    addLog('第 '+SV.day+' 班 · '+ap.n+' · 天气 <b>'+S.wx.n+'</b> · 共 <b>'+S.need+'</b> 架次'+(S.night?' · 夜航':''));
+    speak('塔台，'+ap.n+'，第'+sayNum(SV.day)+'班，天气'+S.wx.n+'，地面风'+sayNum(S.windDir)+'度，'+sayNum(S.windSpd)+'节');
+    render();
+  }
+
+  function spawn(){
+    if(S.spawned>=S.need) return true;
+    var type=Math.random()<0.5?'arr':'dep';
+    var best=0,bestN=99,open=[];
+    for(var i=0;i<S.rws.length;i++){
+      if(S.closed[i]) continue;
+      open.push(i);
+      var c=0; for(var j=0;j<PL.length;j++) if(PL[j].rw===i) c++;
+      if(c<bestN){ bestN=c; best=i; }
+    }
+    if(!open.length){ open=[0]; best=0; }
+    if(type==='arr'){
+      var free=open.filter(function(ix){
+        for(var q=0;q<PL.length;q++) if(PL[q].ph==='in'&&PL[q].rw===ix&&PL[q].dist<6.2) return false;
+        return true;
+      });
+      if(!free.length) return false;
+      if(free.indexOf(best)<0) best=free[0];
+      open=free;
+    }
+    var rw=Math.random()<0.72?best:open[Math.floor(Math.random()*open.length)];
+    var iceP=S.wxk==='snow'?0.85:(S.wxk==='low'?0.65:0.5);
+    var ice=(S.ap.winter&&type==='dep'&&Math.random()<iceP)?1:0;
+    var p={ id:'p'+Date.now()+Math.random().toString(16).slice(2,5), cs:pickCall(),
+      md:MODELS[Math.floor(Math.random()*MODELS.length)], type:type, rw:rw,
+      ph:type==='arr'?'in':'hold', dist:type==='arr'?9:0, life:0,
+      ice:ice, deiced:0, deicing:0, deiceEnd:0, t0:0, dur:0, emg:'' };
+    /* 特情抽签：MAYDAY 返场 / PAN-PAN 低油量 / VIP 专机 */
+    var er=Math.random();
+    if(er<0.07) p.emg=(type==='arr'?'panpan':'mayday');
+    else if(er<0.14) p.emg='vip';
+    PL.push(p); S.spawned++;
+    var rn=S.rws[rw][type==='arr'?0:1];
+    if(p.emg==='mayday'){ addLog('<b>'+p.cs+'</b> 起飞后单发失效 · 将呼叫 MAYDAY','bad'); }
+    else if(p.emg==='panpan'){ addLog('<b>'+p.cs+'</b> 进近 PAN-PAN · 油量偏低 · 只可一次复飞','bad'); }
+    else if(p.emg==='vip'){ addLog('<b>'+p.cs+'</b> 专机任务 · 需清空跑道 · 得分 ×3'); }
+    if(type==='arr') addLog('<b>'+p.cs+'</b> 联系进近 · '+p.md+' · 9 NM · 跑道 '+rn);
+    else addLog('<b>'+p.cs+'</b> 在等待点 · '+p.md+' · 跑道 '+rn+(ice?' · 待除冰':''));
+    render();
+    return true;
+  }
+
+  function holdOff(p){
+    S.rep=Math.max(0,S.rep-2);
+    toast('跑道还在占用，先等它脱离');
+    addLog('<b>'+p.cs+'</b> 请稍等 · 跑道未脱离','bad');
+    blip(260,160); render();
+  }
+  function need(){
+    var b=S.night?6:4;
+    if(S.wxk==='low'||S.wxk==='snow') b+=2;
+    return Math.min(b,6);
+  }
+
+  function pzBlock(){ if(S.paused){ toast('本班已暂停 · 先点右上角继续'); blip(300,120); return true; } return false; }
+
+  function birdBlock(p){
+    if(S.birds.active && S.birds.rw===p.rw){
+      toast('跑道有鸟群 · 先点右上角「驱鸟」'); blip(300,140); return true;
+    }
+    return false;
+  }
+  function clearLand(p){
+    if(p.ph!=='in') return;
+    if(pzBlock()) return;
+    if(birdBlock(p)) return;
+    if(p.emg==='vip' && rwBusyByOther(p)){
+      toast('专机要清空跑道 · 等前机脱离'); blip(300,140); return;
+    }
+    if(p.dist>need()){ toast('还在 '+need()+' 海里外，等它进近再放行'); blip(300,120); return; }
+    if(S.busy[p.rw].on){ holdOff(p); return; }
+    if(p.emg==='mayday'){ S.busy[p.rw]={on:true,until:gnow()+15000}; }
+    else S.busy[p.rw]={on:true,until:gnow()+3200};
+    p.ph='roll'; p.t0=gnow(); p.dur=(p.emg==='mayday')?3600:3200;
+    addLog('<b>'+p.cs+'</b> 可以落地 · 跑道 '+S.rws[p.rw][0],'ok');
+    if(p.emg==='mayday'){
+      addLog('<b>'+p.cs+'</b> 落地后需 15 秒应急检查 · 跑道将临时关闭','bad');
+      speak('收到，'+sayCall(p.cs)+'，可以落地，'+sayRun(S.rws[p.rw][0])+'，消防车已就位');
+    } else speak(sayCall(p.cs)+'，可以落地，'+sayRun(S.rws[p.rw][0]));
+    blip(760,180); render();
+  }
+  /* ---------- 鸟情 ---------- */
+  function triggerBirds(){
+    var open=[]; for(var i=0;i<S.rws.length;i++) if(!S.closed[i]) open.push(i);
+    if(!open.length) return;
+    var rw=open[Math.floor(Math.random()*open.length)];
+    S.birds={rw:rw,active:true,clearing:false,clearEnd:0,next:0};
+    S.birdsDone=0;
+    addLog('<b>鸟群</b> 侵入跑道 '+S.rws[rw][0]+'/'+S.rws[rw][1]+' 附近 · 暂停起降','bad');
+    speak('注意，'+sayRun(S.rws[rw][0])+'有鸟群活动，暂停起降，请派驱鸟车');
+    toast('跑道出现鸟群 · 点右上角「驱鸟」');
+    blip(240,320); paintOps(); render();
+  }
+  function clearBirds(){
+    var rw=S.birds.rw;
+    S.birds.active=false; S.birds.clearing=false; S.birds.next=0; S.birdsDone++;
+    S.score+=60;
+    addLog('<b>鸟情清除</b> 跑道 '+S.rws[rw][0]+' 恢复运行 · +60','ok');
+    speak('驱鸟完成，'+sayRun(S.rws[rw][0])+'恢复正常运行');
+    toast('鸟情已清除 · 跑道恢复');
+    blip(700,180); paintOps(); render();
+  }
+  function startBirds(){
+    if(!S.birds.active || S.birds.clearing) return;
+    if(pzBlock()) return;
+    S.birds.clearing=true; S.birds.clearEnd=gnow()+6000;
+    addLog('OPS 驱鸟车已派出 · 约 6 秒','ok');
+    speak('驱鸟车已派出');
+    blip(520,160); paintOps(); render();
+  }
+  function paintOps(){
+    var b=$('btnOps'); if(!b) return;
+    if(S.birds.active){
+      b.style.display='inline-flex';
+      b.textContent=S.birds.clearing?('🐦 驱鸟中 '+Math.max(0,Math.ceil((S.birds.clearEnd-gnow())/1000))+'s'):'🐦 驱鸟';
+      b.classList.toggle('on',!S.birds.clearing);
+    } else { b.style.display='none'; b.classList.remove('on'); }
+  }
+  /* ---------- 地面滑行 ---------- */
+  function toTaxi(p){
+    p.ph='taxi0'; p.waitT=gnow(); p.tw=-1;
+    addLog('<b>'+p.cs+'</b> 落地脱离 · 等待滑行许可','ok');
+    render();
+  }
+  function clearTaxi(p,w){
+    if(p.ph!=='taxi0' && p.ph!=='taxi') return;
+    if(pzBlock()) return;
+    w=w?1:0;
+    if(S.taxi[w] && S.taxi[w].id!==p.id){
+      S.txConf++; S.rep=Math.max(0,S.rep-6); S.score-=60;
+      addLog('<b>'+p.cs+'</b> 滑行道 '+(w?'B':'A')+' 冲突 · 与在行飞机抢道','bad');
+      toast('滑行道 '+(w?'B':'A')+' 上还有飞机 · 扣 6 信誉');
+      blip(260,220);
+    }
+    p.ph='taxi'; p.tw=w; p.t0=gnow(); p.dur=3800; p.taxiEnd=gnow()+3800;
+    S.taxi[w]={id:p.id,until:p.taxiEnd};
+    addLog('<b>'+p.cs+'</b> 沿滑行道 '+(w?'B':'A')+' 进位','ok');
+    blip(600,120); render();
+  }
+  function rwBusyByOther(p){
+    for(var i=0;i<PL.length;i++){ var q=PL[i];
+      if(q.id===p.id||q.rw!==p.rw) continue;
+      if(q.ph==='roll'||q.ph==='dep'||q.ph==='fail') return true;
+    }
+    return false;
+  }
+  function startDeice(p){
+    if(p.deicing||p.deiced) return;
+    if(pzBlock()) return;
+    p.deicing=1; p.deiceEnd=gnow()+4000;
+    addLog('<b>'+p.cs+'</b> 开始除冰 · 约 4 秒','ok');
+    speak(sayCall(p.cs)+'，开始除冰');
+    blip(520,180); render();
+  }
+  function clearTakeoff(p){
+    if(p.ph!=='hold') return;
+    if(pzBlock()) return;
+    if(birdBlock(p)) return;
+    if(p.ice&&!p.deiced){ toast('这架还没除冰，先点「除冰」'); blip(300,140); return; }
+    if(p.emg==='vip' && rwBusyByOther(p)){
+      toast('专机要清空跑道 · 等前机脱离'); blip(300,140); return;
+    }
+    if(S.busy[p.rw].on){ holdOff(p); return; }
+    S.busy[p.rw]={on:true,until:gnow()+3000};
+    p.ph='dep'; p.t0=gnow(); p.dur=3000;
+    addLog('<b>'+p.cs+'</b> 可以起飞 · 跑道 '+S.rws[p.rw][1],'ok');
+    if(p.emg==='mayday') speak(sayCall(p.cs)+'，可以起飞，'+sayRun(S.rws[p.rw][1])+'，注意单发状态');
+    else speak(sayCall(p.cs)+'，可以起飞，'+sayRun(S.rws[p.rw][1]));
+    blip(660,200); render();
+  }
+  function done(p,ok,why){
+    var i=PL.indexOf(p); if(i>=0) PL.splice(i,1);
+    if(!S.active) return;
+    S.done++;
+    if(ok){
+      var add=p.type==='arr'?(120+Math.round(Math.min(p.dist,4)*12)):100;
+      if(p.deiced) add+=30;
+      if(p.emg==='mayday'){ add=520; S.spec++; addLog('<b>'+p.cs+'</b> MAYDAY 处置成功 · 消防确认安全','ok'); }
+      else if(p.emg==='panpan'){ add=300; S.spec++; addLog('<b>'+p.cs+'</b> 低油量航班安全落地','ok'); }
+      else if(p.emg==='vip'){ add=Math.round(add*3); S.spec++; addLog('<b>'+p.cs+'</b> 专机保障完成 · 三倍分值','ok'); }
+      add=Math.round(add*S.wx.score*(S.night?1.15:1));
+      S.score+=add;
+      addLog('<b>'+p.cs+'</b> '+(p.type==='arr'?'落地脱离':'离地爬升')+' · +'+add,'ok');
+    } else if(why==='复飞'){
+      if(p.emg==='panpan'){
+        S.rep=Math.max(0,S.rep-16); S.score-=260;
+        addLog('<b>'+p.cs+'</b> PAN-PAN 油量耗尽 · 严重事件','bad');
+        speak('发生严重事件，'+sayCall(p.cs)+'，油量耗尽');
+      } else if(p.emg==='mayday'){
+        S.rep=Math.max(0,S.rep-20); S.score-=320;
+        addLog('<b>'+p.cs+'</b> MAYDAY 未获落地 · 事故征候','bad');
+      } else {
+        S.rep=Math.max(0,S.rep-8); S.score-=100; addLog('<b>'+p.cs+'</b> 距离耗尽自动复飞','bad');
+        speak(sayCall(p.cs)+'，复飞');
+      }
+    } else if(why==='延误'){
+      S.rep=Math.max(0,S.rep-5); S.score-=70; addLog('<b>'+p.cs+'</b> 等待超时 · 滑回重排','bad');
+    }
+    if(S.done>=S.need) endShift();
+    render();
+  }
+
+  function endShift(){
+    S.active=false; S.over=true; S.paused=false; paintPause();
+    SV.rep=Math.max(5,S.rep); SV.shifts++; SV.total+=Math.max(0,S.score);
+    if(S.score>SV.best) SV.best=S.score;
+    save();
+    $('nextShift').disabled=false; $('nextShift').textContent='下 一 班';
+    addLog('本班结束 · 得分 <b>'+Math.max(0,S.score)+'</b> · 信誉 '+SV.rep);
+    var rows=[['机场',S.ap.k+' '+S.ap.n],['天气',S.wx.n+(S.night?' · 夜航':'')],['本班架次',S.done+' / '+S.need],
+      ['本班得分',Math.max(0,S.score)],['信誉',SV.rep],['历史最高',SV.best]];
+    if(S.spec) rows.splice(3,0,['特情处置',S.spec+' 起']);
+    rows.splice(3,0,['鸟情清除',S.birdsDone+' 次'],['滑行冲突',S.txConf+' 起']);
+    $('popT').textContent='第 '+SV.day+' 班结束';
+    $('popS').textContent=S.rep<25?'TRAFFIC UNDER PRESSURE':'SHIFT CLOSED';
+    $('popRows').innerHTML=rows.map(function(r){ return '<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join('');
+    setTimeout(function(){ $('mask').classList.add('on'); },600);
+  }
+
+  /* ---------- 主循环 ---------- */
+  var last=0;
+  function tick(now){
+    if(!document.getElementById('cv')) return;
+    var dt=Math.min(60,now-last||16)/1000; last=now;
+    var t=gnow();
+    if(S.active && !S.paused){
+      if(t>=S.spawnAt && S.spawned<S.need && PL.length<6){
+        var base=2500-(S.ap.tier-1)*220-Math.min(SV.day*45,700);
+        if(spawn()) S.spawnAt=t+Math.max(1600,base)*(0.85+Math.random()*0.4);
+        else S.spawnAt=t+1800;
+      }
+      if(!S.birds.active && S.birds.next>0 && t>=S.birds.next) triggerBirds();
+      if(S.birds.active && S.birds.clearing && t>=S.birds.clearEnd) clearBirds();
+      for(var tw=0;tw<2;tw++){ if(S.taxi[tw] && t>=S.taxi[tw].until) S.taxi[tw]=null; }
+      for(var i=PL.length-1;i>=0;i--){
+        var p=PL[i];
+        if(p.ph==='in'){
+          var spd=(0.42+(S.night?0.05:0))*S.wx.mul;
+          if(p.emg==='panpan') spd*=0.8;
+          if(S.busy[p.rw]&&S.busy[p.rw].on) spd*=0.55;
+          p.dist-=dt*spd;
+          if(p.dist<=0) done(p,false,'复飞');
+        } else if(p.ph==='hold'){
+          if(p.deicing){ if(t>=p.deiceEnd){ p.deicing=0; p.deiced=1; addLog('<b>'+p.cs+'</b> 除冰完成 · 可以放行','ok'); } }
+          else { p.life+=dt; if(p.life>S.limit) done(p,false,'延误'); }
+        } else if((p.ph==='roll'||p.ph==='dep') && t-p.t0>=p.dur){
+          if(p.ph==='dep' && p.emg==='mayday'){
+            /* 起飞后单发失效 · 转返场进近 */
+            p.type='arr'; p.ph='in'; p.dist=7.5; p.t0=0;
+            addLog('<b>'+p.cs+'</b> 呼叫 MAYDAY · 单发失效 · 请求立即返场','bad');
+            speak('MAYDAY，MAYDAY，'+sayCall(p.cs)+'，单发失效，请求返场落地');
+            blip(320,320);
+          } else if(p.ph==='roll') toTaxi(p);
+          else done(p,true);
+        } else if(p.ph==='taxi' && t>=p.taxiEnd){
+          if(S.taxi[p.tw] && S.taxi[p.tw].id===p.id) S.taxi[p.tw]=null;
+          done(p,true);
+        } else if(p.ph==='taxi0' && t-p.waitT>12000){
+          var fw=0; for(var q3=0;q3<2;q3++) if(!S.taxi[q3]) { fw=q3; break; }
+          clearTaxi(p,fw);
+        }
+      }
+      /* 同跑道进近强制纵向间隔 */
+      var byRw={};
+      for(var q1=0;q1<PL.length;q1++){ var pq=PL[q1]; if(pq.ph==='in'){ (byRw[pq.rw]=byRw[pq.rw]||[]).push(pq); } }
+      for(var rk in byRw){
+        var arr=byRw[rk].sort(function(x,y){ return x.dist-y.dist; });
+        for(var q2=1;q2<arr.length;q2++){
+          var mind=arr[q2-1].dist+2.4;
+          if(arr[q2].dist<mind) arr[q2].dist=mind;
+        }
+      }
+      for(var b=0;b<S.busy.length;b++) if(S.busy[b].on && t>=S.busy[b].until) S.busy[b].on=false;
+      paintHud(); paintList();
+    }
+    draw(gnow());
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- 画布 ---------- */
+  var cv=$('cv'), ctx=cv.getContext('2d'), W=0,H=0,dpr=1;
+  function resize(){
+    var r=cv.getBoundingClientRect(); if(!r.width) return;
+    dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); W=r.width; H=r.height;
+  }
+  window.addEventListener('resize',resize);
+  function geo(){
+    var n=S.rws.length||1;
+    var w,gap;
+    if(n>=6){ w=20; gap=11; }
+    else if(n>=4){ w=24; gap=16; }
+    else if(n>=3){ w=30; gap=24; }
+    else if(n===2){ w=38; gap=42; }
+    else { w=46; gap=0; }
+    var total=n*w+(n-1)*gap, maxW=Math.max(120,(W||320)-26);
+    if(total>maxW){ var s=maxW/total; w*=s; gap*=s; total=maxW; }
+    var x0=(W-total)/2;
+    return S.rws.map(function(r,i){ return {x:x0+i*(w+gap),w:w,gap:gap,y0:56,y1:H-64}; });
+  }
+  var SNOW=[];
+  for(var si=0;si<26;si++) SNOW.push({x:Math.random(),y:Math.random(),s:.5+Math.random()});
+
+  function draw(now){
+    if(!W) return;
+    var G=geo();
+    ctx.clearRect(0,0,W,H);
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,S.night?'#070A0A':'#101009');
+    bg.addColorStop(.5,S.night?'#080B0C':'#0C0C0A');
+    bg.addColorStop(1,'#080808');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    ctx.strokeStyle='rgba(201,169,106,.05)'; ctx.lineWidth=1;
+    for(var gx=0;gx<W;gx+=26){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+    for(var gy=0;gy<H;gy+=26){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+
+    G.forEach(function(r,i){
+      ctx.strokeStyle='rgba(201,169,106,.18)'; ctx.setLineDash([5,6]); ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(r.x-r.w*0.8,r.y1-12); ctx.lineTo(r.x-r.w*0.8,H-26); ctx.lineTo(r.x,r.y1-14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r.x+r.w*1.8,r.y1-12); ctx.lineTo(r.x+r.w*1.8,H-26); ctx.lineTo(r.x+r.w,r.y1-14); ctx.stroke();
+      ctx.setLineDash([]);
+
+      var rg=ctx.createLinearGradient(r.x,0,r.x+r.w,0);
+      rg.addColorStop(0,'#232019'); rg.addColorStop(.5,'#2C2820'); rg.addColorStop(1,'#1E1B15');
+      ctx.fillStyle=rg; ctx.fillRect(r.x,r.y0,r.w,r.y1-r.y0);
+      ctx.strokeStyle='rgba(201,169,106,.34)'; ctx.lineWidth=1;
+      ctx.strokeRect(r.x+.5,r.y0+.5,r.w-1,r.y1-r.y0-1);
+
+      ctx.strokeStyle='rgba(232,220,196,.4)'; ctx.lineWidth=2; ctx.setLineDash([12,10]);
+      ctx.beginPath(); ctx.moveTo(r.x+r.w/2,r.y0+42); ctx.lineTo(r.x+r.w/2,r.y1-42); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle='rgba(232,220,196,.55)'; ctx.lineWidth=3;
+      for(var k=0;k<3;k++){
+        var off=k*(r.w/3)+4;
+        ctx.beginPath(); ctx.moveTo(r.x+off,r.y0+8); ctx.lineTo(r.x+off,r.y0+14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(r.x+off,r.y1-8); ctx.lineTo(r.x+off,r.y1-14); ctx.stroke();
+      }
+
+      ctx.fillStyle='rgba(232,220,196,.3)'; ctx.font='600 '+Math.max(7.5,Math.min(11,r.w*0.5)).toFixed(1)+'px Georgia,serif'; ctx.textAlign='center';
+      ctx.fillText(S.rws[i][1],r.x+r.w/2,r.y0+30);
+      ctx.fillText(S.rws[i][0],r.x+r.w/2,r.y1-14);
+
+      if(S.night){
+        for(var ly=r.y0+8;ly<r.y1-8;ly+=15){
+          var a=.3+.4*Math.abs(Math.sin(now/700+ly/40));
+          ctx.fillStyle='rgba(240,214,140,'+a.toFixed(2)+')';
+          ctx.fillRect(r.x-2.5,ly,1.6,1.6);
+          ctx.fillRect(r.x+r.w+1,ly,1.6,1.6);
+        }
+      }
+      if(S.busy[i]&&S.busy[i].on){
+        var al=.10+.06*Math.sin(now/220);
+        ctx.fillStyle='rgba(201,119,79,'+al.toFixed(3)+')';
+        ctx.fillRect(r.x,r.y0,r.w,r.y1-r.y0);
+      }
+    });
+
+    if(S.wxk==='snow'){
+      ctx.fillStyle='rgba(226,236,245,.34)';
+      SNOW.forEach(function(s){
+        s.y+=0.0009*s.s; if(s.y>1){ s.y=0; s.x=Math.random(); }
+        ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.s,0,6.283); ctx.fill();
+      });
+    } else if(S.wxk==='storm'){
+      ctx.strokeStyle='rgba(150,175,196,.26)'; ctx.lineWidth=1;
+      SNOW.forEach(function(s){
+        s.y+=0.006*s.s; if(s.y>1){ s.y=0; s.x=Math.random(); }
+        ctx.beginPath(); ctx.moveTo(s.x*W,s.y*H); ctx.lineTo(s.x*W-2,s.y*H+7*s.s); ctx.stroke();
+      });
+    } else if(S.wxk==='low'){
+      var haze=ctx.createLinearGradient(0,0,0,H);
+      haze.addColorStop(0,'rgba(160,170,175,.16)');
+      haze.addColorStop(.55,'rgba(150,160,165,.05)');
+      haze.addColorStop(1,'rgba(150,160,165,0)');
+      ctx.fillStyle=haze; ctx.fillRect(0,0,W,H);
+    }
+
+    if(S.birds.active && S.birds.rw>=0){
+      var br=G[S.birds.rw];
+      if(br){
+        ctx.strokeStyle='rgba(214,120,96,.82)'; ctx.lineWidth=1.4;
+        for(var bi2=0;bi2<4;bi2++){
+          var bx=br.x+8+bi2*(br.w-16)/3, by=br.y0+64+Math.sin(now/420+bi2)*7;
+          ctx.beginPath(); ctx.moveTo(bx-3.4,by); ctx.lineTo(bx,by+2.8); ctx.lineTo(bx+3.4,by); ctx.stroke();
+        }
+        ctx.fillStyle='rgba(214,120,96,.9)'; ctx.font='600 9px -apple-system,sans-serif'; ctx.textAlign='center';
+        ctx.fillText('鸟 情',br.x+br.w/2,br.y0+52);
+        if(S.birds.clearing){
+          var pr=Math.min(1,(now-(S.birds.clearEnd-6000))/6000);
+          ctx.fillStyle='rgba(232,205,130,.92)';
+          ctx.fillRect(br.x+br.w+3,br.y0+22+pr*(br.y1-br.y0-46),4,4);
+        }
+      }
+    }
+
+    var ai={};
+    PL.filter(function(p){ return p.ph==='in'; }).sort(function(a,b){ return b.dist-a.dist; }).forEach(function(p){
+      var n=ai[p.rw]||0; ai[p.rw]=n+1; p._ix=[0,-22,22][n]||0;
+    });
+    var qi={};
+    PL.forEach(function(p){ if(p.ph==='hold'){ qi[p.rw]=(qi[p.rw]==null?0:qi[p.rw]); p._qi=qi[p.rw]++; } else p._qi=0; });
+    PL.forEach(function(p){
+      var pos=planePos(p,now,G);
+      if(!pos) return;
+      var col=p.emg==='mayday'?'#E58A72':(p.emg==='vip'?'#F0DDA6':(p.type==='arr'?'#9FC0D2':'#E0CFA4'));
+      if(S.night){ ctx.save(); ctx.shadowColor=col; ctx.shadowBlur=8; }
+      drawPlane(pos.x,pos.y,pos.ang,col,p.cs,pos.ghost);
+      if(S.night) ctx.restore();
+    });
+
+    var arrs=PL.filter(function(p){ return p.ph==='in'; });
+    ctx.fillStyle='rgba(159,192,210,.6)'; ctx.font='9px -apple-system,sans-serif'; ctx.textAlign='left';
+    if(arrs.length) ctx.fillText('进近 '+arrs.length+' 架',10,16);
+    if(S.night){ ctx.fillStyle='rgba(159,192,210,.42)'; ctx.fillText('夜航 · 灯光运行',10,30); }
+    if(S.wxk!=='clear'){ ctx.fillStyle='rgba(201,169,106,.42)'; ctx.fillText(S.wx.n+' · 放行 '+need()+' NM',10,44); }
+    ctx.fillStyle='rgba(201,169,106,.45)'; ctx.font='9px -apple-system,sans-serif'; ctx.textAlign='left';
+    ctx.fillText((S.ap?S.ap.k:'---')+' TOWER '+(S.ap?S.ap.twr:'')+(S.ap&&S.ap.winter?' · 除冰坪':'')+' · '+S.wx.n,10,H-9);
+    ctx.textAlign='right';
+    var wd=S.windDir<10?('00'+S.windDir):(S.windDir<100?('0'+S.windDir):(''+S.windDir));
+    ctx.fillText('WIND '+wd+'/'+S.windSpd,W-10,H-9);
+
+    if(S.paused){
+      ctx.fillStyle='rgba(6,6,5,.74)'; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle='rgba(201,169,106,.3)'; ctx.lineWidth=1;
+      ctx.strokeRect(.5,.5,W-1,H-1);
+      ctx.fillStyle='rgba(238,228,206,.94)'; ctx.font='600 16px Georgia,"Songti SC",serif'; ctx.textAlign='center';
+      ctx.fillText('已 暂 停',W/2,H/2-4);
+      ctx.fillStyle='rgba(201,169,106,.62)'; ctx.font='10px -apple-system,sans-serif';
+      ctx.fillText('计时与航班全部冻结 · 点右上角继续',W/2,H/2+18);
+    }
+  }
+
+  function planePos(p,now,G){
+    var r=G[p.rw]||G[0]; if(!r) return null;
+    var cx=r.x+r.w/2;
+    if(p.ph==='in'){
+      var t=Math.max(0,Math.min(1,1-p.dist/9));
+      return {x:cx+(p._ix||0),y:14+t*(r.y0-14),ang:Math.PI/2,ghost:p.dist>need()};
+    }
+    if(p.ph==='hold') return {x:r.x-20,y:r.y1-48-(p._qi||0)*20,ang:0};
+    if(p.ph==='taxi0') return {x:cx,y:r.y1-5,ang:0};
+    if(p.ph==='taxi'){
+      var k2=Math.min(1,(now-p.t0)/p.dur);
+      var lx=cx+((p.tw?1:-1)*30);
+      return {x:cx+(lx-cx)*k2, y:r.y1-5+(H-14-(r.y1-5))*k2, ang:(p.tw?0.34:-0.34)};
+    }
+    if(p.ph==='roll'){
+      var a=Math.min(1,(now-p.t0)/p.dur);
+      return {x:cx,y:r.y0+6+a*(r.y1-r.y0-10),ang:Math.PI/2};
+    }
+    if(p.ph==='dep'){
+      var b=Math.min(1,(now-p.t0)/p.dur);
+      return {x:cx,y:r.y1-8-b*(r.y1-r.y0+34),ang:-Math.PI/2};
+    }
+    if(p.ph==='fail'){
+      var c=Math.min(1,(now-p.t0)/p.dur);
+      return {x:cx,y:r.y0+6+c*(r.y1-r.y0-10),ang:Math.PI/2};
+    }
+    return null;
+  }
+  function drawPlane(x,y,ang,col,label,dim){
+    ctx.save(); ctx.globalAlpha=dim?0.55:1;
+    ctx.translate(x,y); ctx.rotate(ang);
+    ctx.fillStyle=col;
+    ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(3.6,5); ctx.lineTo(0,2.6); ctx.lineTo(-3.6,5); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha=dim?0.4:0.9; ctx.strokeStyle=col; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(-5,0); ctx.lineTo(5,0); ctx.stroke();
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha=dim?0.5:1;
+    ctx.fillStyle='rgba(232,220,196,.78)'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
+    ctx.fillText(label,x+9,y+3);
+    ctx.restore();
+  }
+
+  /* ---------- 列表 ---------- */
+  var ROWS={};
+  function render(){
+    var box=$('flights'); if(!box) return;
+    ROWS={};
+    if(!PL.length){ box.innerHTML='<div class="empty">'+(S.active?'等 待 航 班 联 系…':'本班已结束，点下方开始下一班')+'</div>'; }
+    else{
+      var order=PL.slice().sort(function(a,b){
+        return (a.type==='arr'?0:1)-(b.type==='arr'?0:1) || a.rw-b.rw;
+      });
+      box.innerHTML=order.map(function(p){
+        var rn=S.rws[p.rw][p.type==='arr'?0:1], info, btn;
+        if(p.ph==='taxi0'){
+          info='滑行道 <b>A '+(S.taxi[0]?'忙':'空')+'</b> · <b>B '+(S.taxi[1]?'忙':'空')+'</b>';
+          btn='<button class="tx'+(S.taxi[0]?' busy':'')+'" data-a="tx" data-w="0" data-id="'+p.id+'">A 滑</button>'+
+              '<button class="tx'+(S.taxi[1]?' busy':'')+'" data-a="tx" data-w="1" data-id="'+p.id+'">B 滑</button>';
+        } else if(p.ph==='taxi'){
+          info='沿滑行道 <b>'+(p.tw?'B':'A')+'</b> · <b>'+Math.max(0,Math.ceil((p.taxiEnd-gnow())/1000))+'s</b>';
+          btn='<button disabled class="tx">滑行中</button>';
+        } else if(p.type==='arr'){
+          info='距离 <b>'+p.dist.toFixed(1)+' NM</b>';
+          btn='<button data-a="land" data-id="'+p.id+'" class="'+(p.dist>need()?'dim':'')+'">'+(p.emg?'优先落地':'落地')+'</button>';
+        } else if(p.ice&&!p.deiced){
+          if(p.deicing){
+            info='除冰中 <b>'+Math.max(0,Math.ceil((p.deiceEnd-gnow())/1000))+'s</b>';
+            btn='<button disabled class="ice">除冰中</button>';
+          } else {
+            info='待除冰 <b>'+Math.max(0,S.limit-p.life).toFixed(0)+'s</b>';
+            btn='<button data-a="deice" data-id="'+p.id+'" class="ice">除冰</button>';
+          }
+        } else {
+          info='等待 <b>'+Math.max(0,S.limit-p.life).toFixed(0)+'s</b>';
+          btn='<button data-a="dep" data-id="'+p.id+'">起飞</button>';
+        }
+        var badge='';
+        if(p.emg==='mayday') badge='<span class="tg emg">MAYDAY</span>';
+        else if(p.emg==='panpan') badge='<span class="tg emg">低油量</span>';
+        else if(p.emg==='vip') badge='<span class="tg vip">VIP</span>';
+        return '<div class="fl'+(p.emg==='mayday'||p.emg==='panpan'?' urgent':'')+'" data-id="'+p.id+'"><span class="cs">'+p.cs+'</span>'+
+          '<span class="tg '+(p.type==='arr'?'arr':'')+'">'+(p.type==='arr'?'落地':'起飞')+'</span>'+badge+
+          '<span class="md">'+p.md+' · '+rn+'</span>'+
+          '<span class="info">'+info+'</span>'+btn+'</div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('.fl'),function(el){
+        ROWS[el.getAttribute('data-id')]=el.querySelector('.info');
+      });
+    }
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-a]'),function(b){
+      b.onclick=function(){
+        var id=b.getAttribute('data-id'), act=b.getAttribute('data-a'), p=null;
+        for(var i=0;i<PL.length;i++) if(PL[i].id===id) p=PL[i];
+        if(!p) return;
+        if(act==='tx') clearTaxi(p,+b.getAttribute('data-w'));
+        else if(act==='land') clearLand(p);
+        else if(act==='dep') clearTakeoff(p);
+        else if(act==='deice') startDeice(p);
+        render();
+      };
+    });
+    paintHud(); paintRunways(); paintOps();
+  }
+  function paintList(){
+    for(var i=0;i<PL.length;i++){
+      var p=PL[i], el=ROWS[p.id]; if(!el) continue;
+      var b=el.parentNode.querySelector('button');
+      if(p.ph==='taxi0'){
+        el.innerHTML='滑行道 <b>A '+(S.taxi[0]?'忙':'空')+'</b> · <b>B '+(S.taxi[1]?'忙':'空')+'</b>';
+        var bs=el.parentNode.querySelectorAll('button');
+        for(var bi=0;bi<bs.length;bi++) bs[bi].classList.toggle('busy',!!S.taxi[bi]);
+      } else if(p.ph==='taxi'){
+        el.innerHTML='沿滑行道 <b>'+(p.tw?'B':'A')+'</b> · <b>'+Math.max(0,Math.ceil((p.taxiEnd-gnow())/1000))+'s</b>';
+      } else if(p.type==='arr'){
+        el.innerHTML='距离 <b>'+p.dist.toFixed(1)+' NM</b>';
+        if(b) b.classList.toggle('dim',p.dist>need());
+      } else if(p.ice&&!p.deiced){
+        el.innerHTML=p.deicing
+          ? ('除冰中 <b>'+Math.max(0,Math.ceil((p.deiceEnd-gnow())/1000))+'s</b>')
+          : ('待除冰 <b>'+Math.max(0,S.limit-p.life).toFixed(0)+'s</b>');
+      } else {
+        el.innerHTML='等待 <b>'+Math.max(0,S.limit-p.life).toFixed(0)+'s</b>';
+      }
+    }
+  }
+  function paintRunways(){
+    var h='';
+    for(var i=0;i<S.rws.length;i++){
+      if(S.closed[i]){
+        h+='<span class="rw" style="opacity:.55"><span class="rwdot" style="background:#6B6355;box-shadow:none"></span>'+
+          S.rws[i][0]+'/'+S.rws[i][1]+' 关闭</span>';
+        continue;
+      }
+      var busy=S.busy[i]&&S.busy[i].on;
+      h+='<span class="rw"><span class="rwdot'+(busy?' busy':'')+'"></span>'+S.rws[i][0]+'/'+S.rws[i][1]+' '+
+        (busy?'<b>占用</b>':'空闲')+'</span>';
+    }
+    $('rwBars').innerHTML=h;
+  }
+  function paintWx(){
+    if(!S.wx){ return; }
+    var dir=S.windDir<10?('00'+S.windDir):(S.windDir<100?('0'+S.windDir):(''+S.windDir));
+    var warn=(S.wxk!=='clear');
+    var h='<span class="wx'+(warn?' warn':'')+'">天气 <b>'+S.wx.n+'</b></span>'+
+      '<span class="wx"><span style="color:#8C8168">风</span> <b>'+dir+'/'+S.windSpd+' kt</b></span>'+
+      '<span class="wx"><span style="color:#8C8168">能见度</span> <b>'+S.wx.vis+'</b></span>'+
+      '<span class="wx"><span style="color:#8C8168">放行</span> <b>'+need()+' NM</b></span>';
+    var cl=[]; for(var i=0;i<S.closed.length;i++) if(S.closed[i]) cl.push(S.rws[i][0]+'/'+S.rws[i][1]);
+    if(cl.length) h+='<span class="wx closed">关闭 <b>'+cl.join(' ')+'</b></span>';
+    $('wxBar').innerHTML=h;
+  }
+  function paintHud(){
+    if(!$('sDone')) return;
+    $('sDone').textContent=S.done+'/'+S.need;
+    $('sScore').textContent=Math.max(0,S.score);
+    $('sRep').textContent=S.rep;
+    $('sRep').className=S.rep<25?'low':'';
+    $('sBest').textContent=SV.best;
+    $('qN').textContent=PL.length+' 架';
+  }
+
+  function nextShift(){
+    if(S.active) return;
+    SV.day++;
+    if(SV.rep<20){ SV.rep=40; addLog('值班经理把你捞回岗位 · 信誉补至 40'); }
+    save(); startShift();
+  }
+  $('nextShift').onclick=nextShift;
+  $('popBtn').onclick=function(){ $('mask').classList.remove('on'); nextShift(); };
+
+  cv.addEventListener('click',function(){
+    var p=PL.filter(function(x){ return x.ph==='in'||x.ph==='hold'; })[0];
+    if(!p) return;
+    if(p.ph==='in') clearLand(p);
+    else if(p.ice&&!p.deiced) startDeice(p);
+    else clearTakeoff(p);
+    render();
+  });
+
+  // 暂停开关
+  function paintPause(){
+    var b=$('btnPause');
+    b.textContent=S.paused?'▶ 继续':'⏸ 暂停';
+    b.classList.toggle('on',!!S.paused);
+    document.body.classList.toggle('pz',!!S.paused);
+  }
+  $('btnPause').onclick=function(){
+    if(S.over&&!S.active){ toast('本班已结束'); return; }
+    if(!S.paused){
+      S.frozen=performance.now()-S.acc; S.paused=true;
+      addLog('本班暂停 · 计时冻结');
+    } else {
+      S.acc=performance.now()-S.frozen; S.paused=false;
+      addLog('恢复值班');
+    }
+    paintPause(); render();
+  };
+
+  // 播报开关
+  function paintTts(){
+    var b=$('btnTts');
+    if(!window.speechSynthesis){ b.textContent='🔇 无语音'; b.disabled=true; return; }
+    b.textContent=ttsOn?'🔊 播报':'🔇 静音';
+  }
+  $('btnTts').onclick=function(){
+    if(!window.speechSynthesis){ toast('这台设备的浏览器不支持语音播报'); return; }
+    ttsOn=!ttsOn; localStorage.setItem('wing.tts',ttsOn?'1':'0');
+    paintTts();
+    if(ttsOn) speak('语音播报已开启'); else try{ window.speechSynthesis.cancel(); }catch(e){}
+  };
+  function bindOps(){
+    var b=$('btnOps');
+    if(b) b.onclick=function(){ startBirds(); };
+  }
+  bindOps();
+  paintTts(); paintPause(); paintOps();
+
+  window.__wingTower={say:speak,call:sayCall,run:sayRun,state:function(){return S;},
+    planes:function(){return PL;},render:render,land:clearLand,dep:clearTakeoff,
+    airports:function(){return AIRPORTS;},birds:function(){return S.birds;},
+    ops:startBirds,taxi:clearTaxi};
+
+  resize(); setTimeout(resize,120);
+  paintAirports();
+  startShift();
+  requestAnimationFrame(function(t){ last=t; tick(t); });
+  setInterval(function(){ if(!$('sDone')) return; if(S.active) paintHud(); },500);
+})();
+</script>
+<script src="devmode.js" defer></script>
+</body>
+</html>
