@@ -114,6 +114,7 @@ a{color:inherit;text-decoration:none}
 .hrow ul{list-style:none;margin-top:7px}
 .hrow li{font-size:11.5px;color:#8C8272;line-height:1.85;padding-left:13px;position:relative}
 .hrow li::before{content:"·";position:absolute;left:0;color:rgba(201,169,106,.5)}
+.hrow li.mute{color:#6C6558;font-style:italic}
 
 /* 下载 */
 .dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
@@ -210,7 +211,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
       </div>
     </div>
     <aside class="dev">
-      <div class="dev-t"><span>内置图鉴</span><span id="devV">v1.0.88</span></div>
+      <div class="dev-t"><span>内置图鉴</span><span id="devV">v1.0.89</span></div>
       <div class="dev-grid" id="devGrid"></div>
       <div class="dev-f"><span>十个世界 + 中枢 + 工坊 + 小器物</span><b id="devSize">—</b></div>
     </aside>
@@ -314,7 +315,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
 
   <footer class="ft">
     <div>游戏小站 · 官方网站 · <span id="ftV">v—</span></div>
-    <div><a href="index.html">进入游戏小站 →</a> &nbsp;·&nbsp; <a href="https://github.com/4756v6wvkm-bit/cangku" target="_blank" rel="noopener">GitHub 仓库</a></div>
+    <div><a href="index.html">进入游戏小站 →</a></div>
   </footer>
 </div>
 
@@ -364,7 +365,7 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
     {n:'侦探手记',d:'三个案子，靠线索指认凶手',g:'推理',ic:'icons/detective.png',c:'探'},
     {n:'余烬十五日',d:'末日文字生存，撑到救援',g:'模拟',ic:'icons/survival.png',c:'烬'},
     {n:'机库值班',d:'排故工单，修对修错都有代价',g:'经营',ic:'icons/maint.png',c:'修'},
-    {n:'塔台指挥',d:'50 座机场 · 鸟情 · 滑行',g:'模拟',ic:'icons/tower.png',c:'塔'},
+    {n:'塔台指挥',d:'101 座机场 · 鸟情 · 滑行',g:'模拟',ic:'icons/tower.png',c:'塔'},
   ];
 
   function toast(t){
@@ -444,10 +445,11 @@ textarea{min-height:86px;resize:vertical;line-height:1.8}
 
   function paintHist(h){
     if(!h || !h.length){ $('#histBox').innerHTML=''; return; }
-    $('#histBox').innerHTML='<div class="sec-h" style="margin-top:34px"><h2 style="font-size:15px">更 早 的 版 本</h2><em>HISTORY</em></div>'+
+    $('#histBox').innerHTML='<div class="sec-h" style="margin-top:34px"><h2 style="font-size:15px">全 部 版 本</h2><em>'+h.length+' RELEASES</em></div>'+
       h.map(function(x){
+        var ns=(x.notes||[]).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('');
         return '<div class="hrow"><span class="hv">v'+esc(x.v)+'</span><span class="hd">'+esc(x.at||'')+'</span>'+
-          '<ul>'+((x.notes||[]).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')||'<li>—</li>')+'</ul></div>';
+          '<ul>'+(ns||'<li class="mute">早期版本，未记录发布说明</li>')+'</ul></div>';
       }).join('');
   }
 
