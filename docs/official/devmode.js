@@ -102,6 +102,22 @@
     + 'background:rgba(12,10,8,.94);border:1px solid rgba(201,169,106,.45);color:#EADFC5;border-radius:10px;padding:9px 14px;'
     + 'font-size:11.5px;transition:.28s;z-index:120;max-width:88%;text-align:center}'
     + '.dv-toast.on{opacity:1;transform:translate(-50%,0)}';
+  CSS += ''
+    + '.dv-sub{font-size:9.5px;letter-spacing:.2em;color:#9A917C;margin:14px 0 2px;padding-top:8px;border-top:1px dashed rgba(201,169,106,.18)}'
+    + '.dv-grow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(201,169,106,.12)}'
+    + '.dv-grow .nm{flex:1;font-size:12px}'
+    + '.dv-grow .ck2{width:15px;height:15px;border-radius:4px;border:1px solid rgba(201,169,106,.45);display:grid;place-items:center;font-size:9px;color:#F0E4C8;flex:0 0 15px}'
+    + '.dv-grow .ck2.on{background:rgba(201,169,106,.3);border-color:rgba(201,169,106,.8)}'
+    + '.dv-mini{border:1px solid rgba(201,169,106,.32);background:rgba(201,169,106,.06);color:#D9C9A5;border-radius:6px;padding:3px 7px;font:400 9.5px/1.3 inherit;cursor:pointer}'
+    + '.dv-mini.warn{border-color:rgba(178,86,64,.45);color:#E0AE97}'
+    + '.dv-av{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}'
+    + '.dv-av label{display:flex;align-items:center;gap:6px;border:1px solid rgba(201,169,106,.22);border-radius:8px;background:rgba(0,0,0,.22);padding:6px 8px;font-size:10px;color:#B9AF98}'
+    + '.dv-av label span{flex:0 0 auto}'
+    + '.dv-av input{flex:1;min-width:0;width:100%;background:transparent;border:0;outline:0;color:#F1E9D6;font:400 12px/1.4 inherit;text-align:right;font-variant-numeric:tabular-nums}'
+    + '.dv-tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
+    + '.dv-tg button{border:1px solid rgba(201,169,106,.28);background:rgba(201,169,106,.04);color:#B9AF98;border-radius:7px;padding:5px 8px;font:400 9.5px/1.3 inherit;cursor:pointer}'
+    + '.dv-tg button.on{border-color:rgba(201,169,106,.8);background:rgba(201,169,106,.16);color:#F0E4C8}'
+    + '.dv-pw{width:100%;background:rgba(0,0,0,.36);border:1px solid rgba(201,169,106,.3);border-radius:8px;color:#EADFC5;padding:9px 10px;font:400 12px/1.4 inherit;outline:none;letter-spacing:.1em;margin-top:6px}';
   var st = document.createElement('style'); st.textContent = CSS;
   document.head.appendChild(st);
 
@@ -195,7 +211,9 @@
       + '<div class="dv-row" data-a="toggle"><div class="ck' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</div>'
       + '<div class="nm">' + g.n + ' · 开发者模式</div><div class="st' + (on ? ' on' : '') + '">' + (on ? '已开' : '关') + '</div></div>'
       + '<div class="dv-sec">存 档</div>' + (sum || '<div class="dv-empty">没有找到存档键</div>')
-      + '<div class="dv-btns"><button class="dv-btn wide" data-a="home">去首页配置所有游戏</button></div>';
+      + '<div class="dv-btns"><button class="dv-btn wide" data-a="hub">打开统一开发者中心</button>'
+      + (p === 'aviation' ? '<button class="dv-btn wide" data-a="avpar">航空参数（融合面板）</button>' : '')
+      + '<button class="dv-btn wide" data-a="home">去首页配置所有游戏</button></div>';
     openPanel(html);
     var box = mask.querySelector('.dv-box');
     box.addEventListener('click', function (e) {
@@ -208,6 +226,8 @@
         clearArm = 0; clearKeys(); return;
       }
       if (a === 'reload') return location.reload();
+      if (a === 'hub') { closePanel(); setTimeout(homePanel, 60); return; }
+      if (a === 'avpar') { closePanel(); setTimeout(homePanel, 60); return; }
       if (a === 'home') { var u = (location.pathname.indexOf('/site/') >= 0 ? 'home.html' : 'index.html') + '#dev';
         if (window.__nav) return window.__nav(u); location.href = u; return; }
       if (a === 'toggle') {
@@ -229,48 +249,205 @@
       if (cl) { localStorage.removeItem(cl); toast('已清空 ' + cl); refresh(); }
     });
   }
+  function pw() { try { return localStorage.getItem('wing.dev.pw.v1') || 'zhuoxuan540888'; } catch (e) { return 'zhuoxuan540888'; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function refresh(){ if(mask) inGamePanel(); else render(); }
 
-  /* ---------- 首页选择 ---------- */
+  /* ---------- 航空纪元参数（与 av.era.dev.v1 共用） ---------- */
+  var AVK = 'av.era.dev.v1';
+  var AVDEF = { cash:150, rivals:3, comp:1, demand:1, risk:1, noEvent:0, noAccident:0, zeroCost:0,
+    noDecision:0, startYear:1910, unlockAll:0, freeBuy:0, noRange:0, jumpYear:1950 };
+  function avLoad() {
+    var o = {}; try { o = JSON.parse(localStorage.getItem(AVK) || '{}') || {}; } catch (e) {}
+    var d = {}; Object.keys(AVDEF).forEach(function (k) { d[k] = (o[k] == null ? AVDEF[k] : o[k]); });
+    return d;
+  }
+  function avSave(o) { try { localStorage.setItem(AVK, JSON.stringify(o)); } catch (e) {} }
+
+  /* ---------- 通用：键集合 / 导出 / 备份 ---------- */
+  function allKeys() {
+    var out = [], i, k;
+    var pref = /^(wing\.|av\.|air\.|airline\.|life-sim|wodi\.|sys\.|star\.|polycode\.|colony\.)/;
+    for (i = 0; i < localStorage.length; i++) {
+      k = localStorage.key(i);
+      if (k && pref.test(k)) out.push(k);
+    }
+    return out.sort();
+  }
+  function bytesOf() {
+    var n = 0, i, k;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); n += k.length + String(localStorage.getItem(k) || '').length; }
+    return n;
+  }
+  function exportAll() {
+    var o = {};
+    allKeys().forEach(function (k) { o[k] = localStorage.getItem(k); });
+    return JSON.stringify({ v: 1, at: new Date().toISOString(), items: o }, null, 1);
+  }
+  function importAll(txt) {
+    var d = null; try { d = JSON.parse(txt); } catch (e) {}
+    if (!d || !d.items) { toast('导入内容不是有效的存档包'); return 0; }
+    var n = 0; Object.keys(d.items).forEach(function (k) { try { localStorage.setItem(k, d.items[k]); n++; } catch (e) {} });
+    toast('已导入 ' + n + ' 份存档');
+    return n;
+  }
+  function backupAll() {
+    try { localStorage.setItem('wing.dev.bak.v1', exportAll()); localStorage.setItem('wing.dev.bak.at', String(Date.now())); toast('已备份 ' + allKeys().length + ' 份存档'); }
+    catch (e) { toast('备份失败，本地空间可能不够'); }
+  }
+  function restoreAll() {
+    var b = localStorage.getItem('wing.dev.bak.v1');
+    if (!b) { toast('还没有备份'); return; }
+    var n = importAll(b); toast('已从备份恢复 ' + n + ' 份存档');
+  }
+  function inflateAllGames() {
+    var n = 0;
+    allKeys().forEach(function (k) {
+      var raw = localStorage.getItem(k); if (!raw) return;
+      try { var o = JSON.parse(raw); if (o && typeof o === 'object') { localStorage.setItem(k, JSON.stringify(inflate(o, 0))); n++; } } catch (e) {}
+    });
+    toast('已把 ' + n + ' 份存档数值拉满 · 回游戏刷新生效');
+  }
+  function gameBoost(p) {
+    var g = regOf(p); if (!g) return;
+    var n = 0;
+    keysOf(g).forEach(function (k) {
+      var raw = localStorage.getItem(k); if (!raw) return;
+      try { var o = JSON.parse(raw); if (o && typeof o === 'object') { localStorage.setItem(k, JSON.stringify(inflate(o, 0))); n++; } } catch (e) {}
+    });
+    toast(n ? (g.n + ' · 已拉满 ' + n + ' 份') : (g.n + ' 还没有存档'));
+  }
+  function gameClear(p) {
+    var g = regOf(p); if (!g) return;
+    var n = 0;
+    keysOf(g).forEach(function (k) { if (localStorage.getItem(k) !== null) { localStorage.removeItem(k); n++; } });
+    toast(n ? (g.n + ' · 已清空 ' + n + ' 份') : (g.n + ' 本来就没有存档'));
+  }
+
+  /* ---------- 首页：统一开发者中心 ---------- */
   function homePanel() {
-    var d = load();
+    var d = load(), av = avLoad();
     var rows = REG.map(function (g) {
       var on = !!d.on && d.games.indexOf(g.p) >= 0;
-      return '<div class="dv-row" data-g="' + g.p + '"><div class="ck' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</div>'
-        + '<div class="nm">' + g.n + '</div><div class="st' + (on ? ' on' : '') + '">' + (on ? '开发者' : '普通') + '</div></div>';
+      return '<div class="dv-grow" data-g="' + g.p + '">'
+        + '<div class="ck2' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</div>'
+        + '<div class="nm">' + g.n + '</div>'
+        + '<button class="dv-mini" data-boost="' + g.p + '" type="button">拉满</button>'
+        + '<button class="dv-mini warn" data-clrg="' + g.p + '" type="button">清档</button></div>';
     }).join('');
-    var html = '<div class="dv-h"><b>开 发 者 模 式</b><button class="dv-x" type="button">×</button></div>'
-      + '<div class="dv-note">勾选哪些游戏带开发者模式。点开这些游戏时会自动生效，游戏里的 DEV 角标可以直接拉资源、改存档。<br>'
-      + '总开关：' + (d.on ? '<span style="color:#C9A96A">已开启</span>' : '<span style="color:#9A917C">关闭中</span>') + '</div>'
+    var num = function (k, label, unit) {
+      return '<label><span>' + label + '</span><input type="text" inputmode="decimal" data-av="' + k + '" value="' + av[k] + '"><span>' + unit + '</span></label>';
+    };
+    var tg = function (k, label) {
+      return '<button type="button" class="' + (av[k] ? 'on' : '') + '" data-avt="' + k + '">' + (av[k] ? '✓ ' : '') + label + '</button>';
+    };
+    var html = '<div class="dv-h"><b>开 发 者 中 心</b><button class="dv-x" type="button">×</button></div>'
+      + '<div class="dv-note">这里是全站统一控制台：每个内置游戏的存档、资源与开关都在这一页改，改完回到游戏刷新即生效。<br>'
+      + '总开关：' + (d.on ? '<span style="color:#C9A96A">已开启</span>' : '<span style="color:#9A917C">关闭中</span>')
+      + ' · 已授权 ' + d.games.length + ' / ' + REG.length + ' 个游戏</div>'
       + '<div class="dv-btns">'
       + '<button class="dv-btn" data-a="allon">全部开启</button>'
       + '<button class="dv-btn" data-a="alloff">全部关闭</button>'
       + '<button class="dv-btn" data-a="open">总开关切换</button>'
-      + '<button class="dv-btn" data-a="coin">金币 +9999</button>'
+      + '<button class="dv-btn warn" data-a="quit">退出开发者</button>'
       + '</div>'
-      + '<div class="dv-sec">内 置 游 戏</div>' + rows;
+
+      + '<div class="dv-sub">资 源</div>'
+      + '<div class="dv-btns">'
+      + '<button class="dv-btn" data-a="boostAll">全部存档拉满</button>'
+      + '<button class="dv-btn" data-a="coin">金币 +9999</button>'
+      + '<button class="dv-btn" data-a="coin10">金币 +99999</button>'
+      + '<button class="dv-btn warn" data-a="coin0">金币清零</button>'
+      + '</div>'
+
+      + '<div class="dv-sub">航 空 纪 元 · 参 数 融 合</div>'
+      + '<div class="dv-note" style="margin:4px 0 0">与《航空纪元》内的开发者面板共用同一份本地参数，这里改完进游戏即按新参数开局。</div>'
+      + '<div class="dv-av">'
+      + num('cash', '起始资金', '万') + num('rivals', '对手数', '家')
+      + num('comp', '竞争压力', '×') + num('demand', '市场需求', '×')
+      + num('risk', '事故风险', '×') + num('startYear', '开局年份', '年')
+      + num('jumpYear', '跳转年份', '年')
+      + '</div>'
+      + '<div class="dv-tg">'
+      + tg('noEvent', '关随机事件') + tg('noAccident', '关事故') + tg('zeroCost', '关固定开支')
+      + tg('noDecision', '关年度抉择') + tg('unlockAll', '解锁全部机型') + tg('freeBuy', '购机免费')
+      + tg('noRange', '解除航程')
+      + '</div>'
+      + '<div class="dv-btns">'
+      + '<button class="dv-btn" data-a="avdef">航空参数复原</button>'
+      + '<button class="dv-btn" data-a="avgo">去航空纪元</button>'
+      + '</div>'
+
+      + '<div class="dv-sub">内 置 游 戏</div>' + rows
+
+      + '<div class="dv-sub">备 份 与 迁 移</div>'
+      + '<div class="dv-btns">'
+      + '<button class="dv-btn" data-a="backup">一键备份</button>'
+      + '<button class="dv-btn" data-a="restore">恢复备份</button>'
+      + '<button class="dv-btn" data-a="export">导出全部存档</button>'
+      + '<button class="dv-btn" data-a="import">导入文本框内容</button>'
+      + '</div>'
+      + '<textarea id="dvIO" placeholder="导出的存档包会出现在这里；粘贴存档包后点「导入文本框内容」即可写入本机" '
+      + 'style="width:100%;box-sizing:border-box;margin-top:8px;min-height:66px;resize:vertical;background:rgba(0,0,0,.36);'
+      + 'border:1px solid rgba(201,169,106,.22);border-radius:8px;color:#DCD3BE;font:400 10px/1.5 ui-monospace,Menlo,monospace;padding:7px"></textarea>'
+
+      + '<div class="dv-sub">调 试 与 口 令</div>'
+      + '<div class="dv-note" style="margin-top:4px">存档键 ' + allKeys().length + ' 个 · 占用 ' + (bytesOf() / 1024).toFixed(1) + ' KB · 页面 ' + pageKey()
+      + ' · 备份 ' + (localStorage.getItem('wing.dev.bak.v1') ? '有' : '无') + '</div>'
+      + '<input class="dv-pw" id="dvPwNew" type="password" autocomplete="off" placeholder="设置新口令（留空不改）">'
+      + '<div class="dv-btns"><button class="dv-btn wide" data-a="pwsave">保存口令</button></div>'
+      + '<div class="dv-note">口令只存在本机；忘记口令时同时按标题连点 10 下仍可进入本页修改。</div>'
+      + '<div class="dv-foot"></div>';
     openPanel(html);
     var box = mask.querySelector('.dv-box');
     box.addEventListener('click', function (e) {
-      var a = e.target.getAttribute && e.target.getAttribute('data-a');
-      if (a) {
-        var dd = load();
-        if (a === 'allon') { dd.on = 1; dd.games = REG.map(function (g) { return g.p; }); }
-        else if (a === 'alloff') { dd.games = []; dd.on = 0; }
-        else if (a === 'open') { dd.on = dd.on ? 0 : 1; }
-        else if (a === 'coin') { addCoins(9999); return; }
-        save(dd); toast('开发者设置已更新'); homePanel(); return;
+      var t = e.target;
+      if (t.classList && t.classList.contains('dv-x')) { closePanel(); return; }
+      var av_t = t.getAttribute && t.getAttribute('data-avt');
+      if (av_t) { var avv = avLoad(); avv[av_t] = avv[av_t] ? 0 : 1; avSave(avv); homePanel(); return; }
+      var bg = t.getAttribute && t.getAttribute('data-boost');
+      if (bg) { gameBoost(bg); return; }
+      var cg = t.getAttribute && t.getAttribute('data-clrg');
+      if (cg) { gameClear(cg); homePanel(); return; }
+      var ga = t.closest ? t.closest('[data-g]') : null;
+      if (ga) {
+        var p = ga.getAttribute('data-g'), dd2 = load();
+        if (!dd2.on) dd2.on = 1;
+        if (dd2.games.indexOf(p) >= 0) dd2.games.splice(dd2.games.indexOf(p), 1); else dd2.games.push(p);
+        save(dd2); homePanel(); return;
       }
-      var g = e.target.closest ? e.target.closest('[data-g]') : null;
-      if (!g) return;
-      var p = g.getAttribute('data-g'), dd = load();
-      if (!dd.on) dd.on = 1;
-      if (dd.games.indexOf(p) >= 0) dd.games.splice(dd.games.indexOf(p), 1); else dd.games.push(p);
-      save(dd); homePanel();
+      var a = t.getAttribute && t.getAttribute('data-a');
+      if (!a) return;
+      var dd = load();
+      if (a === 'allon') { dd.on = 1; dd.games = REG.map(function (g) { return g.p; }); save(dd); homePanel(); return; }
+      if (a === 'alloff') { dd.games = []; dd.on = 0; save(dd); homePanel(); return; }
+      if (a === 'open') { dd.on = dd.on ? 0 : 1; save(dd); homePanel(); return; }
+      if (a === 'quit') { dd.on = 0; dd.games = []; save(dd); toast('已退出开发者模式'); closePanel(); return; }
+      if (a === 'coin') { addCoins(9999); return; }
+      if (a === 'coin10') { addCoins(99999); return; }
+      if (a === 'coin0') { localStorage.setItem('wing.coins.v1', '0'); toast('金币已清零'); homePanel(); return; }
+      if (a === 'boostAll') { inflateAllGames(); homePanel(); return; }
+      if (a === 'avdef') { avSave(Object.assign({}, AVDEF)); toast('航空参数已复原'); homePanel(); return; }
+      if (a === 'avgo') { closePanel(); var u2 = (location.pathname.indexOf('/site/') >= 0 ? 'aviation.html' : 'aviation.html'); if (window.__nav) window.__nav(u2); else location.href = u2; return; }
+      if (a === 'backup') { backupAll(); homePanel(); return; }
+      if (a === 'restore') { restoreAll(); return; }
+      if (a === 'export') { var ta = box.querySelector('#dvIO'); if (ta) ta.value = exportAll(); toast('已导出，可全选复制'); return; }
+      if (a === 'import') { var ta2 = box.querySelector('#dvIO'); if (ta2) importAll(ta2.value); return; }
+      if (a === 'pwsave') {
+        var pi = box.querySelector('#dvPwNew'), v = pi ? String(pi.value || '').trim() : '';
+        if (v.length < 4) { toast('口令至少 4 位'); return; }
+        try { localStorage.setItem('wing.dev.pw.v1', v); } catch (e) {}
+        toast('口令已更新'); if (pi) pi.value = ''; return;
+      }
+    });
+    box.addEventListener('input', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-av');
+      if (!k) return;
+      var v = parseFloat(String(e.target.value).replace(/,/g, '').trim());
+      if (!isFinite(v)) return;
+      var avv2 = avLoad(); avv2[k] = v; avSave(avv2);
     });
   }
-
 
   /* ---------- 隐藏入口：标题连点 10 下 → 口令 ---------- */
   var tapN = 0, tapT = 0;
@@ -297,7 +474,7 @@
     var inp = mask.querySelector('#dvPw');
     try { inp.focus(); } catch (e) {}
     function submit() {
-      if (inp.value === 'zhuoxuan540888') { closePanel(); setTimeout(homePanel, 60); }
+      if ((inp.value || '').trim() === pw()) { closePanel(); setTimeout(homePanel, 60); }
       else { toast('口令不对'); inp.value = ''; }
     }
     mask.querySelector('[data-a="ok"]').onclick = submit;
@@ -317,7 +494,7 @@
     var box = mask.querySelector('.dv-box');
     var inp = box.querySelector('#dvPw'), go = box.querySelector('#dvGo');
     function tryGo() {
-      if ((inp.value || '').trim() === PW) { homePanel(); toast('口令正确 · 开发者模式'); }
+      if ((inp.value || '').trim() === pw()) { homePanel(); toast('口令正确 · 开发者中心'); }
       else { toast('口令不对'); inp.value = ''; inp.focus(); }
     }
     go.onclick = tryGo;
@@ -354,6 +531,12 @@
     chip.className = 'dv-chip on';
   }
 
+  window.__wingDev = {
+    open: function () { askPass(); },
+    hub: function () { homePanel(); },
+    panel: function () { inGamePanel(); },
+    exportAll: exportAll, importAll: importAll
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
   // 从首页带 #dev 进来时直接开面板
