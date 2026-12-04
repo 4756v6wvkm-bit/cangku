@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>系统纪元 · 自创你的操作系统</title>
+<style>
+:root{
+ --ink:#14120F; --ink2:#1B1814; --paper:#E8DCC2; --gold:#C9A96A; --dim:#8C8272;
+ --line:rgba(201,169,106,.22); --red:#C6553F; --green:#7C9A76;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--paper);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+body{min-height:100vh;padding-bottom:110px}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 12px;border-bottom:1px solid var(--line)}
+.brand{font-size:17px;letter-spacing:.16em;font-weight:600}
+.brand em{color:var(--red);font-style:normal}
+.ver{font-size:11px;color:var(--dim);letter-spacing:.08em}
+.hero{margin:18px 0 6px}
+.kicker{font-size:11px;letter-spacing:.3em;color:var(--gold);opacity:.85}
+h1{font-size:30px;letter-spacing:.12em;font-weight:700;margin:6px 0 8px}
+.sub{font-size:12.5px;line-height:1.9;color:#B6AB97}
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.sec-t{font-size:13.5px;letter-spacing:.14em}
+.sec-n{font-size:11px;color:var(--dim);letter-spacing:.06em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{border:1px solid var(--line);background:var(--ink2);padding:12px 12px;border-radius:12px;cursor:pointer;transition:.16s}
+.opt.on{border-color:var(--gold);background:rgba(201,169,106,.13);box-shadow:0 0 0 1px rgba(201,169,106,.18) inset}
+.opt .o-n{font-size:14px;letter-spacing:.06em}
+.opt .o-d{font-size:11.2px;color:var(--dim);line-height:1.65;margin-top:5px}
+.opt .o-t{font-size:10px;color:var(--gold);margin-top:6px;letter-spacing:.06em}
+.inp{width:100%;background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:11px;
+ padding:12px 13px;font-size:14px;outline:none;font-family:inherit}
+.inp::placeholder{color:#6E6558}
+.inp:focus{border-color:var(--gold)}
+.btn{width:100%;border:1px solid var(--gold);background:linear-gradient(180deg,#D7BC85,#BC9A5E);color:#221C12;
+ font-size:14.5px;letter-spacing:.24em;font-weight:700;padding:14px 0;border-radius:12px;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--gold);border-color:var(--line);letter-spacing:.14em;font-weight:500}
+.tiny{font-size:11px;color:var(--dim);line-height:1.8;margin-top:8px}
+/* 主界面 */
+.hud{position:sticky;top:0;z-index:20;background:rgba(20,18,15,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 14px 9px}
+.hud-r1{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim)}
+.hud-r1 b{color:var(--paper);font-size:13px;letter-spacing:.06em}
+.hud-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.stat{background:var(--ink2);border:1px solid var(--line);border-radius:9px;padding:7px 8px}
+.stat .k{font-size:9.5px;color:var(--dim);letter-spacing:.08em}
+.stat .v{font-size:13.5px;margin-top:3px;letter-spacing:.02em}
+.stat .v.gold{color:var(--gold)}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 14px 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:#B6AB97;background:var(--ink2)}
+.tab.on{background:var(--gold);color:#241D12;border-color:var(--gold);font-weight:600}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:13px;padding:13px 13px;margin-top:10px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.card-t{font-size:13.5px;letter-spacing:.1em}
+.card-n{font-size:10.5px;color:var(--dim)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(201,169,106,.13);font-size:12.5px}
+.row:last-child{border-bottom:0}
+.row .l{color:#B6AB97}
+.row .r{color:var(--paper)}
+.row .r.g{color:var(--gold)}
+.bar{height:5px;background:rgba(201,169,106,.12);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#BC9A5E,#E4CE9C)}
+.trk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(201,169,106,.13)}
+.trk:last-child{border-bottom:0}
+.trk-i{width:32px;height:32px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:12px}
+.trk-m{flex:1;min-width:0}
+.trk-n{font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.trk-d{font-size:10.5px;color:var(--dim);margin-top:3px}
+.trk-b{border:1px solid var(--line);background:transparent;color:var(--gold);border-radius:8px;padding:6px 9px;font-size:11px;font-family:inherit;flex:0 0 auto}
+.trk-b:disabled{opacity:.35;color:var(--dim)}
+.app{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(201,169,106,.13)}
+.app:last-child{border-bottom:0}
+.app-i{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;background:rgba(201,169,106,.14);color:var(--gold)}
+.app-n{flex:1;font-size:12.5px}
+.app-s{font-size:10.5px;color:var(--dim)}
+.logline{font-size:11.5px;color:#A99E8B;line-height:1.85;padding:5px 0;border-bottom:1px dashed rgba(201,169,106,.1)}
+.logline b{color:var(--gold);font-weight:500}
+.ach{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ach span{font-size:10.5px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;color:#8F8574}
+.ach span.on{color:var(--gold);border-color:rgba(201,169,106,.5);background:rgba(201,169,106,.1)}
+.mask{position:fixed;inset:0;background:rgba(8,7,6,.72);backdrop-filter:blur(3px);display:none;align-items:flex-end;z-index:60}
+.mask.on{display:flex}
+.panel{width:100%;max-height:86vh;overflow:auto;background:#1E1A15;border-top:1px solid var(--gold);border-radius:16px 16px 0 0;padding:16px 16px 22px}
+.panel h3{font-size:17px;letter-spacing:.14em;margin-bottom:4px}
+.panel .psub{font-size:11px;color:var(--dim);margin-bottom:12px;letter-spacing:.04em}
+.big{font-size:27px;letter-spacing:.04em;color:var(--gold);text-align:center;margin:10px 0 2px}
+.bigsub{font-size:11px;color:var(--dim);text-align:center;letter-spacing:.1em;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:rgba(40,34,25,.96);
+ border:1px solid var(--line);color:var(--paper);font-size:12px;padding:9px 15px;border-radius:20px;opacity:0;transition:.2s;z-index:80;pointer-events:none;max-width:82vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{margin:22px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.fsum{font-size:11px;color:var(--dim);line-height:1.9}
+.hide{display:none!important}
+.ech-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.ech{font-size:11px;padding:5px 9px;border-radius:8px;border:1px solid rgba(201,169,106,.28);color:#DCD2BB;background:rgba(201,169,106,.06)}
+.era-note{font-size:11px;color:#9B927C;line-height:1.75;margin:4px 0 6px}
+.era-gap{font-size:11px;color:#C9A96A;line-height:1.7;padding-top:4px;border-top:1px dashed rgba(201,169,106,.16)}
+</style>
+<style>
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(201,169,106,.42);background:rgba(255,255,255,.05);color:#DCCFB4;border-radius:14px;padding:4px 9px 4px 7px;font-size:10.5px;letter-spacing:.08em;cursor:pointer;font-family:inherit;align-self:center;flex:none;margin-right:8px}
+.wex:active{background:rgba(201,169,106,.2)}
+</style>
+<script>function wingExit(){var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html';try{if(window.__wingSave)window.__wingSave();}catch(e){}location.href=u;}</script>
+
+<style>
+.wico{width:25px;height:25px;border-radius:8px;border:1px solid rgba(201,169,106,.4);background:rgba(255,255,255,.05);color:#DCCFB4;
+ display:inline-flex;align-items:center;justify-content:center;font:500 11px/1 -apple-system,system-ui,sans-serif;
+ cursor:pointer;flex:none;padding:0;margin-left:6px;letter-spacing:0}
+.wico:active{opacity:.7}
+.ws{position:fixed;inset:0;z-index:2147482000;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.ws.on{display:flex}
+.ws-card{width:100%;max-width:440px;padding:18px 18px 26px;border-radius:18px 18px 0 0;background:#141713;color:#E8DCC2;border-top:1px solid rgba(201,169,106,.25);
+ font:400 13px/1.6 -apple-system,system-ui,"PingFang SC",sans-serif;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.ws-h{font-size:12px;letter-spacing:.14em;color:#C9A96A;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.ws-x{width:26px;height:26px;border:1px solid rgba(201,169,106,.4);background:none;color:#9B927C;border-radius:8px;font-size:14px;line-height:1;cursor:pointer}
+.ws-r{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(201,169,106,.2)}
+.ws-r em{font-style:normal;color:#9B927C;font-size:11px;margin-left:8px}
+.ws-t{border:1px solid rgba(201,169,106,.4);background:none;color:#DCCFB4;border-radius:999px;padding:4px 12px;font-size:11px;cursor:pointer;min-width:56px}
+.ws-b{width:100%;margin-top:16px;padding:11px;border-radius:999px;border:1px solid rgba(201,169,106,.4);background:none;color:#DCCFB4;font-size:12.5px;letter-spacing:.08em;cursor:pointer}
+.ws-f{margin-top:12px;font-size:10.5px;color:#9B927C;text-align:center;letter-spacing:.05em}
+.wt{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:2147483000;padding:8px 16px;border-radius:999px;
+ background:rgba(20,18,14,.9);color:#EADFC8;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.wt.on{opacity:1}
+</style>
+<script>
+(function(){
+  var HOME = location.pathname.indexOf('/site/')>=0 ? 'home.html' : 'index.html';
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var sheet, built=false;
+  window.wingToast=function(t){
+    var el=document.createElement('div');el.className='wt';el.textContent=t;document.body.appendChild(el);
+    setTimeout(function(){el.classList.add('on')},30);
+    setTimeout(function(){el.classList.remove('on');setTimeout(function(){el.remove()},400)},1500);
+  };
+  window.wingSaveNow=function(){
+    try{ if(window.__wingSave) window.__wingSave(); }catch(e){}
+    window.wingToast('进度已存档');
+  };
+  function row(label,note,key,defVal){ return label; }
+  window.wingSettings=function(){
+    if(!sheet){
+      sheet=document.createElement('div');sheet.className='ws';
+      sheet.innerHTML='<div class="ws-card">'+
+        '<div class="ws-h"><span>小 站 设 置</span><button class="ws-x" id="wsX">×</button></div>'+
+        '<div class="ws-r"><span>配色<em>整站主题色</em></span><div class="ws-dots" id="wsDots"></div></div>'+
+        '<div class="ws-r"><span>音效<em>点击与确认音</em></span><button class="ws-t" id="wsSound"></button></div>'+
+        '<div class="ws-r"><span>震动<em>操作反馈</em></span><button class="ws-t" id="wsVibe"></button></div>'+
+        '<div class="ws-r"><span>存档<em>进度会在操作后自动写入</em></span><button class="ws-t" id="wsSave">立即存档</button></div>'+
+        '<button class="ws-b" id="wsHome">返 回 首 页</button>'+
+        '<div class="ws-f">游戏小站 v1.0.31 · 覆盖安装不丢存档</div>'+
+        '</div>';
+      document.body.appendChild(sheet);
+      sheet.addEventListener('click',function(e){ if(e.target===sheet) sheet.classList.remove('on'); });
+      sheet.querySelector('#wsX').onclick=function(){sheet.classList.remove('on')};
+      sheet.querySelector('#wsSave').onclick=function(){window.wingSaveNow()};
+      sheet.querySelector('#wsHome').onclick=function(){window.wingSaveNow();location.href=HOME};
+    }
+      var dots = sheet.querySelector('#wsDots');
+      if (dots && !dots.getAttribute('data-built')) {
+        dots.setAttribute('data-built', '1');
+        var PK = [['gold','#C9A96A','鎏金'],['cyan','#2DBECD','青碧'],['verm','#D7654A','朱砂'],['violet','#9669DC','紫藤'],['mono','#A9A494','素墨']];
+        function mark(){ var cur=localStorage.getItem('wing.palette')||'gold';
+          Array.prototype.forEach.call(dots.children,function(b){ b.classList.toggle('on', b.getAttribute('data-p')===cur); }); }
+        PK.forEach(function(p){
+          var b=document.createElement('button'); b.className='ws-dot'; b.setAttribute('data-p',p[0]); b.title=p[2]; b.style.background=p[1];
+          b.onclick=function(){ try{localStorage.setItem('wing.palette',p[0]);}catch(e){}
+            try{ localStorage.setItem('wing.palette.tick', String(Date.now())); }catch(e){}
+            if(window.__wingPalette) window.__wingPalette(); mark(); };
+          dots.appendChild(b);
+        });
+        mark();
+      }
+    var sBtn=sheet.querySelector('#wsSound'), vBtn=sheet.querySelector('#wsVibe');
+    function paint(){
+      sBtn.textContent = get('wing.sound','1')!=='0' ? '开' : '关';
+      vBtn.textContent = get('wing.vibe','1')!=='0' ? '开' : '关';
+      var mb=sheet.querySelector('#wsMusic');
+      if(mb) mb.textContent = get('wing.music','1')!=='0' ? '开' : '关';
+    }
+    sBtn.onclick=function(){ set('wing.sound', get('wing.sound','1')!=='0'?'0':'1'); paint(); };
+    var mBtn=sheet.querySelector('#wsMusic');
+    if(mBtn){ mBtn.onclick=function(){
+      var on = (get('wing.music','1')!=='0'); set('wing.music', on?'0':'1');
+      if(window.__wingMusicSet) window.__wingMusicSet(!on);
+      paint();
+    }; }
+    vBtn.onclick=function(){ set('wing.vibe', get('wing.vibe','1')!=='0'?'0':'1'); paint(); };
+    paint();
+    sheet.classList.add('on');
+  };
+})();
+</script>
+
+<style>
+.ws-dots{display:flex;gap:8px}
+.ws-dot{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.ws-dot.on{border-color:rgba(255,255,255,.5)}
+</style>
+
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<div id="startView" class="wrap">
+  <div class="top">
+    <button class="wex" type="button" onclick="wingExit()">← 退出</button><div class="brand">系统<em>纪元</em></div>
+    <button class="wico" type="button" title="存档" onclick="wingSaveNow()">存</button><button class="wico" type="button" title="设置" onclick="wingSettings()">设</button><div class="ver">SYSTEM ERA · v1.0</div>
+  </div>
+  <div class="hero">
+    <div class="kicker">自 创 一 个 操 作 系 统</div>
+    <h1>从内核到生态</h1>
+    <div class="sub">给手机还是电脑做系统，用自研内核还是开源底座，做拟物还是液态玻璃——你定的每一件事，都会长成十年后的样子。</div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">起 步 年 份</div><div class="sec-n">你落地的那个年代</div></div>
+    <div class="grid2" id="yearPick">
+      <div class="opt" data-year="1984"><div class="o-n">1984 · 个人电脑黎明</div><div class="o-d">DOS 与 Macintosh 刚分出两条路</div><div class="o-t">对手：IBM / Apple / Unix</div></div>
+      <div class="opt" data-year="1995"><div class="o-n">1995 · 图形界面普及</div><div class="o-d">Windows 95 把图形界面卖给全世界</div><div class="o-t">对手：Windows / Mac OS / OS/2</div></div>
+      <div class="opt on" data-year="2007"><div class="o-n">2007 · 触屏元年</div><div class="o-d">iPhone 发布，键盘机与智能机正面撞上</div><div class="o-t">对手：Vista / Symbian / iOS</div></div>
+      <div class="opt" data-year="2020"><div class="o-n">2020 · 移动生态成熟</div><div class="o-d">安卓与 iOS 两强，国产系统开始自立</div><div class="o-t">对手：Android / iOS / Windows</div></div>
+      <div class="opt" data-year="2026"><div class="o-n">2026 · 端侧 AI 时代</div><div class="o-d">NPU 与大模型进了操作系统</div><div class="o-t">对手：Android / iOS / HarmonyOS</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">系 统 形 态</div><div class="sec-n">决定市场与节奏</div></div>
+    <div class="grid2" id="modePick">
+      <div class="opt on" data-mode="mobile"><div class="o-n">手机系统</div><div class="o-d">装机量大、增长快，但换机周期短、竞品凶狠</div><div class="o-t">大盘 ×1.0 · 竞争 ×1.3</div></div>
+      <div class="opt" data-mode="desktop"><div class="o-n">电脑系统</div><div class="o-d">用户黏、付费好、迭代慢，但生态门槛高</div><div class="o-t">大盘 ×0.55 · 忠诚 +30%</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">系 统 名</div><div class="sec-n">写进开屏动画的名字</div></div>
+    <input class="inp" id="sysName" maxlength="12" placeholder="例如：云枢 OS">
+    <input class="inp" id="coName" maxlength="14" placeholder="公司与工作室名，例如：赤霄实验室" style="margin-top:9px">
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">内 核 路 线</div><div class="sec-n">成本 / 上限 / 稳定性</div></div>
+    <div class="grid2" id="kernelPick">
+      <div class="opt on" data-kernel="自研"><div class="o-n">自研内核</div><div class="o-d">从零写起，投入大、上限最高，稳定性最好</div><div class="o-t">研发点 −2/年 · 性能 +30%</div></div>
+      <div class="opt" data-kernel="开源"><div class="o-n">开源底座</div><div class="o-d">省时间、生态友好，但同质化严重</div><div class="o-t">研发点 +2/年 · 生态 +20%</div></div>
+      <div class="opt" data-kernel="授权"><div class="o-n">买授权</div><div class="o-d">开局稳、成本低，天花板也低</div><div class="o-t">现金 +15% · 上限 −20%</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">设 计 语 言</div><div class="sec-n">用户第一眼的判断</div></div>
+    <div class="grid2" id="designPick">
+      <div class="opt on" data-design="拟物"><div class="o-n">拟物质感</div><div class="o-d">皮革、金属、投影，可信但显旧</div><div class="o-t">口碑 +15</div></div>
+      <div class="opt" data-design="扁平"><div class="o-n">扁平极简</div><div class="o-d">色块与留白，轻盈、省电</div><div class="o-t">性能 +10</div></div>
+      <div class="opt" data-design="液态玻璃"><div class="o-n">液态玻璃</div><div class="o-d">折射与流动，最时髦也最吃性能</div><div class="o-t">口碑 +25 · 性能 −12</div></div>
+      <div class="opt" data-design="赛博"><div class="o-n">赛博终端</div><div class="o-d">等宽字、扫描线，小众但极忠诚</div><div class="o-t">极客 +30</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">商 业 模 式</div><div class="sec-n">收入结构</div></div>
+    <div class="grid2" id="bizPick">
+      <div class="opt on" data-biz="免费+广告"><div class="o-n">免费 + 广告</div><div class="o-d">装机最快，人均收入低、口碑易掉</div><div class="o-t">增长 +18%</div></div>
+      <div class="opt" data-biz="订阅"><div class="o-n">订阅制</div><div class="o-d">每年收费，收入稳但要持续交付</div><div class="o-t">ARPU 高 · 流失风险</div></div>
+      <div class="opt" data-biz="买断"><div class="o-n">买断授权</div><div class="o-d">一次性收费，口碑好、增长慢</div><div class="o-t">口碑 +20</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div class="sec-t">官 方 网 址</div><div class="sec-n">门面 · 开发者的第一站</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="inp" id="siteName" maxlength="16" placeholder="域名，例如 yunshu" style="flex:1">
+      <div id="tldPick" style="display:flex;gap:6px">
+        <span class="opt on" data-tld=".com" style="padding:9px 10px;border-radius:9px;font-size:12px">.com</span>
+        <span class="opt" data-tld=".os" style="padding:9px 10px;border-radius:9px;font-size:12px">.os</span>
+        <span class="opt" data-tld=".io" style="padding:9px 10px;border-radius:9px;font-size:12px">.io</span>
+        <span class="opt" data-tld=".cn" style="padding:9px 10px;border-radius:9px;font-size:12px">.cn</span>
+      </div>
+    </div>
+    <div class="tiny" id="sitePreview" style="color:#C9A96A">官网：yunshu.com</div>
+    <div class="sec-h" style="margin-top:14px"><div class="sec-t">官 网 形 态</div><div class="sec-n">它替你干哪件事</div></div>
+    <div class="grid2" id="siteKindPick">
+      <div class="opt on" data-kind="品牌展示"><div class="o-n">品牌官网</div><div class="o-d">大图、宣传片、版本介绍</div><div class="o-t">口碑 + · 热度 +</div></div>
+      <div class="opt" data-kind="开发者文档"><div class="o-n">开发者文档</div><div class="o-d">SDK、接口、适配指南</div><div class="o-t">开发者增长 +25%</div></div>
+      <div class="opt" data-kind="社区论坛"><div class="o-n">用户社区</div><div class="o-d">刷机、主题、互助问答</div><div class="o-t">极客 + · 粘性 +</div></div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:20px">
+    <button class="btn" id="createBtn">开 始 创 造</button>
+    <div class="tiny" id="startHint">每年一次结算：先花研发点，再交付版本，市场会给你答案。</div>
+    <button class="btn ghost hide" id="resumeBtn" style="margin-top:9px"></button>
+  </div>
+  <div class="foot"><div class="fsum">系统纪元 · 游戏小站出品<br>存档自动保存在本机，覆盖安装不丢。</div></div>
+</div>
+
+<div id="mainView" class="hide">
+  <div class="hud">
+    <div class="hud-r1"><button class="wex" type="button" onclick="wingExit()">← 退出</button><div><b id="hSys">—</b> <span id="hCo">—</span></div><div style="display:flex;align-items:center"><button class="wico" type="button" title="存档" onclick="wingSaveNow()">存</button><button class="wico" type="button" title="设置" onclick="wingSettings()">设</button><div id="hYear">第 1 年</div></div></div>
+    <div class="hud-stats">
+      <div class="stat"><div class="k">现 金</div><div class="v gold" id="sCash">—</div></div>
+      <div class="stat"><div class="k">用 户</div><div class="v" id="sUsers">—</div></div>
+      <div class="stat"><div class="k">份 额</div><div class="v" id="sShare">—</div></div>
+      <div class="stat"><div class="k">版 本</div><div class="v" id="sVer">—</div></div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="wrap" id="content"></div>
+  <div class="wrap" style="padding-bottom:0">
+    <button class="btn" id="advBtn" style="margin-top:14px">结 算 本 年 · 发 布 新 版</button>
+    <div class="tiny" id="advHint">研发点：<span id="rpLeft">0</span> · 未用完的研发点会折算成技术储备</div>
+  </div>
+  <div class="wrap">
+    <div class="foot" id="sysFoot">
+      <div class="fsum" style="margin-bottom:10px">系统纪元 · 游戏小站出品</div>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='sys.era.v1', KEY_META='sys.era.meta.v1';
+var $=function(id){return document.getElementById(id);};
+function toast(t){var n=$('toast');n.textContent=t;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(function(){n.classList.remove('on');},1900);}
+function money(n){
+  var a=Math.abs(n);
+  if(a>=1e12)return (n/1e12).toFixed(2)+'万亿';
+  if(a>=1e8)return (n/1e8).toFixed(a>=1e10?0:1)+'亿';
+  if(a>=1e4)return (n/1e4).toFixed(0)+'万';
+  return Math.round(n)+'';
+}
+function users(n){
+  if(n>=1e8)return (n/1e8).toFixed(2)+'亿';
+  if(n>=1e4)return (n/1e4).toFixed(1)+'万';
+  return Math.round(n)+'';
+}
+function rand(){return Math.random();}
+
+var MODES={
+  mobile:{name:'手机系统',market:1.0,comp:1.3,growth:1.12,churn:0.16},
+  desktop:{name:'电脑系统',market:0.55,comp:0.9,growth:1.0,churn:0.08,loyal:1.3}
+};
+var KERNELS={
+  '自研':{rp:-2,perf:1.3,eco:1.0,stable:1.15,cash:0},
+  '开源':{rp:2,perf:1.0,eco:1.2,stable:1.0,cash:0},
+  '授权':{rp:0,perf:0.9,eco:1.0,stable:1.05,cash:0.15,cap:0.8}
+};
+var DESIGNS={
+  '拟物':{rep:15,perf:0,tech:0},
+  '扁平':{rep:4,perf:10,tech:0},
+  '液态玻璃':{rep:25,perf:-12,tech:0},
+  '赛博':{rep:8,perf:-4,tech:0,geek:30}
+};
+var BIZ={
+  '免费+广告':{growth:0.10,arpu:6,rep:-1.0},
+  '订阅':{growth:-0.03,arpu:42,rep:0.6},
+  '买断':{growth:-0.08,arpu:70,rep:1.0,oneOff:true}
+};
+
+/* ---------- 年代：真实系统 / 手机 / 电脑 ---------- */
+var ERAS=[
+  {y:1984,label:'个人电脑黎明',note:'图形界面刚被做出来，多数人还在命令行里敲命令。',
+   sys:['MS-DOS 3.x','Macintosh System 1.0','Unix System V','CP/M-86'],
+   phones:['Motorola DynaTAC 8000X（1G 砖头机）','车载电话'],
+   pcs:['IBM PC/AT','Apple Macintosh 128K','Commodore 64'],
+   rivals:[{n:'IBM PC-DOS',share:46,rep:78},{n:'Apple Macintosh',share:18,rep:70},{n:'Unix 工作站',share:12,rep:66}],
+   uf:0.18},
+  {y:1995,label:'图形界面普及',note:'鼠标和窗口成了默认，光盘开始替代软盘发版。',
+   sys:['Windows 95','Mac OS 7.5','OS/2 Warp','BeOS'],
+   phones:['Nokia 2110','Motorola StarTAC'],
+   pcs:['Pentium 133 兼容机','Power Macintosh 7200','ThinkPad 760'],
+   rivals:[{n:'Windows 95',share:52,rep:74},{n:'Mac OS',share:16,rep:68},{n:'OS/2 Warp',share:8,rep:62}],
+   uf:0.55},
+  {y:2000,label:'互联网装机潮',note:'拨号上网、光盘装机、盗版盘在电脑城流通。',
+   sys:['Windows 98','Mac OS 9','Linux 2.2','Palm OS'],
+   phones:['Nokia 3310','Ericsson T28'],
+   pcs:['Pentium III 主机','iMac G3','ThinkPad T20'],
+   rivals:[{n:'Windows 98',share:56,rep:72},{n:'Mac OS 9',share:12,rep:66},{n:'Linux 发行版',share:7,rep:70}],
+   uf:0.7},
+  {y:2007,label:'触屏元年',note:'iPhone 把键盘从手机上拿掉，Symbian 还在卖。',
+   sys:['Windows Vista','Mac OS X 10.5 Leopard','Symbian S60','Ubuntu 7.10'],
+   phones:['iPhone（初代）','Nokia N95','HTC Touch'],
+   pcs:['MacBook','ThinkPad T61','上网本 Eee PC'],
+   rivals:[{n:'Windows Vista',share:46,rep:66},{n:'Symbian',share:22,rep:64},{n:'iOS / Mac OS X',share:9,rep:80}],
+   uf:1.0},
+  {y:2013,label:'移动生态成型',note:'应用商店成了入口，刷机与定制 ROM 是极客日常。',
+   sys:['iOS 7','Android 4.4','Windows 8.1','Ubuntu 13.10'],
+   phones:['iPhone 5s','Samsung Galaxy S4','小米 3'],
+   pcs:['MacBook Air','Surface Pro','ThinkPad X240'],
+   rivals:[{n:'Android',share:40,rep:70},{n:'iOS',share:33,rep:78},{n:'Windows Phone',share:6,rep:62}],
+   uf:1.0},
+  {y:2020,label:'两强与国产替代',note:'国产系统开始进手机与车机，端侧 AI 还没成主流。',
+   sys:['iOS 14','Android 11','Windows 10','HarmonyOS 2.0'],
+   phones:['iPhone 12','华为 Mate 40','小米 10'],
+   pcs:['M1 MacBook Air','ThinkPad X1 Carbon','Surface Pro 7'],
+   rivals:[{n:'Android',share:45,rep:72},{n:'iOS',share:32,rep:80},{n:'Windows 10',share:12,rep:66}],
+   uf:1.1},
+  {y:2026,label:'端侧 AI 时代',note:'NPU 与大模型写进了系统底层，隐私与算力成了新战场。',
+   sys:['iOS 19','Android 16','Windows 11','HarmonyOS NEXT'],
+   phones:['iPhone 17','华为 Mate 80','小米 16'],
+   pcs:['M4 MacBook','Copilot+ PC','ThinkPad X1'],
+   rivals:[{n:'Android',share:42,rep:74},{n:'iOS',share:30,rep:82},{n:'HarmonyOS',share:18,rep:70}],
+   uf:1.2}
+];
+function eraOf(y){
+  var e=ERAS[0];
+  for(var i=0;i<ERAS.length;i++){ if(ERAS[i].y<=y) e=ERAS[i]; }
+  return e;
+}
+function curYear(){ return S ? (S.startYear||2026)+S.year-1 : 0; }
+
+var TRACKS=[
+  {id:'perf',n:'内核性能',d:'调度、图形栈、续航',max:100},
+  {id:'sec',n:'安全与隐私',d:'权限、加密、漏洞响应',max:100},
+  {id:'eco',n:'生态兼容',d:'开发框架、跨端移植、SDK',max:100},
+  {id:'ui',n:'交互设计',d:'动效、无障碍、多窗口',max:100},
+  {id:'ai',n:'端侧 AI',d:'语音、影像、模型压缩',max:100}
+];
+var SUBS=[
+  {k:'perf',n:'调度内核',d:'任务调度、功耗与热管理',cost:20000000,tech:25},
+  {k:'ui',n:'图形栈',d:'渲染管线、帧率与显存',cost:16000000,tech:20},
+  {k:'sec',n:'安全沙箱',d:'权限隔离、密钥与审计',cost:18000000,tech:22},
+  {k:'ai',n:'AI 推理引擎',d:'端侧模型运行时与算子库',cost:14000000,tech:18},
+  {k:'eco',n:'兼容层',d:'旧应用与跨端适配',cost:12000000,tech:15},
+  {k:'ui',n:'动效框架',d:'过渡动画与无障碍',cost:10000000,tech:12}
+];
+var APP_CATS=[
+  {n:'相机',c:12,eco:3,rev:0.4,ic:'拍'},
+  {n:'输入法',c:18,eco:4,rev:0.6,ic:'输'},
+  {n:'浏览器',c:30,eco:5,rev:0.8,ic:'浏'},
+  {n:'应用商店',c:26,eco:6,rev:1.4,ic:'店'},
+  {n:'云相册',c:22,eco:3,rev:0.7,ic:'云'},
+  {n:'笔记',c:10,eco:2,rev:0.3,ic:'记'},
+  {n:'地图',c:34,eco:4,rev:0.5,ic:'图'},
+  {n:'音乐',c:20,eco:3,rev:0.9,ic:'乐'},
+  {n:'视频',c:28,eco:4,rev:1.0,ic:'影'},
+  {n:'安全中心',c:16,eco:3,rev:0.4,ic:'盾'},
+  {n:'办公套件',c:40,eco:5,rev:1.2,ic:'办'},
+  {n:'游戏中心',c:36,eco:5,rev:1.1,ic:'游'}
+];
+var ACH=[
+  {id:'first',n:'第一版交付',d:function(S){return S.ver>1;}},
+  {id:'m1',n:'百万用户',d:function(S){return S.users>=1e6;}},
+  {id:'m10',n:'千万用户',d:function(S){return S.users>=1e7;}},
+  {id:'m100',n:'亿级系统',d:function(S){return S.users>=1e8;}},
+  {id:'apps8',n:'生态八件套',d:function(S){return S.apps.length>=8;}},
+  {id:'rich',n:'现金十亿',d:function(S){return S.cash>=1e9;}},
+  {id:'share20',n:'两成份额',d:function(S){return S.share>=20;}},
+  {id:'decade',n:'十年老店',d:function(S){return S.year>=11;}},
+  {id:'beat',n:'压过老牌',d:function(S){return S.share>=Math.max.apply(null,S.rivals.map(function(r){return r.share;}));}},
+  {id:'fan',n:'死忠粉团',d:function(S){return S.loyal>=1.5;}},
+  {id:'stage',n:'万人发布会',d:function(S){return S.showBest>=0.24;}},
+  {id:'devs',n:'开发者破万',d:function(S){return S.devs>=10000;}},
+  {id:'allseg',n:'四群通吃',d:function(S){return S.seg.stu>=25&&S.seg.biz>=25&&S.seg.geek>=25&&S.seg.old>=25;}},
+  {id:'theme',n:'主题商店开张',d:function(S){return S.themes>=3;}},
+  {id:'web',n:'官网千万访问',d:function(S){return S.site.visits>=1e7;}},
+  {id:'chip',n:'自研芯片量产',d:function(S){return S.chip.gen>=1;}},
+  {id:'npu',n:'端侧算力自给',d:function(S){return S.npu.gen>=1;}},
+  {id:'devconf',n:'开过开发者大会',d:function(S){return S.devConfY>0;}},
+  {id:'gov',n:'政府采购中标',d:function(S){return S.gov.wone>0;}},
+  {id:'member',n:'会员三件套',d:function(S){return (S.members||[]).length>=3;}},
+  {id:'acq',n:'并购落子',d:function(S){return (S.acq||[]).some(function(a){return !a.fail;});}},
+  {id:'devices',n:'全平台终端',d:function(S){return (S.devices||[]).length>=3;}},
+  {id:'culture',n:'文化符号满格',d:function(S){return S.culture.sym>=3;}},
+  {id:'gen2',n:'第二代内核',d:function(S){return S.gen>=2;}},
+  {id:'mymodel',n:'第一台自研机型',d:function(S){return (S.models||[]).length>=1;}},
+  {id:'matrix',n:'自研机型矩阵',d:function(S){return (S.models||[]).length>=3;}},
+  {id:'subs3',n:'子系统三件套',d:function(S){return (S.subs||[]).length>=3;}},
+  {id:'lvl30',n:'技术线三十级',d:function(S){return techSum()>=30;}},
+  {id:'submax',n:'子系统满级',d:function(S){return (S.subs||[]).some(function(x){return x.lv>=10;});}},
+  {id:'lvl100',n:'技术线满级',d:function(S){return effTracks().perf>=100||effTracks().sec>=100||effTracks().eco>=100||effTracks().ui>=100||effTracks().ai>=100;}}
+];
+
+var S=null;
+var UI={tab:'home',md:{form:'phone',tier:'mid'},subName:''};
+
+/* ---------- 初始化 ---------- */
+function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
+function normalize(x){
+  if(!x) return x;
+  if(!x.site) x.site={domain:'legacy.os',kind:'品牌展示',lv:1,visits:0};
+  if(!x.chip) x.chip={on:0,prog:0,gen:0,y:0};
+  if(!x.npu) x.npu={on:0,prog:0,gen:0,y:0};
+  if(!x.arch) x.arch={arm:1,x86:0,riscv:0};
+  if(!x.devices) x.devices=[];
+  if(!x.models) x.models=[];
+  if(!x.subs) x.subs=[];
+  if(!x.lines) x.lines=[];
+  if(!x.members) x.members=[];
+  if(!x.acq) x.acq=[];
+  if(!x.culture) x.culture={mod:0,merch:0,sym:0,open:0};
+  if(!x.pricing) x.pricing='single';
+  if(!x.gov) x.gov={year:0,wone:0};
+  if(typeof x.split!=='number') x.split=0.3;
+  if(typeof x.reports!=='number') x.reports=0;
+  if(typeof x.legal!=='boolean') x.legal=false;
+  if(typeof x.gen!=='number') x.gen=1;
+  if(typeof x.topPush!=='number') x.topPush=0;
+  if(typeof x.devConfY!=='number') x.devConfY=0;
+  if(typeof x.warY!=='number') x.warY=0;
+  if(!x.plans) x.plans=[];
+  if(!x.seg) x.seg={stu:30,biz:26,geek:16,old:12};
+  if(typeof x.devs!=='number') x.devs=0;
+  if(typeof x.sdk!=='number') x.sdk=1;
+  if(typeof x.themes!=='number') x.themes=0;
+  if(typeof x.hype!=='number') x.hype=0;
+  if(!x.launched) x.launched=0;
+  if(!x.showBest) x.showBest=0;
+  if(!x.ach) x.ach=[];
+  if(typeof x.startYear!=='number') x.startYear=2026;
+  return x;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function meta(){try{return JSON.parse(localStorage.getItem(KEY_META)||'{}');}catch(e){return {}};}
+function saveMeta(m){try{localStorage.setItem(KEY_META,JSON.stringify(m));}catch(e){}}
+
+function newGame(o){
+  var m=MODES[o.mode], k=KERNELS[o.kernel], d=DESIGNS[o.design], b=BIZ[o.biz];
+  var era=eraOf(o.startYear||2026);
+  S={
+    name:o.name, co:o.co, mode:o.mode, kernel:o.kernel, design:o.design, biz:o.biz,
+    startYear:era.y,
+    year:1, cash: (o.mode==='mobile'? 80000000: 60000000) * (1+(k.cash||0)),
+    users: Math.round((o.mode==='mobile'? 1200000: 520000)*era.uf),
+    share: 1.2, ver:1, rep: 62+d.rep, lob: 40, loyal:1.0,
+    rp: 6+(k.rp||0), rpUsed:0, tech:0,
+    tracks:{perf:1,sec:1,eco:1,ui:1,ai:1},
+    apps:[], shipped:['初版 '+o.name+' 1.0'],
+    rivals: era.rivals.map(function(r){ return {n:r.n, share:r.share*(o.mode==='mobile'?0.82:1.06), rep:r.rep}; }),
+    log:[], ach:[], ads:0, price:0, yearRev:0, yearCost:0, bugs:0,
+    hype:0, launched:0, devs:0, sdk:1, themes:0,
+    site:{domain:o.domain, kind:o.siteKind, lv:1, visits:0},
+    seg:{stu:30,biz:26,geek:16,old:12}, plans:[],
+    chip:{on:0,prog:0,gen:0,y:0},
+    npu:{on:0,prog:0,gen:0,y:0},
+    arch:{arm:1,x86:0,riscv:0},
+    devices:[], lines:[], members:[], acq:[], models:[], subs:[],
+    culture:{mod:0,merch:0,sym:0,open:0},
+    pricing:'single', gov:{year:0,wone:0},
+    split:0.3, reports:0, legal:false, gen:1, topPush:0, devConfY:0, warY:0,
+    seed: (o.name+o.co).length*97+Date.now()%1000
+  };
+  addLog('第 1 年','你注册了「'+o.co+'」，'+o.name+' 立项。');
+  save();
+}
+
+function addLog(y,t){
+  if(!S)return;
+  S.log.unshift({y:y,t:t});
+  if(S.log.length>90)S.log.length=90;
+}
+
+/* ---------- 主界面渲染 ---------- */
+var TAB_DEF=[['home','总 览'],['rd','研 发'],['ship','版 本'],['launch','发 布 会'],['eco','生 态'],['crowd','人 群'],['hw','硬 件'],['coin','商 业'],['market','市 场'],['era','年 代'],['log','年 表']];
+
+function paintHUD(){
+  $('hSys').textContent=S.name;
+  $('hCo').textContent='· '+S.co;
+  $('hYear').textContent=curYear()+' 年 · 第 '+S.year+' 年';
+  $('sCash').textContent=money(S.cash);
+  $('sUsers').textContent=users(S.users);
+  $('sShare').textContent=S.share.toFixed(1)+'%';
+  $('sVer').textContent='v'+S.ver+'.0';
+  $('advBtn').textContent = '结 算 '+curYear()+' 年 · 发 布 v'+(S.ver+1)+'.0';
+}
+function tabsHTML(){
+  return TAB_DEF.map(function(t){
+    return '<div class="tab'+(UI.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</div>';
+  }).join('');
+}
+function trkCost(lv){ return 1+Math.floor(lv/10); }
+function trkCash(lv){ return lv>=20 ? (lv-19)*500000 : 0; }
+function rpBuyCost(){ return 100000000*(1+techSum()/200); }
+function effTracks(){
+  var e={}, i, id;
+  for(i=0;i<TRACKS.length;i++){ id=TRACKS[i].id; e[id]=S.tracks[id]; }
+  (S.subs||[]).forEach(function(x){ if(e[x.k]!==undefined) e[x.k]+=x.lv; });
+  return e;
+}
+function techSum(){ var e=effTracks(); return e.perf+e.sec+e.eco+e.ui+e.ai; }
+function stability(){ return Math.max(0,Math.min(99,72+effTracks().sec*1.2-S.bugs*3)); }
+function quality(){
+  var t=effTracks();
+  var raw=t.perf*1.15+t.sec*1.0+t.eco*1.0+t.ui*1.0+t.ai*0.7;
+  var k=KERNELS[S.kernel];
+  var q=38 + raw*1.5 + (S.rep-62)*0.28 + (k.cap? (k.cap-1)*12 : 0)
+    + (S.chip.gen*7) + (S.npu.gen*4) + ((S.gen-1)*5);
+  return Math.max(5, Math.min(100, q));
+}
+function render(){
+  paintHUD();
+  $('tabs').innerHTML=tabsHTML();
+  var c=$('content');
+  if(UI.tab==='home')c.innerHTML=viewHome();
+  else if(UI.tab==='rd')c.innerHTML=viewRD();
+  else if(UI.tab==='ship')c.innerHTML=viewShip();
+  else if(UI.tab==='launch')c.innerHTML=viewLaunch();
+  else if(UI.tab==='eco')c.innerHTML=viewEco();
+  else if(UI.tab==='crowd')c.innerHTML=viewCrowd();
+  else if(UI.tab==='hw')c.innerHTML=viewHw();
+  else if(UI.tab==='coin')c.innerHTML=viewCoin();
+  else if(UI.tab==='market')c.innerHTML=viewMarket();
+  else if(UI.tab==='era')c.innerHTML=viewEra();
+  else c.innerHTML=viewLog();
+  bindTabs();
+  if(UI.tab==='hw')bindModelForm();
+  if(UI.tab==='rd')bindSubForm();
+  $('advHint').innerHTML='研发点：<b style="color:#C9A96A" id="rpLeft">'+S.rp+'</b> · 未用完的研发点会折算成技术储备';
+}
+function bindTabs(){
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs .tab'),function(n){
+    n.onclick=function(){UI.tab=n.getAttribute('data-tab');render();window.scrollTo(0,0);};
+  });
+}
+function viewHome(){
+  var q=quality();
+  var rows=[
+    ['系统形态', MODES[S.mode].name],
+    ['内核路线', S.kernel],
+    ['设计语言', S.design],
+    ['商业模式', S.biz],
+    ['综合体验分', q.toFixed(1)+' / 100'],
+    ['生态应用', S.apps.length+' 款'],
+    ['稳定性', stability().toFixed(0)+' 分'],
+    ['技术储备', S.tech+' 点'],
+    ['自研芯片', (S.chip.gen?'第 '+S.chip.gen+' 代':'未立项')+' · NPU '+(S.npu.gen?S.npu.gen+' 代':'—')],
+    ['终端版图', (S.devices||[]).length+' 家合作 · '+(S.lines||[]).length+' 条自研'],
+    ['子系统', (S.subs||[]).length+' 个 · 技术线合计 '+techSum()+' 级'],
+    ['官方网址', S.site.domain+' · '+S.site.kind]
+  ].map(function(r){return '<div class="row"><span class="l">'+r[0]+'</span><span class="r">'+r[1]+'</span></div>';}).join('');
+  var rivals=S.rivals.map(function(r){
+    return '<div class="trk"><div class="trk-i">'+r.n.slice(0,1)+'</div><div class="trk-m"><div class="trk-n"><span>'+r.n+'</span><span class="r g">'+r.share.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+Math.min(100,r.share*2)+'%"></i></div><div class="trk-d">口碑 '+Math.round(r.rep)+'</div></div></div>';
+  }).join('');
+  var ach=ACH.map(function(a){
+    var on=S.ach.indexOf(a.id)>=0;
+    return '<span class="'+(on?'on':'')+'">'+(on?'✦ ':'')+a.n+'</span>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">系 统 档 案</div><div class="card-n">'+S.name+' · v'+S.ver+'.0</div></div>'+rows+'</div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">市 场 格 局</div><div class="card-n">你的份额 '+S.share.toFixed(1)+'%</div></div>'+rivals+'</div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">成 就</div><div class="card-n">'+S.ach.length+' / '+ACH.length+'</div></div><div class="ach">'+ach+'</div></div>';
+}
+function viewRD(){
+  var eff=effTracks();
+  var tr=TRACKS.map(function(t){
+    var lv=S.tracks[t.id], cost=trkCost(lv), cc=trkCash(lv), bonus=eff[t.id]-lv;
+    var ok=lv<t.max && S.rp>=cost && S.cash>=cc;
+    return '<div class="trk"><div class="trk-i">'+t.n.slice(0,1)+'</div><div class="trk-m">'+
+      '<div class="trk-n"><span>'+t.n+' <span style="color:#8C8272;font-size:10.5px">Lv.'+lv+(bonus?' <span style="color:#C9A96A">+'+bonus+'</span>':'')+' / '+t.max+'</span></span><span style="color:#C9A96A;font-size:10.5px">'+cost+' 点'+(cc?' + '+money(cc):'')+'</span></div>'+
+      '<div class="bar"><i style="width:'+(lv/t.max*100)+'%"></i></div>'+
+      '<div class="trk-d">'+t.d+' · '+(lv>=t.max?'已封顶':'升到 Lv.'+(lv+1))+(cc?' · Lv.20 起需配套现金':'')+'</div></div>'+
+      '<button class="trk-b" data-trk="'+t.id+'" '+(ok?'':'disabled')+'>+'+(lv>=t.max?'满':'升')+'</button></div>';
+  }).join('');
+  var subs=SUBS.map(function(x){
+    var rec=(S.subs||[]).filter(function(s){return s.k===x.k;})[0];
+    var lv=rec?rec.lv:0, next=lv+1;
+    var c=x.cost*next, th=x.tech+lv*3;
+    var ok=lv<10 && S.cash>=c && S.tech>=th;
+    var tn=(TRACKS.filter(function(v){return v.id===x.k;})[0]||{n:'技术线'}).n;
+    return '<div class="app"><div class="app-i">'+(rec&&rec.n?rec.n:x.n).slice(0,1)+'</div><div class="app-n">'+(rec&&rec.n?rec.n:x.n)+
+      '<div class="app-s">'+x.d+' · Lv.'+lv+' / 10 · 等效 '+tn+' +'+lv+'</div></div>'+
+      (lv>=10?'<span class="app-s">已满级</span>':'<button class="trk-b" data-sub="'+x.k+'" '+(ok?'':'disabled')+'>'+money(c)+' · '+th+' 技</button>')+'</div>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">研 发 投 入</div><div class="card-n">研发点 '+S.rp+' · 技术储备 '+S.tech+'</div></div>'+tr+
+    '<div class="tiny">技术线最高 100 级；Lv.20 之后每级还要配套现金投入，越靠后越贵。一次点击最多连升 5 级。</div>'+
+    '<div style="margin-top:10px;display:flex;gap:8px">'+
+      '<button class="btn ghost" id="techBtn" style="flex:1;letter-spacing:.04em;font-size:11px">技术储备换点 · 10 技 → 3 点</button>'+
+      '<button class="btn ghost" id="rpBuyBtn" style="flex:1;letter-spacing:.04em;font-size:11px">追加预算 · '+money(rpBuyCost())+' → 8 点</button></div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">子 系 统</div><div class="card-n">已建 '+((S.subs||[]).length)+' / '+SUBS.length+'</div></div>'+
+    '<input class="inp" id="subName" maxlength="12" value="'+String(UI.subName||'').replace(/"/g,'&quot;')+'" placeholder="给新子系统起个名字，可留空">'+
+    (subs)+
+    '<div class="tiny">子系统会把自己的等级直接叠到对应的技术线上，相当于多一条研发路径；每年还要付维护费。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">研 发 战 略</div><div class="card-n">董事会建议</div></div>'+
+    advice()+'</div>';
+}
+function advice(){
+  var t=S.tracks, tips=[];
+  if(t.sec<=2)tips.push('安全等级偏低，一旦爆出漏洞，用户会成片流失。');
+  if(t.eco<=2)tips.push('生态兼容薄弱，开发者不愿意为你的系统做适配。');
+  if(t.perf<=2)tips.push('性能不足，低端设备跑不动，装机上不去。');
+  if(t.ai<=1)tips.push('端侧 AI 还空着，这是这两年的增长点。');
+  if(!tips.length)tips.push('各项指标都在健康成长，可以开始冲版本和生态了。');
+  return tips.map(function(x){return '<div class="logline">'+x+'</div>';}).join('');
+}
+function viewShip(){
+  var hist=S.shipped.slice().reverse().slice(0,10).map(function(h){return '<div class="logline">'+h+'</div>';}).join('');
+  var q=quality();
+  return '<div class="card"><div class="card-h"><div class="card-t">下 一 版</div><div class="card-n">v'+(S.ver+1)+'.0 · 次年一月交付</div></div>'+
+    '<div class="row"><span class="l">当前版本</span><span class="r">v'+S.ver+'.0</span></div>'+
+    '<div class="row"><span class="l">预计体验分</span><span class="r g">'+q.toFixed(1)+'</span></div>'+
+    '<div class="row"><span class="l">稳定性</span><span class="r">'+stability().toFixed(0)+' 分</span></div>'+
+    '<div class="row"><span class="l">待修缺陷</span><span class="r">'+S.bugs+' 个</span></div>'+
+    '<div class="tiny">结算时会自动交付新版本；稳定性低于 60 分有概率出现大规模事故。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">版 本 史</div><div class="card-n">共 '+S.ver+' 个版本</div></div>'+
+    (hist||'<div class="logline">还没有发布记录</div>')+'</div>'+viewShipPlus();
+}
+function viewEco(){
+  var list=S.apps.map(function(a,i){
+    return '<div class="app"><div class="app-i">'+a.ic+'</div><div class="app-n">'+a.n+'<div class="app-s">'+(a.built?'已上架 · 年收 '+money(a.built):'待开发 · '+money(a.cost*1e4)+' 现金')+'</div></div>'+
+      (a.built?'<span class="app-s">✓</span>':'<button class="trk-b" data-app="'+i+'">开发</button>')+'</div>';
+  }).join('');
+  var avail=APP_CATS.filter(function(c){return !S.apps.some(function(a){return a.n===c.n;});});
+  var shown=UI.moreApps?avail:avail.slice(0,4);
+  var opts=shown.map(function(c){return '<div class="app"><div class="app-i">'+c.ic+'</div><div class="app-n">'+c.n+'<div class="app-s">成本 '+money(c.c*1e4)+' · 生态 +'+c.eco+'</div></div><button class="trk-b" data-add="'+c.n+'">立项</button></div>';}).join('');
+  var moreBtn=avail.length>4?('<div style="margin-top:10px"><button class="btn ghost" id="moreAppBtn" style="letter-spacing:.06em">'+(UI.moreApps?'收 起 品 类':'展 开 全 部 品 类 · '+avail.length+' 款')+'</button></div>'):'';
+  return '<div class="card"><div class="card-h"><div class="card-t">自 有 应 用</div><div class="card-n">'+S.apps.filter(function(a){return a.built;}).length+' 款已上架</div></div>'+
+    (list||'<div class="logline">还没有自有应用，先把商店和相机做起来</div>')+'</div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">立 项 新 应 用</div><div class="card-n">现金 '+money(S.cash)+'</div></div>'+
+    (opts||'<div class="logline">品类都做完了，去做生态分成吧</div>')+moreBtn+'</div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">开 放 平 台</div><div class="card-n">Lv.'+S.sdk+' / 3 · 开发者 '+S.devs+' 人</div></div>'+
+    '<div class="row"><span class="l">本年开发者分成</span><span class="r g">'+money(devRevenue())+'</span></div>'+
+    '<div class="row"><span class="l">SDK / 文档开放度</span><span class="r">'+['闭源','基础 SDK','完整 SDK','全栈开放'][S.sdk]+'</span></div>'+
+    '<div style="margin-top:10px"><button class="btn ghost" id="sdkBtn" style="letter-spacing:.06em">'+(S.sdk>=3?'已 全 面 开 放':'升 级 开 放 平 台 · '+money([0,20000000,45000000][S.sdk]))+'</button></div>'+
+    '<div class="tiny">平台越开放，开发者越多，商店分成越厚，但也要撑得住生态的复杂度。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">主 题 商 店</div><div class="card-n">已上架 '+S.themes+' 套</div></div>'+
+    '<div class="row"><span class="l">本年主题分成</span><span class="r g">'+money(S.themes*S.users*0.35*(S.design==='液态玻璃'?1.3:1))+'</span></div>'+
+    '<div style="margin-top:10px"><button class="btn ghost" id="themeBtn" style="letter-spacing:.06em">'+(S.themes>=6?'主 题 库 已 满':'上 架 一 套 主 题 · 500 万')+'</button></div>'+
+    '<div class="tiny">设计语言越讨喜，主题卖得越好。</div></div>'+viewEcoPlus();
+}
+function devRevenue(){ return S.devs*2200*(1+S.share/40)*(0.8+S.sdk*0.25)*(S.split/0.3); }
+
+/* ---------- 发布会 ---------- */
+var SCALES=[
+  {n:'线上直播',c:0,h:0.05,d:'零成本，只有核心粉丝在看'},
+  {n:'城市剧院',c:3000000,h:0.09,d:'媒体到场，第二天有稿子'},
+  {n:'旗舰盛典',c:12000000,h:0.16,d:'全网刷屏，但演示一崩就上热搜'}
+];
+var ANGLES=[
+  {id:'perf',n:'性能怪兽',need:'perf',d:'帧率、续航、跑分'},
+  {id:'sec',n:'最安全',need:'sec',d:'隐私、加密、漏洞悬赏'},
+  {id:'ai',n:'AI 随身',need:'ai',d:'端侧模型、影像、语音'},
+  {id:'ui',n:'设计出圈',need:'ui',d:'动效、主题、审美'},
+  {id:'price',n:'人人用得起',need:'eco',d:'价格、兼容、老机型'}
+];
+var LX={scale:1,angle:'perf'};
+
+function viewLaunch(){
+  var sc=SCALES.map(function(x,i){
+    return '<div class="opt'+(LX.scale===i?' on':'')+'" data-sc="'+i+'"><div class="o-n">'+x.n+'</div><div class="o-d">'+x.d+'</div><div class="o-t">'+(x.c?money(x.c)+' 现金':'免费')+' · 热度 +'+Math.round(x.h*100)+'</div></div>';
+  }).join('');
+  var an=ANGLES.map(function(a){
+    return '<div class="opt'+(LX.angle===a.id?' on':'')+'" data-an="'+a.id+'"><div class="o-n">'+a.n+'</div><div class="o-d">'+a.d+'</div><div class="o-t">对应技术：Lv.'+S.tracks[a.need]+'</div></div>';
+  }).join('');
+  var done=S.launched===S.year;
+  var last=S.showBest? '<div class="row"><span class="l">历史最佳热度</span><span class="r g">+'+Math.round(S.showBest*100)+'%</span></div>':'';
+  return '<div class="card"><div class="card-h"><div class="card-t">本 年 发 布 会</div><div class="card-n">'+(done?'已开过 · 下一年再来':'一年一次')+'</div></div>'+
+    '<div class="sec-h"><div class="sec-t">规 格</div><div class="sec-n">现金 '+money(S.cash)+'</div></div>'+
+    '<div class="grid2">'+sc+'</div>'+
+    '<div class="sec-h" style="margin-top:14px"><div class="sec-t">主 打 卖 点</div><div class="sec-n">讲你最硬的那块</div></div>'+
+    '<div class="grid2">'+an+'</div>'+
+    '<div style="margin-top:14px"><button class="btn" id="showBtn" '+((done||S.cash<SCALES[LX.scale].c)?'disabled style="opacity:.45"':'')+'>'+(done?'已 经 开 过 了':'开 麦 · 登 台')+'</button></div>'+
+    '<div class="tiny">发布会带来的热度只在今年结算时生效，一年一次；稳定性不足还硬上旗舰场，很可能现场翻车。</div>'+last+'</div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">台 下 的 人</div><div class="card-n">观众构成</div></div>'+
+    '<div class="row"><span class="l">学生党</span><span class="r">'+S.seg.stu+'%</span></div>'+
+    '<div class="row"><span class="l">商务白领</span><span class="r">'+S.seg.biz+'%</span></div>'+
+    '<div class="row"><span class="l">极客玩家</span><span class="r">'+S.seg.geek+'%</span></div>'+
+    '<div class="row"><span class="l">银发一族</span><span class="r">'+S.seg.old+'%</span></div>'+
+    '<div class="tiny">去「人群」页做专项计划，才能把这四拨人真正留住。</div></div>';
+}
+
+function launchNow(){
+  if(S.launched===S.year){toast('今年已经开过了');return;}
+  var sc=SCALES[LX.scale], an=ANGLES.filter(function(a){return a.id===LX.angle;})[0];
+  if(S.cash<sc.c){toast('现金不够办这场');return;}
+  S.cash-=sc.c;
+  var stab=stability();
+  var angleLv=S.tracks[an.need];
+  var boost=sc.h + angleLv*0.012 + (S.rep-60)*0.002;
+  var crash=false;
+  if(stab<62 && LX.scale===2 && rand()<0.45){crash=true;}
+  if(crash){
+    boost=boost*0.35; S.rep-=7; S.bugs+=1;
+    toast('演示当场崩了，热搜第一是「翻车」');
+  }else{
+    S.rep+=2; toast('发布会顺利结束，热度到手');
+  }
+  S.hype=Math.min(0.34,boost);
+  S.showBest=Math.max(S.showBest||0,S.hype);
+  S.launched=S.year;
+  addLog(S.year,'召开「'+sc.n+'」发布会，主打'+an.n+'，热度 +'+Math.round(S.hype*100)+'%。'+(crash?'现场演示翻车。':''));
+  save(); render();
+}
+
+/* ---------- 人群 ---------- */
+var SEGS=[
+  {id:'stu',n:'学生党',need:'价格',d:'人多、预算低、传播快',pref:['免费+广告'],cost:1500000},
+  {id:'biz',n:'商务白领',need:'安全',d:'付费能力强，最怕出事',pref:['订阅','买断'],cost:4000000},
+  {id:'geek',n:'极客玩家',need:'开放',d:'爱刷机、爱折腾、口碑放大器',pref:['免费+广告','买断'],cost:2500000},
+  {id:'old',n:'银发一族',need:'简单',d:'增长慢，但一旦用惯就不换',pref:['买断'],cost:1200000}
+];
+function viewCrowd(){
+  var cards=SEGS.map(function(g){
+    var planned=(S.plans||[]).some(function(x){return x.y===S.year&&x.id===g.id;});
+    var fit=SEG_FIT(g);
+    return '<div class="card"><div class="card-h"><div class="card-t">'+g.n+'</div><div class="card-n">占比 '+S.seg[g.id]+'% · 契合 '+fit+'</div></div>'+
+      '<div class="row"><span class="l">他们最在意</span><span class="r">'+g.need+'</span></div>'+
+      '<div class="row"><span class="l">偏好商业模式</span><span class="r">'+g.pref.join(' / ')+'</span></div>'+
+      '<div class="row"><span class="l">专项计划预算</span><span class="r g">'+money(g.cost)+'</span></div>'+
+      '<div class="bar"><i style="width:'+Math.min(100,S.seg[g.id]*2)+'%"></i></div>'+
+      '<div style="margin-top:10px"><button class="trk-b" style="width:100%" data-seg="'+g.id+'" '+(planned?'disabled':'')+'>'+(planned?'今年已启动':'启动专项 · '+SEG_PLAN_NAME(g.id))+'</button></div>'+
+      '<div class="tiny">'+g.d+'</div></div>';
+  }).join('');
+  return cards;
+}
+function SEG_PLAN_NAME(id){
+  return {stu:'校园合伙人',biz:'企业护航',geek:'极客共创',old:'适老改造'}[id]||'专项';
+}
+function SEG_FIT(g){
+  var t=S.tracks;
+  if(g.id==='biz')return Math.round(40+t.sec*4+(S.biz==='订阅'||S.biz==='买断'?12:0));
+  if(g.id==='geek')return Math.round(40+t.eco*3+(S.kernel==='开源'?15:0)+(S.design==='赛博'?10:0));
+  if(g.id==='old')return Math.round(40+t.ui*3+(S.design==='拟物'?12:0)+(S.biz==='买断'?8:0));
+  return Math.round(40+(S.biz==='免费+广告'?15:0)+t.eco*2);
+}
+function segPlan(id){
+  var g=SEGS.filter(function(x){return x.id===id;})[0];
+  if((S.plans||[]).some(function(x){return x.y===S.year&&x.id===id;})){toast('今年已经启动过');return;}
+  if(S.cash<g.cost){toast('现金不够，先缓一缓');return;}
+  S.cash-=g.cost;
+  S.plans.push({y:S.year,id:id});
+  var add=3+Math.round(SEG_FIT(g)/22);
+  S.seg[id]=Math.min(48,S.seg[id]+add);
+  S.rep+=2; S.hype=(S.hype||0)+0.02;
+  addLog(S.year,'启动「'+SEG_PLAN_NAME(id)+'」，'+g.n+'占比 +'+add+'%。');
+  save(); render(); toast(g.n+' 被你打动了');
+}
+
+/* ---------- 开放平台 / 主题商店 ---------- */
+function sdkUp(){
+  if(S.sdk>=3){toast('开放平台已经到顶');return;}
+  var cost=[0,20000000,45000000][S.sdk];
+  if(S.cash<cost){toast('需要 '+money(cost)+' 现金');return;}
+  S.cash-=cost; S.sdk+=1;
+  addLog(S.year,'开放平台升到 Lv.'+S.sdk+'，SDK 与文档全面开放。');
+  save(); render(); toast('开发者会来得更多');
+}
+function themeAdd(){
+  if(S.themes>=6){toast('主题库已经很满了');return;}
+  if(S.cash<5e6){toast('需要 500 万');return;}
+  S.cash-=5e6; S.themes+=1;
+  addLog(S.year,'主题商店上架第 '+S.themes+' 套主题包。');
+  save(); render(); toast('主题上架，等分成');
+}
+
+function siteCard(){
+  var mult={品牌展示:1.0,开发者文档:0.9,社区论坛:1.15}[S.site.kind]||1;
+  var visits=Math.round(S.users*0.05*S.site.lv*mult);
+  return '<div class="card"><div class="card-h"><div class="card-t">官 方 网 站</div><div class="card-n">v'+S.site.lv+' · '+S.site.kind+'</div></div>'+
+    '<div class="row"><span class="l">域名</span><span class="r g">'+S.site.domain+'</span></div>'+
+    '<div class="row"><span class="l">本年访问量</span><span class="r">'+users(visits)+'</span></div>'+
+    '<div class="row"><span class="l">累计访问</span><span class="r">'+users(S.site.visits)+'</span></div>'+
+    '<div class="row"><span class="l">建站等级</span><span class="r">Lv.'+S.site.lv+' / 5</span></div>'+
+    '<div style="margin-top:10px"><button class="btn ghost" id="siteBtn" style="letter-spacing:.06em">'+(S.site.lv>=5?'官 网 已 是 顶 配':'官 网 改 版 · '+money(siteUpCost()))+'</button></div>'+
+    '<div class="tiny">官网越像样，访客越多、口碑越稳；开发者文档型的官网最能招开发者。</div></div>';
+}
+function siteUpCost(){ return [0,6000000,12000000,22000000,36000000][S.site.lv] || 36000000; }
+function siteUp(){
+  if(S.site.lv>=5){toast('官网已经很完整了');return;}
+  var c=siteUpCost();
+  if(S.cash<c){toast('需要 '+money(c)+' 现金');return;}
+  S.cash-=c; S.site.lv+=1; S.rep+=2;
+  addLog(S.year,'官网第 '+S.site.lv+' 次改版上线，转化率上升。');
+  save(); render(); toast('官网上线新版本');
+}
+
+function viewMarket(){
+  var price=S.price||0;
+  var ads=S.ads||0;
+  return '<div class="card"><div class="card-h"><div class="card-t">定 价 与 投 放</div><div class="card-n">影响增长与口碑</div></div>'+
+    '<div class="row"><span class="l">本年度广告预算</span><span class="r g">'+money(ads)+'</span></div>'+
+    '<div class="row"><span class="l">硬件厂商预装报价</span><span class="r">'+(price?money(price)+' / 台':'未谈')+'</span></div>'+
+    '<div class="tiny">广告能买来用户，但会稀释口碑；预装能快速铺量，也要付现金。</div>'+
+    '<div style="display:flex;gap:8px;margin-top:11px">'+
+      '<button class="btn ghost" id="adsBtn" style="letter-spacing:.06em">投 500 万 广告</button>'+
+      '<button class="btn ghost" id="oemBtn" style="letter-spacing:.06em">谈 预 装 渠 道</button>'+
+    '</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">竞 争 对 手</div><div class="card-n">份额 / 口碑</div></div>'+
+    S.rivals.map(function(r){return '<div class="row"><span class="l">'+r.n+'</span><span class="r">'+r.share.toFixed(1)+'% · 口碑 '+Math.round(r.rep)+'</span></div>';}).join('')+
+    '</div>'+
+    siteCard()+
+    '<div class="card"><div class="card-h"><div class="card-t">商 业 结 构</div><div class="card-n">'+S.biz+'</div></div>'+
+    '<div class="row"><span class="l">本年收入</span><span class="r g">'+money(S.yearRev)+'</span></div>'+
+    '<div class="row"><span class="l">本年支出</span><span class="r">'+money(S.yearCost)+'</span></div>'+
+    '<div class="row"><span class="l">人均年贡献</span><span class="r">'+BIZ[S.biz].arpu.toFixed(1)+' 元</span></div></div>';
+}
+function viewEra(){
+  var y=curYear(), e=eraOf(y);
+  var q=quality();
+  var avgRep=S.rivals.reduce(function(a,r){return a+r.rep;},0)/Math.max(1,S.rivals.length);
+  var sysList=e.sys.map(function(n){return '<span class="ech">'+n+'</span>';}).join('');
+  var phList=e.phones.map(function(n){return '<span class="ech">'+n+'</span>';}).join('');
+  var pcList=e.pcs.map(function(n){return '<span class="ech">'+n+'</span>';}).join('');
+  var rivals=S.rivals.map(function(r){
+    return '<div class="row"><span class="l">'+r.n+'</span><span class="r">'+r.share.toFixed(1)+'% · 口碑 '+Math.round(r.rep)+'</span></div>';
+  }).join('');
+  var gap=q-avgRep;
+  return '<div class="card"><div class="card-h"><div class="card-t">'+y+' 年 · '+e.label+'</div><div class="card-n">起步于 '+S.startYear+' 年</div></div>'+
+    '<div class="era-note">'+e.note+'</div>'+
+    '<div class="era-gap">你现在的综合体验 '+q.toFixed(1)+'，当年竞品平均口碑 '+avgRep.toFixed(0)+
+      (gap>=0?'，已经领先 ':'，还差 ')+Math.abs(gap).toFixed(0)+' 分。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">当 年 的 系 统</div><div class="card-n">真实产品</div></div><div class="ech-wrap">'+sysList+'</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">当 年 的 手 机</div><div class="card-n">街上的那些机器</div></div><div class="ech-wrap">'+phList+'</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">当 年 的 电 脑</div><div class="card-n">桌面上的那些机器</div></div><div class="ech-wrap">'+pcList+'</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">竞 品 格 局</div><div class="card-n">'+y+' 年</div></div>'+rivals+'</div>';
+}
+function viewLog(){
+  var l=S.log.map(function(x){return '<div class="logline"><b>'+(typeof x.y==='number'?((S.startYear||2026)+x.y-1)+' 年':x.y)+'</b> · '+x.t+'</div>';}).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">编 年 史</div><div class="card-n">最近 '+S.log.length+' 条</div></div>'+(l||'<div class="logline">尚无记录</div>')+'</div>';
+}
+
+/* ---------- 交互 ---------- */
+var panelMode=null;
+function openPanel(html){$('panel').innerHTML=html+'<button class="btn ghost" id="panelClose" style="margin-top:14px">关 闭</button>';$('mask').classList.add('on');$('panelClose').onclick=closePanel;}
+function closePanel(){$('mask').classList.remove('on');}
+$('mask').onclick=function(e){if(e.target===$('mask'))closePanel();};
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var SEL='[data-trk],[data-app],[data-add],[data-sc],[data-an],[data-seg],[data-inc],[data-conf],[data-split],[data-cul],[data-open],[data-arch],[data-dev],[data-line],[data-acq],[data-price],[data-mem]';
+  if((!t.dataset||Object.keys(t.dataset).length===0)&&t.closest){
+    var up=t.closest(SEL);
+    if(up)t=up;
+  }
+  if(t.dataset&&t.dataset.trk){upgrade(t.dataset.trk);}
+  else if(t.dataset&&t.dataset.add){addApp(t.dataset.add);}
+  else if(t.dataset&&t.dataset.app){buildApp(+t.dataset.app);}
+  else if(t.dataset&&t.dataset.sc){LX.scale=+t.dataset.sc;render();}
+  else if(t.dataset&&t.dataset.an){LX.angle=t.dataset.an;render();}
+  else if(t.dataset&&t.dataset.seg){segPlan(t.dataset.seg);}
+  else if(t.dataset&&t.dataset.inc!==undefined&&t.dataset.inc!==''){grantInc(+t.dataset.inc);}
+  else if(t.dataset&&t.dataset.conf!==undefined&&t.dataset.conf!==''){devConf(+t.dataset.conf);}
+  else if(t.dataset&&t.dataset.split!==undefined&&t.dataset.split!==''){setSplit(+t.dataset.split);}
+  else if(t.dataset&&t.dataset.cul){cultureUp(t.dataset.cul);}
+  else if(t.dataset&&t.dataset.open!==undefined&&t.dataset.open!==''){setOpen(+t.dataset.open);}
+  else if(t.dataset&&t.dataset.arch){archBuy(t.dataset.arch);}
+  else if(t.dataset&&t.dataset.sub){subBuild(t.dataset.sub);}
+  else if(t.dataset&&t.dataset.mdform){UI.md.form=t.dataset.mdform;render();}
+  else if(t.dataset&&t.dataset.mdtier){UI.md.tier=t.dataset.mdtier;render();}
+  else if(t.id==='mdBuild'){buildModel();}
+  else if(t.id==='techBtn'){techToRp();}
+  else if(t.id==='rpBuyBtn'){buyRp();}
+  else if(t.dataset&&t.dataset.dev){signDevice(t.dataset.dev);}
+  else if(t.dataset&&t.dataset.line){signLine(t.dataset.line);}
+  else if(t.dataset&&t.dataset.acq){acquire(t.dataset.acq);}
+  else if(t.dataset&&t.dataset.price){setPricing(t.dataset.price);}
+  else if(t.dataset&&t.dataset.mem){addMember(t.dataset.mem);}
+  else if(t.id==='showBtn'){launchNow();}
+  else if(t.id==='sdkBtn'){sdkUp();}
+  else if(t.id==='themeBtn'){themeAdd();}
+  else if(t.id==='siteBtn'){siteUp();}
+  else if(t.id==='adsBtn'){buyAds();}
+  else if(t.id==='oemBtn'){oemDeal();}
+  else if(t.id==='pushTopBtn'){pushTop();}
+  else if(t.id==='fixRepBtn'){fixReports();}
+  else if(t.id==='chipBtn'){(S.chip.on||S.chip.gen)?chipPush():chipStart();}
+  else if(t.id==='npuBtn'){S.npu.on?npuPush():npuStart();}
+  else if(t.id==='legalBtn'){hireLegal();}
+  else if(t.id==='warBtn'){protocolWar();}
+  else if(t.id==='govBtn'){bidGov();}
+  else if(t.id==='genBtn'){nextGen();}
+  else if(t.id==='moreAppBtn'){UI.moreApps=!UI.moreApps;render();}
+});
+function upgrade(id){
+  var tr=TRACKS.filter(function(x){return x.id===id;})[0];
+  var n=0, lv=S.tracks[id];
+  while(n<5 && lv<tr.max){
+    var cost=trkCost(lv), cc=trkCash(lv);
+    if(S.rp<cost||S.cash<cc)break;
+    S.rp-=cost; S.cash-=cc; S.rpUsed+=cost; S.tracks[id]=lv+1; lv+=1; n+=1;
+  }
+  if(!n){toast('研发点或现金不够了');return;}
+  save();render();toast(tr.n+' '+(n>1?'连升 '+n+' 级':'升到 Lv.'+lv));
+}
+function buyRp(){
+  var c=rpBuyCost();
+  if(S.cash<c){toast('追加研发预算要 '+money(c));return;}
+  S.cash-=c; S.rp+=8;
+  addLog(S.year,'追加研发预算，研发点 +8。');
+  save();render();toast('研发预算到位，研发点 +8');
+}
+function subBuild(k){
+  var x=SUBS.filter(function(v){return v.k===k;})[0];
+  var rec=(S.subs||[]).filter(function(s){return s.k===k;})[0];
+  var lv=rec?rec.lv:0;
+  if(lv>=10){toast('这个子系统已经满级');return;}
+  var c=x.cost*(lv+1), th=x.tech;
+  if(S.cash<c){toast('配套投入要 '+money(c)+' 现金');return;}
+  if(S.tech<th){toast('技术储备不够，需要 '+th+' 点');return;}
+  S.cash-=c; S.tech-=th;
+  var nm=($('subName')&&$('subName').value||'').trim();
+  UI.subName='';
+  if(rec){
+    rec.lv+=1; if(nm)rec.n=nm;
+    addLog(S.year,'子系统「'+rec.n+'」升级到 Lv.'+rec.lv+'。');
+  }else{
+    S.subs.push({k:k,n:nm||x.n,lv:1});
+    addLog(S.year,'建成子系统「'+(nm||x.n)+'」，'+((TRACKS.filter(function(v){return v.id===x.k;})[0]||{n:'技术线'}).n)+' 等效 +1。');
+  }
+  save();render();toast(rec?'子系统升级完成':'子系统建成，技术线又厚了一层');
+}
+function techToRp(){
+  if(S.tech<10){toast('技术储备不足 10 点');return;}
+  S.tech-=10; S.rp+=3;
+  addLog(S.year,'把技术储备折算成研发点，继续投研发。');
+  save();render();toast('技术储备换成了研发点');
+}
+function bindSubForm(){
+  var inp=$('subName');
+  if(inp)inp.oninput=function(){UI.subName=inp.value;};
+}
+function addApp(n){
+  var c=APP_CATS.filter(function(x){return x.n===n;})[0]; if(!c)return;
+  if(S.cash<c.c*10000){toast('现金不够，先攒一攒');return;}
+  S.cash-=c.c*10000;
+  S.apps.push({n:c.n,c:c.c,eco:c.eco,rev:c.rev,ic:c.ic,cost:c.c,built:0});
+  addLog(S.year,'立项自研「'+c.n+'」，投入 '+c.cost+' 万。');
+  save();render();toast('「'+c.n+'」立项成功，下一年开发完成');
+}
+function buildApp(i){
+  var a=S.apps[i]; if(!a||a.built)return;
+  if(S.cash<a.cost*10000){toast('现金不够');return;}
+  S.cash-=a.cost*10000;
+  a.built=Math.round(a.rev*1e5*(1+S.users/8e6));
+  addLog(S.year,'「'+a.n+'」开发完成并上架，生态 +'+a.eco+'。');
+  save();render();toast('「'+a.n+'」上架了');
+}
+function buyAds(){
+  if(S.cash<5e6){toast('现金不足 500 万');return;}
+  S.cash-=5e6; S.ads=(S.ads||0)+5e6; S.rep=Math.max(0,S.rep-1.2);
+  addLog(S.year,'投放 500 万广告，铺开曝光。');
+  save();render();toast('广告已投放，本年增长加成');
+}
+function oemDeal(){
+  var cost=Math.round(S.users*3+8e6);
+  if(S.cash<cost){toast('预装需要 '+money(cost)+' 现金');return;}
+  S.cash-=cost; S.price=cost; S.users=Math.round(S.users*1.18);
+  addLog(S.year,'签下两家硬件厂商的预装渠道，用户 +18%。');
+  save();render();toast('预装渠道谈成了');
+}
+
+/* ---------- 扩展：第三方榜单 / 激励 / 分成 / 审核 / 开发者大会 / 文化 ---------- */
+var TP_NAMES=['码上笔记','快影工坊','轻听音乐','小桔记账','云盘助手','点点天气','一页阅读','厨房菜谱','骑行轨迹','棋魂对弈','开学清单','随手拍'];
+function tpApps(){
+  var n=Math.min(TP_NAMES.length,2+Math.floor(S.devs/2500));
+  var seed=S.seed+S.year*13, list=[];
+  for(var i=0;i<n;i++){
+    var r=((seed*(i+5))%151)/151;
+    list.push({n:TP_NAMES[i],dow:Math.round(S.users*(0.01+r*0.05)),star:Math.round(r*100)});
+  }
+  list.sort(function(a,b){return b.dow-a.dow;});
+  return list;
+}
+function tpRevenue(){
+  var t=tpApps(), sum=t.reduce(function(a,x){return a+x.dow;},0);
+  return sum*8*(1+(S.topPush||0)*0.22);
+}
+function pushTop(){
+  if(S.topPush>=2){toast('今年推荐位已经用完了');return;}
+  if(S.cash<6e6){toast('推荐位要 600 万');return;}
+  S.cash-=6e6; S.topPush+=1; S.rep+=1;
+  addLog(S.year,'首页推荐位给了一家第三方应用，装机量涨了一截。');
+  save();render();toast('推荐位卖出去，生态更热闹了');
+}
+var INC=[
+  {n:'小额悬赏',c:5000000,add:1200,d:'发奖金、办小比赛，留住中腰部开发者'},
+  {n:'年度激励计划',c:20000000,add:4200,d:'签约一批头部开发者，做独家首发'},
+  {n:'开发者之城',c:50000000,add:9000,d:'干脆建个园区，把生态当基建做'}
+];
+function grantInc(i){
+  var x=INC[i];
+  if(S.incY===S.year){toast('今年已经拨过激励金');return;}
+  if(S.cash<x.c){toast('需要 '+money(x.c)+' 现金');return;}
+  S.cash-=x.c; S.incY=S.year;
+  var add=Math.round(x.add*(1+S.sdk*0.15));
+  S.devs+=add; S.rep+=i+1;
+  addLog(S.year,'拨付「'+x.n+'」，开发者 +'+users(add)+' 人。');
+  save();render();toast('激励金到位，开发者闻风而来');
+}
+function setSplit(v){
+  if(S.split===v){toast('已经是这个比例了');return;}
+  S.split=v;
+  addLog(S.year,'应用商店分成调整为开发者拿 '+Math.round((1-v)*100)+'%。');
+  save();render();toast(v<=0.2?'让利开发者，口碑先涨':(v>=0.4?'抽成提高，开发者会有怨气':'回到标准分成'));
+}
+function fixReports(){
+  if(S.reports<=0){toast('今年没有投诉要处理');return;}
+  if(S.cash<4e6){toast('治理要 400 万');return;}
+  S.cash-=4e6;
+  var n=S.reports; S.reports=0; S.rep+=3;
+  addLog(S.year,'下架 '+n+' 款违规应用，应用商店恢复干净。');
+  save();render();toast('审核整顿完成，口碑回血');
+}
+var DCONF=[
+  {n:'线上直播',c:1000000,add:2200,d:'一场直播，开发者边看边提问'},
+  {n:'城市大会',c:6000000,add:8000,d:'租场地、摆展台，签一批合作'},
+  {n:'年度盛典',c:18000000,add:20000,d:'颁奖、发钱，全行业都盯着你'}
+];
+function devConf(i){
+  var x=DCONF[i];
+  if(S.devConfY===S.year){toast('今年已经办过开发者大会');return;}
+  if(S.cash<x.c){toast('需要 '+money(x.c)+' 现金');return;}
+  S.cash-=x.c; S.devConfY=S.year; S.hype=(S.hype||0)+0.015;
+  var add=Math.round(x.add*(1+S.sdk*0.2));
+  S.devs+=add; S.rep+=2;
+  addLog(S.year,'召开「'+x.n+'」开发者大会，开发者 +'+users(add)+' 人。');
+  save();render();toast('开发者大会开完了，生态在扩');
+}
+var CULTURE={
+  mod:{n:'Mod 与刷机生态',cost:6000000,max:2,d:'开放刷机工具、ROM 模板，极客疯长，但安全风险跟着来'},
+  merch:{n:'官方品牌周边',cost:4000000,max:1,d:'文化衫、徽章、贴纸，小钱，但能让人有归属感'},
+  sym:{n:'系统文化符号',cost:7000000,max:3,d:'开机动画、吉祥物、默认壁纸，一代人的共同记忆'}
+};
+function cultureUp(k){
+  var c=CULTURE[k];
+  if(S.culture[k]>=c.max){toast('这一项已经做满了');return;}
+  if(S.cash<c.cost){toast('需要 '+money(c.cost)+' 现金');return;}
+  S.cash-=c.cost; S.culture[k]+=1;
+  if(k==='merch'){ S.rep+=2; S.cash+=1.2e6; S.loyal+=0.03; }
+  if(k==='sym'){ S.rep+=3; S.loyal+=0.04; }
+  if(k==='mod'){ S.seg.geek=Math.min(46,S.seg.geek+2); S.rep+=1; }
+  addLog(S.year,c.n+'推进到 '+S.culture[k]+' 级。');
+  save();render();toast(k==='mod'?'刷机社区开始折腾你的系统':'文化这块，慢慢见味道');
+}
+function setOpen(v){
+  if(S.culture.open===v){toast('已经是这个开源策略');return;}
+  S.culture.open=v;
+  if(v===0){S.rep-=2; addLog(S.year,'收紧开源策略，部分社区组件转为闭源。');}
+  else if(v===2){S.rep+=3; addLog(S.year,'宣布全量开源，开发者与极客都在欢呼。');}
+  else {addLog(S.year,'改为部分开源：工具链开放，核心闭源。');}
+  save();render();toast(v===2?'全开源：口碑涨，但也容易被抄':'开源策略已调整');
+}
+
+/* ---------- 硬件 ---------- */
+var DEVICES=[
+  {id:'d1',n:'红隼 X1 手机',cat:'手机',cost:12000000,b:0.08,need:'arm',d:'旗舰机型预装，量最大'},
+  {id:'d2',n:'青野 Air 轻薄本',cat:'笔记本',cost:16000000,b:0.05,need:'x86',d:'办公人群入口'},
+  {id:'d3',n:'拾光 Pad 平板',cat:'平板',cost:14000000,b:0.06,need:'arm',d:'教育与娱乐场景'},
+  {id:'d4',n:'行远 车机座舱',cat:'车机',cost:30000000,b:0.05,need:'riscv',d:'车规级适配，门槛最高'},
+  {id:'d5',n:'脉搏 Watch 手表',cat:'手表',cost:8000000,b:0.04,need:'arm',d:'轻量系统，贴身入口'}
+];
+var LINES=[
+  {id:'fold',n:'折叠屏产品线',cost:25000000,b:0.05,need:'arm',d:'大屏交互是新战场'},
+  {id:'tab',n:'平板产品线',cost:18000000,b:0.04,need:'arm',d:'多窗口、手写笔'},
+  {id:'car',n:'车机产品线',cost:35000000,b:0.04,need:'riscv',d:'车规安全认证周期长'},
+  {id:'watch',n:'手表产品线',cost:10000000,b:0.03,need:'arm',d:'续航与低功耗'}
+];
+var FORMS=[
+  {id:'phone',n:'直板手机',cost:18000000,b:0.06,need:'arm',d:'最主流，走量'},
+  {id:'fold',n:'折叠屏',cost:30000000,b:0.05,need:'arm',d:'贵，但品牌感强'},
+  {id:'tab',n:'平板',cost:20000000,b:0.05,need:'arm',d:'教育与办公'},
+  {id:'watch',n:'手表',cost:12000000,b:0.03,need:'arm',d:'轻量，贴身穿戴'},
+  {id:'car',n:'车机',cost:40000000,b:0.03,need:'riscv',d:'车规，门槛最高'}
+];
+var TIERS=[
+  {id:'flag',n:'旗舰',extra:15000000,price:5200,b:-0.12,rep:3,rev:1600000,d:'堆料、卖高价，口碑加分'},
+  {id:'mid',n:'中端',extra:6000000,price:2600,b:0.02,rep:1,rev:1000000,d:'量大、利润稳'},
+  {id:'budget',n:'入门',extra:0,price:1200,b:0.22,rep:0,rev:600000,d:'低价铺量，抬份额'}
+];
+function modelCost(form,tier){
+  var f=FORMS.filter(function(x){return x.id===form;})[0];
+  var t=TIERS.filter(function(x){return x.id===tier;})[0];
+  return f.cost+t.extra;
+}
+function myModelsHTML(){
+  if(!(S.models||[]).length) return '<div class="logline">还没有自己的机型，先在下面造一台</div>';
+  return S.models.map(function(m,i){
+    return '<div class="app"><div class="app-i">'+m.form.n.slice(0,1)+'</div><div class="app-n">'+m.n+'<div class="app-s">'+m.form.n+' · '+m.tier.n+' · 第 '+m.y+' 年上市 · 累计 '+users(m.sold)+' 台</div></div>'+
+      '<span class="app-s">'+m.price+' 元</span></div>';
+  }).join('');
+}
+function viewModelCard(){
+  var ui=UI.md, f=FORMS.filter(function(x){return x.id===ui.form;})[0], t=TIERS.filter(function(x){return x.id===ui.tier;})[0];
+  var need=f.need, ok=!!S.arch[need];
+  var cost=f.cost+t.extra, ub=Math.round((f.b*(1+t.b))*100);
+  var forms=FORMS.map(function(x){
+    return '<div class="opt'+(ui.form===x.id?' on':'')+'" data-mdform="'+x.id+'"><div class="o-n">'+x.n+'</div><div class="o-t">'+x.d+'</div></div>';
+  }).join('');
+  var tiers=TIERS.map(function(x){
+    return '<div class="opt'+(ui.tier===x.id?' on':'')+'" data-mdtier="'+x.id+'"><div class="o-n">'+x.n+'</div><div class="o-t">'+money(x.extra)+' · 装机 +'+Math.round((f.b*(1+x.b))*100)+'%</div></div>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">自 创 机 型</div><div class="card-n">自己设计一台</div></div>'+
+    '<input class="inp" id="mdName" maxlength="14" value="'+String(UI.md.n||'').replace(/"/g,'&quot;')+'" placeholder="给机型起个名字，比如「云翼 Pro」">'+
+    '<div class="sec-h" style="margin-top:12px"><div class="sec-t">形 态</div><div class="sec-n">决定成本与装机</div></div>'+
+    '<div class="grid2">'+forms+'</div>'+
+    '<div class="sec-h" style="margin-top:14px"><div class="sec-t">档 位</div><div class="sec-n">价格越贵，量越小</div></div>'+
+    '<div class="grid2">'+tiers+'</div>'+
+    '<div id="mdPreview" style="margin-top:12px" class="tiny">造价 '+money(cost)+' · 装机约 +'+ub+'% · 建议售价 '+t.price+' 元</div>'+
+    '<div style="margin-top:10px"><button class="btn ghost" id="mdBuild" style="letter-spacing:.06em" '+(ok?'':'disabled')+'>'+(ok?'造 出 来 · '+money(cost):'需 先 适 配 '+need.toUpperCase()+' 架 构')+'</button></div>'+
+    '<div class="tiny">自己造机是长期生意：上市当年拉装机，之后每年带来硬件收入。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">我 的 机 型</div><div class="card-n">'+((S.models||[]).length)+' 款在售</div></div>'+myModelsHTML()+'</div>';
+}
+function buildModel(){
+  var ui=UI.md;
+  var name=($('mdName')&&$('mdName').value||'').trim();
+  if(!name){toast('先给机型起个名字');return;}
+  var f=FORMS.filter(function(x){return x.id===ui.form;})[0];
+  var t=TIERS.filter(function(x){return x.id===ui.tier;})[0];
+  if(!S.arch[f.need]){toast('先把 '+f.need.toUpperCase()+' 架构适配了');return;}
+  if((S.models||[]).some(function(m){return m.n===name;})){toast('这台已经造过了，换个名字');return;}
+  var cost=f.cost+t.extra;
+  if(S.cash<cost){toast('造价 '+money(cost)+'，现金不够');return;}
+  S.cash-=cost;
+  var b=f.b*(1+t.b);
+  S.users=Math.round(S.users*(1+b));
+  S.share=Math.min(78,S.share+(t.id==='budget'?0.5:0.35));
+  S.rep+=t.rep;
+  S.models.push({n:name,form:f,tier:t,cost:cost,price:t.price,rev:t.rev,y:S.year,sold:Math.round(S.users*b*0.6)});
+  UI.md.n='';
+  addLog(S.year,'自研机型「'+name+'」上市：'+f.n+' · '+t.n+'，售价 '+t.price+' 元。');
+  save();render();toast('「'+name+'」量产下线，上架开卖');
+}
+function bindModelForm(){
+  var inp=$('mdName');
+  if(inp){
+    inp.oninput=function(){
+      UI.md.n=inp.value;
+      var p=$('mdPreview');
+      var f=FORMS.filter(function(x){return x.id===UI.md.form;})[0], t=TIERS.filter(function(x){return x.id===UI.md.tier;})[0];
+      if(p)p.textContent='造价 '+money(f.cost+t.extra)+' · 装机约 +'+Math.round(f.b*(1+t.b)*100)+'% · 建议售价 '+t.price+' 元';
+    };
+  }
+}
+function chipStart(){
+  if(S.chip.on){toast('芯片项目已经在跑了');return;}
+  if(S.cash<3e7){toast('流片立项要 3000 万');return;}
+  S.cash-=3e7; S.chip.on=1; S.chip.prog=0;
+  addLog(S.year,'成立芯片团队，'+(S.chip.gen?'启动第 '+(S.chip.gen+1)+' 代':'立项')+'自研 SoC。');
+  save();render();toast('芯片立项，接下来每年都要烧钱流片');
+}
+function chipPush(){
+  if(!S.chip.on){toast('先立项');return;}
+  if(S.chip.y===S.year){toast('今年已经流片一次了');return;}
+  if(S.cash<2e7){toast('流片要 2000 万');return;}
+  S.cash-=2e7; S.chip.prog+=1; S.chip.y=S.year;
+  if(S.chip.prog>=3){
+    S.chip.on=0; S.chip.prog=0; S.chip.gen+=1;
+    S.rep+=6; S.users=Math.round(S.users*1.03);
+    addLog(S.year,'第 '+S.chip.gen+' 代自研芯片点亮，性能与成本一起改善。');
+    render(); toast('自研芯片量产！体验分大涨');
+  }else{
+    addLog(S.year,'芯片第 '+S.chip.prog+' 轮流片完成，良率继续爬坡。');
+    render(); toast('流片完成 '+S.chip.prog+'/3');
+  }
+  save();
+}
+function npuStart(){
+  if(S.npu.on){toast('NPU 项目已经在跑');return;}
+  if(S.cash<1.5e7){toast('NPU 立项要 1500 万');return;}
+  S.cash-=1.5e7; S.npu.on=1; S.npu.prog=0;
+  addLog(S.year,'端侧 NPU 立项，目标是本地跑得动大模型。');
+  save();render();toast('NPU 立项了');
+}
+function npuPush(){
+  if(!S.npu.on){toast('先立项');return;}
+  if(S.npu.y===S.year){toast('今年已经投过一次');return;}
+  if(S.cash<1e7){toast('要 1000 万');return;}
+  S.cash-=1e7; S.npu.prog+=1; S.npu.y=S.year;
+  if(S.npu.prog>=2){
+    S.npu.on=0; S.npu.prog=0; S.npu.gen+=1; S.rep+=4;
+    addLog(S.year,'端侧 NPU 流片成功，AI 能力变成自家底牌。');
+    render(); toast('NPU 成了，端侧 AI 起飞');
+  }else{
+    addLog(S.year,'NPU 第一版架构验证通过。');
+    render(); toast('NPU 进度 1/2');
+  }
+  save();
+}
+function archBuy(id){
+  if(S.arch[id]){toast('这条架构已经适配过了');return;}
+  var c=id==='x86'?12000000:15000000;
+  if(S.cash<c){toast('适配要 '+money(c));return;}
+  S.cash-=c; S.arch[id]=1;
+  addLog(S.year,'完成 '+(id==='x86'?'x86':'RISC-V')+' 架构适配。');
+  save();render();toast('架构适配完成，更多机型能装了');
+}
+function signDevice(id){
+  var x=DEVICES.filter(function(v){return v.id===id;})[0];
+  if(!x)return;
+  if(S.devices.indexOf(id)>=0){toast('这家已经签过了');return;}
+  if(!S.arch[x.need]){toast('先把 '+x.need.toUpperCase()+' 架构适配了');return;}
+  if(S.cash<x.cost){toast('签约要 '+money(x.cost));return;}
+  S.cash-=x.cost; S.devices.push(id);
+  S.users=Math.round(S.users*(1+x.b)); S.share=Math.min(78,S.share+0.4); S.rep+=1;
+  addLog(S.year,'与「'+x.n+'」达成预装合作，装机 +'+Math.round(x.b*100)+'%。');
+  save();render();toast('合作签下，出货渠道多了一条');
+}
+function signLine(id){
+  var x=LINES.filter(function(v){return v.id===id;})[0];
+  if(!x)return;
+  if(S.lines.indexOf(id)>=0){toast('这条产品线已经在做');return;}
+  if(!S.arch[x.need]){toast('先把 '+x.need.toUpperCase()+' 架构适配了');return;}
+  if(S.cash<x.cost){toast('要 '+money(x.cost));return;}
+  S.cash-=x.cost; S.lines.push(id);
+  S.users=Math.round(S.users*(1+x.b)); S.share=Math.min(78,S.share+0.3);
+  addLog(S.year,'自研「'+x.n+'」立项，跨端版图再扩一块。');
+  save();render();toast('产品线立项，跨端有了自己的硬件');
+}
+
+/* ---------- 商业 ---------- */
+var ACQ=[
+  {id:'eco',n:'轻码工作室',d:'补全开发者工具链与文档',cost:20000000,eff:'eco'},
+  {id:'sec',n:'白帽子实验室',d:'安全响应能力直接上一个台阶',cost:15000000,eff:'sec'},
+  {id:'ui',n:'拟态设计所',d:'一整套动效与视觉资产',cost:18000000,eff:'ui'},
+  {id:'ai',n:'端侧模型小组',d:'语音、影像、小模型压缩',cost:26000000,eff:'ai'}
+];
+function acquire(id){
+  var x=ACQ.filter(function(v){return v.id===id;})[0];
+  if(!x)return;
+  if(S.acq.some(function(a){return a.id===id;})){toast('这家已经谈过了');return;}
+  if(S.cash<x.cost){toast('收购价 '+money(x.cost));return;}
+  S.cash-=x.cost;
+  var fail=rand()<0.18;
+  S.acq.push({id:id,n:x.n,fail:fail?1:0,y:S.year});
+  if(fail){
+    S.rep-=4;
+    addLog(S.year,'收购「'+x.n+'」后团队整合失败，核心成员集体离职。');
+    toast('整合失败，钱花了人没留住');
+  }else{
+    var tr=TRACKS.filter(function(t){return t.id===x.eff;})[0];
+    S.tracks[x.eff]=Math.min(tr.max,S.tracks[x.eff]+2);
+    S.rep+=3;
+    addLog(S.year,'收购「'+x.n+'」并完成整合，'+tr.n+' +2 级。');
+    toast('收购成功，团队并入');
+  }
+  save();render();
+}
+function hireLegal(){
+  S.legal=!S.legal;
+  addLog(S.year,S.legal?'组建常年法务与合规团队。':'解散法务团队，省钱但风险变大。');
+  save();render();toast(S.legal?'法务团队就位，年费 800 万':'法务撤了，遇到诉讼会很难受');
+}
+function protocolWar(){
+  if(S.year-(S.warY||0)<2){toast('上一场协议战还没冷下来');return;}
+  S.warY=S.year;
+  S.rep+=4; S.rivals[0].share=Math.max(1,S.rivals[0].share-1.2);
+  S.share=Math.min(78,S.share+0.3);
+  if(S.culture.open===2){ S.devs+=Math.round(2000*(1+S.sdk*0.2)); }
+  addLog(S.year,'就开源协议条款正面回应，公开专利池，舆论站在你这边。');
+  save();render();toast('协议战打赢了，对手被迫改口');
+}
+var PRICING=[
+  {id:'single',n:'单一版本',d:'一个价，全功能，省心'},
+  {id:'tier',n:'个人 / 专业 / 企业',d:'三层定价，企业客户愿意多付'},
+  {id:'aggr',n:'激进低价',d:'价格压到底，先把装机量堆起来'}
+];
+function setPricing(id){
+  if(S.pricing===id){toast('已经是这个定价了');return;}
+  S.pricing=id;
+  addLog(S.year,'定价体系调整为「'+(PRICING.filter(function(p){return p.id===id;})[0]||{}).n+'」。');
+  save();render();toast('定价改了，收入结构会跟着变');
+}
+function bidGov(){
+  if(S.gov.year===S.year){toast('今年已经投过标了');return;}
+  if(S.cash<3e6){toast('标书与保证金要 300 万');return;}
+  S.cash-=3e6; S.gov.year=S.year;
+  var p=Math.min(0.9,Math.max(0.1,(S.tracks.sec*3.2+(S.rep-50)*0.7+S.share*1.8+(S.legal?8:0))/100));
+  if(rand()<p){
+    var amt=Math.round((6e6+S.share*12e5)*(S.legal?1.15:1));
+    S.cash+=amt; S.gov.wone=(S.gov.wone||0)+1; S.rep+=4; S.users=Math.round(S.users*1.04);
+    addLog(S.year,'中标政府采购项目，一次性入账 '+money(amt)+'。');
+    toast('中标！政府大单到手');
+  }else{
+    S.rep-=1;
+    addLog(S.year,'政府采购竞标失败，标书钱打了水漂。');
+    toast('没中标，安全等级和口碑还不够');
+  }
+  save();render();
+}
+var MEMBERS=[
+  {id:'cloud',n:'云存储会员',cost:8000000,arpu:8,d:'跨端同步，最稳的订阅'},
+  {id:'ai',n:'AI 助手会员',cost:5000000,arpu:6,d:'端侧模型 + 云端增强'},
+  {id:'theme',n:'高级主题会员',cost:3000000,arpu:4,d:'每月上新，设计党愿意付'}
+];
+function addMember(id){
+  var x=MEMBERS.filter(function(v){return v.id===id;})[0];
+  if(!x)return;
+  if(S.members.indexOf(id)>=0){toast('这项已经上线了');return;}
+  if(S.cash<x.cost){toast('要 '+money(x.cost));return;}
+  S.cash-=x.cost; S.members.push(id); S.rep+=1;
+  addLog(S.year,'上线「'+x.n+'」，人均年贡献 +'+x.arpu+' 元。');
+  save();render();toast('会员服务上线，ARPU 抬起来了');
+}
+
+/* ---------- 代际交接 ---------- */
+function nextGen(){
+  if(S.gen>=3){toast('已经到第三代内核了');return;}
+  if(S.year<6){toast('第 6 年之后才谈得上换代');return;}
+  if(S.cash<8e7){toast('换代要 8000 万');return;}
+  var keep=Math.round(S.users*0.94);
+  S.cash-=8e7; S.users=keep; S.rep-=2; S.gen+=1;
+  addLog(S.year,'启动第 '+S.gen+' 代内核迁移，'+users(S.users-keep)+' 老设备留在旧系统上。');
+  save();render();toast('新一代内核开始接管，短期会掉点用户');
+}
+
+/* ---------- 扩展页面 ---------- */
+function viewEcoPlus(){
+  var tp=tpApps();
+  var rows=tp.slice(0,5).map(function(a,i){
+    return '<div class="row"><span class="l"><b style="color:'+(i<3?'#C9A96A':'#E8DCC2')+'">'+(i+1)+'</b> · '+a.n+'</span><span class="r">'+users(a.dow)+' 装机</span></div>';
+  }).join('');
+  var inc=INC.map(function(x,i){
+    return '<div class="opt" data-inc="'+i+'"><div class="o-n">'+x.n+'</div><div class="o-d">'+x.d+'</div><div class="o-t">'+money(x.c)+' · 开发者 +'+(x.add)+'</div></div>';
+  }).join('');
+  var dconf=DCONF.map(function(x,i){
+    return '<div class="opt" data-conf="'+i+'"><div class="o-n">'+x.n+'</div><div class="o-d">'+x.d+'</div><div class="o-t">'+money(x.c)+' · 开发者 +'+x.add+'</div></div>';
+  }).join('');
+  var splitNow=Math.round((1-S.split)*100);
+  var sp=[['让利开发者',0.15],['标准 7:3',0.3],['提高抽成',0.45]].map(function(x){
+    return '<div class="opt'+(Math.abs(S.split-x[1])<0.01?' on':'')+'" data-split="'+x[1]+'"><div class="o-n">'+x[0]+'</div><div class="o-t">开发者拿 '+Math.round((1-x[1])*100)+'%</div></div>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">第 三 方 应 用 榜</div><div class="card-n">本年收入 '+money(tpRevenue())+'</div></div>'+
+      (rows||'<div class="logline">开发者太少，榜单还空着</div>')+
+      '<div class="tiny">推荐位能再抬一手装机：'+(S.topPush||0)+' / 2 已用。</div>'+
+      '<div style="margin-top:10px"><button class="btn ghost" id="pushTopBtn" style="letter-spacing:.06em">买 首 页 推 荐 位 · 600 万</button></div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">开 发 者 激 励 金</div><div class="card-n">本年已拨 '+(S.incY===S.year?'1 笔':'0 笔')+'</div></div>'+
+      '<div class="grid2">'+inc+'</div><div class="tiny">一年只能拨一次，钱给到位，开发者才肯留下。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">商 店 分 成 谈 判</div><div class="card-n">开发者当下拿 '+splitNow+'%</div></div>'+
+      '<div class="grid2">'+sp+'</div><div class="tiny">多分给开发者，平台收入少但生态长得快；抽太狠会掉口碑。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">应 用 审 核 与 投 诉</div><div class="card-n">待处理 '+S.reports+' 起</div></div>'+
+      '<div class="row"><span class="l">本年投诉</span><span class="r'+(S.reports>0?'':' g')+'">'+S.reports+' 起'+(S.reports>2?' · 已影响口碑':'')+'</span></div>'+
+      '<div style="margin-top:10px"><button class="btn ghost" id="fixRepBtn" style="letter-spacing:.06em">专 项 治 理 · 400 万</button></div>'+
+      '<div class="tiny">恶意应用、隐私举报不管，年末直接扣口碑。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">开 发 者 大 会</div><div class="card-n">'+(S.devConfY===S.year?'今年已办':'一年一次')+'</div></div>'+
+      '<div class="grid2">'+dconf+'</div><div class="tiny">面向开发者的大会，直接换开发者数量，比广告更划算。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">文 化 与 社 区</div><div class="card-n">极客 '+S.seg.geek+'%</div></div>'+
+      '<div class="row"><span class="l">Mod 与刷机生态</span><span class="r">'+S.culture.mod+' / 2 级</span></div>'+
+      '<div class="row"><span class="l">品牌周边</span><span class="r">'+(S.culture.merch?'已出周边':'未做')+'</span></div>'+
+      '<div class="row"><span class="l">文化符号</span><span class="r">'+S.culture.sym+' / 3</span></div>'+
+      '<div class="row"><span class="l">开源策略</span><span class="r">'+['闭源','部分开源','全量开源'][S.culture.open]+'</span></div>'+
+      '<div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">'+
+        '<button class="btn ghost" data-cul="mod" style="flex:1;min-width:46%">Mod 生态 · 600 万</button>'+
+        '<button class="btn ghost" data-cul="merch" style="flex:1;min-width:46%">出周边 · 400 万</button>'+
+        '<button class="btn ghost" data-cul="sym" style="flex:1;min-width:46%">加文化符号 · 700 万</button>'+
+        '<button class="btn ghost" data-open="'+(S.culture.open===2?0:2)+'" style="flex:1;min-width:46%">'+(S.culture.open===2?'收 回 开 源':'全 量 开 源')+'</button>'+
+      '</div>'+
+      '<div class="tiny">刷机生态养极客也招风险；文化符号是长线口碑，越到后期越值钱。</div></div>';
+}
+function viewHw(){
+  var chip=S.chip, npu=S.npu;
+  var chipBar='<div class="bar"><i style="width:'+(chip.on?(chip.prog/3*100):(chip.gen?100:0))+'%"></i></div>';
+  var chipTxt= chip.gen? ('第 '+chip.gen+' 代已量产') : (chip.on? ('研发中 '+chip.prog+' / 3 轮流片') : '尚未立项');
+  var npuBar='<div class="bar"><i style="width:'+(npu.on?(npu.prog/2*100):(npu.gen?100:0))+'%"></i></div>';
+  var npuTxt= npu.gen? ('已量产 · 端侧算力 +'+npu.gen) : (npu.on? ('研发中 '+npu.prog+' / 2 轮'):'尚未立项');
+  var arch='arm x86 riscv'.split(' ').map(function(a){
+    var nm={arm:'ARM',x86:'x86',riscv:'RISC-V'}[a];
+    return '<div class="row"><span class="l">'+nm+' 架构</span><span class="r">'+(S.arch[a]?'<span class="g">已适配</span>':'<button class="trk-b" data-arch="'+a+'">适配</button>')+'</span></div>';
+  }).join('');
+  var devs=DEVICES.map(function(x){
+    var done=S.devices.indexOf(x.id)>=0;
+    return '<div class="app"><div class="app-i">'+x.cat.slice(0,1)+'</div><div class="app-n">'+x.n+'<div class="app-s">'+x.d+' · 装机 +'+Math.round(x.b*100)+'%</div></div>'+
+      (done?'<span class="app-s">✓ 已签</span>':'<button class="trk-b" data-dev="'+x.id+'">'+money(x.cost)+'</button>')+'</div>';
+  }).join('');
+  var lines=LINES.map(function(x){
+    var done=S.lines.indexOf(x.id)>=0;
+    return '<div class="app"><div class="app-i">'+x.n.slice(0,1)+'</div><div class="app-n">'+x.n+'<div class="app-s">'+x.d+' · 用户 +'+Math.round(x.b*100)+'%</div></div>'+
+      (done?'<span class="app-s">✓ 在建</span>':'<button class="trk-b" data-line="'+x.id+'">'+money(x.cost)+'</button>')+'</div>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">自 研 芯 片</div><div class="card-n">'+chipTxt+'</div></div>'+chipBar+
+      '<div class="row"><span class="l">芯片代际</span><span class="r g">第 '+chip.gen+' 代 · 体验 +'+(chip.gen*7)+'</span></div>'+
+      '<div style="margin-top:10px;display:flex;gap:8px">'+
+        '<button class="btn ghost" id="chipBtn" style="flex:1;letter-spacing:.06em">'+(chip.gen?'再 开 一 代 · 3000 万':(chip.on?'追 加 流 片 · 2000 万':'芯 片 立 项 · 3000 万'))+'</button>'+
+      '</div>'+
+      '<div class="tiny">立项后每年最多流片一次，三轮点亮。成了就是自己的护城河。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">端 侧 N P U</div><div class="card-n">'+npuTxt+'</div></div>'+npuBar+
+      '<div class="row"><span class="l">NPU 代际</span><span class="r g">'+npu.gen+' 代 · 体验 +'+(npu.gen*4)+'</span></div>'+
+      '<div style="margin-top:10px"><button class="btn ghost" id="npuBtn" style="letter-spacing:.06em">'+(npu.on?'追 加 投 入 · 1000 万':(npu.gen?'再 开 一 代 · 1500 万':'N P U 立 项 · 1500 万'))+'</button></div>'+
+      '<div class="tiny">两轮验证即可量产；端侧 AI 卖点全靠它撑。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">架 构 适 配</div><div class="card-n">跨端的地基</div></div>'+arch+
+      '<div class="tiny">没适配的架构，对应机型装不了你的系统。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">合 作 机 型</div><div class="card-n">已签 '+S.devices.length+' / '+DEVICES.length+' 家</div></div>'+devs+
+      '<div class="tiny">签一家就多一条出货渠道，也顺手抬一点份额。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">自 研 终 端 产 线</div><div class="card-n">已建 '+S.lines.length+' / '+LINES.length+' 条</div></div>'+lines+
+      '<div class="tiny">自己做硬件，跨端版图才完整；车机要 RISC-V 车规适配。</div></div>'+viewModelCard();
+}
+function viewCoin(){
+  var acq=ACQ.map(function(x){
+    var rec=S.acq.filter(function(a){return a.id===x.id;})[0];
+    return '<div class="app"><div class="app-i">'+x.n.slice(0,1)+'</div><div class="app-n">'+x.n+'<div class="app-s">'+x.d+'</div></div>'+
+      (rec? '<span class="app-s">'+(rec.fail?'整合失败':'已并入')+'</span>' : '<button class="trk-b" data-acq="'+x.id+'">'+money(x.cost)+'</button>')+'</div>';
+  }).join('');
+  var pr=PRICING.map(function(p){
+    return '<div class="opt'+(S.pricing===p.id?' on':'')+'" data-price="'+p.id+'"><div class="o-n">'+p.n+'</div><div class="o-d">'+p.d+'</div><div class="o-t">'+
+      (p.id==='tier'?'ARPU +26% · 增长 -2%':(p.id==='aggr'?'ARPU -28% · 增长 +5%':'标准'))+'</div></div>';
+  }).join('');
+  var mem=MEMBERS.map(function(x){
+    var on=S.members.indexOf(x.id)>=0;
+    return '<div class="app"><div class="app-i">'+x.n.slice(0,1)+'</div><div class="app-n">'+x.n+'<div class="app-s">'+x.d+' · ARPU +'+x.arpu+' 元</div></div>'+
+      (on?'<span class="app-s">✓ 已上线</span>':'<button class="trk-b" data-mem="'+x.id+'">'+money(x.cost)+'</button>')+'</div>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><div class="card-t">收 购 小 团 队</div><div class="card-n">现金 '+money(S.cash)+'</div></div>'+acq+
+      '<div class="tiny">收购能直接补两条技术线，但有 18% 概率整合失败，钱和口碑一起打水漂。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">法 务 与 协 议 战</div><div class="card-n">'+(S.legal?'法务团队在岗':'无法务团队')+'</div></div>'+
+      '<div class="row"><span class="l">反垄断应对</span><span class="r">'+(S.legal?'有专职团队 · 罚款减半':'每次问询都会被罚')+'</span></div>'+
+      '<div style="margin-top:10px;display:flex;gap:8px">'+
+        '<button class="btn ghost" id="legalBtn" style="flex:1;letter-spacing:.04em;font-size:11.5px">'+(S.legal?'解 散 法 务':'组 建 法 务 · 年费 800 万')+'</button>'+
+        '<button class="btn ghost" id="warBtn" style="flex:1;letter-spacing:.06em">开 源 协 议 战</button>'+
+      '</div>'+
+      '<div class="tiny">协议战两年能打一次：拿专利池换舆论，对手被迫改口。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">分 层 定 价</div><div class="card-n">当前：'+(PRICING.filter(function(p){return p.id===S.pricing;})[0]||{}).n+'</div></div>'+
+      '<div class="grid2">'+pr+'</div><div class="tiny">企业客户吃三层定价那一套，个人用户只认便宜。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">政 府 与 教 育 采 购</div><div class="card-n">'+(S.gov.year===S.year?'今年已投标':'一年一次')+'</div></div>'+
+      '<div class="row"><span class="l">历史中标</span><span class="r g">'+(S.gov.wone||0)+' 次</span></div>'+
+      '<div class="row"><span class="l">中标概率</span><span class="r">'+Math.round(Math.min(0.9,Math.max(0.1,(S.tracks.sec*3.2+(S.rep-50)*0.7+S.share*1.8+(S.legal?8:0))/100))*100)+'%</span></div>'+
+      '<div style="margin-top:10px"><button class="btn ghost" id="govBtn" style="letter-spacing:.06em">投 标 · 300 万 标 书</button></div>'+
+      '<div class="tiny">安全等级、口碑、份额都算进评分；中了就是一笔大钱。</div></div>'+
+    '<div class="card"><div class="card-h"><div class="card-t">会 员 增 值</div><div class="card-n">已上线 '+S.members.length+' / 3</div></div>'+mem+
+      '<div class="tiny">增值订阅是 ARPU 的稳定来源，比广告体面。</div></div>';
+}
+function viewShipPlus(){
+  return '<div class="card"><div class="card-h"><div class="card-t">代 际 交 接</div><div class="card-n">第 '+S.gen+' 代内核</div></div>'+
+    '<div class="row"><span class="l">内核代际</span><span class="r g">第 '+S.gen+' 代 · 体验 +'+((S.gen-1)*5)+'</span></div>'+
+    '<div class="row"><span class="l">老设备迁移</span><span class="r">'+(S.gen>1?'上代设备保留旧系统':'—')+'</span></div>'+
+    '<div style="margin-top:10px"><button class="btn ghost" id="genBtn" style="letter-spacing:.06em" '+(S.gen>=3?'disabled':'')+'>'+
+      (S.gen>=3?'已 是 第 三 代':'启 动 下 一 代 内 核 · 8000 万')+'</button></div>'+
+    '<div class="tiny">第 6 年起可以换代：花钱、掉一点用户，换来长期体验分。这是把老系统交出去的那一步。</div></div>';
+}
+
+/* ---------- 年度结算 ---------- */
+function settle(){
+  var m=MODES[S.mode], k=KERNELS[S.kernel], d=DESIGNS[S.design], b=BIZ[S.biz];
+  var q=quality();
+  var stab=stability();
+  var ecoScore=S.apps.reduce(function(a,x){return a+(x.built?x.eco:0);},0);
+  var rivalAvg=S.rivals.reduce(function(a,r){return a+r.share;},0)/3;
+
+  // 用户增长
+  var priceGrow={single:0,tier:-0.02,aggr:0.05}[S.pricing]||0;
+  var g=(q-45)/45 + Math.min(0.1,techSum()*0.0012) + ecoScore/500 + (S.ads>0?0.07:0) + b.growth*0.6 + (S.loyal-1)*0.12 + (S.hype||0) + priceGrow;
+  g*=m.growth;
+  if(stab<60)g-=0.05;
+  g=Math.max(-0.1,Math.min(0.55,g));
+  var before=S.users;
+  S.users=Math.round(S.users*(1+g));
+  // 流失（订阅/买断更明显）
+  if(b.oneOff)S.users=Math.round(S.users*0.97);
+  // 自研机型累计销量
+  (S.models||[]).forEach(function(m){ m.sold+=Math.round(S.users*m.form.b*0.5); });
+
+  // 收入
+  var priceMul={single:1,tier:1.26,aggr:0.72}[S.pricing]||1;
+  var memArpu=(S.members||[]).reduce(function(a,id){var x=MEMBERS.filter(function(v){return v.id===id;})[0];return a+(x?x.arpu:0);},0);
+  var arpu=b.arpu*(1+q/200)*priceMul + memArpu;
+  var rev=S.users*arpu;
+  // 自有应用收入
+  rev+=S.apps.reduce(function(a,x){return a+(x.built||0);},0);
+  // 生态与商店分成
+  rev+=ecoScore*8e5*(1+S.share/35);
+  // 开发者分成与主题商店
+  rev+=devRevenue() + S.themes*S.users*0.35*(S.design==='液态玻璃'?1.3:1);
+  // 第三方应用生态
+  rev+=tpRevenue();
+  // 自研机型硬件收入
+  rev+=(S.models||[]).reduce(function(a,m){return a+m.rev*(1+S.share/25)*(m.y<S.year?1.12:1);},0);
+  // 技术领先溢价
+  var tSum=techSum();
+  if(tSum>25)rev=rev*Math.min(2.2,1+(tSum-25)*0.008);
+  var staff=8+S.ver*1.5+Math.floor(S.apps.length*1.2);
+  var cost=1800000+staff*260000+S.users*0.75+S.tracks.perf*90000+(S.legal?8000000:0)+(S.subs||[]).reduce(function(a,x){return a+x.lv*4000000;},0);
+  cost*=(1-Math.min(0.25,effTracks().perf*0.002));
+
+  S.cash+=rev-cost;
+  S.yearRev=rev; S.yearCost=cost;
+
+  // 份额
+  var target=Math.max(0,S.share + g*7.5 + (q-55)*0.22 - Math.max(0,(rivalAvg-S.share)*0.012));
+  S.share=Math.min(78,target);
+  S.rivals.forEach(function(r){
+    r.share=Math.max(1,r.share+(rand()*1.1-0.45)-(q>65?0.4:0));
+    r.rep=Math.max(40,Math.min(95,r.rep+(rand()*3-1.2)));
+  });
+
+  // 稳定性/缺陷
+  S.bugs=Math.max(0,S.bugs + (rand()<0.4?1:0) - (S.tracks.sec>6?1:0));
+  var accident=false;
+  if(stab<58 && rand()<0.42*(1-Math.min(0.8,effTracks().sec*0.008))){
+    accident=true;
+    var lost=Math.round(S.users*0.06);
+    S.users-=lost; S.rep-=8; S.share=Math.max(0,S.share-1.6);
+    addLog(S.year,'「'+S.name+'」出现大面积崩溃，'+users(lost)+' 用户离开。');
+  }
+
+  // 事件
+  yearlyEvent();
+
+  // 官网流量与转化
+  var siteMult={品牌展示:1.0,开发者文档:0.9,社区论坛:1.15}[S.site.kind]||1;
+  var visits=Math.round(S.users*0.05*S.site.lv*siteMult*(0.9+rand()*0.3));
+  S.site.visits+=visits;
+  S.rep += Math.min(3, S.site.lv*0.5);
+  if(S.site.kind==='社区论坛'){ S.seg.geek=Math.min(46,S.seg.geek+0.6); }
+  if(S.site.kind==='品牌展示'){ S.hype=(S.hype||0)+0.008; }
+
+  // 开发者生态增长
+  var splitBoost=(S.split<=0.2?0.15:(S.split>=0.4?-0.12:0));
+  var openBoost=(S.culture.open===2?0.2:(S.culture.open===1?0.08:-0.05));
+  var devBonus=(S.site.kind==='开发者文档'?0.25:0)+S.site.lv*0.03+splitBoost+openBoost;
+  var devGain=Math.round((ecoScore*22+S.sdk*260)*(1+q/120)*(1+devBonus)*(S.devs>0?1.06:1.2));
+  S.devs=Math.max(0,S.devs+devGain);
+  // 投诉与开源风险
+  if(S.reports>0){
+    S.rep-=S.reports*1.4;
+    addLog(S.year,'应用商店有 '+S.reports+' 起投诉未处理，口碑被拖累。');
+  }
+  if(S.culture.open===2){
+    S.rivals.forEach(function(r){r.share+=0.35;});
+    S.share=Math.max(0,S.share-0.25);
+  }
+  if(S.culture.mod>0 && rand()<0.14*S.culture.mod){
+    S.bugs+=1;
+    addLog(S.year,'刷机社区流出的非官方包带回一个安全漏洞。');
+  }
+  if(S.culture.sym>0){
+    S.rep+=S.culture.sym*0.8;
+    S.loyal=Math.min(2.4,S.loyal+S.culture.sym*0.02);
+  }
+  if(S.topPush>0){ S.topPush=0; }
+  // 人群结构漂移：契合度决定谁留下
+  SEGS.forEach(function(sg){
+    var fit=SEG_FIT(sg);
+    var d=(fit-52)/240 + rand()*0.008;
+    S.seg[sg.id]=Math.max(4,Math.min(46,+(S.seg[sg.id]+d*3).toFixed(1)));
+  });
+  S.hype=0; S.showBest=S.showBest||0;
+
+  // 成就
+  var fresh=[];
+  ACH.forEach(function(a){ if(S.ach.indexOf(a.id)<0 && a.d(S)){S.ach.push(a.id);fresh.push(a.n);} });
+
+  // 版本
+  S.ver+=1;
+  S.shipped.push('v'+S.ver+'.0 · 第 '+S.year+' 年发布 · 体验分 '+q.toFixed(1));
+  addLog(S.year,'发布 v'+S.ver+'.0，用户 '+users(S.users)+'，份额 '+S.share.toFixed(1)+'%。'+(accident?'（含事故）':''));
+
+  var dU=S.users-before;
+  S.year+=1;
+  S.tech+=Math.floor(S.rp/2);
+  S.rp=Math.max(2,6+(k.rp||0)+Math.floor(S.users/1.2e7)+Math.floor(S.devs/5000));
+  S.ads=0; S.rpUsed=0; S.tech+=Math.max(0,0);
+
+  save();
+  var msg='<h3>第 '+(S.year-1)+' 年 · 年度报告</h3><div class="psub">'+S.name+' · v'+(S.ver)+'.0</div>'+
+    '<div class="big">'+(dU>=0?'+':'')+users(dU)+'</div><div class="bigsub">用户变化 · 总量 '+users(S.users)+'</div>'+
+    '<div class="row"><span class="l">本年收入</span><span class="r g">'+money(rev)+'</span></div>'+
+    '<div class="row"><span class="l">本年支出</span><span class="r">'+money(cost)+'</span></div>'+
+    '<div class="row"><span class="l">期末现金</span><span class="r g">'+money(S.cash)+'</span></div>'+
+    '<div class="row"><span class="l">市场份额</span><span class="r">'+S.share.toFixed(1)+'%</span></div>'+
+    '<div class="row"><span class="l">体验分 / 稳定性</span><span class="r">'+q.toFixed(1)+' / '+stab.toFixed(0)+'</span></div>'+
+    '<div class="row"><span class="l">开发者 / 第三方生态</span><span class="r">'+users(S.devs)+' 人 · '+money(tpRevenue())+'</span></div>'+
+    '<div class="row"><span class="l">技术线 / 子系统</span><span class="r">合计 '+techSum()+' 级 · '+(S.subs||[]).length+' 个子系统</span></div>'+
+    '<div class="row"><span class="l">技术储备</span><span class="r">'+S.tech+' 点</span></div>'+    '<div class="row"><span class="l">硬件与终端</span><span class="r">芯片第 '+(S.chip.gen||0)+' 代 · '+(S.devices||[]).length+' 家合作 · '+(S.models||[]).length+' 款自研</span></div>'+
+    (fresh.length?'<div class="tiny" style="color:#C9A96A">新达成：'+fresh.join('、')+'</div>':'')+
+    '<div class="tiny" style="margin-top:10px">下一年研发点 '+S.rp+'。</div>';
+  openPanel(msg);
+  panelMode='year';
+  render();
+}
+function yearlyEvent(){
+  var r=rand();
+  if(r<0.1){
+    S.rep+=6; S.users=Math.round(S.users*1.05);
+    addLog(S.year,'一家主流媒体做了你的深度评测，口碑上扬。');
+  }else if(r<0.2){
+    S.bugs+=2; S.rep-=4;
+    addLog(S.year,'第三方安全团队披露了两个高危漏洞，连夜修补。');
+  }else if(r<0.28){
+    var gain=Math.round(S.users*0.04);
+    S.users+=gain;
+    addLog(S.year,'与一家运营商达成合作，新增 '+users(gain)+' 用户。');
+  }else if(r<0.36){
+    S.cash-=3e6;
+    addLog(S.year,'核心开发者被对手挖走，加薪留人花了 300 万。');
+  }else if(r<0.44){
+    S.rep+=9;
+    addLog(S.year,'你的设计在社交平台被大量模仿，成了流行符号。');
+  }else if(r<0.52){
+    if(S.legal){ S.share=Math.max(0,S.share-0.7); S.rep-=1.5; addLog(S.year,'监管启动反垄断问询，法务团队把处罚压到最低。'); }
+    else { S.share=Math.max(0,S.share-1.4); S.rep-=3; addLog(S.year,'监管启动反垄断问询，市场推广被迫放缓。'); }
+  }else if(r<0.6){
+    S.rivals[1].share+=1.2; S.share=Math.max(0,S.share-0.6);
+    addLog(S.year,S.rivals[1].n+' 开了场声势很大的发布会，抢走了一部分声量。');
+  }else if(r<0.7 && S.kernel==='开源'){
+    S.seg.geek=Math.min(46,S.seg.geek+2.5); S.rep+=4;
+    addLog(S.year,'刷机社区自发做了你的第三方 ROM，极客群体沸腾。');
+  }else if(r<0.78){
+    S.reports+=1;
+    addLog(S.year,'应用商店上架了一款恶意扣费应用，用户投诉。');
+  }else if(r<0.86){
+    var bo=Math.round(S.users*0.03);
+    S.users+=bo;
+    addLog(S.year,'合作机型出货超预期，新增 '+users(bo)+' 预装用户。');
+  }else if(r<0.92 && S.legal){
+    S.rep+=3;
+    addLog(S.year,'法务团队挡下一场专利诉讼，只赔了一点。');
+  }
+}
+
+/* ---------- 开局 ---------- */
+function bindPick(wrapId,attr){
+  var wrap=$(wrapId);
+  Array.prototype.forEach.call(wrap.querySelectorAll('.opt'),function(n){
+    n.onclick=function(){
+      Array.prototype.forEach.call(wrap.querySelectorAll('.opt'),function(x){x.classList.remove('on');});
+      n.classList.add('on');
+    };
+  });
+}
+['yearPick','modePick','kernelPick','designPick','bizPick','siteKindPick'].forEach(function(id){bindPick(id);});
+(function(){
+  var wrap=$('tldPick');
+  Array.prototype.forEach.call(wrap.querySelectorAll('.opt'),function(n){
+    n.onclick=function(){
+      Array.prototype.forEach.call(wrap.querySelectorAll('.opt'),function(x){x.classList.remove('on');});
+      n.classList.add('on'); sitePreview();
+    };
+  });
+  $('siteName').addEventListener('input',sitePreview);
+  function sitePreview(){
+    var root=($('siteName').value||'yunshu').trim().toLowerCase().replace(/[^a-z0-9-]/g,'')||'yunshu';
+    var tld=wrap.querySelector('.opt.on').getAttribute('data-tld');
+    $('sitePreview').textContent='官网：'+root+tld;
+  }
+  sitePreview();
+})();
+function picked(id,attr){
+  var n=$(id).querySelector('.opt.on');
+  return n?n.getAttribute(attr):null;
+}
+$('createBtn').onclick=function(){
+  var name=($('sysName').value||'').trim();
+  var co=($('coName').value||'').trim();
+  if(!name){toast('先给系统起个名字');$('sysName').focus();return;}
+  if(!co){toast('公司和工作室名还没填');$('coName').focus();return;}
+  var siteRoot=($('siteName').value||'yunshu').trim().toLowerCase().replace(/[^a-z0-9-]/g,'')||'yunshu';
+  var tldEl=$('tldPick').querySelector('.opt.on');
+  var tld=tldEl?tldEl.getAttribute('data-tld'):'.com';
+  newGame({name:name,co:co,mode:picked('modePick','data-mode'),kernel:picked('kernelPick','data-kernel'),
+    design:picked('designPick','data-design'),biz:picked('bizPick','data-biz'),
+    domain:siteRoot+tld, siteKind:picked('siteKindPick','data-kind'),
+    startYear:Number(picked('yearPick','data-year')||2026)});
+  enterMain();toast('「'+name+'」诞生了');
+};
+
+function enterMain(){
+  $('startView').classList.add('hide');
+  $('mainView').classList.remove('hide');
+  UI.tab='home'; render(); window.scrollTo(0,0);
+}
+
+/* 继续存档 */
+(function(){
+  var s=load();
+  if(s&&s.name){
+    var btn=$('resumeBtn');
+    btn.classList.remove('hide');
+    btn.textContent='读 档 · '+s.name+' · '+((s.startYear||2026)+s.year-1)+' 年';
+    btn.onclick=function(){S=normalize(s);enterMain();};
+  }
+})();
+
+/* 结算按钮 */
+$('advBtn').onclick=function(){
+  if(!S)return;
+  settle();
+};
+$('advBtn')&&0;
+
+/* 顶部入口脚本：底部游戏目录 */
+window.__GAMES_CFG__={current:'system',mount:'#sysFoot',mode:'append'};
+})();
+</script>
+<script>
+/* 其他 · 游戏目录（各游戏共用，单文件内联） */
+(function () {
+  'use strict';
+  var DEFAULT_LIST = [
+    { id: 'aviation', name: '航空纪元', desc: '航司经营 · 飞机制造', glyph: '航',
+      url: 'aviation.html' },
+    { id: 'life', name: '人生模拟器', desc: '人生抉择 · 十二种结局', glyph: '生',
+      url: 'life.html' },
+    { id: 'spy', name: '谁是卧底', desc: '聚会推理 · 人机对战', glyph: '卧',
+      url: 'undercover.html' },
+    { id: 'system', name: '系统纪元', desc: '自创系统 · 内核到生态', glyph: '系',
+      url: 'system.html' },
+    { id: 'overview', name: '总览', desc: '三界档案 · 成就与战绩', glyph: '总',
+      url: 'overview.html' }
+  ];
+  var CFG = window.__GAMES_CFG__ || {};
+  var LIST = CFG.list || DEFAULT_LIST;
+  var CUR = CFG.current || 'aviation';
+  var MOUNT = CFG.mount || '#startFoot';
+  var MODE = CFG.mode || 'after';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function sheetHTML() {
+    var s = el('div', 'gd-sheet');
+    s.id = 'gamesSheet';
+    var p = el('div', 'gd-panel');
+    p.appendChild(el('div', 'gd-tag', '其 他 · 游 戏 目 录'));
+    p.appendChild(el('h3', null, '其他游戏'));
+    p.appendChild(el('div', 'gd-sub', '同一个作者，换个世界继续玩'));
+    var list = el('div', 'gd-list');
+    LIST.forEach(function (g) {
+      var row = el('a', 'gd-row');
+      row.href = g.url;
+      row.target = '_self';
+      row.rel = 'noopener';
+      var ico = el('div', 'gd-ico', g.glyph || g.name.slice(0, 1));
+      var txt = el('div', 'gd-txt');
+      var nm = el('div', 'gd-name', g.name);
+      if (g.id === CUR) nm.appendChild(el('span', 'gd-badge', '当前'));
+      txt.appendChild(nm);
+      txt.appendChild(el('div', 'gd-desc', g.desc || ''));
+      var go = el('div', 'gd-go', '前往 ›');
+      row.appendChild(ico); row.appendChild(txt); row.appendChild(go);
+      list.appendChild(row);
+    });
+    p.appendChild(list);
+    p.appendChild(el('div', 'gd-foot', '后续新游戏都会加到这里'));
+    var close = el('button', 'gd-close', '关 闭');
+    close.type = 'button';
+    close.onclick = function(){ s.parentNode && s.parentNode.removeChild(s); };
+    p.appendChild(close);
+    s.appendChild(p);
+    s.onclick = function(e){ if(e.target === s) s.parentNode.removeChild(s); };
+    return s;
+  }
+
+  function mount() {
+    var host = document.querySelector(MOUNT);
+    if (!host) return;
+    var trigger = el('button', 'gd-trigger', '其 他 · 游 戏 目 录');
+    trigger.type = 'button';
+    trigger.onclick = function () {
+      var old = document.getElementById('gamesSheet');
+      if (old) { old.parentNode.removeChild(old); return; }
+      document.body.appendChild(sheetHTML());
+    };
+    if (MODE === 'append') host.appendChild(trigger);
+    else host.parentNode.insertBefore(trigger, host.nextSibling);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+</script>
+<style>
+/* 游戏目录样式 */
+.gd-trigger{width:100%;margin-top:10px;border:1px solid rgba(201,169,106,.28);background:rgba(201,169,106,.06);
+ color:#C9A96A;border-radius:11px;padding:12px 0;font-size:12.5px;letter-spacing:.16em;font-family:inherit}
+.gd-sheet{position:fixed;inset:0;background:rgba(8,7,6,.7);backdrop-filter:blur(3px);display:flex;align-items:flex-end;z-index:90}
+.gd-panel{width:100%;max-height:82vh;overflow:auto;background:#1E1A15;border-top:1px solid #C9A96A;border-radius:16px 16px 0 0;padding:16px 16px 24px}
+.gd-tag{font-size:10px;letter-spacing:.26em;color:#8C8272;margin-bottom:8px}
+.gd-panel h3{font-size:18px;letter-spacing:.12em;margin:0 0 4px;color:#E8DCC2}
+.gd-sub{font-size:11px;color:#8C8272;margin-bottom:12px}
+.gd-list{display:flex;flex-direction:column;gap:8px}
+.gd-row{display:flex;align-items:center;gap:11px;text-decoration:none;border:1px solid rgba(201,169,106,.18);background:#221E18;border-radius:12px;padding:11px 12px}
+.gd-ico{width:34px;height:34px;flex:0 0 auto;border-radius:9px;display:flex;align-items:center;justify-content:center;
+ background:rgba(201,169,106,.14);color:#C9A96A;font-size:13px}
+.gd-txt{flex:1;min-width:0}
+.gd-name{font-size:13.5px;color:#E8DCC2;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+.gd-badge{font-size:9px;border:1px solid rgba(201,169,106,.5);color:#C9A96A;border-radius:10px;padding:1px 5px}
+.gd-desc{font-size:10.5px;color:#8C8272;margin-top:3px}
+.gd-go{font-size:11px;color:#C9A96A}
+.gd-foot{font-size:10.5px;color:#6E6558;margin-top:12px;text-align:center}
+.gd-close{width:100%;margin-top:12px;border:1px solid rgba(201,169,106,.24);background:transparent;color:#C9A96A;
+ border-radius:11px;padding:11px 0;font-size:12.5px;letter-spacing:.14em;font-family:inherit}
+</style>
+<script>
+/* ---------- 系统纪元 · 产业榜 / 硬件代际 / 自建应用 ---------- */
+(function () {
+  'use strict';
+  var KEY = 'sys.era.v1';
+  function read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function users(n) { return n >= 1e8 ? (n / 1e8).toFixed(2) + ' 亿' : n >= 1e4 ? (n / 1e4).toFixed(1) + ' 万' : Math.round(n); }
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#syFab{position:fixed;right:14px;bottom:16px;z-index:215;padding:9px 14px;border-radius:999px;' +
+    'border:1px solid rgba(201,169,106,.5);background:rgba(12,14,20,.92);color:#E8DCC2;font-size:12px;letter-spacing:.1em;font-family:inherit}' +
+    '#sySheet{position:fixed;inset:0;z-index:270;background:rgba(4,6,10,.78);display:flex;align-items:flex-end;justify-content:center}' +
+    '#sySheet .box{width:100%;max-width:540px;max-height:84vh;overflow:auto;background:#111722;border:1px solid rgba(201,169,106,.3);' +
+    'border-radius:18px 18px 0 0;padding:16px;color:#E6DFCE;font-size:12px}' +
+    '#sySheet h3{margin:0 0 10px;font-size:15px;letter-spacing:.1em;color:#C9A96A;font-family:Georgia,"Songti SC",serif;display:flex;justify-content:space-between}' +
+    '#sySheet .tabs{display:flex;gap:6px;margin-bottom:12px}' +
+    '#sySheet .tabs button{flex:1;padding:8px 3px;font-size:11px;border-radius:8px;border:1px solid rgba(201,169,106,.3);background:none;color:#C8BFA9;font-family:inherit}' +
+    '#sySheet .tabs button.on{border-color:#C9A96A;color:#F0E4CB;background:rgba(201,169,106,.12)}' +
+    '#sySheet .line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(201,169,106,.14);font-size:11.5px}' +
+    '#sySheet .bar{height:5px;border-radius:3px;background:rgba(201,169,106,.16);margin:4px 0 2px;overflow:hidden}' +
+    '#sySheet .bar i{display:block;height:100%;background:#C9A96A}' +
+    '#sySheet .note{font-size:10.5px;color:#8E8A78;line-height:1.7;margin:6px 0 8px}' +
+    '#sySheet input{width:100%;padding:9px;border-radius:9px;border:1px solid rgba(201,169,106,.25);background:rgba(0,0,0,.3);' +
+    'color:#E6DFCE;font-family:inherit;font-size:12px;margin-top:6px}' +
+    '#sySheet .go{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid rgba(201,169,106,.4);' +
+    'background:rgba(201,169,106,.12);color:#E6DFCE;font-family:inherit;font-size:12px}';
+  document.head.appendChild(css);
+
+  var fab = document.createElement('button');
+  fab.id = 'syFab'; fab.type = 'button'; fab.textContent = '产 业 榜';
+  document.body.appendChild(fab);
+
+  function sheet(body) {
+    var old = document.getElementById('sySheet'); if (old) old.remove();
+    var d = document.createElement('div');
+    d.id = 'sySheet';
+    d.innerHTML = '<div class="box"><h3><span>产业榜</span><button type="button" data-x style="background:none;border:0;color:#C9A96A;font-size:19px">×</button></h3>' + body + '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) { if (e.target === d || (e.target.hasAttribute && e.target.hasAttribute('data-x'))) d.remove(); });
+    return d;
+  }
+  function tabs(cur) {
+    return '<div class="tabs"><button data-t="rank" class="' + (cur === 'rank' ? 'on' : '') + '">应用榜</button>' +
+      '<button data-t="hw" class="' + (cur === 'hw' ? 'on' : '') + '">硬件代际</button>' +
+      '<button data-t="mk" class="' + (cur === 'mk' ? 'on' : '') + '">自建应用</button></div>';
+  }
+
+  function rankView() {
+    var s = read();
+    if (!s) return tabs('rank') + '<div class="note">还没有系统存档，先去立项。</div>';
+    var apps = (s.apps || []).slice().sort(function (a, b) { return (b.built || 0) - (a.built || 0); });
+    var rivals = (s.rivals || []).slice().sort(function (a, b) { return (b.share || 0) - (a.share || 0); });
+    var html = tabs('rank') + '<div class="line"><span>自有应用</span><b>' + apps.length + ' 款</b></div>';
+    html += '<div class="note">按装机量排序。只有开发完成（built &gt; 0）的应用才算进入榜内。</div>';
+    html += apps.length ? apps.map(function (a) {
+      var u = a.built || 0;
+      return '<div style="padding:6px 0"><div class="line" style="border:0;padding:0"><span>' + esc(a.ic || '') + ' ' + esc(a.n) + '</span><b>' + (u ? users(u) : '开发中') + '</b></div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, u ? 30 + Math.log10(Math.max(10, u)) * 20 : 5) + '%"></i></div></div>';
+    }).join('') : '<div class="note">还没有应用，去「生态」立项。</div>';
+    html += '<div class="line" style="margin-top:8px"><span>市场份额</span><b>' + (s.share ? s.share.toFixed(1) : '—') + '%</b></div>';
+    html += rivals.map(function (r) {
+      return '<div style="padding:5px 0"><div class="line" style="border:0;padding:0"><span>' + esc(r.n) + '</span><b>' + (r.share || 0).toFixed(1) + '%</b></div>' +
+        '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, r.share || 0)) + '%;background:rgba(201,169,106,.5)"></i></div></div>';
+    }).join('');
+    return html;
+  }
+
+  function hwView() {
+    var s = read();
+    if (!s) return tabs('hw') + '<div class="note">还没有系统存档。</div>';
+    var chip = s.chip || {}, npu = s.npu || {};
+    return tabs('hw') +
+      '<div class="line"><span>自研芯片</span><b>' + (chip.on ? '第 ' + (chip.gen || 1) + ' 代' : '未立项') + '</b></div>' +
+      '<div class="line"><span>NPU 单元</span><b>' + (npu.on ? '第 ' + (npu.gen || 1) + ' 代' : '未立项') + '</b></div>' +
+      '<div class="line"><span>合作机型</span><b>' + ((s.devices || []).length) + ' 款</b></div>' +
+      '<div class="line"><span>自研终端</span><b>' + ((s.lines || []).length) + ' 条产线</b></div>' +
+      '<div class="line"><span>自研机型</span><b>' + ((s.models || []).length) + ' 款</b></div>' +
+      '<div class="note">芯片与 NPU 每换一代，整机性能与端侧 AI 都会抬一个台阶；旧代机型会自然落后，需要用「机型」页的换代操作处理。</div>' +
+      ((s.models || []).length ? (s.models || []).map(function (m) {
+        return '<div class="line"><span>' + esc(m.n || m.name || '机型') + '</span><b>' + esc((m.tier || m.form || '')) + '</b></div>';
+      }).join('') : '<div class="note">还没有自研机型。去「机型」页开一条。</div>');
+  }
+
+  function mkView() {
+    return tabs('mk') +
+      '<div class="note">给自己造一款系统纪元的应用：起个名，定投入与生态加成。立项后进入开发，下一年结算时完成并上架。</div>' +
+      '<input id="syName" placeholder="应用名，例如「天气」或「方言输入法」" maxlength="10">' +
+      '<input id="syCost" placeholder="投入（万），例如 18" inputmode="numeric">' +
+      '<button type="button" class="go" id="syGo">立项</button>';
+  }
+  function doMake() {
+    var s = read();
+    if (!s) { alert('先开一局系统纪元'); return; }
+    var name = (document.getElementById('syName').value || '').trim().slice(0, 10);
+    var cost = Math.round(parseFloat(document.getElementById('syCost').value) || 0);
+    if (!name) { alert('先起个名字'); return; }
+    if (!(cost > 0)) { alert('投入要大于 0 万'); return; }
+    if ((s.cash || 0) < cost * 10000) { alert('现金不够（需要 ' + cost + ' 万）'); return; }
+    s.apps = s.apps || [];
+    if (s.apps.some(function (a) { return a.n === name; })) { alert('已经有同名应用了'); return; }
+    s.cash -= cost * 10000;
+    s.apps.push({ n: name, c: cost, eco: Math.round(cost / 4), rev: Math.max(0.2, cost / 30), ic: name.slice(0, 1), cost: cost, built: 0 });
+    save(s);
+    alert('「' + name + '」已立项，刷新页面后可在「生态」里看到。');
+    location.reload();
+  }
+
+  function render(t) {
+    var box = document.querySelector('#sySheet .box');
+    if (!box) return;
+    box.innerHTML = '<h3><span>产业榜</span><button type="button" data-x style="background:none;border:0;color:#C9A96A;font-size:19px">×</button></h3>' +
+      (t === 'hw' ? hwView() : t === 'mk' ? mkView() : rankView());
+    Array.prototype.forEach.call(box.querySelectorAll('[data-t]'), function (b) {
+      b.onclick = function () { render(b.getAttribute('data-t')); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-x]'), function (b) {
+      b.onclick = function () { var s = document.getElementById('sySheet'); if (s) s.remove(); };
+    });
+    var go = box.querySelector('#syGo');
+    if (go) go.onclick = doMake;
+  }
+
+  fab.onclick = function () { sheet(''); render('rank'); };
+})();
+</script>
+
+<script>
+(function(){
+  function flush(){ try{ if(window.__wingSave) window.__wingSave(); }catch(e){} }
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('beforeunload', flush);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') flush(); });
+  window.__wingSave = function(){ try{ if(typeof save==='function') save(); }catch(e){} };
+  if(!window.__wingSave){ window.__wingSave = function(){}; }
+})();
+</script>
+
+<script>
+/* 全站配色：wing.palette = gold / cyan / verm / violet / mono */
+(function(){
+  function apply(){
+    var p='gold'; try{ p=localStorage.getItem('wing.palette')||'gold'; }catch(e){}
+    var el=document.getElementById('wingTint');
+    var root=document.documentElement;
+    if(!el){
+      el=document.createElement('div');
+      el.id='wingTint';
+      el.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2147481000;mix-blend-mode:color;display:none';
+      document.body.appendChild(el);
+    }
+    root.style.filter='';
+    var map={cyan:'rgba(45,190,205,0.62)',verm:'rgba(215,85,55,0.55)',violet:'rgba(150,105,220,0.55)'};
+    if(p==='gold'){ el.style.display='none'; }
+    else if(p==='mono'){ el.style.display='none'; root.style.filter='saturate(0.42)'; }
+    else { el.style.display='block'; el.style.background=map[p]||''; }
+  }
+  apply();
+  window.__wingPalette=apply;
+  window.addEventListener('storage', function(e){ if(e.key==='wing.palette') apply(); });
+})();
+</script>
+<script>
+/* 背景音乐：WebAudio 合成的环境氛围（无音频文件，离线可用） */
+(function(){
+  var KEY = 'wing.music';
+  function enabled(){ try{ return (localStorage.getItem(KEY)||'1') !== '0'; }catch(e){ return true; } }
+  var ctx=null, master=null, padTimer=null, pluckTimer=null, started=false;
+  var SCALE=[293.66,329.63,369.99,440.00,493.88,587.33];
+  var PADS=[[110.00,164.81],[98.00,146.83],[123.47,185.00],[87.31,130.81]];
+
+  function make(){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    master.gain.linearRampToValueAtTime(.85, ctx.currentTime + 2.4);
+    window.__wingMusicCtx = ctx;
+
+    var padIdx = 0;
+    function pad(){
+      if (!ctx) return;
+      var ch = PADS[padIdx++ % PADS.length];
+      ch.forEach(function(f){
+        var o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter();
+        o.type='sine'; o.frequency.value=f;
+        lp.type='lowpass'; lp.frequency.value=430; lp.Q.value=.6;
+        o.connect(lp); lp.connect(g); g.connect(master);
+        g.gain.value=0; o.start();
+        g.gain.linearRampToValueAtTime(.055, ctx.currentTime + 1.4);
+        setTimeout(function(){
+          try{
+            g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.3);
+            setTimeout(function(){ try{ o.stop(); }catch(e){} }, 1500);
+          }catch(e){}
+        }, 6600);
+      });
+    }
+    pad();
+    padTimer = setInterval(function(){ if (enabled()) pad(); }, 8200);
+
+    pluckTimer = setInterval(function(){
+      if (!ctx || !enabled()) return;
+      var f = SCALE[Math.floor(Math.random()*SCALE.length)];
+      var o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter();
+      o.type='triangle'; o.frequency.value=f;
+      lp.type='lowpass'; lp.frequency.value=880;
+      o.connect(lp); lp.connect(g); g.connect(master);
+      g.gain.value=0; o.start();
+      try{
+        g.gain.linearRampToValueAtTime(.032, ctx.currentTime + .09);
+        g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + 2.3);
+        o.stop(ctx.currentTime + 2.5);
+      }catch(e){}
+    }, 2600);
+  }
+
+  function start(){
+    if (started || !enabled()) return;
+    if (!ctx){
+      try{ make(); }catch(e){ return; }
+    } else if (ctx.state === 'suspended') {
+      ctx.resume().catch(function(){});
+    }
+    started = true;
+  }
+  window.__wingMusicStart = start;
+  window.__wingMusicSet = function(on){
+    try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(e){}
+    if (on){ started = false; start(); }
+    else {
+      if (master && ctx){
+        try{ master.gain.linearRampToValueAtTime(0, ctx.currentTime + .4); }catch(e){}
+        setTimeout(function(){ try{ if(ctx && ctx.suspend) ctx.suspend(); }catch(e){}
+          try{ clearInterval(padTimer); clearInterval(pluckTimer); }catch(e){}
+          master=null; ctx=null; started=false;
+        }, 600);
+      }
+    }
+  };
+  window.__wingMusicOn = enabled;
+
+  // 自动播放受限时，首个手势立即开声
+  ['pointerdown','touchstart','keydown','mousemove'].forEach(function(ev){
+    window.addEventListener(ev, start, { passive: true, once: false });
+  });
+  setTimeout(start, 260);
+  document.addEventListener('visibilitychange', function(){
+    if (!ctx) return;
+    if (document.hidden) { try{ ctx.suspend(); }catch(e){} }
+    else if (enabled()) { try{ ctx.resume(); }catch(e){} }
+  });
+})();
+</script>
+<script src="acct.js" defer></script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
