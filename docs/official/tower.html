@@ -484,6 +484,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   function paintAirports(){
     var q=(apQ||'').trim().toUpperCase().replace(/\s+/g,'');
     var list=AIRPORTS.filter(function(a){ return matchAp(a,q); });
+    if(!q){ var curA=apBy(SV.ap); list=[curA].concat(list.filter(function(a){ return a.k!==curA.k; })); }
     if(!list.length){
       $('apList').innerHTML='<div class="empty" style="padding:6px 2px;font-size:10px">没有匹配的机场 · 试试 CKG / ZUCK / 重庆</div>';
     } else {
