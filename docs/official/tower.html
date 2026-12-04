@@ -100,6 +100,11 @@ body.pz .fl{opacity:.9}
 .pop .rows{margin:14px 0 4px;text-align:left;font-size:11.5px;color:#B9AF98}
 .pop .rows div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
 .pop .rows b{color:var(--gold);font-weight:400}
+/* 语音状态提示条 */
+.ttsTip{display:none;align-items:center;gap:8px;margin:9px 14px 0;padding:8px 10px;
+ border:1px solid rgba(200,110,90,.4);border-radius:10px;background:rgba(200,110,90,.09);
+ font-size:10.5px;line-height:1.65;color:#D9A18C}
+.ttsTip span{flex:1}
 </style>
 <link rel="icon" type="image/png" href="icons/tarot.png">
 </head>
@@ -110,6 +115,7 @@ body.pz .fl{opacity:.9}
 <button class="wex" type="button" id="btnOps" style="display:none">🐦 驱鸟</button>
 <button class="wex" type="button" id="btnPause">⏸ 暂停</button>
 </div>
+<div class="ttsTip" id="ttsTip"></div>
 <h1>塔台指挥</h1>
 <div class="sub" id="sub">TOWER · 第 1 班</div>
 <div class="rule"></div>
@@ -441,24 +447,51 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     'ZH':'深航','GS':'天津','KY':'昆明','EU':'成都','GJ':'长龙','PN':'西部'};
   var D={'0':'洞','1':'幺','2':'两','3':'三','4':'四','5':'五','6':'六','7':'拐','8':'八','9':'九'};
   var ttsOn=(localStorage.getItem('wing.tts')!=='0');
-  /* 语音通道：优先浏览器 speechSynthesis；APK 内 WebView 缺失时走 Android 原生 TTS 桥 */
+  /* 语音通道：APK 里有 Android 原生 TTS 桥，优先走它（WebView 的 speechSynthesis 常常是空壳） */
   var bridgeTts=(window.WingTts&&typeof window.WingTts.speak==='function')?window.WingTts:null;
-  function ttsAvailable(){ return !!window.speechSynthesis||!!bridgeTts; }
+  function nState(){ try{ return (bridgeTts&&bridgeTts.status)?bridgeTts.status():-1; }catch(e){ return -1; } }
+  function zhVoice(){
+    try{
+      var vs=window.speechSynthesis.getVoices()||[];
+      for(var i=0;i<vs.length;i++){ if(/^(zh|cmn)/i.test(vs[i].lang||'')||/Chinese|中文|普通话/i.test(vs[i].name||'')) return vs[i]; }
+    }catch(e){}
+    return null;
+  }
+  /* native / native-wait / nozh / web / web-nozh / none */
+  function ttsMode(){
+    var n=nState();
+    if(bridgeTts){
+      if(n===1) return 'native';
+      if(n===2) return 'nozh';
+      if(n===0) return 'native-wait';
+    }
+    if(window.speechSynthesis){
+      var vs=[]; try{ vs=window.speechSynthesis.getVoices()||[]; }catch(e){}
+      if(vs.length&&!zhVoice()) return 'web-nozh';
+      return 'web';
+    }
+    if(bridgeTts) return 'native-wait';
+    return 'none';
+  }
+  function ttsAvailable(){ var m=ttsMode(); return m==='native'||m==='web'||m==='native-wait'; }
   function sayNum(v){ return String(v).split('').map(function(c){ return D[c]||c; }).join(''); }
   function sayCall(cs){ return (CH[cs.slice(0,2)]||cs.slice(0,2))+sayNum(cs.slice(2)); }
   function sayRun(rn){ return '跑道 '+rn.replace(/L/g,'左').replace(/R/g,'右').replace(/C/g,'中').replace(/[0-9]/g,function(c){ return D[c]; }); }
   function speak(t){
-    if(!ttsOn||!ttsAvailable()) return;
+    if(!ttsOn) return;
     try{
+      var m=ttsMode();
+      if(bridgeTts&&(m==='native'||m==='nozh')){ bridgeTts.speak(t); if(m==='native') return; }
       if(window.speechSynthesis){
         var q=window.speechSynthesis;
         if(q.pending) q.cancel();
         var u=new SpeechSynthesisUtterance(t);
+        var v=zhVoice(); if(v) u.voice=v;
         u.lang='zh-CN'; u.rate=1.15; u.pitch=1;
         q.speak(u);
-      } else if(bridgeTts){
-        bridgeTts.speak(t);
+        return;
       }
+      if(bridgeTts) bridgeTts.speak(t);
     }catch(e){}
   }
 
@@ -1192,13 +1225,38 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   };
 
   // 播报开关
+  function ttsHintText(m){
+    if(m==='nozh') return '系统语音引擎在，但没装中文语音包，所以播报没声音。去「设置 → 文字转语音」安装中文（普通话）后回来即可。';
+    if(m==='none') return '本机没有可用语音通道：WebView 不自带语音合成，系统也没装语音引擎。去「设置 → 文字转语音」装中文语音包，再重开本页。';
+    if(m==='web-nozh') return '浏览器里没找到中文语音包，播报可能没声音。可在系统「文字转语音」里安装中文语音。';
+    if(m==='native-wait') return '系统语音引擎正在启动，首次进入要等 1~2 秒，稍后再试一次。';
+    return '';
+  }
   function paintTts(){
-    var b=$('btnTts');
-    if(!ttsAvailable()){ b.textContent='🔇 无语音'; b.disabled=true; return; }
-    b.textContent=ttsOn?'🔊 播报':'🔇 静音';
+    var b=$('btnTts'), m=ttsMode();
+    if(!ttsOn) b.textContent='🔇 静音';
+    else if(m==='nozh') b.textContent='🔇 缺中文包';
+    else if(m==='none') b.textContent='🔇 无语音';
+    else if(m==='web-nozh') b.textContent='⚠ 缺中文包';
+    else b.textContent='🔊 播报';
+
+    var tip=$('ttsTip'); if(!tip) return;
+    var msg=ttsHintText(m);
+    if(!msg || !ttsOn){ tip.style.display='none'; return; }
+    tip.innerHTML='<span>'+msg+'</span>';
+    if(bridgeTts&&bridgeTts.openSettings){
+      var sb=document.createElement('button');
+      sb.className='wex'; sb.textContent='去设置';
+      sb.onclick=function(){ try{ bridgeTts.openSettings(); }catch(e){} };
+      tip.appendChild(sb);
+    }
+    tip.style.display='flex';
   }
   $('btnTts').onclick=function(){
-    if(!ttsAvailable()){ toast('这台设备不支持语音播报'); return; }
+    var m=ttsMode();
+    if(!ttsOn && (m==='none'||m==='nozh'||m==='web-nozh')){
+      paintTts(); toast(ttsHintText(m)); return;
+    }
     ttsOn=!ttsOn; localStorage.setItem('wing.tts',ttsOn?'1':'0');
     paintTts();
     if(ttsOn){ speak('语音播报已开启'); }
@@ -1213,6 +1271,13 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   }
   bindOps();
   paintTts(); paintPause(); paintOps();
+  /* 引擎是异步起来的：多探几次，并跟着浏览器语音列表变化刷新状态 */
+  setTimeout(paintTts,700); setTimeout(paintTts,1600);
+  try{ if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=function(){ paintTts(); }; }catch(e){}
+  setTimeout(function(){
+    var m=ttsMode();
+    if(ttsOn && ttsHintText(m)) toast(ttsHintText(m));
+  },1800);
 
   window.__wingTower={say:speak,call:sayCall,run:sayRun,state:function(){return S;},
     planes:function(){return PL;},render:render,land:clearLand,dep:clearTakeoff,
