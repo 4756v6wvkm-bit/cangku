@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>宇宙纪元 · 自己造火箭</title>
+<style>
+:root{
+ --ink:#0A0C08; --ink2:#12160F; --ink3:#171B12; --paper:#EDE2C9; --gold:#C9A96A; --dim:#8C8272;
+ --line:rgba(201,169,106,.2); --red:#C6553F; --green:#7C9A76;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--paper);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+body{min-height:100vh;padding-bottom:26px;overflow-x:hidden;background:
+ radial-gradient(120% 55% at 50% -12%,rgba(201,169,106,.13),transparent 60%),var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:10px 14px 0}
+
+/* 顶栏：退出胶囊 + 衬线标题 + 拉丁小字 */
+.hdr{display:flex;align-items:center;gap:8px;padding:6px 0 13px;border-bottom:1px solid rgba(201,169,106,.16)}
+.exit{flex:0 0 auto;display:inline-flex;align-items:center;padding:5px 11px;border:1px solid rgba(201,169,106,.3);
+ border-radius:999px;background:rgba(18,22,15,.85);color:#C9BFA8;font-size:11px;letter-spacing:.06em;text-decoration:none}
+.exit:active{background:rgba(201,169,106,.14)}
+.hdr-c{flex:1;min-width:0;text-align:center}
+.h-title{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;font-size:19px;letter-spacing:.16em;color:#F1E6CD}
+.h-title em{color:var(--gold);font-style:normal}
+.h-sub{font-size:8.5px;letter-spacing:.26em;color:#7C7362;margin-top:5px}
+.mini{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:#B6AB97;font-size:10.5px;
+ padding:5px 9px;border-radius:999px;font-family:inherit;letter-spacing:.04em}
+
+/* 公司条 */
+.hud{position:sticky;top:0;z-index:20;background:rgba(10,12,8,.97);backdrop-filter:blur(10px);
+ border-bottom:1px solid rgba(201,169,106,.16);padding:9px 14px 10px;margin:0 -14px}
+.hud-r1{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:#8F8574;letter-spacing:.1em}
+.hud-r1 b{color:#DCD0B4;font-size:12.5px;letter-spacing:.12em;font-family:Georgia,"Songti SC",serif}
+.hud-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:7px}
+.stat{border-left:1px solid rgba(201,169,106,.16);padding-left:9px}
+.stat:first-child{border-left:0;padding-left:0}
+.stat .k{font-size:9px;color:#7E7565;letter-spacing:.1em}
+.stat .v{font-family:Georgia,"Songti SC",serif;font-size:15px;margin-top:3px;color:#E6D9BC}
+.stat .v.gold{color:var(--gold)}
+
+/* 标签页：衬线 + 金色下划线 */
+.tabs{display:flex;gap:0;padding:10px 0 0;border-bottom:1px solid rgba(201,169,106,.14)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 1 0;min-width:0;background:none;border:0;border-bottom:1px solid transparent;padding:0 0 10px;
+ font-family:Georgia,"Songti SC",serif;font-size:11.5px;letter-spacing:.08em;color:#8C8272;cursor:pointer}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* 导语 */
+.lead{font-size:11.5px;line-height:1.95;color:#A79C87;margin:13px 0 2px;padding-left:11px;
+ border-left:2px solid rgba(201,169,106,.3)}
+.lead b{color:#D8CBAE;font-weight:500}
+
+/* 卡片 */
+.card{background:linear-gradient(165deg,#141810,#0E110C);border:1px solid rgba(201,169,106,.19);
+ border-radius:12px;padding:14px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.card-t{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.18em;color:#EDE2C9}
+.card-n{font-size:10px;color:#7E7565;letter-spacing:.06em}
+
+/* 小节标题 */
+.sec{display:flex;align-items:baseline;gap:8px;margin:18px 0 9px;padding-top:11px;border-top:1px solid rgba(201,169,106,.1)}
+.sec span{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.2em;color:#E4D7BB}
+.sec em{margin-left:auto;font-style:normal;font-size:9.5px;color:#756C5C;letter-spacing:.05em}
+
+/* 输入与按钮 */
+.inp{width:100%;background:#0E120C;border:1px solid rgba(201,169,106,.24);color:var(--paper);border-radius:10px;
+ padding:11px 12px;font-size:12.5px;outline:none;font-family:inherit;margin-top:8px;letter-spacing:.02em}
+.inp::placeholder{color:#6B6355}
+.inp:focus{border-color:rgba(201,169,106,.6);background:#12160F}
+.btn{width:100%;border:1px solid rgba(232,200,140,.5);background:linear-gradient(180deg,#DCC290,#B8964F);
+ color:#241D10;font-size:13px;letter-spacing:.26em;font-weight:600;padding:13px 0;border-radius:10px;
+ cursor:pointer;font-family:"Songti SC",Georgia,serif;margin-top:12px}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:#D6C9AB;border:1px solid rgba(201,169,106,.3);letter-spacing:.16em;font-weight:400}
+.btn.sm{width:auto;padding:7px 13px;font-size:10.5px;letter-spacing:.1em;margin-top:0;border-radius:8px}
+.btn[disabled]{opacity:.4;cursor:default}
+.row2{display:flex;gap:8px}
+.row2 .btn{margin-top:0}
+
+/* 选项卡 */
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.optgrid.one{grid-template-columns:1fr}
+.opt{background:linear-gradient(160deg,#171B12,#10130D);border:1px solid rgba(201,169,106,.2);
+ border-radius:10px;padding:11px 11px 9px;cursor:pointer;position:relative}
+.opt.on{border-color:rgba(201,169,106,.78);background:linear-gradient(160deg,#1E2216,#121610);
+ box-shadow:inset 0 0 0 1px rgba(201,169,106,.18)}
+.opt.on::after{content:"◆";position:absolute;top:7px;right:9px;font-size:8px;color:var(--gold)}
+.opt .o-n{font-size:12.5px;letter-spacing:.03em;color:#EADFC5}
+.opt .o-d{font-size:10px;color:#837A69;line-height:1.65;margin-top:5px}
+.opt .o-t{font-size:9.5px;color:#C9A96A;letter-spacing:.1em;margin-top:7px}
+.tiny{font-size:10.5px;color:#8C8272;line-height:1.8;margin-top:7px}
+
+/* 数据四格 */
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sg{background:radial-gradient(120% 120% at 0% 0%,rgba(201,169,106,.1),transparent 70%),#10140D;
+ border:1px solid rgba(201,169,106,.2);border-radius:10px;padding:9px 11px}
+.sg b{display:block;font-family:Georgia,"Songti SC",serif;font-size:15.5px;color:var(--gold);letter-spacing:.02em}
+.sg span{font-size:9px;color:#7E7565;letter-spacing:.1em}
+
+/* 箭体图 */
+.stage{display:flex;gap:9px;justify-content:center;align-items:flex-end;margin:14px 0 4px;min-height:140px}
+.stage .body{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stage .sides{display:flex;flex-direction:column;gap:4px;align-items:center;padding-bottom:6px}
+.stage i{width:16px;border-radius:10px 10px 3px 3px;
+ background:linear-gradient(180deg,#E1C994,#B8964F 55%,#7E6430);box-shadow:0 0 12px -6px rgba(201,169,106,.6)}
+.stage i.cone{background:linear-gradient(180deg,#F4E3B4,#C6A46A);border-radius:50% 50% 3px 3px/80% 80% 3px 3px}
+.stage .sides i{width:7px;opacity:.55;border-radius:8px 8px 3px 3px}
+
+/* 列表行 */
+.rk{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(201,169,106,.16)}
+.rk:last-child{border-bottom:0}
+.rk .bl{flex:1;min-width:0}
+.rk .nm{font-size:12.5px;letter-spacing:.03em;color:#E8DCC2}
+.rk .ds{font-size:10px;color:#8C8272;margin-top:4px;line-height:1.65}
+.rk .mz{font-size:10.5px;color:var(--gold);text-align:right;white-space:nowrap;font-family:Georgia,serif}
+.pill{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid rgba(201,169,106,.24);
+ font-size:9px;color:#B6AB97;margin-left:4px}
+.bar{height:3px;border-radius:3px;background:rgba(201,169,106,.1);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8A6E2F,#E8C87A);width:0}
+
+/* 视图 */
+.view{display:none}
+.view.on{display:block}
+
+/* 官网编辑器 */
+.site{background:#080A07;border:1px solid rgba(201,169,106,.2);border-radius:12px;padding:10px;margin-top:9px}
+.site-bar{display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(201,169,106,.14);
+ padding-bottom:8px;font-size:10px;color:#8C8272;letter-spacing:.02em}
+.site-bar b{color:#D8CBAE;font-weight:400}
+.site-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.blk{background:linear-gradient(160deg,#161A11,#0F120C);border:1px solid rgba(201,169,106,.2);
+ border-radius:8px;padding:9px 10px;min-height:56px}
+.blk.wide{grid-column:span 2}
+.blk .bt{font-size:8.5px;letter-spacing:.2em;color:#C9A96A}
+.blk .bn{font-size:12px;margin-top:5px;line-height:1.4;color:#E8DCC2}
+.blk .bd{font-size:9.5px;color:#8C8272;margin-top:4px;line-height:1.55}
+.blockrow{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px dashed rgba(201,169,106,.14)}
+.blockrow .bn{flex:1;min-width:0;font-size:12px;color:#E4D8BE}
+.blockrow .bn em{font-style:normal;display:block;font-size:9.5px;color:#7E7565;margin-top:3px}
+.blockrow button{border:1px solid rgba(201,169,106,.2);background:#12160F;color:#C7BB9F;border-radius:7px;
+ padding:5px 8px;font-size:10px;cursor:pointer;font-family:inherit}
+.blockrow button.w{color:var(--gold);border-color:rgba(201,169,106,.4)}
+.blockrow.off{opacity:.42}
+
+/* 论坛 */
+.post{border-bottom:1px dashed rgba(201,169,106,.14);padding:10px 0}
+.post .ph{display:flex;justify-content:space-between;font-size:9.5px;color:#7E7565;letter-spacing:.06em}
+.post .pt{font-size:12.5px;margin-top:5px;line-height:1.6;color:#E4D8BE;font-family:Georgia,"Songti SC",serif}
+.post .pb{font-size:10.5px;color:#948A78;margin-top:4px;line-height:1.65}
+
+/* 发射 */
+.launch{position:fixed;inset:0;z-index:2147483000;background:rgba(6,7,5,.975);display:none;align-items:center;justify-content:center;padding:24px}
+.launch.on{display:flex}
+.lc{width:100%;max-width:340px;text-align:center}
+.lrocket{width:30px;height:74px;margin:0 auto;position:relative;animation:fly 1.5s ease-in-out infinite}
+.lrocket::before{content:"";position:absolute;left:7px;top:0;width:16px;height:58px;border-radius:60% 60% 6px 6px/40% 40% 6px 6px;
+ background:linear-gradient(180deg,#F0DCA4,#B48F52 62%,#7A5F2C)}
+.lrocket::after{content:"";position:absolute;left:11px;top:56px;width:8px;height:20px;border-radius:0 0 50% 50%;
+ background:linear-gradient(180deg,#F2C56B,rgba(214,110,60,.35));filter:blur(.5px);animation:flame .55s ease-in-out infinite}
+.lrocket i{position:absolute;left:-3px;top:34px;width:9px;height:20px;border-radius:60% 10% 20% 60%;
+ background:linear-gradient(180deg,#B48F52,#7A5F2C);transform:skewY(-14deg)}
+.lrocket i.b{left:auto;right:-3px;transform:skewY(14deg);border-radius:10% 60% 60% 20%}
+@keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes flame{0%,100%{transform:scaleY(1);opacity:.9}50%{transform:scaleY(.72);opacity:.68}}
+.lname{font-size:13px;letter-spacing:.18em;margin:14px 0 6px;font-family:Georgia,"Songti SC",serif;color:#EADFC5}
+.lbar{height:3px;border-radius:3px;background:rgba(201,169,106,.14);overflow:hidden;margin-top:10px}
+.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8A6E2F,#E8C87A);transition:width .18s linear}
+.ltip{font-size:10px;color:#8C8272;margin-top:10px;letter-spacing:.1em}
+.ldone{font-size:17px;letter-spacing:.3em;margin-top:14px;font-family:Georgia,"Songti SC",serif}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483200;padding:8px 16px;border-radius:999px;
+ background:rgba(20,18,14,.96);border:1px solid rgba(201,169,106,.24);color:#EADFC8;font-size:11.5px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+
+/* 弹窗 */
+.modal{position:fixed;inset:0;z-index:2147483100;background:rgba(6,7,5,.92);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.mc{width:100%;max-width:340px;background:linear-gradient(165deg,#151910,#0D100B);
+ border:1px solid rgba(201,169,106,.4);border-radius:14px;padding:20px 17px}
+.mc h3{font-size:14px;letter-spacing:.24em;color:var(--gold);margin-bottom:9px;
+ font-family:Georgia,"Songti SC",serif;font-weight:500}
+.mc .tiny{margin-bottom:2px}
+
+/* 右下角年份 · 跳过年份 */
+.yearbar{position:fixed;right:18px;bottom:22px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px}
+.yb-year{font-family:Georgia,"Songti SC",serif;font-size:15px;letter-spacing:.14em;color:#D8BA7A;
+ text-shadow:0 2px 10px rgba(0,0,0,.6);white-space:nowrap}
+.yb-year em{font-style:normal;font-size:10px;color:#8C8272;letter-spacing:.08em;margin-left:3px}
+.yb-btn{width:56px;height:56px;border-radius:50%;border:1px solid rgba(201,169,106,.5);padding:0;
+ background:radial-gradient(circle at 35% 30%,#2A3128,#161A15 70%);
+ display:flex;align-items:center;justify-content:center;cursor:pointer;
+ box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 18px rgba(201,169,106,.12);
+ transition:transform .25s,border-color .2s}
+.yb-btn svg{width:25px;height:25px;stroke:#D8BA7A;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.yb-btn:active{transform:scale(.94)}
+.yb-btn.busy{opacity:.5;pointer-events:none}
+@media(max-width:640px){
+ .yearbar{left:0;right:0;bottom:0;flex-direction:row;justify-content:flex-end;gap:12px;
+  padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(11,13,9,.92),#0A0C08 46%);
+  border-top:1px solid rgba(201,169,106,.22);box-shadow:0 -14px 30px rgba(0,0,0,.5)}
+ .yb-btn{width:50px;height:50px}
+ .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ .wrap{padding-bottom:88px}
+}
+
+
+/* 年度总结 */
+.sheet{position:fixed;inset:0;z-index:2147483100;display:none;align-items:center;justify-content:center;padding:20px;
+ background:rgba(6,7,5,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sheet.on{display:flex}
+.sc2{width:100%;max-width:360px;max-height:86vh;overflow:auto;background:linear-gradient(165deg,#151910,#0D100B);
+ border:1px solid rgba(201,169,106,.42);border-radius:16px;padding:18px 17px 16px}
+.sc-k{font-size:9.5px;letter-spacing:.32em;color:#8C8272}
+.sc-y{display:flex;align-items:baseline;gap:8px;margin:5px 0 12px}
+.sc-y b{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:.1em;color:#D8BA7A}
+.sc-y span{font-size:10px;color:#8C8272;letter-spacing:.14em}
+.ys-rows{border-top:1px dashed rgba(201,169,106,.22)}
+.ys-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(201,169,106,.18);font-size:11.5px}
+.ys-row span{color:#948A78}
+.ys-row b{font-weight:500;color:#EADFC5}
+.sc-tip{font-size:10px;color:#8C8272;line-height:1.7;margin:10px 0 12px}
+#ysGo{width:100%}
+
+/* 科技条目 */
+.tk{padding:11px 0;border-bottom:1px dashed rgba(201,169,106,.16)}
+.tk:last-child{border-bottom:0}
+.tk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tk-h b{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.05em;color:#EADFC5}
+.tk-h .lv{font-size:10px;color:#C9A96A;letter-spacing:.06em}
+.tk-ds{font-size:10.5px;color:#8C8272;margin-top:3px;line-height:1.6}
+.tk-eff{font-size:10.5px;color:#B9AE97;margin-top:2px}
+.tk-bar{height:2px;border-radius:2px;background:rgba(201,169,106,.14);overflow:hidden;margin:7px 0}
+.tk-bar i{display:block;height:100%;background:linear-gradient(90deg,#8A6E2F,#E8C87A)}
+.tk-a{display:flex;align-items:center;gap:6px}
+.tk-c{flex:1;font-size:10px;color:#948A78}
+
+
+/* 里程碑 */
+.ms{padding:9px 0;border-bottom:1px dashed rgba(201,169,106,.16)}
+.ms:last-child{border-bottom:0}
+.ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ms-h b{font-size:12px;color:#EADFC5;font-family:Georgia,"Songti SC",serif;letter-spacing:.04em}
+.ms-h em{font-style:normal;font-size:10px;color:#8C8272}
+.ms-d{font-size:10.5px;color:#948A78;margin-top:3px}
+.ms-a{display:flex;align-items:center;gap:8px;margin-top:7px}
+.ms-r{flex:1;font-size:10px;color:#C9A96A}
+.ms-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ms-chip{font-size:9.5px;padding:3px 8px;border-radius:999px;border:1px solid rgba(201,169,106,.3);color:#B9AE97}
+.ms-chip.on{border-color:rgba(201,169,106,.85);color:#E8C87A}
+
+
+/* 年度事件 */
+.ev-box{border:1px solid rgba(201,169,106,.32);border-radius:10px;padding:10px;margin:12px 0 2px;
+ background:rgba(201,169,106,.05)}
+.ev-k{font-size:9px;letter-spacing:.22em;color:#8C8272}
+.ev-t{font-size:12.5px;color:#EADFC5;margin:4px 0 3px;font-family:Georgia,"Songti SC",serif;letter-spacing:.05em}
+.ev-d{font-size:10.5px;color:#948A78;line-height:1.72}
+.ev-o{display:flex;gap:6px;margin-top:9px}
+.ev-o .btn{flex:1}
+.ev-res{font-size:10.5px;color:#C9A96A;line-height:1.7;margin-top:7px}
+</style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <a class="exit" href="index.html">← 退出</a>
+    <div class="hdr-c">
+      <div class="h-title" id="brandTop">宇宙<em>纪元</em></div>
+      <div class="h-sub" id="hSub">UNIVERSE ERA · v1.0.90</div>
+    </div>
+    <button class="mini" id="hdrReset">重 来</button>
+  </div>
+
+  <div class="hud">
+    <div class="hud-r1"><span id="hudComp">未命名航天</span><span>第 <b id="hudDay">1</b> 天</span></div>
+    <div class="hud-stats">
+      <div class="stat"><div class="k">资金</div><div class="v gold" id="hudFund">0</div></div>
+      <div class="stat"><div class="k">声望</div><div class="v" id="hudRep">0</div></div>
+      <div class="stat"><div class="k">火箭</div><div class="v" id="hudRk">0</div></div>
+      <div class="stat"><div class="k">官网访问</div><div class="v" id="hudVisit">0</div></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-v="over">总览</button>
+    <button class="tab" data-v="build">造火箭</button>
+    <button class="tab" data-v="order">任务</button>
+    <button class="tab" data-v="site">官网</button>
+    <button class="tab" data-v="forum">论坛</button>
+    <button class="tab" data-v="tech">科技</button>
+  </div>
+
+  <!-- 总览 -->
+  <div class="view on" id="v-over">
+    <p class="lead">你是这家<b>商业火箭公司</b>的全部：定直径、定长度、选构型，把一枚箭攒出来；再靠一份份发射合同，<b>把公司推到深空</b>。</p>
+    <div class="card">
+      <div class="card-h"><span class="card-t" id="ovName">你的航天公司</span><span class="card-n" id="ovDomain">—</span></div>
+      <div class="tiny" id="ovSlogan">先给自己起个品牌名，再造火箭。</div>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn ghost" id="ovEdit">改品牌</button>
+        <button class="btn ghost" id="ovSite">看官网</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">机 队</span><span class="card-n" id="ovFleet">0 型</span></div>
+      <div id="ovRockets"><div class="tiny">还没有火箭。去「造火箭」设计第一枚。</div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">里 程 碑</span><span class="card-n" id="msN">0 / 8</span></div>
+      <div id="msList"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">最 近 发 射</span><span class="card-n" id="ovLogN">0 次</span></div>
+      <div id="ovLog"><div class="tiny">还没有发射记录。</div></div>
+    </div>
+  </div>
+
+  <!-- 造火箭 -->
+  <div class="view" id="v-build">
+    <p class="lead">直径定底数，长度定装药，构型定级数：<b>级数越多，越能打到高轨，可靠性也越难守住</b>。</p>
+    <div class="card">
+      <div class="card-h"><span class="card-t">新 型 号 设 计</span><span class="card-n">单发成本计入预算</span></div>
+      <input class="inp" id="rkName" maxlength="10" placeholder="火箭名字，如「长征·星火」">
+      <div class="sec"><span>箭 体 直 径</span><em>越粗，运力越足</em></div>
+      <div class="optgrid" id="diaBox"></div>
+      <div class="sec"><span>箭 体 长 度</span><em>加注更多推进剂</em></div>
+      <div class="optgrid" id="lenBox"></div>
+      <div class="sec"><span>构 型</span><em>级数决定轨道上限</em></div>
+      <div class="optgrid" id="cfgBox"></div>
+      <div class="sec"><span>发 动 机</span><em>研发解锁更高型号</em></div>
+      <div class="optgrid one" id="engBox"></div>
+      <div class="sec"><span>助 推 器</span><em>额外并联，可叠加</em></div>
+      <div class="optgrid one" id="boostBox"></div>
+      <div class="statgrid">
+        <div class="sg"><b id="stCap">—</b><span>近地运力 kg</span></div>
+        <div class="sg"><b id="stCost">—</b><span>单发成本 万元</span></div>
+        <div class="sg"><b id="stRel">—</b><span>可靠性</span></div>
+        <div class="sg"><b id="stPrice">—</b><span>建议报价 万元</span></div>
+      </div>
+      <div class="stage" id="stageArt"></div>
+      <div class="tiny" id="buildTip">运力要盖得住合同载荷，可靠性决定成败。</div>
+      <button class="btn" id="buildGo">开 始 制 造</button>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">已 有 型 号</span><span class="card-n" id="fleetN">0</span></div>
+      <div id="fleetList"><div class="tiny">机队为空。</div></div>
+    </div>
+  </div>
+
+  <!-- 任务 -->
+  <div class="view" id="v-order">
+    <div class="card">
+      <div class="card-h"><span class="card-t">待 接 合 同</span><span class="card-n" id="ordN">0</span></div>
+      <div class="tiny">载荷不超过火箭运力才可以接。每次发射推进一天。</div>
+      <div id="ordList"></div>
+      <button class="btn ghost" id="ordNew">刷新合同（消耗 200 万）</button>
+    </div>
+  </div>
+
+  <!-- 官网 -->
+  <div class="view" id="v-site">
+    <div class="card">
+      <div class="card-h"><span class="card-t">官 方 网 站</span><span class="card-n" id="siteVisit">访问 0</span></div>
+      <div class="tiny">域名、品牌都归你定；版面顺序和宽窄随手改，改完即时预览。</div>
+      <input class="inp" id="siteName" maxlength="12" placeholder="品牌全名">
+      <input class="inp" id="siteDomain" maxlength="20" placeholder="域名，如 www.xinghuo.space">
+      <input class="inp" id="siteSlogan" maxlength="24" placeholder="一句话标语">
+      <div class="sec"><span>版 面 编 排</span><em>顺序 · 宽窄 · 显隐</span></div>
+      <div id="blockList"></div>
+      <div class="sec"><span>实 时 预 览</span><em>改完即时生效</em></div>
+      <div class="site" id="sitePreview"></div>
+      <button class="btn" id="siteSave">保 存 官 网</button>
+    </div>
+  </div>
+
+  <!-- 论坛 -->
+  <div class="view" id="v-forum">
+    <div class="card">
+      <div class="card-h"><span class="card-t">官 方 论 坛</span><span class="card-n" id="foN">0 帖</span></div>
+      <div class="tiny">论坛热度会算进官网访问量，访问量越高，合同报价越好。</div>
+      <div id="postList"></div>
+      <input class="inp" id="foIn" maxlength="40" placeholder="发个帖，比如「第三枚火箭什么时候试飞？」">
+      <button class="btn ghost" id="foGo">发 帖</button>
+    </div>
+  </div>
+
+  <!-- 科技 -->
+  <div class="view" id="v-tech">
+    <div class="card">
+      <div class="card-h"><span class="card-t">研 发 中 心</span><span class="card-n" id="techN">等级</span></div>
+      <div id="techList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="yearbar" id="yearBar">
+  <div class="yb-year" id="ybYear">1<em>年</em></div>
+  <button class="yb-btn" id="jumpYear" type="button" aria-label="跳过年份">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v6a5 5 0 0 1-5 5H6"/><path d="M10 12l-4 4 4 4"/></svg>
+  </button>
+</div>
+
+<div class="sheet" id="yearSheet">
+  <div class="sc2">
+    <div class="sc-k">YEAR IN REVIEW</div>
+    <div class="sc-y"><b id="ysYear">第 1 年</b><span>年度总结</span></div>
+    <div class="ys-rows" id="ysRows"></div>
+    <div id="ysEvent"></div>
+    <div class="sc-tip" id="ysTip">新一年的合同市场已经挂牌，机队与研发全部保留。</div>
+    <button class="btn" id="ysGo" type="button">进 入 下 一 年</button>
+  </div>
+</div>
+
+<div class="launch" id="launch">
+  <div class="lc">
+    <div class="lrocket"><i></i><i class="b"></i></div>
+    <div class="lname" id="lname">火箭</div>
+    <div class="lbar"><i id="lbar"></i></div>
+    <div class="ltip" id="ltip">点火…</div>
+    <div class="ldone" id="ldone"></div>
+    <button class="btn ghost" id="lclose" style="display:none">关 闭</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mc">
+    <h3 id="mTitle">建 立 品 牌</h3>
+    <div class="tiny" id="mDesc">给你的航天公司起个名字，再定一个官网域名。</div>
+    <input class="inp" id="mName" maxlength="12" placeholder="品牌名，如「星火航天」">
+    <input class="inp" id="mDomain" maxlength="20" placeholder="域名，如 www.xinghuo.space">
+    <input class="inp" id="mSlogan" maxlength="24" placeholder="标语，如「把梦想送上天」">
+    <button class="btn" id="mGo">确 认</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY='uni.v1';
+  var $=function(s){ return document.querySelector(s); };
+  var $$=function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var DIA=[
+    {k:0,n:'1.6 m 细身',lab:'1.6 m',d:'小卫星、拼单发射',w:13,capK:.42,costK:.45},
+    {k:1,n:'2.5 m 标准',lab:'2.5 m',d:'通用主力箭体',w:19,capK:1,costK:1},
+    {k:2,n:'3.35 m 加粗',lab:'3.35 m',d:'中大载荷，结构更强',w:26,capK:1.75,costK:1.7},
+    {k:3,n:'5.0 m 重型',lab:'5.0 m',d:'重载与深空任务',w:38,capK:3.6,costK:3.4}
+  ];
+  var LEN=[
+    {k:0,n:'30 m 短筒',lab:'30 m',d:'周转快，运力偏小',h:54,capK:.66,costK:.7},
+    {k:1,n:'45 m 标准',lab:'45 m',d:'均衡构型，最省事',h:84,capK:1,costK:1},
+    {k:2,n:'60 m 加长',lab:'60 m',d:'加注更多推进剂',h:108,capK:1.32,costK:1.3},
+    {k:3,n:'75 m 超长',lab:'75 m',d:'细长箭体，风载敏感',h:132,capK:1.62,costK:1.6}
+  ];
+  var CFG=[
+    {k:0,n:'1级构型',d:'单级入轨，结构最简单',st:1,capK:1,costK:.8,rel:.97},
+    {k:1,n:'1级半构型',d:'芯级 + 并联半级',st:1.5,capK:1.12,costK:1,rel:.955},
+    {k:2,n:'2级构型',d:'两级分离，运力成本平衡',st:2,capK:1.38,costK:1.15,rel:.94},
+    {k:3,n:'2级半构型',d:'两级 + 并联助推',st:2.5,capK:1.52,costK:1.35,rel:.925},
+    {k:4,n:'3级构型',d:'三级接力，高轨专家',st:3,capK:1.7,costK:1.5,rel:.91},
+    {k:5,n:'3级半构型',d:'三级 + 助推，运力天花板',st:3.5,capK:1.86,costK:1.75,rel:.895}
+  ];
+  function sel(a,k){ for(var i=0;i<a.length;i++) if(a[i].k===k) return a[i]; return a[0]; }
+  var ENG=[
+    {k:0,n:'K-1 液氧煤油',d:'成熟可靠，成本低',cap:1,cost:1,need:0},
+    {k:1,n:'K-2 甲烷',d:'推力更高，可复用',cap:1.25,cost:1.18,need:1},
+    {k:2,n:'K-3 氢氧',d:'极致运力，烧钱',cap:1.55,cost:1.5,need:2}
+  ];
+  var BOOST=[
+    {k:0,n:'无助推',d:'结构最简单',cap:1,cost:1},
+    {k:1,n:'2 枚助推',d:'运力 +30%',cap:1.3,cost:1.3},
+    {k:2,n:'4 枚助推',d:'运力 +55%',cost:1.6,cap:1.55}
+  ];
+  var ORBITS=[
+    {k:'LEO',n:'近地轨道',mult:4,need:1},
+    {k:'SSO',n:'太阳同步',mult:5.5,need:2},
+    {k:'GTO',n:'地球同步转移',mult:9,need:3},
+    {k:'DEEP',n:'深空',mult:14,need:3}
+  ];
+  var TEK_CAP=100;
+  var TECHS=[
+    {k:'mat',  n:'材料工艺',   d:'自愈晶格与轻质合金，箭体越做越能扛',base:320, step:1.15,e:'运力'},
+    {k:'eng',  n:'发动机研发', d:'推力迭代，Lv1 解锁 K-2，Lv2 解锁 K-3',base:2400,step:1.17,e:'推力'},
+    {k:'reuse',n:'回收复用',   d:'一级回收、翻新与复用，单发成本往下走',base:900, step:1.15,e:'成本'},
+    {k:'ion',  n:'离子推进',   d:'虚构技术：低速高比冲，长航时任务更稳',base:600, step:1.14,e:'可靠性'},
+    {k:'skin', n:'自愈蒙皮',   d:'虚构技术：微陨石自修复涂层，失败赔偿显著下降',base:700, step:1.14,e:'赔偿'},
+    {k:'nav',  n:'量子导航',   d:'虚构技术：不依赖地面站的自主定轨，报价更敢开',base:640, step:1.15,e:'报价'},
+    {k:'lift', n:'轨道电梯',   d:'虚构技术：地面接驳常态化，官网访问量暴涨',base:780, step:1.14,e:'访问'},
+    {k:'warp', n:'曲率前驱',   d:'虚构技术：高轨与深空任务的报价级数式抬升',base:2000,step:1.12,e:'高轨报价'}
+  ];
+
+  var BLOCKS={
+    hero:{n:'主视觉',d:'品牌名与标语'},
+    fleet:{n:'火箭馆',d:'展示现役型号'},
+    forum:{n:'论坛',d:'玩家讨论区'},
+    news:{n:'新闻',d:'发射动态'},
+    join:{n:'招募',d:'加入我们'},
+    shop:{n:'周边商店',d:'模型与纪念品'},
+    data:{n:'数据看板',d:'运力与成功率'},
+    contact:{n:'联系我们',d:'商务合作'}
+  };
+  var BLOCK_ORDER=['hero','fleet','forum','news','join','shop','data','contact'];
+
+  function def(){
+    return {
+      comp:{name:'',domain:'',slogan:'',color:'gold'},
+      funds:5200, rep:12, day:1,
+      tech:{mat:0,eng:0,reuse:0,ion:0,skin:0,nav:0,lift:0,warp:0},
+      ystats:null, mile:{}, yev:0,
+      rockets:[], orders:[], log:[], posts:[],
+      site:{blocks:BLOCK_ORDER.map(function(k){ return {k:k,span:k==='hero'?2:1,on:1}; })},
+      draft:{dia:1,len:1,cfg:2,eng:0,boost:0}
+    };
+  }
+  var S;
+  function load(){
+    try{ S=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ S=null; }
+    if(!S || !S.comp) S=def();
+    S.comp=S.comp||{}; S.tech=S.tech||{mat:0,eng:0,reuse:0};
+    S.rockets=S.rockets||[]; S.orders=S.orders||[]; S.log=S.log||[]; S.posts=S.posts||[];
+    S.site=S.site||def().site;
+    if(!S.draft || typeof S.draft.dia!=='number' || typeof S.draft.cfg!=='number'){
+      var od=S.draft||{};
+      S.draft={ dia:1, len:1, cfg:typeof od.cls==='number'?(od.cls-1):2, eng:od.eng||0, boost:od.boost||0 };
+    }
+    if(!S.site.blocks || !S.site.blocks.length) S.site.blocks=def().site.blocks;
+    ['funds','rep','day'].forEach(function(k){ if(typeof S[k]!=='number') S[k]=def()[k]; });
+    TECHS.forEach(function(t){ if(typeof S.tech[t.k]!=='number') S.tech[t.k]=0; });
+    if(!S.mile || typeof S.mile!=='object') S.mile={};
+    if(!S.ystats || typeof S.ystats.l!=='number' || S.ystats.y!==yearOf(S.day)){
+      S.ystats={ y:yearOf(S.day), l:0, ok:0, fail:0, inc:0, pen:0, spend:0, rep0:S.rep, rk0:S.rockets.length };
+    }
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+  function toast(t){
+    var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){ el.classList.add('on'); },20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },400); },1700);
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function wan(n){ if(n>=10000) return (n/10000).toFixed(n>=100000?0:1)+' 亿'; return Math.round(n)+' 万'; }
+  function pick(){
+    var d=S.draft;
+    return { dia:sel(DIA,d.dia), len:sel(LEN,d.len), cfg:sel(CFG,d.cfg), eng:ENG[d.eng]||ENG[0], boost:BOOST[d.boost]||BOOST[0] };
+  }
+  function L(k){ return S.tech[k]||0; }
+  function rel(){
+    var p=pick();
+    return Math.min(.995, p.cfg.rel + L('ion')*0.003 + L('mat')*0.002);
+  }
+  function cap(){
+    var p=pick();
+    return Math.round(1200*p.dia.capK*p.len.capK*p.cfg.capK*p.eng.cap*p.boost.cap*(1+L('mat')*0.02+L('eng')*0.01));
+  }
+  function cost(){
+    var p=pick();
+    var r=Math.min(.65, L('reuse')*0.01);
+    return Math.round(780*p.dia.costK*p.len.costK*p.cfg.costK*p.eng.cost*p.boost.cost*(1-r));
+  }
+  function specStr(a,l,c){ return a.lab+' × '+l.lab+' · '+c.n; }
+  function priceOf(c){ return Math.round(c*1.75*(1+L('nav')*0.012)); }
+  function tekCost(t,lv){ return Math.round(t.base*Math.pow(t.step,lv)); }
+  function tekEffect(t){
+    var v=L(t.k);
+    if(t.k==='mat')   return '运力 +'+(v*2)+'%';
+    if(t.k==='eng')   return '推力 +'+(v*1)+'%'+(v>=2?' · K-3 已解锁':(v>=1?' · K-2 已解锁':''));
+    if(t.k==='reuse') return '单发成本 -'+Math.min(65,v*1)+'%';
+    if(t.k==='ion')   return '可靠性 +'+(v*0.3).toFixed(1)+'%';
+    if(t.k==='skin')  return '失败赔偿 -'+Math.min(70,v*2)+'%';
+    if(t.k==='nav')   return '合同报价 +'+(v*1.2).toFixed(1)+'%';
+    if(t.k==='lift')  return '官网访问 +'+(v*2)+'%';
+    if(t.k==='warp')  return '高轨/深空报价 +'+(v*2)+'%';
+    return '';
+  }
+  function stages(r){
+    if(typeof r.stages==='number') return r.stages;
+    var c=CFG.filter(function(x){ return x.n===r.cfg; })[0];
+    return c? Math.floor(c.st) : 2;
+  }
+
+  function visits(){
+    var base=100 + S.rep*26 + S.rockets.length*45 + S.posts.length*18 + (S.log.length||0)*8;
+    return Math.round(base*(1+L('lift')*0.02));
+  }
+  function feeBoost(){ return Math.min(.28, Math.floor(visits()/900)*0.02); }
+
+  /* ---------- HUD ---------- */
+  function hud(){
+    $('#hudComp').textContent=S.comp.name||'未命名航天';
+    $('#hudDay').textContent=S.day;
+    $('#hudFund').textContent=wan(S.funds);
+    $('#hudRep').textContent=S.rep;
+    $('#hudRk').textContent=S.rockets.length;
+    $('#hudVisit').textContent=visits();
+    paintYear();
+  }
+
+  /* ---------- 年份 ---------- */
+  var DAYS_YEAR=365;
+  function yearOf(d){ return Math.floor((d-1)/DAYS_YEAR)+1; }
+  function paintYear(){
+    var y=yearOf(S.day);
+    $('#ybYear').innerHTML=y+'<em>年</em>';
+    $('#hudDay').textContent=S.day;
+  }
+  function jumpYear(){
+    var from=yearOf(S.day), st=S.ystats;
+    if(st.y!==from || typeof st.rep0!=='number'){
+      st={ y:from, l:0, ok:0, fail:0, inc:0, pen:0, spend:0, rep0:S.rep, rk0:S.rockets.length };
+      S.ystats=st;
+    }
+    var net=st.inc-st.pen-st.spend;
+    var fmt=function(v){ return v? (v>0?'+':'-')+wan(Math.abs(v)) : '0 万'; };
+    var minus=function(v){ return v? '-'+wan(v) : '0 万'; };
+    var rows=[
+      ['发射次数', st.l+' 次（成功 '+st.ok+' · 失败 '+st.fail+'）',''],
+      ['合同收入', fmt(st.inc), '#7C9A76'],
+      ['失败赔偿', minus(st.pen), '#C6553F'],
+      ['制造与研发', minus(st.spend), '#C6553F'],
+      ['年度净结余', fmt(net), net>=0?'#7C9A76':'#C6553F'],
+      ['声望', '开局 '+st.rep0+' → 现在 '+S.rep, ''],
+      ['机队', '年初 '+st.rk0+' 型 → 现在 '+S.rockets.length+' 型', '']
+    ];
+    $('#ysYear').textContent='第 '+from+' 年';
+    $('#ysRows').innerHTML=rows.map(function(r){
+      return '<div class="ys-row"><span>'+r[0]+'</span><b'+(r[2]?' style="color:'+r[2]+'"':'')+'>'+r[1]+'</b></div>';
+    }).join('');
+    $('#ysGo').textContent='进 入 第 '+(from+1)+' 年';
+    showYearEvent();
+    $('#yearSheet').classList.add('on');
+    $('#jumpYear').classList.add('busy');
+  }
+  function closeYearSheet(){
+    var from=yearOf(S.day);
+    S.day=from*DAYS_YEAR+1;
+    S.orders=mkOrders(3);
+    S.rep=Math.min(999,S.rep+1);
+    S.ystats={ y:from+1, l:0, ok:0, fail:0, inc:0, pen:0, spend:0, rep0:S.rep, rk0:S.rockets.length };
+    addPost('news','第 '+from+' 年收官 · '+(S.comp.name||'你的航天公司')+'年度复盘',
+      '一年过去，机队 '+S.rockets.length+' 型，累计发射 '+S.log.length+' 次，声望 '+S.rep+'。新一年的合同已经挂牌。');
+    save(); refresh();
+    $('#yearSheet').classList.remove('on');
+    $('#ysEvent').innerHTML='';
+    $('#jumpYear').classList.remove('busy');
+    toast('已进入第 '+(from+1)+' 年 · 合同市场重新挂牌');
+  }
+  $('#jumpYear').onclick=jumpYear;
+  $('#ysGo').onclick=closeYearSheet;
+
+  /* ---------- 年度事件 ---------- */
+  function pushOrder(o){
+    var best=S.rockets.slice().sort(function(a,b){ return b.cap-a.cap; })[0];
+    var kg=Math.max(400, Math.round((best?best.cap*0.75:1500)/10)*10);
+    o.id='o'+Date.now()+'x'; o.payload=kg; o.need=o.need||3;
+    o.penalty=penOf(o.fee);
+    S.orders.push(o);
+  }
+  var EVENTS=[
+    {n:'政策补贴窗口', d:'主管部门放出一笔商业航天补贴，但要公开接受审计，外界会说你靠补贴过日子。',
+     opts:[
+      {t:'接下 3000 万', res:'补贴到账 3000 万，声望 -1（被指依赖政策）', act:function(){ S.funds+=3000; S.rep=Math.max(0,S.rep-1); }},
+      {t:'婉拒，自己扛', res:'声望 +3，行业内更认你的独立性', act:function(){ S.rep+=3; }}
+     ]},
+    {n:'竞品低价抢单', d:'对手用低于成本价抢走了你盯了很久的客户，行业报价体系开始松动。',
+     opts:[
+      {t:'补贴 1500 万跟进', res:'花 1500 万锁住客户，市场多挂一张订单', act:function(){ S.funds-=1500; pushOrder({client:'环宇传媒',orbit:'SSO',orbitName:'太阳同步',fee:2600}); }},
+      {t:'不跟，守住毛利', res:'声望 -2，但没把价格战带进自己的账本', act:function(){ S.rep=Math.max(0,S.rep-2); }}
+     ]},
+    {n:'核心工程师被挖', d:'对手开两倍薪水挖你的总体设计骨干，团队人心浮动。',
+     opts:[
+      {t:'加薪留人 1800 万', res:'团队稳住，研发照旧推进', act:function(){ S.funds-=1800; }},
+      {t:'放他走', res:'声望 -2，一项科技掉了 1 级', act:function(){
+        S.rep=Math.max(0,S.rep-2);
+        var drop=TECHS.filter(function(t){ return L(t.k)>0; })[0];
+        if(drop) S.tech[drop.k]--;
+      }}
+     ]},
+    {n:'一次回收失利', d:'一级回收摔在海上平台，监管要求你说明清楚。',
+     opts:[
+      {t:'停飞整改 2500 万', res:'花钱把流程重做一遍，声望 +2', act:function(){ S.funds-=2500; S.rep+=2; }},
+      {t:'低调处理', res:'声望 -4，但省下整改费', act:function(){ S.rep=Math.max(0,S.rep-4); }}
+     ]},
+    {n:'深空科学所来询价', d:'一家深空研究机构找上门，想要一次高轨重型发射，预算给得很足。',
+     opts:[
+      {t:'接下这张单', res:'合同市场多一张深空大单（需 3 级构型）', act:function(){ pushOrder({client:'深空科学所',orbit:'DEEP',orbitName:'深空',fee:9000,need:3}); }},
+      {t:'暂不接，先保节奏', res:'声望 +1，稳字当头', act:function(){ S.rep+=1; }}
+     ]},
+    {n:'行业媒体想专访', d:'一家航天媒体想做一期你的公司专题，问你要不要买版面。',
+     opts:[
+      {t:'接受免费专访', res:'声望 +4，官网访问量上扬', act:function(){ S.rep+=4; addPost('news','媒体专访：我们为什么坚持自研','专题上线后，官网访问量明显上涨。'); }},
+      {t:'买版面 1200 万', res:'声望 +2，论坛多两条热帖', act:function(){ S.funds-=1200; S.rep+=2; addPost('fans','看了专访，来蹲下一发','评论区已经排起队了。'); }}
+     ]}
+  ];
+  function showYearEvent(){
+    var ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+    $('#ysEvent').innerHTML='<div class="ev-box"><div class="ev-k">YEAR EVENT</div><div class="ev-t">'+ev.n+'</div>'+
+      '<div class="ev-d">'+ev.d+'</div><div class="ev-o">'+
+      ev.opts.map(function(o,i){ return '<button class="btn sm'+(i?' ghost':'')+'" data-ev="'+i+'" type="button">'+o.t+'</button>'; }).join('')+
+      '</div><div class="ev-res" id="evRes"></div></div>';
+    $$('[data-ev]').forEach(function(b){ b.onclick=function(){
+      var i=+b.getAttribute('data-ev'), o=ev.opts[i];
+      $$('#ysEvent [data-ev]').forEach(function(x){ x.disabled=true; x.classList.add('busy'); });
+      o.act();
+      $('#evRes').textContent=o.res;
+      S.yev=1;
+      save(); hud(); paintOver(); paintOrders();
+      toast('年度事件已处理：'+o.res);
+    }; });
+  }
+
+  /* ---------- 里程碑 ---------- */
+  var MILES=[
+    {id:'m1', n:'首次入轨',   d:'成功完成 1 次发射',        f:800,  r:2,  chk:function(){ return S.log.filter(function(x){return x.ok;}).length>=1; }, p:function(){ return S.log.filter(function(x){return x.ok;}).length+' / 1'; }},
+    {id:'m2', n:'十次发射',   d:'累计完成 10 次发射',        f:3000, r:3,  chk:function(){ return S.log.length>=10; },  p:function(){ return S.log.length+' / 10'; }},
+    {id:'m3', n:'深空首单',   d:'完成 1 次深空轨道任务',      f:6000, r:5,  chk:function(){ return S.log.some(function(x){return x.orbit==='DEEP'&&x.ok;}); }, p:function(){ return (S.log.some(function(x){return x.orbit==='DEEP'&&x.ok;})?'1 / 1':'0 / 1'); }},
+    {id:'m4', n:'机队五型',   d:'机队规模达到 5 型',          f:4000, r:4,  chk:function(){ return S.rockets.length>=5; }, p:function(){ return S.rockets.length+' / 5'; }},
+    {id:'m5', n:'科技五十级', d:'科技总等级达到 50',          f:5000, r:5,  chk:function(){ var tot=0; TECHS.forEach(function(t){ tot+=L(t.k); }); return tot>=50; }, p:function(){ var tot=0; TECHS.forEach(function(t){ tot+=L(t.k); }); return tot+' / 50'; }},
+    {id:'m6', n:'业内声望',   d:'声望达到 60',                f:8000, r:6,  chk:function(){ return S.rep>=60; }, p:function(){ return S.rep+' / 60'; }},
+    {id:'m7', n:'亿元年营收', d:'单年合同收入突破 1 亿',      f:12000,r:8,  chk:function(){ return (S.ystats?S.ystats.inc:0)>=10000; }, p:function(){ return wan(S.ystats?S.ystats.inc:0)+' / 1 亿'; }},
+    {id:'m8', n:'百次发射',   d:'累计完成 100 次发射',        f:30000,r:10, chk:function(){ return S.log.length>=100; },  p:function(){ return S.log.length+' / 100'; }}
+  ];
+  function paintMiles(){
+    var got=0; MILES.forEach(function(m){ if(S.mile[m.id]) got++; });
+    $('#msN').textContent=got+' / '+MILES.length;
+    $('#msList').innerHTML=MILES.map(function(m){
+      var done=!!S.mile[m.id], ok=!done&&m.chk(), can=ok;
+      return '<div class="ms"><div class="ms-h"><b>'+m.n+'</b><em>'+(done?'已领取':m.p())+'</em></div>'+
+        '<div class="ms-d">'+m.d+'</div>'+
+        (done?'':'<div class="ms-a"><span class="ms-r">奖励 '+wan(m.f)+' · 声望 +'+m.r+'</span>'+
+          '<button class="btn sm'+(can?'':' ghost')+'" data-mile="'+m.id+'"'+(can?'':' disabled')+'>'+(can?'领 取':'未达成')+'</button></div>')+
+        '</div>';
+    }).join('');
+    $$('[data-mile]').forEach(function(b){ b.onclick=function(){ claimMile(b.getAttribute('data-mile')); }; });
+  }
+  function claimMile(id){
+    var m=MILES.filter(function(x){ return x.id===id; })[0];
+    if(!m || S.mile[id] || !m.chk()) return;
+    S.mile[id]=1; S.funds+=m.f; S.rep+=m.r;
+    addPost('news','里程碑达成：'+m.n,'公司拿到 '+wan(m.f)+' 奖金，声望 +'+m.r+'。');
+    save(); refresh(); toast('里程碑「'+m.n+'」· 奖金 '+wan(m.f)+' · 声望 +'+m.r);
+  }
+
+  /* ---------- 总览 ---------- */
+  function paintOver(){
+    $('#ovName').textContent=S.comp.name||'你的航天公司';
+    $('#ovDomain').textContent=S.comp.domain||'还没定域名';
+    $('#ovSlogan').textContent=S.comp.slogan||'先给自己起个品牌名，再造火箭。';
+    $('#ovFleet').textContent=S.rockets.length+' 型';
+    var rl=$('#ovRockets');
+    if(!S.rockets.length) rl.innerHTML='<div class="tiny">还没有火箭。去「造火箭」设计第一枚。</div>';
+    else rl.innerHTML=S.rockets.slice(-3).reverse().map(function(r){
+      return '<div class="rk"><div class="bl"><div class="nm">'+esc(r.name)+'</div>'+
+        '<div class="ds">'+(r.spec||r.clsName)+' · '+r.engName+' · 运力 '+r.cap+'kg · 可靠性 '+(r.rel*100).toFixed(0)+'%</div></div>'+
+        '<div class="mz">'+wan(r.cost)+'</div></div>';
+    }).join('');
+    paintMiles();
+    $('#ovLogN').textContent=S.log.length+' 次';
+    var lg=$('#ovLog');
+    if(!S.log.length) lg.innerHTML='<div class="tiny">还没有发射记录。</div>';
+    else lg.innerHTML=S.log.slice(0,5).map(function(x){
+      return '<div class="rk"><div class="bl"><div class="nm">'+esc(x.name)+' · '+x.orbit+'</div>'+
+        '<div class="ds">'+esc(x.client)+' · '+x.date+'</div></div>'+
+        '<div class="mz" style="color:'+(x.ok?'#7C9A76':'#C6553F')+'">'+(x.ok?'成功 +'+wan(x.fee):'失败 -'+wan(x.penalty))+'</div></div>';
+    }).join('');
+  }
+
+  /* ---------- 造火箭 ---------- */
+  function opts(){
+    $('#diaBox').innerHTML=DIA.map(function(c){
+      return '<div class="opt'+(S.draft.dia===c.k?' on':'')+'" data-dia="'+c.k+'"><div><div class="o-n">'+c.n+'</div>'+
+        '<div class="o-d">'+c.d+'</div></div><div class="o-t">运力 ×'+c.capK+'</div></div>';
+    }).join('');
+    $('#lenBox').innerHTML=LEN.map(function(c){
+      return '<div class="opt'+(S.draft.len===c.k?' on':'')+'" data-len="'+c.k+'"><div><div class="o-n">'+c.n+'</div>'+
+        '<div class="o-d">'+c.d+'</div></div><div class="o-t">运力 ×'+c.capK+'</div></div>';
+    }).join('');
+    $('#cfgBox').innerHTML=CFG.map(function(c){
+      return '<div class="opt'+(S.draft.cfg===c.k?' on':'')+'" data-cfg="'+c.k+'"><div><div class="o-n">'+c.n+'</div>'+
+        '<div class="o-d">'+c.d+' · 可靠性 '+(c.rel*100).toFixed(0)+'%</div></div><div class="o-t">运力 ×'+c.capK+'</div></div>';
+    }).join('');
+    $('#engBox').innerHTML=ENG.map(function(e){
+      var lock=S.tech.eng<e.need;
+      return '<div class="opt'+(S.draft.eng===e.k?' on':'')+(lock?' ':'')+'" data-eng="'+e.k+'" style="'+(lock?'opacity:.45':'')+'"><div>'+
+        '<div class="o-n">'+e.n+'</div><div class="o-d">'+e.d+(lock?' · 需研发等级 '+e.need:'')+'</div></div>'+
+        '<div class="o-t">×'+e.cap+'</div></div>';
+    }).join('');
+    $('#boostBox').innerHTML=BOOST.map(function(b){
+      return '<div class="opt'+(S.draft.boost===b.k?' on':'')+'" data-boost="'+b.k+'"><div><div class="o-n">'+b.n+'</div>'+
+        '<div class="o-d">'+b.d+'</div></div><div class="o-t">×'+b.cap+'</div></div>';
+    }).join('');
+    $$('[data-dia]').forEach(function(el){ el.onclick=function(){ S.draft.dia=+el.getAttribute('data-dia'); paintBuild(); }; });
+    $$('[data-len]').forEach(function(el){ el.onclick=function(){ S.draft.len=+el.getAttribute('data-len'); paintBuild(); }; });
+    $$('[data-cfg]').forEach(function(el){ el.onclick=function(){ S.draft.cfg=+el.getAttribute('data-cfg'); paintBuild(); }; });
+    $$('[data-eng]').forEach(function(el){ el.onclick=function(){
+      var k=+el.getAttribute('data-eng');
+      if(S.tech.eng<ENG[k].need){ toast('先研发到等级 '+ENG[k].need+' 才能用这型发动机'); return; }
+      S.draft.eng=k; paintBuild(); }; });
+    $$('[data-boost]').forEach(function(el){ el.onclick=function(){ S.draft.boost=+el.getAttribute('data-boost'); paintBuild(); }; });
+  }
+  function paintBuild(){
+    opts();
+    var c=cap(), cs=cost();
+    $('#stCap').textContent=c;
+    $('#stCost').textContent=wan(cs);
+    $('#stRel').textContent=(rel()*100).toFixed(1)+'%';
+    $('#stPrice').textContent=wan(priceOf(cs));
+    var p=pick();
+    var H=p.len.h, W=p.dia.w, st=p.cfg.st, full=Math.floor(st), half=(st-full)>0.01;
+    var hh = full===1?[H*.78]:(full===2?[H*.55,H*.31]:[H*.44,H*.27,H*.17]);
+    var body='<i class="cone" style="width:'+Math.round(W*.52)+'px;height:'+Math.round(H*.09)+'px"></i>'+
+      hh.map(function (x,i) {
+        var w=Math.round(W-i*W*.07);
+        return '<i style="width:'+w+'px;height:'+Math.round(x)+'px"></i>';
+      }).join('');
+    var nb=p.boost.k===1?2:(p.boost.k===2?4:0);
+    if(half) nb+=2;
+    if(nb){
+      var per=Math.max(1,Math.ceil(nb/2)), sh=Math.round(H*.44/per);
+      var one='<i style="height:'+sh+'px"></i>';
+      var col='<div class="sides">'+one.repeat(per)+'</div>';
+      $('#stageArt').innerHTML=col+'<div class="body">'+body+'</div>'+col;
+    } else {
+      $('#stageArt').innerHTML='<div class="body">'+body+'</div>';
+    }
+    $('#buildTip').textContent = (S.funds<cs ? '资金不够：这枚要 '+wan(cs)+'，先接两单小的攒钱。'
+      : '能扛 '+c+'kg 载荷，单发成本 '+wan(cs)+'。') + '｜' + specStr(p.dia,p.len,p.cfg);
+    var fl=$('#fleetList'); $('#fleetN').textContent=S.rockets.length;
+    if(!S.rockets.length) fl.innerHTML='<div class="tiny">机队为空。</div>';
+    else fl.innerHTML=S.rockets.slice().reverse().map(function(r){
+      return '<div class="rk"><div class="bl"><div class="nm">'+esc(r.name)+'</div>'+
+        '<div class="ds">'+(r.spec||r.clsName)+' · '+r.engName+' · '+r.boostName+'<br>运力 '+r.cap+'kg · 可靠性 '+(r.rel*100).toFixed(0)+'% · 已飞 '+r.flights+' 次</div></div>'+
+        '<div class="mz">'+wan(r.cost)+'</div></div>';
+    }).join('');
+  }
+  function build(){
+    var nm=($('#rkName').value||'').trim();
+    if(!nm){ toast('先给火箭起个名字'); return; }
+    var cs=cost();
+    if(S.funds<cs){ toast('资金不够，差 '+wan(cs-S.funds)); return; }
+    var p=pick(), e=p.eng, b=p.boost, spec=specStr(p.dia,p.len,p.cfg);
+    S.funds-=cs; S.ystats.spend+=cs;
+    S.rockets.push({
+      id:'r'+Date.now(), name:nm, dia:p.dia.lab, len:p.len.lab, cfg:p.cfg.n, spec:spec, stages:Math.floor(p.cfg.st),
+      eng:S.draft.eng, engName:e.n, boost:S.draft.boost, boostName:b.n,
+      cap:cap(), rel:rel(), cost:cs, flights:0
+    });
+    $('#rkName').value='';
+    S.orders=mkOrders(3);            // 新箭下线，合同市场重新挂牌（首批会有一单适配现役运力）
+    addPost('fans','《'+nm+'》下线了！','「'+nm+'」下线：'+spec+'，运力 '+cap()+'kg，等首飞。');
+    save(); refresh(); toast('已造出「'+nm+'」，交付 '+wan(cs));
+  }
+
+  /* ---------- 任务 ---------- */
+  var CLIENTS=['星链通信','远望遥感','天穹气象','深空科学所','极地导航','环宇传媒','国家测绘','新星教育'];
+  function mkOrders(n){
+    var out=[];
+    for(var i=0;i<n;i++){
+      var o=ORBITS[Math.floor(Math.random()*ORBITS.length)];
+      var big = S.rep>=35 && Math.random()<0.35;
+      var top = big ? (3200+Math.random()*Math.max(2000,S.rep*300)) : (1100+Math.random()*Math.max(800,S.rep*90+S.day*40));
+      var kg=Math.round((120+top)/10)*10;
+      var fee=Math.round(kg*o.mult*(0.85+Math.random()*0.35)*(1+feeBoost())*quoteMul(o.k));
+      out.push({ id:'o'+Date.now()+i, client:CLIENTS[Math.floor(Math.random()*CLIENTS.length)],
+        payload:kg, orbit:o.k, orbitName:o.n, need:o.need, fee:fee, penalty:penOf(fee) });
+    }
+    if(S.rockets.length){
+      var top=S.rockets.slice().sort(function(a,b){ return b.cap-a.cap; })[0];
+      var kg=Math.max(60, Math.round(Math.min(top.cap*0.7, 2200)/10)*10);
+      var leo=ORBITS[0], fee=Math.round(kg*leo.mult*(1+feeBoost())*quoteMul('LEO'));
+      out[0]={ id:'o'+Date.now()+'e', client:'新星教育', payload:kg, orbit:'LEO', orbitName:leo.n, need:1,
+        fee:fee, penalty:penOf(fee) };
+    }
+    return out;
+  }
+  function quoteMul(orbit){
+    var m=1+L('nav')*0.012;
+    if(orbit==='GTO'||orbit==='DEEP') m*=(1+L('warp')*0.02);
+    return m;
+  }
+  function penOf(fee){ return Math.round(fee*0.4*(1-Math.min(.7,L('skin')*0.02))); }
+  function paintOrders(){
+    if(!S.orders.length) S.orders=mkOrders(3);
+    $('#ordN').textContent=S.orders.length;
+    $('#ordList').innerHTML=S.orders.map(function(o,idx){
+      var fit=S.rockets.filter(function(r){ return r.cap>=o.payload && stages(r)>=o.need; });
+      var best=fit.sort(function(a,b){ return a.cap-b.cap; })[0];
+      var capFit=S.rockets.filter(function(r){ return r.cap>=o.payload; }).length;
+      return '<div class="rk"><div class="bl"><div class="nm">'+esc(o.client)+' · '+o.orbitName+'</div>'+
+        '<div class="ds">载荷 '+o.payload+'kg · '+o.orbitName+'（需 '+(o.need||1)+' 级构型）· 报价 '+wan(o.fee)+' · 失败赔 '+wan(o.penalty)+
+        '<br>'+(best? '可用：'+esc(best.name)+'（'+best.cap+'kg）':(capFit? '<span style="color:#C6553F">运力够但级数不够，需 '+(o.need||1)+' 级</span>':(S.rockets.length?'<span style="color:#C6553F">没有火箭扛得动</span>':'<span style="color:#C6553F">机队为空，先造火箭</span>'))) +'</div></div>'+
+        '<button class="btn sm'+(best?'':' ghost')+'" data-take="'+idx+'"'+(best?'':' disabled')+'>接 单</button></div>';
+    }).join('');
+    $$('[data-take]').forEach(function(b){ b.onclick=function(){ take(+b.getAttribute('data-take')); }; });
+  }
+  function take(idx){
+    var o=S.orders[idx]; if(!o) return;
+    var fit=S.rockets.filter(function(r){
+      return r.cap>=o.payload && stages(r)>=o.need;
+    }).sort(function(a,b){ return a.cap-b.cap; });
+    if(!S.rockets.length){ toast('机队还是空的，先去造一枚火箭'); return; }
+    if(!fit.length){ toast('没有火箭能满足这单的载荷与轨道，换一枚运力更大、级数更多的'); return; }
+    var r=fit[0];
+    S.orders.splice(idx,1);
+    launch(o,r);
+  }
+  function launch(o,r){
+    var box=$('#launch'), bar=$('#lbar'), tip=$('#ltip'), done=$('#ldone');
+    $('#lname').textContent=r.name+' · '+o.orbitName;
+    bar.style.width='0'; done.textContent=''; $('#lclose').style.display='none';
+    box.classList.add('on'); tip.textContent='点火倒计时 3…';
+    var p=0, steps=['点火倒计时 3…','2…','1…','升空','一级分离','二级点火','入轨判定'];
+    var t=setInterval(function(){
+      p+=100/28; if(p>100) p=100;
+      bar.style.width=p+'%';
+      var si=Math.min(steps.length-1, Math.floor(p/100*steps.length));
+      tip.textContent=steps[si];
+      if(p>=100){ clearInterval(t); result(o,r); }
+    },130);
+  }
+  function result(o,r){
+    var ok=Math.random()<r.rel;
+    r.flights++;
+    S.day++;
+    var fee=ok? o.fee : 0;
+    if(ok){ S.funds+=fee; S.rep+=3; }
+    else { S.funds-=o.penalty; S.rep=Math.max(0,S.rep-5); }
+    S.ystats.l++; if(ok) S.ystats.ok++; else S.ystats.fail++;
+    if(ok) S.ystats.inc+=fee; else S.ystats.pen+=o.penalty;
+    S.log.unshift({ name:r.name, client:o.client, orbit:o.orbit, ok:ok, fee:fee, penalty:o.penalty, date:'第 '+S.day+' 天' });
+    S.log=S.log.slice(0,12);
+    if(ok) addPost('news','【发射成功】'+r.name+' 把 '+o.client+' 的载荷送入'+o.orbitName,
+      '报价 '+wan(fee)+'，公司声望 +3。下一单更有底气了。');
+    else addPost('news','【发射失败】'+r.name+' 在'+o.orbitName+'任务中失利',
+      '赔偿 '+wan(o.penalty)+'。可靠性 '+(r.rel*100).toFixed(0)+'%，该加研发了。');
+    if(S.orders.length<3) S.orders=S.orders.concat(mkOrders(3-S.orders.length));
+    save(); refresh();
+    $('#ldone').innerHTML=ok?'<span style="color:#7C9A76">发 射 成 功</span>':'<span style="color:#C6553F">发 射 失 败</span>';
+    $('#ltip').textContent=ok? ('入轨成功 · 收入 '+wan(fee)) : ('任务失利 · 赔偿 '+wan(o.penalty));
+    $('#lclose').style.display='';
+  }
+  $('#lclose').onclick=function(){ $('#launch').classList.remove('on'); };
+
+  /* ---------- 官网 ---------- */
+  function paintSite(){
+    $('#siteName').value=S.comp.name;
+    $('#siteDomain').value=S.comp.domain;
+    $('#siteSlogan').value=S.comp.slogan;
+    $('#siteVisit').textContent='访问 '+visits();
+    var list=$('#blockList');
+    list.innerHTML=S.site.blocks.map(function(b,i){
+      var meta=BLOCKS[b.k];
+      return '<div class="blockrow'+(b.on?'':' off')+'"><div class="bn">'+meta.n+'<em>'+meta.d+' · '+(b.span===2?'通栏':'半栏')+'</em></div>'+
+        '<button data-up="'+i+'"'+(i===0?' disabled':'')+'>↑</button>'+
+        '<button data-dn="'+i+'"'+(i===S.site.blocks.length-1?' disabled':'')+'>↓</button>'+
+        '<button'+(b.span===2?' class="w"':'')+' data-span="'+i+'">'+(b.span===2?'通栏':'半栏')+'</button>'+
+        '<button'+(b.on?' class="w"':'')+' data-on="'+i+'">'+(b.on?'显示':'隐藏')+'</button></div>';
+    }).join('');
+    $$('[data-up]').forEach(function(b){ b.onclick=function(){ move(+b.getAttribute('data-up'),-1); }; });
+    $$('[data-dn]').forEach(function(b){ b.onclick=function(){ move(+b.getAttribute('data-dn'),1); }; });
+    $$('[data-span]').forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute('data-span'); S.site.blocks[i].span=S.site.blocks[i].span===2?1:2; save(); paintSite(); }; });
+    $$('[data-on]').forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute('data-on'); S.site.blocks[i].on=S.site.blocks[i].on?0:1; save(); paintSite(); }; });
+    preview();
+  }
+  function move(i,d){
+    var j=i+d; if(j<0||j>=S.site.blocks.length) return;
+    var t=S.site.blocks[i]; S.site.blocks[i]=S.site.blocks[j]; S.site.blocks[j]=t;
+    save(); paintSite();
+  }
+  function blockHTML(k){
+    var nm=S.comp.name||'你的航天公司', dom=S.comp.domain||'www.yourbrand.space';
+    if(k==='hero') return '<div class="bt">H E R O</div><div class="bn" style="font-size:15px">'+esc(nm)+'</div><div class="bd">'+esc(S.comp.slogan||'把梦想送上天')+'</div>';
+    if(k==='fleet') return '<div class="bt">F L E E T</div><div class="bn">'+(S.rockets.length?esc(S.rockets[S.rockets.length-1].name):'等待首枚火箭')+'</div><div class="bd">现役 '+S.rockets.length+' 型</div>';
+    if(k==='forum') return '<div class="bt">F O R U M</div><div class="bn">官方论坛</div><div class="bd">'+S.posts.length+' 个帖子在讨论</div>';
+    if(k==='news') return '<div class="bt">N E W S</div><div class="bn">'+(S.log[0]?esc(S.log[0].name+' 动态'):'暂无动态')+'</div><div class="bd">'+(S.log[0]?(S.log[0].ok?'最近一次成功':'最近一次失利'):'等待发射')+'</div>';
+    if(k==='join') return '<div class="bt">J O I N</div><div class="bn">加入我们</div><div class="bd">推进工程师 · 试飞员 · 论坛版主</div>';
+    if(k==='shop') return '<div class="bt">S H O P</div><div class="bn">周边商店</div><div class="bd">火箭模型 · 任务徽章</div>';
+    if(k==='data') return '<div class="bt">D A T A</div><div class="bn">'+S.rockets.reduce(function(a,r){ return a+r.cap; },0)+'kg</div><div class="bd">总运力 · 成功率看可靠性</div>';
+    if(k==='contact') return '<div class="bt">C O N T A C T</div><div class="bn">商务合作</div><div class="bd">'+esc(dom)+'</div>';
+    return '';
+  }
+  function preview(){
+    var p=$('#sitePreview');
+    p.innerHTML='<div class="site-bar"><b>🔒 '+esc(S.comp.domain||'www.yourbrand.space')+'</b><span style="margin-left:auto">'+visits()+' 访问</span></div>'+
+      '<div class="site-grid">'+S.site.blocks.filter(function(b){ return b.on; }).map(function(b){
+        return '<div class="blk'+(b.span===2?' wide':'')+'">'+blockHTML(b.k)+'</div>';
+      }).join('')+'</div>';
+  }
+  function saveSite(){
+    var n=($('#siteName').value||'').trim();
+    var d=($('#siteDomain').value||'').trim();
+    var g=($('#siteSlogan').value||'').trim();
+    if(n) S.comp.name=n;
+    if(d){
+      if(!/^(www\.)?[a-z0-9\-]+\.[a-z]{2,6}$/i.test(d)){ toast('域名格式像这样：www.xinghuo.space'); return; }
+      S.comp.domain=d;
+    }
+    S.comp.slogan=g;
+    save(); refresh(); toast('官网已更新');
+  }
+
+  /* ---------- 论坛 ---------- */
+  var NAMES=['星尘观察','轨道摄影师','第三级','燃料罐','老航工','Falcon迷弟','月面施工队','深空来信'];
+  function addPost(kind,title,body,who){
+    S.posts.unshift({ who: who || NAMES[Math.floor(Math.random()*NAMES.length)],
+      t:title, b:body, at:'第 '+S.day+' 天' });
+    S.posts=S.posts.slice(0,20);
+  }
+  function paintForum(){
+    $('#foN').textContent=S.posts.length+' 帖';
+    var l=$('#postList');
+    if(!S.posts.length){
+      addPost('news','欢迎来到「'+(S.comp.name||'你的公司')+'」官方论坛','这里是玩家的讨论区，发帖能带来访问量。');
+    }
+    l.innerHTML=S.posts.map(function(p){
+      return '<div class="post"><div class="ph"><span>'+esc(p.who)+'</span><span>'+esc(p.at)+'</span></div>'+
+        '<div class="pt">'+esc(p.t)+'</div>'+(p.b?'<div class="pb">'+esc(p.b)+'</div>':'')+'</div>';
+    }).join('');
+  }
+  function post(){
+    var t=($('#foIn').value||'').trim();
+    if(!t){ toast('写点什么再发'); return; }
+    addPost('user',t,'', '你');
+    $('#foIn').value='';
+    save(); refresh(); toast('已发帖，访问量 +18');
+  }
+
+  /* ---------- 科技 ---------- */
+  function paintTech(){
+    var tot=0; TECHS.forEach(function(t){ tot+=L(t.k); });
+    $('#techN').textContent='总等级 '+tot+' · 单项上限 '+TEK_CAP;
+    $('#techList').innerHTML=TECHS.map(function(t){
+      var lv=L(t.k), full=lv>=TEK_CAP, c=tekCost(t,lv);
+      var n1=Math.min(1,TEK_CAP-lv), n5=Math.min(5,TEK_CAP-lv);
+      var b1=0,b5=0;
+      for(var i=0;i<n1;i++) b1+=tekCost(t,lv+i);
+      for(var j=0;j<n5;j++) b5+=tekCost(t,lv+j);
+      return '<div class="tk"><div class="tk-h"><b>'+t.n+'</b><span class="lv">Lv '+lv+' / '+TEK_CAP+'</span></div>'+
+        '<div class="tk-ds">'+t.d+'</div><div class="tk-eff">当前：'+tekEffect(t)+'</div>'+
+        '<div class="tk-bar"><i style="width:'+(lv/TEK_CAP*100).toFixed(2)+'%"></i></div>'+
+        (full?'<div class="tk-a"><span class="tk-c">已到上限 '+TEK_CAP+' 级</span></div>'
+          :'<div class="tk-a"><span class="tk-c">升 1 级 '+wan(b1)+'</span>'+
+            '<button class="btn sm" data-tech="'+t.k+'" data-n="1"'+(S.funds<b1?' disabled':'')+'>+1</button>'+
+            '<button class="btn sm ghost" data-tech="'+t.k+'" data-n="'+n5+'"'+(S.funds<b5?' disabled':'')+'>+'+n5+'</button></div>')+
+        '</div>';
+    }).join('');
+    $$('[data-tech]').forEach(function(b){ b.onclick=function(){
+      buyTech(b.getAttribute('data-tech'), +b.getAttribute('data-n'));
+    }; });
+  }
+  function buyTech(k,n){
+    var t=TECHS.filter(function(x){ return x.k===k; })[0];
+    if(!t) return;
+    var bought=0, paid=0;
+    while(bought<n && L(k)<TEK_CAP){
+      var c=tekCost(t,L(k));
+      if(S.funds<c) break;
+      S.funds-=c; paid+=c; S.tech[k]++; bought++;
+    }
+    if(!bought){ toast('资金不够，下级要 '+wan(tekCost(t,L(k)))); return; }
+    S.ystats.spend+=paid;
+    addPost('news','研发进度：'+t.n+' 升到 Lv '+L(k),'技术团队又往前推了一步，效果：'+tekEffect(t)+'。');
+    save(); refresh(); toast(t.n+' +'+bought+' 级 · 花掉 '+wan(paid));
+  }
+
+  /* ---------- 刷新 ---------- */
+  function refresh(){
+    hud(); paintOver(); paintBuild(); paintOrders(); paintSite(); paintForum(); paintTech();
+  }
+
+  /* ---------- 交互 ---------- */
+  $('#tabs').addEventListener('click',function(e){
+    var b=e.target.closest('.tab'); if(!b) return;
+    $$('.tab').forEach(function(x){ x.classList.toggle('on',x===b); });
+    var v=b.getAttribute('data-v');
+    $$('.view').forEach(function(x){ x.classList.toggle('on', x.id==='v-'+v); });
+  });
+  $('#buildGo').onclick=build;
+  $('#ordNew').onclick=function(){
+    if(S.funds<200){ toast('资金不够'); return; }
+    S.funds-=200; S.ystats.spend+=200; S.orders=mkOrders(3); save(); refresh(); toast('合同已刷新');
+  };
+  $('#siteSave').onclick=saveSite;
+  $('#foGo').onclick=post;
+  $('#ovEdit').onclick=function(){ openModal(true); };
+  $('#ovSite').onclick=function(){ $('#tabs .tab[data-v="site"]').click(); };
+  $('#mGo').onclick=function(){
+    var n=($('#mName').value||'').trim();
+    var d=($('#mDomain').value||'').trim();
+    var g=($('#mSlogan').value||'').trim();
+    if(!n){ toast('给公司起个名字'); return; }
+    if(d && !/^(www\.)?[a-z0-9\-]+\.[a-z]{2,6}$/i.test(d)){ toast('域名格式像这样：www.xinghuo.space'); return; }
+    S.comp.name=n; if(d) S.comp.domain=d; S.comp.slogan=g;
+    if(!S.posts.length) addPost('news','「'+n+'」官方网站上线',(g||'从今天起，我们要自己造火箭。'));
+    save(); $('#modal').classList.remove('on'); refresh(); toast('品牌已成立：'+n);
+  };
+
+  function openModal(edit){
+    $('#mTitle').textContent=edit?'修 改 品 牌':'建 立 品 牌';
+    $('#mDesc').textContent=edit?'品牌名、域名、标语随时能改。':'给你的航天公司起个名字，再定一个官网域名。';
+    $('#mName').value=S.comp.name; $('#mDomain').value=S.comp.domain; $('#mSlogan').value=S.comp.slogan;
+    $('#modal').classList.add('on');
+  }
+
+  $('#hdrReset').onclick=function(){
+    if(!confirm('重来一次？现有的公司、火箭、论坛都会清空。')) return;
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    location.reload();
+  };
+
+  load(); refresh();
+  if(!S.comp.name) setTimeout(function(){ openModal(false); }, 180);
+})();
+</script>
+<script>
+/* 与站内一致的合成氛围乐 */
+(function(){})();
+</script>
+<script src="acct.js" defer></script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
