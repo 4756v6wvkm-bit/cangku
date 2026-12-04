@@ -51,6 +51,8 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font
 .ap.rec{position:relative}
 .ap.rec::after{content:'近';position:absolute;top:-5px;right:-4px;font-size:7.5px;color:#15100A;
  background:rgba(var(--gRGB),.85);border-radius:6px;padding:0 3px;line-height:1.5}
+.apmw{display:none;margin-top:7px}
+.apmw button{width:100%;border:1px dashed rgba(var(--gRGB),.3);background:transparent;color:#9C927B;border-radius:10px;padding:7px 0;font:10.5px/1.4 inherit;letter-spacing:.08em}
 .ap.pend{border-color:rgba(214,120,96,.8);box-shadow:0 0 0 1px rgba(214,120,96,.3) inset}
 .fl .tg.emg{border-color:rgba(214,120,96,.7);color:#EAA189;background:rgba(214,120,96,.12)}
 .fl .tg.vip{border-color:rgba(232,205,130,.8);color:#F0DDA6;background:rgba(232,205,130,.12)}
@@ -140,7 +142,7 @@ body.pz .fl{opacity:.9}
 
 <div class="card">
   <div class="card-h"><h2 id="apTitle">CKG · 重庆江北</h2><span class="card-n" id="apCode">ZUCK · TWR 118.1</span></div>
-  <div class="apq"><span style="font-size:11px;color:#8C8168">⌕</span><input id="apQ" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜机场 · CKG / ZUCK / LAX"><span class="qc" id="apQc">148 座</span></div>
+  <div class="apq"><span style="font-size:11px;color:#8C8168">⌕</span><input id="apQ" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜机场 · CKG / ZUCK / LAX"><span class="qc" id="apQc">2000 座</span></div>
   <div class="apf" id="apF">
     <button type="button" data-r="all" class="on">全部</button>
     <button type="button" data-r="cn">中国</button>
@@ -150,6 +152,7 @@ body.pz .fl{opacity:.9}
     <button type="button" data-r="ot">中东非·南美</button>
   </div>
   <div class="aps" id="apList"></div>
+  <div class="apmw" id="apMoreWrap"></div>
   <canvas id="cv"></canvas>
   <div class="rwbar" id="rwBars"></div>
   <div class="wxbar" id="wxBar"></div>
@@ -176,6 +179,7 @@ body.pz .fl{opacity:.9}
 <script>
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
 </script>
+<script src="airports_data.js"></script>
 <script>
 (function(){
   'use strict';
@@ -485,8 +489,22 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     {k:'LIM',icao:'SPJC',n:'利马',city:'利马',rws:[['15L','33R'],['15R','33L']],tier:2,twr:'118.1',
      note:'海边双平行，夏季海雾封场',winter:0}
   ];
-;
-  function apBy(k){ for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===k) return AIRPORTS[i]; return AIRPORTS[0]; }
+  /* 扩展机场库：OurAirports 公开数据（在运营且有定期航班），与手工机场按 ICAO/IATA 去重 */
+  (function(){
+    var d=window.__WING_AP; if(!d||!d.length) return;
+    var seen={};
+    for(var i=0;i<AIRPORTS.length;i++){ seen[AIRPORTS[i].icao]=1; seen[AIRPORTS[i].k]=1; }
+    for(var j=0;j<d.length;j++){
+      var r=d[j];
+      if(seen[r[1]]||seen[r[0]]) continue;
+      seen[r[1]]=1; seen[r[0]]=1;
+      AIRPORTS.push({k:r[0],icao:r[1],n:r[2],city:r[3],rws:r[4],tier:r[5],twr:r[6],note:'',winter:r[7]});
+    }
+    window.__WING_AP=null;
+  })();
+  var APMAP={};
+  for(var _ai=0;_ai<AIRPORTS.length;_ai++) APMAP[AIRPORTS[_ai].k]=AIRPORTS[_ai];
+  function apBy(k){ return APMAP[k]||AIRPORTS[0]; }
 
   /* ---------- 存档 ---------- */
   function load(){
@@ -505,8 +523,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   var SV=load();
   /* 旧存档没有 recent 字段，补一个；顺手去掉已经不存在的机场码 */
   if(!Array.isArray(SV.recent)) SV.recent=[];
-  (function(){ var ok=false; for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===SV.ap) ok=true; if(!ok) SV.ap='CKG'; })();
-  SV.recent=SV.recent.filter(function(k){ for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===k) return true; return false; }).slice(0,6);
+  (function(){ if(!APMAP[SV.ap]) SV.ap='CKG'; })();
+  SV.recent=SV.recent.filter(function(k){ return !!APMAP[k]; }).slice(0,6);
 
   /* ---------- 工具 ---------- */
   function $(id){ return document.getElementById(id); }
@@ -634,13 +652,13 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   }
 
   /* ---------- 机场条 ---------- */
-  var apQ='', apF='all', pendK=null, pendT=0;
+  var apQ='', apF='all', pendK=null, pendT=0, apMore=60;
   function matchAp(a,q){
     if(!q) return true;
     var s=(a.k+' '+a.icao+' '+a.n+' '+a.city+' '+a.twr).toUpperCase();
     return s.indexOf(q)>=0;
   }
-  /* 区域按 ICAO 首字母归类，免去给 148 条数据逐条加字段 */
+  /* 区域按 ICAO 首字母归类，免去给 2000 条数据逐条加字段 */
   function regionOf(a){
     var p=(a.icao||'Z').charAt(0);
     if(p==='Z') return 'cn';
@@ -660,20 +678,44 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   function paintAirports(){
     var q=(apQ||'').trim().toUpperCase().replace(/\s+/g,'');
     var list=AIRPORTS.filter(function(a){ return (apF==='all'||regionOf(a)===apF)&&matchAp(a,q); });
-    var rec=recents();
-    if(!q){
+    if(q){
+      /* 搜出来的按相关度排：代码全等 > 代码前缀 > 城市前缀 > 名称前缀 > 其他 */
+      var sc=function(a){
+        if(a.k===q||a.icao===q) return 0;
+        if(a.k.indexOf(q)===0) return 1;
+        if(a.icao.indexOf(q)===0) return 2;
+        if((a.city||'').toUpperCase().indexOf(q)===0) return 3;
+        if((a.n||'').toUpperCase().indexOf(q)===0) return 4;
+        return 5;
+      };
+      list=list.map(function(a,i){ return {a:a,s:sc(a),i:i}; })
+               .sort(function(x,y){ return x.s-y.s||x.i-y.i; })
+               .map(function(x){ return x.a; });
+    } else {
+      var rec=recents();
       var curA=apBy(SV.ap), head=(apF==='all'||regionOf(curA)===apF)?[curA]:[];
-      rec.forEach(function(k){ if(k!==curA.k&&matchAp(apBy(k),'')&&(apF==='all'||regionOf(apBy(k))===apF)) head.push(apBy(k)); });
+      rec.forEach(function(k){ if(k!==curA.k&&(apF==='all'||regionOf(apBy(k))===apF)) head.push(apBy(k)); });
       list=head.concat(list.filter(function(a){ return head.indexOf(a)<0; }));
     }
+    var shown=Math.min(list.length, apMore);
     if(!list.length){
-      $('apList').innerHTML='<div class="empty" style="padding:6px 2px;font-size:10px">没有匹配的机场 · 试试 CKG / ZUCK / 重庆</div>';
+      $('apList').innerHTML='<div class="empty" style="padding:6px 2px;font-size:10px">没有匹配的机场 · 试试 CKG / ZUCK / 重庆 / KLAX</div>';
+      var mw0=$('apMoreWrap'); if(mw0){ mw0.style.display='none'; mw0.innerHTML=''; }
     } else {
-      $('apList').innerHTML=list.map(function(a){
-        var cls='ap'+(a.k===SV.ap?' on':'')+(!q&&a.k!==SV.ap&&rec.indexOf(a.k)>=0?' rec':'')+(pendK===a.k?' pend':'');
+      var rec2=(q?[]:recents());
+      var html=list.slice(0,shown).map(function(a){
+        var cls='ap'+(a.k===SV.ap?' on':'')+(!q&&a.k!==SV.ap&&rec2.indexOf(a.k)>=0?' rec':'')+(pendK===a.k?' pend':'');
         return '<button class="'+cls+'" type="button" data-k="'+a.k+'"><b>'+a.k+'</b>'+a.n+
           '<i>'+a.icao+' · '+a.rws.length+' 跑道 · '+'★'.repeat(a.tier)+(a.winter?' 冷':'')+'</i></button>';
       }).join('');
+      $('apList').innerHTML=html;
+      var mw=$('apMoreWrap');
+      if(mw){
+        if(list.length>shown){
+          mw.style.display='block';
+          mw.innerHTML='<button type="button" id="apMore">显示更多 · 还有 '+(list.length-shown)+' 座</button>';
+        } else { mw.style.display='none'; mw.innerHTML=''; }
+      }
     }
     var qc=$('apQc');
     if(qc){ qc.textContent=(q||apF!=='all')?(list.length+' 座'):(AIRPORTS.length+' 座'); qc.className='qc'+((q||apF!=='all')?' hit':''); }
@@ -692,19 +734,26 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
         pendK=null;
         SV.ap=k; pushRecent(k);
         if(apQ){ apQ=''; if(apQEl){ apQEl.value=''; } }
+        apMore=60;
         startShift();
         addLog('调任 <b>'+k+'</b> · '+apBy(k).n);
       };
     });
+    var mb=$('apMore');
+    if(mb) mb.onclick=function(){ apMore+=80; paintAirports(); };
     var f=$('apF');
     if(f) Array.prototype.forEach.call(f.children,function(btn){
       btn.classList.toggle('on',btn.getAttribute('data-r')===apF);
-      btn.onclick=function(){ apF=btn.getAttribute('data-r'); paintAirports(); };
+      btn.onclick=function(){ apF=btn.getAttribute('data-r'); apMore=(apF==='all'?60:40); paintAirports(); };
     });
   }
   var apQEl=$('apQ');
   if(apQEl){
-    apQEl.addEventListener('input',function(){ apQ=apQEl.value; paintAirports(); });
+    var apTimer=0;
+    apQEl.addEventListener('input',function(){
+      clearTimeout(apTimer);
+      apTimer=setTimeout(function(){ apQ=apQEl.value; apMore=60; paintAirports(); },110);
+    });
     apQEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){ apQEl.blur(); } });
   }
 
@@ -738,8 +787,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     PL=[]; used={};
     $('sub').textContent='TOWER · 第 '+SV.day+' 班'+(S.night?' · 夜航':'');
     $('apTitle').textContent=ap.k+' · '+ap.n;
-    $('apCode').textContent=ap.icao+' · TWR '+ap.twr;
-    $('apNote').textContent=ap.note+' · '+S.wx.note+(S.night?' · 夜航放行 6 海里':'');
+    $('apCode').textContent=ap.icao+(ap.twr?(' · TWR '+ap.twr):(' · '+ap.rws.length+' 条跑道'));
+    $('apNote').textContent=(ap.note?ap.note+' · ':'')+S.wx.note+(S.night?' · 夜航放行 6 海里':'');
     S.paused=false; S.acc=performance.now(); S.frozen=0; paintPause();
     $('nextShift').disabled=true; $('nextShift').textContent='本班进行中…';
     paintAirports(); paintRunways(); paintWx();
@@ -1092,7 +1141,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
 
       ctx.fillStyle='rgba(232,220,196,.3)'; ctx.font='600 '+Math.max(7.5,Math.min(11,r.w*0.5)).toFixed(1)+'px Georgia,serif'; ctx.textAlign='center';
       ctx.fillText(S.rws[i][1],r.x+r.w/2,r.y0+30);
-      ctx.fillText(S.rws[i][0],r.x+r.w/2,r.y1-14);
+      if(r.y1-14>H-24) ctx.fillText(S.rws[i][0],r.x+r.w/2,r.y0+44);
+      else ctx.fillText(S.rws[i][0],r.x+r.w/2,r.y1-14);
 
       if(S.night){
         for(var ly=r.y0+8;ly<r.y1-8;ly+=15){
@@ -1161,6 +1211,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       drawPlane(pos.x,pos.y,pos.ang,col,p.cs,pos.ghost);
       if(S.night) ctx.restore();
     });
+    drawLabels();
 
     var arrs=PL.filter(function(p){ return p.ph==='in'; });
     ctx.fillStyle='rgba(159,192,210,.6)'; ctx.font='9px -apple-system,sans-serif'; ctx.textAlign='left';
@@ -1212,6 +1263,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     }
     return null;
   }
+  var LBL=[];
   function drawPlane(x,y,ang,col,label,dim){
     ctx.save(); ctx.globalAlpha=dim?0.55:1;
     ctx.translate(x,y); ctx.rotate(ang);
@@ -1220,10 +1272,30 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     ctx.globalAlpha=dim?0.4:0.9; ctx.strokeStyle=col; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(-5,0); ctx.lineTo(5,0); ctx.stroke();
     ctx.restore();
-    ctx.save(); ctx.globalAlpha=dim?0.5:1;
-    ctx.fillStyle='rgba(232,220,196,.78)'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
-    ctx.fillText(label,x+9,y+3);
-    ctx.restore();
+    LBL.push({x:x,y:y,t:label,d:dim});
+  }
+  /* 标签统一排布：横向挤在一起时往下错行，避免机型/航班号糊成一团 */
+  function drawLabels(){
+    LBL.sort(function(a,b){ return a.y-b.y||a.x-b.x; });
+    var used=[];
+    for(var i=0;i<LBL.length;i++){
+      var l=LBL[i];
+      ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
+      var w=ctx.measureText(l.t).width, x=l.x+9, y=l.y+3, tries=0;
+      while(tries<7){
+        var hit=false;
+        for(var j=0;j<used.length;j++){
+          var u=used[j];
+          if(Math.abs(u.y-y)<10 && x<u.x+u.w+2 && x+w+2>u.x){ hit=true; break; }
+        }
+        if(!hit) break;
+        y+=11; tries++;
+      }
+      used.push({x:x,y:y,w:w});
+      ctx.save(); ctx.globalAlpha=l.d?0.5:1; ctx.fillStyle='rgba(232,220,196,.78)';
+      ctx.fillText(l.t,x,y); ctx.restore();
+    }
+    LBL=[];
   }
 
   /* ---------- 列表 ---------- */
