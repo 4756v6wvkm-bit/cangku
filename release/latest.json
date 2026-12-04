@@ -1,8 +1,8 @@
 {
  "name": "游戏小站",
- "v": "1.0.80",
- "code": 81,
- "at": "2026-12-03",
+ "v": "1.0.81",
+ "code": 82,
+ "at": "2026-12-04",
  "tagline": "更稳更顺，更新弹窗焕新",
  "notes": [
   "修了一处会拖慢官网的漏洞：官网读版本日志时先打 GitHub API，匿名访问容易被限流 403；现在未登录直接用公开 raw 地址，只有发布时才走 API",
@@ -15,34 +15,34 @@
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.80.apk",
+   "f": "game-station-v1.0.81.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1704683,
-   "url": "release/v1.0.80/game-station-v1.0.80.apk"
+   "size": 1618092,
+   "url": "release/v1.0.81/game-station-v1.0.81.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.80-windows-setup.exe",
+   "f": "game-station-v1.0.81-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1422865,
-   "url": "release/v1.0.80/game-station-v1.0.80-windows-setup.exe"
+   "size": 1357666,
+   "url": "release/v1.0.81/game-station-v1.0.81-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.80-windows-portable.zip",
+   "f": "game-station-v1.0.81-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1598973,
-   "url": "release/v1.0.80/game-station-v1.0.80-windows-portable.zip"
+   "size": 1513054,
+   "url": "release/v1.0.81/game-station-v1.0.81-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.80-web.zip",
+   "f": "game-station-v1.0.81-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1522834,
-   "url": "release/v1.0.80/game-station-v1.0.80-web.zip"
+   "size": 1436915,
+   "url": "release/v1.0.81/game-station-v1.0.81-web.zip"
   }
  ]
 }
