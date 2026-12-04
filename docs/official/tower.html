@@ -441,17 +441,24 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     'ZH':'深航','GS':'天津','KY':'昆明','EU':'成都','GJ':'长龙','PN':'西部'};
   var D={'0':'洞','1':'幺','2':'两','3':'三','4':'四','5':'五','6':'六','7':'拐','8':'八','9':'九'};
   var ttsOn=(localStorage.getItem('wing.tts')!=='0');
+  /* 语音通道：优先浏览器 speechSynthesis；APK 内 WebView 缺失时走 Android 原生 TTS 桥 */
+  var bridgeTts=(window.WingTts&&typeof window.WingTts.speak==='function')?window.WingTts:null;
+  function ttsAvailable(){ return !!window.speechSynthesis||!!bridgeTts; }
   function sayNum(v){ return String(v).split('').map(function(c){ return D[c]||c; }).join(''); }
   function sayCall(cs){ return (CH[cs.slice(0,2)]||cs.slice(0,2))+sayNum(cs.slice(2)); }
   function sayRun(rn){ return '跑道 '+rn.replace(/L/g,'左').replace(/R/g,'右').replace(/C/g,'中').replace(/[0-9]/g,function(c){ return D[c]; }); }
   function speak(t){
-    if(!ttsOn||!window.speechSynthesis) return;
+    if(!ttsOn||!ttsAvailable()) return;
     try{
-      var q=window.speechSynthesis;
-      if(q.pending) q.cancel();
-      var u=new SpeechSynthesisUtterance(t);
-      u.lang='zh-CN'; u.rate=1.15; u.pitch=1;
-      q.speak(u);
+      if(window.speechSynthesis){
+        var q=window.speechSynthesis;
+        if(q.pending) q.cancel();
+        var u=new SpeechSynthesisUtterance(t);
+        u.lang='zh-CN'; u.rate=1.15; u.pitch=1;
+        q.speak(u);
+      } else if(bridgeTts){
+        bridgeTts.speak(t);
+      }
     }catch(e){}
   }
 
@@ -1187,14 +1194,18 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   // 播报开关
   function paintTts(){
     var b=$('btnTts');
-    if(!window.speechSynthesis){ b.textContent='🔇 无语音'; b.disabled=true; return; }
+    if(!ttsAvailable()){ b.textContent='🔇 无语音'; b.disabled=true; return; }
     b.textContent=ttsOn?'🔊 播报':'🔇 静音';
   }
   $('btnTts').onclick=function(){
-    if(!window.speechSynthesis){ toast('这台设备的浏览器不支持语音播报'); return; }
+    if(!ttsAvailable()){ toast('这台设备不支持语音播报'); return; }
     ttsOn=!ttsOn; localStorage.setItem('wing.tts',ttsOn?'1':'0');
     paintTts();
-    if(ttsOn) speak('语音播报已开启'); else try{ window.speechSynthesis.cancel(); }catch(e){}
+    if(ttsOn){ speak('语音播报已开启'); }
+    else{
+      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+      if(bridgeTts&&bridgeTts.stop) bridgeTts.stop();
+    }
   };
   function bindOps(){
     var b=$('btnOps');
