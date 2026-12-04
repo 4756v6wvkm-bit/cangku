@@ -1,47 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.90",
- "code": 91,
+ "v": "1.0.91",
+ "code": 92,
  "at": "2026-12-04",
  "tagline": "塔台中文语音修复",
  "notes": [
-  "修复塔台指挥在安卓 APK 里「没有声音」：安卓 WebView 常把浏览器语音合成挂空，现在优先调用系统原生中文 TTS，落地、起飞、特情、鸟情、驱鸟都会念出来",
-  "语音状态看得见：右上角按钮会显示 播报 / 静音 / 无中文语音 / 无语音，没有声音时页面顶部直接给出原因和「去设置」按钮，一键跳到系统文字转语音设置装中文语音包",
-  "网页版、单文件版继续用浏览器语音，两套通道自动切换；系统装好中文语音包后回到塔台点一次「播报」即可生效，无需重装",
-  "应用内顶栏版本号改为跟随安装包读取，不再固定显示旧版本号"
+  "塔台指挥机场库扩到 2000 座：全部取自 OurAirports 公开数据里「在运营、有定期航班」的机场，跑道真实，原来的 148 座手工机场（中文名、塔台频率、注释）全部保留",
+  "机场条改成默认展示 60 座 + 「显示更多」，搜索会按相关度排序（代码完全匹配排第一，其次代码前缀、城市、名称），输入有防抖，2000 座也不卡",
+  "机场查找从逐个遍历改成哈希索引，切换机场、读存档不再扫全表；多跑道机场的飞机标签会自动错行，不再糊成一团；跑道端号不再压住底部机场名",
+  "没有塔台频率的机场改为显示跑道条数，不再出现空白的 TWR；区域筛选（中国 / 北美 / 欧洲 / 亚太 / 中东非南美）对新机场同样生效"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.90.apk",
+   "f": "game-station-v1.0.91.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1671549,
-   "url": "release/v1.0.90/game-station-v1.0.90.apk"
+   "size": 1724871,
+   "url": "release/v1.0.91/game-station-v1.0.91.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.90-windows-setup.exe",
+   "f": "game-station-v1.0.91-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1394109,
-   "url": "release/v1.0.90/game-station-v1.0.90-windows-setup.exe"
+   "size": 1398096,
+   "url": "release/v1.0.91/game-station-v1.0.91-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.90-windows-portable.zip",
+   "f": "game-station-v1.0.91-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1559599,
-   "url": "release/v1.0.90/game-station-v1.0.90-windows-portable.zip"
+   "size": 1610394,
+   "url": "release/v1.0.91/game-station-v1.0.91-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.90-web.zip",
+   "f": "game-station-v1.0.91-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1430211,
-   "url": "release/v1.0.90/game-station-v1.0.90-web.zip"
+   "size": 1481006,
+   "url": "release/v1.0.91/game-station-v1.0.91-web.zip"
   }
  ]
 }
