@@ -41,6 +41,17 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font
 .apq input::placeholder{color:#6E6757;letter-spacing:.06em}
 .apq .qc{font-size:9px;color:#8C8168;white-space:nowrap;letter-spacing:.04em}
 .apq .qc.hit{color:var(--gold)}
+/* 区域筛选 */
+.apf{display:flex;gap:5px;overflow-x:auto;margin-top:7px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.apf::-webkit-scrollbar{display:none}
+.apf button{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.2);background:transparent;color:#9C927E;
+ border-radius:20px;padding:4px 10px;font:inherit;font-size:9px;letter-spacing:.08em;cursor:pointer}
+.apf button.on{border-color:rgba(var(--gRGB),.7);background:rgba(var(--gRGB),.14);color:#EBDCB9}
+/* 最近使用标记 */
+.ap.rec{position:relative}
+.ap.rec::after{content:'近';position:absolute;top:-5px;right:-4px;font-size:7.5px;color:#15100A;
+ background:rgba(var(--gRGB),.85);border-radius:6px;padding:0 3px;line-height:1.5}
+.ap.pend{border-color:rgba(214,120,96,.8);box-shadow:0 0 0 1px rgba(214,120,96,.3) inset}
 .fl .tg.emg{border-color:rgba(214,120,96,.7);color:#EAA189;background:rgba(214,120,96,.12)}
 .fl .tg.vip{border-color:rgba(232,205,130,.8);color:#F0DDA6;background:rgba(232,205,130,.12)}
 .fl.urgent{border-color:rgba(214,120,96,.5);background:rgba(214,120,96,.05)}
@@ -129,7 +140,15 @@ body.pz .fl{opacity:.9}
 
 <div class="card">
   <div class="card-h"><h2 id="apTitle">CKG · 重庆江北</h2><span class="card-n" id="apCode">ZUCK · TWR 118.1</span></div>
-  <div class="apq"><span style="font-size:11px;color:#8C8168">⌕</span><input id="apQ" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜机场 · CKG / ZUCK / LAX"><span class="qc" id="apQc">101 座</span></div>
+  <div class="apq"><span style="font-size:11px;color:#8C8168">⌕</span><input id="apQ" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜机场 · CKG / ZUCK / LAX"><span class="qc" id="apQc">148 座</span></div>
+  <div class="apf" id="apF">
+    <button type="button" data-r="all" class="on">全部</button>
+    <button type="button" data-r="cn">中国</button>
+    <button type="button" data-r="na">北美</button>
+    <button type="button" data-r="eu">欧洲</button>
+    <button type="button" data-r="ap">亚太</button>
+    <button type="button" data-r="ot">中东非·南美</button>
+  </div>
   <div class="aps" id="apList"></div>
   <canvas id="cv"></canvas>
   <div class="rwbar" id="rwBars"></div>
@@ -292,10 +311,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     {k:'PHX',icao:'KPHX',n:'凤凰城天港',city:'凤凰城',rws:[['07L','25R'],['07R','25L'],['08','26']],tier:2,twr:'118.7',
      note:'沙漠三跑道，高温减性能',winter:0},
     {k:'IAH',icao:'KIAH',n:'休斯顿',city:'休斯顿',rws:[['08L','26R'],['08R','26L'],['09','27'],['15L','33R'],['15R','33L']],tier:3,twr:'118.1',
-     note:'五条跑道，雷雨季节奏多变',winter:0},
-    {k:'HNL',icao:'PHNL',n:'檀香山',city:'檀香山',rws:[['04L','22R'],['04R','22L'],['08L','26R'],['08R','26L']],tier:2,twr:'118.1',
-     note:'海岛上四跑道，信风稳定',winter:0},
-    {k:'ANC',icao:'PANC',n:'安克雷奇',city:'安克雷奇',rws:[['07L','25R'],['07R','25L'],['15','33']],tier:2,twr:'118.3',
+     note:'五条跑道，雷雨季节奏多变',winter:0},    {k:'ANC',icao:'PANC',n:'安克雷奇',city:'安克雷奇',rws:[['07L','25R'],['07R','25L'],['15','33']],tier:2,twr:'118.3',
      note:'寒区货运枢纽，雪后滑跑长',winter:1},
     /* ---- 美国（更多） ---- */
     {k:'MSP',icao:'KMSP',n:'明尼阿波利斯圣保罗',city:'明尼阿波利斯',rws:[['12L','30R'],['12R','30L'],['17','35']],tier:2,twr:'119.1',
@@ -317,10 +333,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     {k:'SLC',icao:'KSLC',n:'盐湖城',city:'盐湖城',rws:[['16L','34R'],['16R','34L'],['17','35']],tier:3,twr:'119.1',
      note:'山谷里的三跑道，冬季吹雪',winter:1},
     {k:'AUS',icao:'KAUS',n:'奥斯汀伯格斯特罗姆',city:'奥斯汀',rws:[['17L','35R'],['17R','35L'],['18L','36R']],tier:2,twr:'119.5',
-     note:'三条平行，夏季午后雷暴成片',winter:0},
-    {k:'MSY',icao:'KMSY',n:'新奥尔良',city:'新奥尔良',rws:[['11','29'],['02','20']],tier:1,twr:'119.5',
-     note:'填海双跑道，飓风季压港',winter:0},
-    {k:'TPA',icao:'KTPA',n:'坦帕',city:'坦帕',rws:[['01L','19R'],['01R','19L'],['10','28']],tier:2,twr:'119.9',
+     note:'三条平行，夏季午后雷暴成片',winter:0},    {k:'TPA',icao:'KTPA',n:'坦帕',city:'坦帕',rws:[['01L','19R'],['01R','19L'],['10','28']],tier:2,twr:'119.9',
      note:'双平行加一条横向，海边对流快',winter:0},
     {k:'MCO',icao:'KMCO',n:'奥兰多',city:'奥兰多',rws:[['17L','35R'],['17R','35L'],['18L','36R'],['18R','36L']],tier:3,twr:'118.7',
      note:'四条平行，旅游旺季满负荷',winter:0},
@@ -368,7 +381,109 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     {k:'CDG',icao:'LFPG',n:'巴黎戴高乐',city:'巴黎',rws:[['08L','26R'],['08R','26L'],['09L','27R'],['09R','27L']],tier:3,twr:'119.25',
      note:'两对平行，冬季晨雾常延误',winter:0},
     {k:'DXB',icao:'OMDB',n:'迪拜',city:'迪拜',rws:[['12L','30R'],['12R','30L']],tier:3,twr:'118.75',
-     note:'沙漠双平行，夏季高温减性能',winter:0}
+     note:'沙漠双平行，夏季高温减性能',winter:0},
+    /* ---- 北美（补充） ---- */
+    {k:'PIT',icao:'KPIT',n:'匹兹堡',city:'匹兹堡',rws:[['10L','28R'],['10R','28L'],['14','32']],tier:2,twr:'118.3',
+     note:'三条跑道夹在河谷里，冬季除冰排队',winter:1},
+    {k:'BNA',icao:'KBNA',n:'纳什维尔',city:'纳什维尔',rws:[['02L','20R'],['02R','20L'],['13','31']],tier:2,twr:'118.6',
+     note:'近距平行加一条斜向，夏季雷暴频繁',winter:0},
+    {k:'IND',icao:'KIND',n:'印第安纳波利斯',city:'印第安纳波利斯',rws:[['05L','23R'],['05R','23L'],['14','32']],tier:2,twr:'119.1',
+     note:'货运高峰在深夜，平行跑道轮转快',winter:1},
+    {k:'CMH',icao:'KCMH',n:'哥伦布',city:'哥伦布',rws:[['10L','28R'],['10R','28L']],tier:1,twr:'118.0',
+     note:'双平行，冬季湖效应雪来得突然',winter:1},
+    {k:'JAX',icao:'KJAX',n:'杰克逊维尔',city:'杰克逊维尔',rws:[['08','26'],['14','32']],tier:1,twr:'118.3',
+     note:'两条交叉，午后雷雨常压住放行',winter:0},
+    {k:'ABQ',icao:'KABQ',n:'阿尔伯克基',city:'阿尔伯克基',rws:[['08','26'],['03','21'],['12','30']],tier:2,twr:'120.3',
+     note:'高原三条交叉，夏日下午热对流',winter:0},
+    {k:'HNL',icao:'PHNL',n:'檀香山',city:'檀香山',rws:[['08L','26R'],['08R','26L'],['04L','22R'],['04R','22L']],tier:3,twr:'118.1',
+     note:'四条跑道靠海，信风一停就闷热',winter:0},
+    {k:'OMA',icao:'KOMA',n:'奥马哈',city:'奥马哈',rws:[['14L','32R'],['18','36']],tier:1,twr:'118.7',
+     note:'平原双跑道，冬季风吹雪封场',winter:1},
+    {k:'BOI',icao:'KBOI',n:'博伊西',city:'博伊西',rws:[['10L','28R'],['10R','28L']],tier:1,twr:'118.1',
+     note:'山谷机场，冬季晨雾常见',winter:1},
+    {k:'MSY',icao:'KMSY',n:'新奥尔良',city:'新奥尔良',rws:[['10L','28R'],['10R','28L'],['02','20']],tier:2,twr:'119.5',
+     note:'低洼地带，夏季飓风季压力大',winter:0},
+    /* ---- 欧洲（补充） ---- */
+    {k:'MAD',icao:'LEMD',n:'马德里巴拉哈斯',city:'马德里',rws:[['15L','33R'],['15R','33L'],['18L','36R'],['18R','36L']],tier:3,twr:'118.5',
+     note:'四条平行两两成对，夏季高温减载',winter:0},
+    {k:'BCN',icao:'LEBL',n:'巴塞罗那',city:'巴塞罗那',rws:[['06L','24R'],['06R','24L'],['02','20']],tier:2,twr:'118.65',
+     note:'近海三跑道，夏季雷雨来得快',winter:0},
+    {k:'FCO',icao:'LIRF',n:'罗马菲乌米奇诺',city:'罗马',rws:[['16L','34R'],['16R','34L'],['07','25']],tier:3,twr:'118.7',
+     note:'三跑道靠海，侧风时只能用一条',winter:0},
+    {k:'AMS',icao:'EHAM',n:'阿姆斯特丹史基浦',city:'阿姆斯特丹',rws:[['18R','36L'],['18C','36C'],['18L','36R'],['09','27'],['06','24']],tier:3,twr:'119.1',
+     note:'五条跑道拼在低地，冬季侧风加雾',winter:1},
+    {k:'FRA',icao:'EDDF',n:'法兰克福',city:'法兰克福',rws:[['07L','25R'],['07C','25C'],['07R','25L'],['18','36']],tier:3,twr:'119.9',
+     note:'三条平行加一条南北向，流量欧洲前三',winter:0},
+    {k:'MUC',icao:'EDDM',n:'慕尼黑',city:'慕尼黑',rws:[['08L','26R'],['08R','26L']],tier:3,twr:'118.7',
+     note:'双平行，冬季降雪除冰是瓶颈',winter:1},
+    {k:'ZRH',icao:'LSZH',n:'苏黎世',city:'苏黎世',rws:[['14','32'],['16','34'],['10','28']],tier:2,twr:'118.1',
+     note:'三条交叉，阿尔卑斯侧风难缠',winter:1},
+    {k:'VIE',icao:'LOWW',n:'维也纳',city:'维也纳',rws:[['11','29'],['16','34']],tier:2,twr:'119.4',
+     note:'双跑道正交，冬季晨雾压班',winter:1},
+    {k:'CPH',icao:'EKCH',n:'哥本哈根',city:'哥本哈根',rws:[['04L','22R'],['04R','22L'],['12','30']],tier:2,twr:'118.1',
+     note:'跨海双平行，冬季海风加雪',winter:1},
+    {k:'ARN',icao:'ESSA',n:'斯德哥尔摩阿兰达',city:'斯德哥尔摩',rws:[['01L','19R'],['01R','19L'],['08','26']],tier:2,twr:'118.5',
+     note:'北欧双平行，冬季除冰排长队',winter:1},
+    {k:'OSL',icao:'ENGM',n:'奥斯陆加勒穆恩',city:'奥斯陆',rws:[['01L','19R'],['01R','19L']],tier:2,twr:'118.1',
+     note:'双平行，极夜运行灯光全开',winter:1},
+    {k:'LIS',icao:'LPPT',n:'里斯本',city:'里斯本',rws:[['03','21'],['17','35']],tier:2,twr:'118.1',
+     note:'两条交叉靠海，夏季侧风明显',winter:0},
+    {k:'ATH',icao:'LGAV',n:'雅典',city:'雅典',rws:[['03L','21R'],['03R','21L']],tier:2,twr:'118.1',
+     note:'双平行，夏季热浪减性能',winter:0},
+    {k:'DUB',icao:'EIDW',n:'都柏林',city:'都柏林',rws:[['10L','28R'],['10R','28L'],['16','34']],tier:2,twr:'118.1',
+     note:'大西洋侧风，冬季低云常见',winter:0},
+    {k:'IST',icao:'LTFM',n:'伊斯坦布尔',city:'伊斯坦布尔',rws:[['16L','34R'],['16R','34L'],['17L','35R'],['17R','35L']],tier:3,twr:'118.1',
+     note:'四条平行，欧亚之间最大中转',winter:1},
+    /* ---- 亚太（补充） ---- */
+    {k:'KIX',icao:'RJBB',n:'大阪关西',city:'大阪',rws:[['06L','24R'],['06R','24L']],tier:3,twr:'118.2',
+     note:'填海双平行，海风切变时只能单跑道',winter:0},
+    {k:'CTS',icao:'RJCC',n:'札幌新千岁',city:'札幌',rws:[['01L','19R'],['01R','19L']],tier:2,twr:'118.1',
+     note:'雪国机场，冬季扫雪车不停',winter:1},
+    {k:'FUK',icao:'RJFF',n:'福冈',city:'福冈',rws:[['16','34']],tier:2,twr:'118.4',
+     note:'单跑道夹在市区与海之间，压力很大',winter:0},
+    {k:'TPE',icao:'RCTP',n:'台北桃园',city:'台北',rws:[['05L','23R'],['05R','23L']],tier:3,twr:'118.7',
+     note:'双平行，夏季台风前节奏最紧',winter:0},
+    {k:'HKG',icao:'VHHH',n:'香港赤鱲角',city:'香港',rws:[['07L','25R'],['07R','25L'],['07C','25C']],tier:3,twr:'118.4',
+     note:'三条近距平行，夏季雷雨加侧风',winter:0},
+    {k:'BKK',icao:'VTBS',n:'曼谷素万那普',city:'曼谷',rws:[['01L','19R'],['01R','19L'],['02L','20R']],tier:3,twr:'118.1',
+     note:'三条平行，午后雷阵雨准点来',winter:0},
+    {k:'KUL',icao:'WMKK',n:'吉隆坡',city:'吉隆坡',rws:[['14L','32R'],['14R','32L'],['15','33']],tier:3,twr:'118.4',
+     note:'双平行加一条斜向，热带对流强',winter:0},
+    {k:'SGN',icao:'VVTS',n:'胡志明新山一',city:'胡志明',rws:[['07L','25R'],['07R','25L']],tier:2,twr:'118.7',
+     note:'贴着市区，雨季低云压得低',winter:0},
+    {k:'DEL',icao:'VIDP',n:'德里英迪拉甘地',city:'德里',rws:[['09','27'],['10','28'],['11','29']],tier:3,twr:'118.1',
+     note:'三条交叉，冬季浓雾能见度骤降',winter:1},
+    {k:'BOM',icao:'VABB',n:'孟买',city:'孟买',rws:[['09','27'],['14','32']],tier:2,twr:'118.1',
+     note:'两条交叉伸进海里，季风期侧风大',winter:0},
+    {k:'SYD',icao:'YSSY',n:'悉尼金斯福德',city:'悉尼',rws:[['16L','34R'],['16R','34L'],['07','25']],tier:3,twr:'120.5',
+     note:'三条跑道伸进海湾，侧风换向频繁',winter:0},
+    {k:'MEL',icao:'YMML',n:'墨尔本',city:'墨尔本',rws:[['16','34'],['09','27']],tier:2,twr:'120.5',
+     note:'双跑道正交，天气一天四季',winter:0},
+    {k:'AKL',icao:'NZAA',n:'奥克兰',city:'奥克兰',rws:[['05R','23L'],['05L','23R']],tier:2,twr:'118.1',
+     note:'近距双平行，海风加阵雨',winter:0},
+    /* ---- 中东 / 非洲 / 南美 ---- */
+    {k:'DOH',icao:'OTHH',n:'多哈哈马德',city:'多哈',rws:[['16L','34R'],['16R','34L']],tier:3,twr:'118.1',
+     note:'沙漠双平行，夏季高温限载',winter:0},
+    {k:'AUH',icao:'OMAA',n:'阿布扎比',city:'阿布扎比',rws:[['13L','31R'],['13R','31L']],tier:2,twr:'118.3',
+     note:'双平行，沙尘天气来得快',winter:0},
+    {k:'TLV',icao:'LLBG',n:'特拉维夫本古里安',city:'特拉维夫',rws:[['03','21'],['08','26'],['12','30']],tier:2,twr:'118.1',
+     note:'三跑道靠海，侧风常见',winter:0},
+    {k:'CAI',icao:'HECA',n:'开罗',city:'开罗',rws:[['05L','23R'],['05R','23L'],['16','34']],tier:2,twr:'118.1',
+     note:'沙漠边缘，夏季热浪与沙尘',winter:0},
+    {k:'JNB',icao:'FAOR',n:'约翰内斯堡',city:'约翰内斯堡',rws:[['03L','21R'],['03R','21L']],tier:2,twr:'118.1',
+     note:'高原双平行，午后雷暴成片',winter:0},
+    {k:'CPT',icao:'FACT',n:'开普敦',city:'开普敦',rws:[['01','19'],['16','34']],tier:1,twr:'118.1',
+     note:'两条交叉靠海，冬季风暴侧风极强',winter:1},
+    {k:'GRU',icao:'SBGR',n:'圣保罗瓜鲁柳斯',city:'圣保罗',rws:[['09L','27R'],['09R','27L']],tier:3,twr:'118.4',
+     note:'双平行，雨季雷暴压班',winter:0},
+    {k:'EZE',icao:'SAEZ',n:'布宜诺斯艾利斯埃塞萨',city:'布宜诺斯艾利斯',rws:[['11','29'],['17','35']],tier:2,twr:'118.1',
+     note:'两条交叉，雨季低云',winter:0},
+    {k:'SCL',icao:'SCEL',n:'圣地亚哥',city:'圣地亚哥',rws:[['17L','35R'],['17R','35L']],tier:2,twr:'118.1',
+     note:'安第斯山谷，冬季晨雾与侧风',winter:1},
+    {k:'BOG',icao:'SKBO',n:'波哥大埃尔多拉多',city:'波哥大',rws:[['13L','31R'],['13R','31L']],tier:2,twr:'118.1',
+     note:'高高原双平行，性能受限',winter:0},
+    {k:'LIM',icao:'SPJC',n:'利马',city:'利马',rws:[['15L','33R'],['15R','33L']],tier:2,twr:'118.1',
+     note:'海边双平行，夏季海雾封场',winter:0}
   ];
 ;
   function apBy(k){ for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===k) return AIRPORTS[i]; return AIRPORTS[0]; }
@@ -388,6 +503,10 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   }
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(SV)); }catch(e){} }
   var SV=load();
+  /* 旧存档没有 recent 字段，补一个；顺手去掉已经不存在的机场码 */
+  if(!Array.isArray(SV.recent)) SV.recent=[];
+  (function(){ var ok=false; for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===SV.ap) ok=true; if(!ok) SV.ap='CKG'; })();
+  SV.recent=SV.recent.filter(function(k){ for(var i=0;i<AIRPORTS.length;i++) if(AIRPORTS[i].k===k) return true; return false; }).slice(0,6);
 
   /* ---------- 工具 ---------- */
   function $(id){ return document.getElementById(id); }
@@ -515,34 +634,72 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   }
 
   /* ---------- 机场条 ---------- */
-  var apQ='';
+  var apQ='', apF='all', pendK=null, pendT=0;
   function matchAp(a,q){
     if(!q) return true;
     var s=(a.k+' '+a.icao+' '+a.n+' '+a.city+' '+a.twr).toUpperCase();
     return s.indexOf(q)>=0;
   }
+  /* 区域按 ICAO 首字母归类，免去给 148 条数据逐条加字段 */
+  function regionOf(a){
+    var p=(a.icao||'Z').charAt(0);
+    if(p==='Z') return 'cn';
+    if(p==='K'||p==='P'||p==='C'||p==='M'||p==='T') return 'na';
+    if(p==='E'||p==='L'||p==='B'||p==='U') return 'eu';
+    if(p==='R'||p==='Y'||p==='N'||p==='V'||p==='W') return 'ap';
+    return 'ot';
+  }
+  function recents(){
+    var r=(SV&&SV.recent&&SV.recent.length)?SV.recent:[];
+    return r.filter(function(k){ return !!apBy(k)&&apBy(k).k===k; });
+  }
+  function pushRecent(k){
+    var r=recents().filter(function(x){ return x!==k; });
+    r.unshift(k); SV.recent=r.slice(0,6); save();
+  }
   function paintAirports(){
     var q=(apQ||'').trim().toUpperCase().replace(/\s+/g,'');
-    var list=AIRPORTS.filter(function(a){ return matchAp(a,q); });
-    if(!q){ var curA=apBy(SV.ap); list=[curA].concat(list.filter(function(a){ return a.k!==curA.k; })); }
+    var list=AIRPORTS.filter(function(a){ return (apF==='all'||regionOf(a)===apF)&&matchAp(a,q); });
+    var rec=recents();
+    if(!q){
+      var curA=apBy(SV.ap), head=(apF==='all'||regionOf(curA)===apF)?[curA]:[];
+      rec.forEach(function(k){ if(k!==curA.k&&matchAp(apBy(k),'')&&(apF==='all'||regionOf(apBy(k))===apF)) head.push(apBy(k)); });
+      list=head.concat(list.filter(function(a){ return head.indexOf(a)<0; }));
+    }
     if(!list.length){
       $('apList').innerHTML='<div class="empty" style="padding:6px 2px;font-size:10px">没有匹配的机场 · 试试 CKG / ZUCK / 重庆</div>';
     } else {
       $('apList').innerHTML=list.map(function(a){
-        return '<button class="ap'+(a.k===SV.ap?' on':'')+'" type="button" data-k="'+a.k+'"><b>'+a.k+'</b>'+a.n+
+        var cls='ap'+(a.k===SV.ap?' on':'')+(!q&&a.k!==SV.ap&&rec.indexOf(a.k)>=0?' rec':'')+(pendK===a.k?' pend':'');
+        return '<button class="'+cls+'" type="button" data-k="'+a.k+'"><b>'+a.k+'</b>'+a.n+
           '<i>'+a.icao+' · '+a.rws.length+' 跑道 · '+'★'.repeat(a.tier)+(a.winter?' 冷':'')+'</i></button>';
       }).join('');
     }
     var qc=$('apQc');
-    if(qc){ qc.textContent=q?(list.length+' 座'):(AIRPORTS.length+' 座'); qc.className='qc'+(q?' hit':''); }
+    if(qc){ qc.textContent=(q||apF!=='all')?(list.length+' 座'):(AIRPORTS.length+' 座'); qc.className='qc'+((q||apF!=='all')?' hit':''); }
     Array.prototype.forEach.call($('apList').querySelectorAll('[data-k]'),function(b){
       b.onclick=function(){
         var k=b.getAttribute('data-k');
         if(k===SV.ap) return;
-        SV.ap=k; save();
+        /* 本班已开打时换场要确认，避免误触把本班清掉 */
+        if(S.active&&!S.over&&(S.done>0||PL.length)){
+          if(pendK!==k||Date.now()-pendT>4000){
+            pendK=k; pendT=Date.now(); paintAirports();
+            toast('本班进行中 · 3 秒内再点一次换场（本班作废）');
+            return;
+          }
+        }
+        pendK=null;
+        SV.ap=k; pushRecent(k);
+        if(apQ){ apQ=''; if(apQEl){ apQEl.value=''; } }
         startShift();
         addLog('调任 <b>'+k+'</b> · '+apBy(k).n);
       };
+    });
+    var f=$('apF');
+    if(f) Array.prototype.forEach.call(f.children,function(btn){
+      btn.classList.toggle('on',btn.getAttribute('data-r')===apF);
+      btn.onclick=function(){ apF=btn.getAttribute('data-r'); paintAirports(); };
     });
   }
   var apQEl=$('apQ');
@@ -811,7 +968,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   }
 
   /* ---------- 主循环 ---------- */
-  var last=0;
+  var last=0, lastPaint=0;
   function tick(now){
     if(!document.getElementById('cv')) return;
     var dt=Math.min(60,now-last||16)/1000; last=now;
@@ -849,8 +1006,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
           if(S.taxi[p.tw] && S.taxi[p.tw].id===p.id) S.taxi[p.tw]=null;
           done(p,true);
         } else if(p.ph==='taxi0' && t-p.waitT>12000){
-          var fw=0; for(var q3=0;q3<2;q3++) if(!S.taxi[q3]) { fw=q3; break; }
-          clearTaxi(p,fw);
+          var fw=-1; for(var q3=0;q3<2;q3++) if(!S.taxi[q3]) { fw=q3; break; }
+          if(fw>=0) clearTaxi(p,fw);   /* 两条都忙就继续等，不能硬塞进 A 道白扣信誉 */
         }
       }
       /* 同跑道进近强制纵向间隔 */
@@ -864,7 +1021,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
         }
       }
       for(var b=0;b<S.busy.length;b++) if(S.busy[b].on && t>=S.busy[b].until) S.busy[b].on=false;
-      paintHud(); paintList();
+      /* 每帧都刷 DOM 在手机上很费电，节流到 ~5 次/秒，秒数照样跳 */
+      if(t-lastPaint>180){ lastPaint=t; paintHud(); paintList(); paintOps(); }
     }
     draw(gnow());
     requestAnimationFrame(tick);
