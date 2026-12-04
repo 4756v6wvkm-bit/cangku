@@ -180,6 +180,7 @@ body.pz .fl{opacity:.9}
 function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
 </script>
 <script src="airports_data.js"></script>
+<script src="runways_geo.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1086,18 +1087,71 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     ctx.setTransform(dpr,0,0,dpr,0,0); W=r.width; H=r.height;
   }
   window.addEventListener('resize',resize);
+  /* ---------- 真实跑道几何 ---------- */
+  var GEO={};
+  (function(){
+    var g=window.__WING_GEO||{};
+    for(var k in g){
+      var a=g[k], list=[];
+      for(var i=0;i<a.length;i+=7){
+        list.push([a[i],a[i+1],a[i+2]/999,a[i+3]/999,a[i+4]/999,a[i+5]/999,a[i+6]]);
+      }
+      GEO[k.toUpperCase()]=list;
+    }
+  })();
+  function normId(s){
+    var m=/^0*(\d+)([LRC]?)$/i.exec(String(s).trim());
+    return m?(m[1]+m[2].toUpperCase()):String(s).trim().toUpperCase();
+  }
+  /* 每帧按真实经纬度还原的跑道布局：交叉/平行/斜交都跟现实一致 */
   function geo(){
+    var box={x:22,y:58,w:Math.max(90,(W||320)-44),h:Math.max(70,(H||420)-58-60)};
+    var ap=S.ap, g=(ap&&GEO[ap.icao])||null, picks=[], minx=1,maxx=0,miny=1,maxy=0;
+    for(var i=0;i<S.rws.length;i++){
+      var le=S.rws[i][0], he=S.rws[i][1], hit=null, rev=false;
+      if(g){
+        for(var j=0;j<g.length;j++){
+          var ga=normId(g[j][0]), gb=normId(g[j][1]);
+          if(ga===normId(le)&&gb===normId(he)){ hit=g[j]; rev=false; break; }
+          if(ga===normId(he)&&gb===normId(le)){ hit=g[j]; rev=true; break; }
+        }
+      }
+      picks.push({i:i,hit:hit,rev:rev});
+      if(hit){
+        minx=Math.min(minx,hit[2],hit[4]); maxx=Math.max(maxx,hit[2],hit[4]);
+        miny=Math.min(miny,hit[3],hit[5]); maxy=Math.max(maxy,hit[3],hit[5]);
+      }
+    }
+    var have=maxx>minx;
+    var sc=1,cx=.5,cy=.5;
+    if(have){
+      var wspan=Math.max(.02,maxx-minx), hspan=Math.max(.02,maxy-miny);
+      sc=Math.min(box.w*0.99/wspan, box.h*0.99/hspan);
+      cx=(minx+maxx)/2; cy=(miny+maxy)/2;
+    }
     var n=S.rws.length||1;
-    var w,gap;
-    if(n>=6){ w=20; gap=11; }
-    else if(n>=4){ w=24; gap=16; }
-    else if(n>=3){ w=30; gap=24; }
-    else if(n===2){ w=38; gap=42; }
-    else { w=46; gap=0; }
-    var total=n*w+(n-1)*gap, maxW=Math.max(120,(W||320)-26);
-    if(total>maxW){ var s=maxW/total; w*=s; gap*=s; total=maxW; }
-    var x0=(W-total)/2;
-    return S.rws.map(function(r,i){ return {x:x0+i*(w+gap),w:w,gap:gap,y0:56,y1:H-64}; });
+    return picks.map(function(m){
+      var A,B,wr;
+      if(m.hit&&have){
+        var h=m.hit, x1=h[2],y1=h[3],x2=h[4],y2=h[5];
+        if(m.rev){ var tx=x1,ty=y1; x1=x2; y1=y2; x2=tx; y2=ty; }
+        A={x:box.x+box.w/2+(x1-cx)*sc, y:box.y+box.h/2+(y1-cy)*sc};
+        B={x:box.x+box.w/2+(x2-cx)*sc, y:box.y+box.h/2+(y2-cy)*sc};
+        wr=h[6];
+      }else{
+        var pw=Math.min(46, box.w/(n+1)), gap=Math.min(30,pw*.9);
+        var total=n*pw+(n-1)*gap, x0=box.x+box.w/2-total/2+pw/2+m.i*(pw+gap);
+        A={x:x0,y:box.y+6}; B={x:x0,y:box.y+box.h-6}; wr=12;
+      }
+      var dx=B.x-A.x, dy=B.y-A.y, len=Math.max(26,Math.hypot(dx,dy));
+      return {i:m.i,le:S.rws[m.i][0],he:S.rws[m.i][1],ax:A.x,ay:A.y,bx:B.x,by:B.y,
+              len:len,ang:Math.atan2(dy,dx),w:Math.max(4,Math.min(13,len*wr/1000*2.4)),real:!!m.hit};
+    });
+  }
+  function rwU(r){ return {x:(r.bx-r.ax)/r.len,y:(r.by-r.ay)/r.len}; }
+  function rwPt(r,t,off){
+    var u=rwU(r); off=off||0;
+    return {x:r.ax+u.x*r.len*t-u.y*off, y:r.ay+u.y*r.len*t+u.x*off, ang:r.ang};
   }
   var SNOW=[];
   for(var si=0;si<26;si++) SNOW.push({x:Math.random(),y:Math.random(),s:.5+Math.random()});
@@ -1117,47 +1171,68 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     for(var gy=0;gy<H;gy+=26){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
 
     G.forEach(function(r,i){
-      ctx.strokeStyle='rgba(201,169,106,.18)'; ctx.setLineDash([5,6]); ctx.lineWidth=1.2;
-      ctx.beginPath(); ctx.moveTo(r.x-r.w*0.8,r.y1-12); ctx.lineTo(r.x-r.w*0.8,H-26); ctx.lineTo(r.x,r.y1-14); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(r.x+r.w*1.8,r.y1-12); ctx.lineTo(r.x+r.w*1.8,H-26); ctx.lineTo(r.x+r.w,r.y1-14); ctx.stroke();
+      var L=r.len, wd=r.w;
+      ctx.save(); ctx.translate(r.ax,r.ay); ctx.rotate(r.ang);
+
+      /* 跑道端外延伸的滑行道虚线 */
+      ctx.strokeStyle='rgba(201,169,106,.16)'; ctx.setLineDash([5,6]); ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(0,0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L,0); ctx.lineTo(L+26,0); ctx.stroke();
       ctx.setLineDash([]);
 
-      var rg=ctx.createLinearGradient(r.x,0,r.x+r.w,0);
-      rg.addColorStop(0,'#232019'); rg.addColorStop(.5,'#2C2820'); rg.addColorStop(1,'#1E1B15');
-      ctx.fillStyle=rg; ctx.fillRect(r.x,r.y0,r.w,r.y1-r.y0);
-      ctx.strokeStyle='rgba(201,169,106,.34)'; ctx.lineWidth=1;
-      ctx.strokeRect(r.x+.5,r.y0+.5,r.w-1,r.y1-r.y0-1);
+      /* 沥青道面 */
+      var rg=ctx.createLinearGradient(0,-wd/2,0,wd/2);
+      rg.addColorStop(0,'#37322A'); rg.addColorStop(.5,'#423C31'); rg.addColorStop(1,'#2E2A22');
+      ctx.fillStyle=rg; ctx.fillRect(0,-wd/2,L,wd);
+      ctx.strokeStyle='rgba(201,169,106,.5)'; ctx.lineWidth=1;
+      ctx.strokeRect(.5,-wd/2+.5,L-1,wd-1);
 
-      ctx.strokeStyle='rgba(232,220,196,.4)'; ctx.lineWidth=2; ctx.setLineDash([12,10]);
-      ctx.beginPath(); ctx.moveTo(r.x+r.w/2,r.y0+42); ctx.lineTo(r.x+r.w/2,r.y1-42); ctx.stroke();
+      /* 中线 */
+      ctx.strokeStyle='rgba(232,220,196,.4)'; ctx.lineWidth=Math.max(1,wd*.13); ctx.setLineDash([9,9]);
+      ctx.beginPath(); ctx.moveTo(wd*2,0); ctx.lineTo(L-wd*2,0); ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.strokeStyle='rgba(232,220,196,.55)'; ctx.lineWidth=3;
-      for(var k=0;k<3;k++){
-        var off=k*(r.w/3)+4;
-        ctx.beginPath(); ctx.moveTo(r.x+off,r.y0+8); ctx.lineTo(r.x+off,r.y0+14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(r.x+off,r.y1-8); ctx.lineTo(r.x+off,r.y1-14); ctx.stroke();
+      /* 两端入口横杠 */
+      ctx.strokeStyle='rgba(232,220,196,.5)'; ctx.lineWidth=Math.max(1.4,wd*.18);
+      var bw=Math.min(wd*0.9, 9);
+      ctx.beginPath(); ctx.moveTo(bw,0); ctx.lineTo(bw+wd*.55,0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L-bw,0); ctx.lineTo(L-bw-wd*.55,0); ctx.stroke();
+
+      /* 道面编号（顺着跑道方向） */
+      if(wd>6 && L>280){
+        ctx.fillStyle='rgba(232,220,196,.26)'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.font='700 '+Math.min(9,wd*1.5).toFixed(1)+'px Georgia,serif';
+        ctx.save(); ctx.translate(wd*3.4,0); ctx.rotate(Math.PI/2); ctx.fillText(r.le,0,0); ctx.restore();
+        ctx.save(); ctx.translate(L-wd*3.4,0); ctx.rotate(-Math.PI/2); ctx.fillText(r.he,0,0); ctx.restore();
       }
 
-      ctx.fillStyle='rgba(232,220,196,.3)'; ctx.font='600 '+Math.max(7.5,Math.min(11,r.w*0.5)).toFixed(1)+'px Georgia,serif'; ctx.textAlign='center';
-      ctx.fillText(S.rws[i][1],r.x+r.w/2,r.y0+30);
-      if(r.y1-14>H-24) ctx.fillText(S.rws[i][0],r.x+r.w/2,r.y0+44);
-      else ctx.fillText(S.rws[i][0],r.x+r.w/2,r.y1-14);
-
+      /* 夜航边灯 */
       if(S.night){
-        for(var ly=r.y0+8;ly<r.y1-8;ly+=15){
-          var a=.3+.4*Math.abs(Math.sin(now/700+ly/40));
-          ctx.fillStyle='rgba(240,214,140,'+a.toFixed(2)+')';
-          ctx.fillRect(r.x-2.5,ly,1.6,1.6);
-          ctx.fillRect(r.x+r.w+1,ly,1.6,1.6);
+        for(var ly=4;ly<L-4;ly+=14){
+          var aa=.28+.42*Math.abs(Math.sin(now/700+ly/40));
+          ctx.fillStyle='rgba(240,214,140,'+aa.toFixed(2)+')';
+          ctx.fillRect(ly,-wd/2-2.4,1.6,1.6);
+          ctx.fillRect(ly,wd/2+.8,1.6,1.6);
         }
       }
+      /* 占用高亮 */
       if(S.busy[i]&&S.busy[i].on){
-        var al=.10+.06*Math.sin(now/220);
+        var al=.12+.07*Math.sin(now/220);
         ctx.fillStyle='rgba(201,119,79,'+al.toFixed(3)+')';
-        ctx.fillRect(r.x,r.y0,r.w,r.y1-r.y0);
+        ctx.fillRect(0,-wd/2,L,wd);
       }
+      ctx.restore();
+
+      /* 端号标签：贴跑道外侧，正着写字 */
+      ctx.font='700 '+Math.max(8,Math.min(11,wd*1.6)).toFixed(1)+'px Georgia,serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      var p1=rwPt(r,-(12+wd*0.9)/L,0), p2=rwPt(r,1+(12+wd*0.9)/L,0);
+      ctx.lineWidth=2.6; ctx.strokeStyle='rgba(8,8,7,.9)';
+      ctx.fillStyle='rgba(238,228,206,'+(r.real?.62:.42)+')';
+      ctx.strokeText(r.le,p1.x,p1.y); ctx.fillText(r.le,p1.x,p1.y);
+      ctx.strokeText(r.he,p2.x,p2.y); ctx.fillText(r.he,p2.x,p2.y);
     });
+    ctx.textBaseline='alphabetic';
 
     if(S.wxk==='snow'){
       ctx.fillStyle='rgba(226,236,245,.34)';
@@ -1184,15 +1259,17 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       if(br){
         ctx.strokeStyle='rgba(214,120,96,.82)'; ctx.lineWidth=1.4;
         for(var bi2=0;bi2<4;bi2++){
-          var bx=br.x+8+bi2*(br.w-16)/3, by=br.y0+64+Math.sin(now/420+bi2)*7;
-          ctx.beginPath(); ctx.moveTo(bx-3.4,by); ctx.lineTo(bx,by+2.8); ctx.lineTo(bx+3.4,by); ctx.stroke();
+          var bq=rwPt(br,0.28+bi2*0.13,Math.sin(now/420+bi2)*Math.max(5,br.w*1.6));
+          ctx.beginPath(); ctx.moveTo(bq.x-3.4,bq.y); ctx.lineTo(bq.x,bq.y+2.8); ctx.lineTo(bq.x+3.4,bq.y); ctx.stroke();
         }
+        var bq2=rwPt(br,0.22,0);
         ctx.fillStyle='rgba(214,120,96,.9)'; ctx.font='600 9px -apple-system,sans-serif'; ctx.textAlign='center';
-        ctx.fillText('鸟 情',br.x+br.w/2,br.y0+52);
+        ctx.fillText('鸟 情',bq2.x,bq2.y);
         if(S.birds.clearing){
           var pr=Math.min(1,(now-(S.birds.clearEnd-6000))/6000);
+          var bq3=rwPt(br,0.05+pr*0.8,br.w/2+6);
           ctx.fillStyle='rgba(232,205,130,.92)';
-          ctx.fillRect(br.x+br.w+3,br.y0+22+pr*(br.y1-br.y0-46),4,4);
+          ctx.fillRect(bq3.x-2,bq3.y-2,4,4);
         }
       }
     }
@@ -1235,31 +1312,42 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     }
   }
 
+  function inView(x,y){ return x>12 && x<W-12 && y>62 && y<H-64; }
+  function clampPt(q){ q.x=Math.max(14,Math.min(W-14,q.x)); q.y=Math.max(64,Math.min(H-66,q.y)); return q; }
   function planePos(p,now,G){
     var r=G[p.rw]||G[0]; if(!r) return null;
-    var cx=r.x+r.w/2;
+    var u=rwU(r), L=r.len;
     if(p.ph==='in'){
       var t=Math.max(0,Math.min(1,1-p.dist/9));
-      return {x:cx+(p._ix||0),y:14+t*(r.y0-14),ang:Math.PI/2,ghost:p.dist>need()};
+      var d=Math.min((1-t)*(L*0.55+46),160);
+      var q=rwPt(r,0,(p._ix||0)*0.5);
+      return {x:q.x-u.x*d,y:q.y-u.y*d,ang:r.ang,ghost:p.dist>need()};
     }
-    if(p.ph==='hold') return {x:r.x-20,y:r.y1-48-(p._qi||0)*20,ang:0};
-    if(p.ph==='taxi0') return {x:cx,y:r.y1-5,ang:0};
+    if(p.ph==='hold'){
+      var back=6+(p._qi||0)*11, off=Math.max(10,r.w+8);
+      var a=rwPt(r,0,off), b=rwPt(r,0,-off);
+      var qa={x:a.x-u.x*back,y:a.y-u.y*back}, qb={x:b.x-u.x*back,y:b.y-u.y*back};
+      var pick=(inView(qa.x,qa.y)||!inView(qb.x,qb.y))?qa:qb;
+      return clampPt({x:pick.x,y:pick.y,ang:r.ang+Math.PI/2});
+    }
+    if(p.ph==='taxi0'){ return rwPt(r,0.985,0); }
     if(p.ph==='taxi'){
-      var k2=Math.min(1,(now-p.t0)/p.dur);
-      var lx=cx+((p.tw?1:-1)*30);
-      return {x:cx+(lx-cx)*k2, y:r.y1-5+(H-14-(r.y1-5))*k2, ang:(p.tw?0.34:-0.34)};
+      var k2=Math.min(1,(now-p.t0)/p.dur), q3=rwPt(r,1,0);
+      var sg=p.tw?1:-1, ca=Math.cos(sg*0.62), sa=Math.sin(sg*0.62);
+      var dx=u.x*ca-u.y*sa, dy=u.x*sa+u.y*ca, dd=6+k2*58;
+      return {x:q3.x+dx*dd,y:q3.y+dy*dd,ang:Math.atan2(dy,dx)};
     }
     if(p.ph==='roll'){
-      var a=Math.min(1,(now-p.t0)/p.dur);
-      return {x:cx,y:r.y0+6+a*(r.y1-r.y0-10),ang:Math.PI/2};
+      var a1=Math.min(1,(now-p.t0)/p.dur);
+      return rwPt(r,0.02+a1*0.95,0);
     }
     if(p.ph==='dep'){
-      var b=Math.min(1,(now-p.t0)/p.dur);
-      return {x:cx,y:r.y1-8-b*(r.y1-r.y0+34),ang:-Math.PI/2};
+      var b1=Math.min(1,(now-p.t0)/p.dur);
+      return rwPt(r,0.98-b1*1.06,0);
     }
     if(p.ph==='fail'){
-      var c=Math.min(1,(now-p.t0)/p.dur);
-      return {x:cx,y:r.y0+6+c*(r.y1-r.y0-10),ang:Math.PI/2};
+      var c1=Math.min(1,(now-p.t0)/p.dur);
+      return rwPt(r,0.02+c1*0.95,0);
     }
     return null;
   }
@@ -1282,6 +1370,8 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       var l=LBL[i];
       ctx.font='9px ui-monospace,monospace'; ctx.textAlign='left';
       var w=ctx.measureText(l.t).width, x=l.x+9, y=l.y+3, tries=0;
+      if(x+w>W-4) x=Math.max(4,l.x-9-w);
+      if(y>H-70) y=H-70;
       while(tries<7){
         var hit=false;
         for(var j=0;j<used.length;j++){
