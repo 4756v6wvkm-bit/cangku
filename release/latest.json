@@ -1,48 +1,48 @@
 {
  "name": "游戏小站",
- "v": "1.0.92",
- "code": 93,
- "at": "2026-12-04",
- "tagline": "塔台中文语音修复",
+ "v": "1.0.93",
+ "code": 94,
+ "at": "2026-12-05",
+ "tagline": "修复误报新版本",
  "notes": [
-  "跑道按真实经纬度还原：从 OurAirports 公开的跑道两端坐标算出每条跑道的方位、间距和交叉关系，奥黑尔 04/22 两条斜交、亚特兰大五条平行、多伦多 05/23 横穿、重庆江北 02/20 的偏角，都跟现实一致了",
-  "1742 座机场有真实跑道布局（这些机场两端坐标齐全）；少数缺坐标的机场仍按平行跑道兜底，不影响开玩",
-  "飞机全程沿跑道轴线运动：进近顺着跑道延长线切入，落地滑跑、起飞抬轮、脱离后拐上滑行道，都踩在真实方位上，不再是竖着上下跑",
-  "跑道编号涂在道面两端并顺跑道方向旋转，端头外侧用正字标注；夜航边灯沿跑道实际走向铺，交叉跑道夜里能看出交叉点",
-  "拥挤时等待起降的飞机自动排到跑道侧后方，标签翻转避让不再跑出画布"
+  "修掉「已经是最新版本却提示有新版本」：上一版打了包之后只同步了塔台文件，APK 和 Windows 包里那份 update.js 还停在 1.0.91，于是自己比自己旧、误报有新版本；现在五端内嵌版本号逐一对齐并加了发布前自检，版本不一致直接不允许发布",
+  "更新检查加双保险：远端版本号不比本地高就不弹；远端 code 不比本地大（同一版重发）也不弹；多个更新源缓存不同步时取版本最高的那个，避免旧缓存盖住新公告",
+  "设置里的「检查更新」现在是强制查询，不受 6 小时节流和「稍后」跳过记录影响，点了就一定给结果",
+  "塔台跑道继续按真实经纬度绘制（奥黑尔 04/22 斜交、亚特兰大五条平行、多伦多 05/23 横穿）",
+  "新增 setver.py 一键改版本号、verify_release.py 发布前校验五端版本一致性，防止同类问题再发生"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.92.apk",
+   "f": "game-station-v1.0.93.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1753615,
-   "url": "release/v1.0.92/game-station-v1.0.92.apk"
+   "url": "release/v1.0.93/game-station-v1.0.93.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.92-windows-setup.exe",
+   "f": "game-station-v1.0.93-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1399046,
-   "url": "release/v1.0.92/game-station-v1.0.92-windows-setup.exe"
+   "size": 1398980,
+   "url": "release/v1.0.93/game-station-v1.0.93-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.92-windows-portable.zip",
+   "f": "game-station-v1.0.93-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1641054,
-   "url": "release/v1.0.92/game-station-v1.0.92-windows-portable.zip"
+   "size": 1565866,
+   "url": "release/v1.0.93/game-station-v1.0.93-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.92-web.zip",
+   "f": "game-station-v1.0.93-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1511666,
-   "url": "release/v1.0.92/game-station-v1.0.92-web.zip"
+   "size": 1511985,
+   "url": "release/v1.0.93/game-station-v1.0.93-web.zip"
   }
  ]
 }
