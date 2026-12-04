@@ -1,48 +1,49 @@
 {
  "name": "游戏小站",
- "v": "1.0.81",
- "code": 82,
+ "v": "1.0.82",
+ "code": 83,
  "at": "2026-12-04",
- "tagline": "更稳更顺，更新弹窗焕新",
+ "tagline": "新玩法塔台指挥，榜单与缓存管理上线",
  "notes": [
-  "修了一处会拖慢官网的漏洞：官网读版本日志时先打 GitHub API，匿名访问容易被限流 403；现在未登录直接用公开 raw 地址，只有发布时才走 API",
-  "检查更新改成可手动：设置面板新增「检查更新」，点一下立刻联网比对，显示 已最新 / 有新版本 / 网络失败；自动提示仍在，位置也上移避开底部音乐按钮",
-  "修复网页版和单文件版里几处「返回首页」链接失效（原来指向只有安卓包内才有的 home.html）",
-  "屏蔽了三个内置应用对不存在云端接口的请求，控制台不再刷 404 和 JSON 解析报错；补上全站 favicon，删掉计算器遗留图标，安装包小了 40KB",
-  "修继续玩图标闪烁，更新提示改居中弹窗"
+  "新增《塔台指挥》：单跑道管制玩法，进近放行、起飞排队、跑道占用要自己盯，复飞和超时会掉信誉，逐班加架次",
+  "修复「继续玩」图标一闪一闪：原来每帧都在给卡片反复加删同一个 class，现在状态没变就不动 DOM",
+  "旧版本升级提示改成居中弹窗，写明新版本号、存档不丢，可稍后再说或直接跳官网页下载",
+  "新增「榜单」：按本机游玩次数排游玩榜、按收藏排收藏榜，首页顶部一键打开",
+  "新增站内通知条：有任务奖励可领、今天还没签到，都会在首页顶部提示，点一下直达",
+  "离线缓存现在能看到每个包占多少、总共占多少，可单独删也能一键清空；设置里配色新增「夜青」「暖铜」两套免费配色"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.81.apk",
+   "f": "game-station-v1.0.82.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1618092,
-   "url": "release/v1.0.81/game-station-v1.0.81.apk"
+   "size": 1651001,
+   "url": "release/v1.0.82/game-station-v1.0.82.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.81-windows-setup.exe",
+   "f": "game-station-v1.0.82-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1357666,
-   "url": "release/v1.0.81/game-station-v1.0.81-windows-setup.exe"
+   "size": 1380973,
+   "url": "release/v1.0.82/game-station-v1.0.82-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.81-windows-portable.zip",
+   "f": "game-station-v1.0.82-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1513054,
-   "url": "release/v1.0.81/game-station-v1.0.81-windows-portable.zip"
+   "size": 1541852,
+   "url": "release/v1.0.82/game-station-v1.0.82-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.81-web.zip",
+   "f": "game-station-v1.0.82-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1436915,
-   "url": "release/v1.0.81/game-station-v1.0.81-web.zip"
+   "size": 1465713,
+   "url": "release/v1.0.82/game-station-v1.0.82-web.zip"
   }
  ]
 }
