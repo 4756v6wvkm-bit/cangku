@@ -1,46 +1,47 @@
 {
  "name": "游戏小站",
- "v": "1.0.85",
- "code": 86,
+ "v": "1.0.86",
+ "code": 87,
  "at": "2026-12-04",
- "tagline": "塔台指挥新增暂停：随时冻住航班与计时",
+ "tagline": "塔台指挥调速：进近更从容，间隔更自然",
  "notes": [
-  "塔台指挥新增暂停：右上角「⏸ 暂停」一点，航班、计时、除冰、跑道占用全部冻住，画面压暗并显示已暂停",
-  "暂停期间点落地、起飞、除冰会提示先继续，不会误操作；再点「▶ 继续」从冻结点接着走，倒计时不跳秒",
-  "暂停不会打乱本班进度：恢复后等待时间、进近距离、跑道占用都从原处继续，结算分数不受影响"
+  "进近距离消耗速度放慢：白天从每 5 秒约 3 海里降到约 2.1 海里，一架飞机从 9 海里到跑道口要 20 秒左右，不再出现前一架还在滑跑、后一架已经耗尽距离",
+  "前机还在同一条跑道上滑跑时，后一架进近速度再减半，等于自动拉出安全间隔，手忙不过来也不会白白复飞",
+  "侧风与雷雨的加速幅度收敛，恶劣天气不再让距离瞬间见底；低云和夜航的放行门槛封顶 6 海里，避免窗口被压没",
+  "落地滑跑 3.6 秒缩短到 3.2 秒、起飞滑跑 3.2 秒缩短到 3.0 秒，跑道周转更快，班次节奏更顺"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.85.apk",
+   "f": "game-station-v1.0.86.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 1659193,
-   "url": "release/v1.0.85/game-station-v1.0.85.apk"
+   "url": "release/v1.0.86/game-station-v1.0.86.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.85-windows-setup.exe",
+   "f": "game-station-v1.0.86-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1385006,
-   "url": "release/v1.0.85/game-station-v1.0.85-windows-setup.exe"
+   "size": 1385693,
+   "url": "release/v1.0.86/game-station-v1.0.86-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.85-windows-portable.zip",
+   "f": "game-station-v1.0.86-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1547689,
-   "url": "release/v1.0.85/game-station-v1.0.85-windows-portable.zip"
+   "size": 1547722,
+   "url": "release/v1.0.86/game-station-v1.0.86-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.85-web.zip",
+   "f": "game-station-v1.0.86-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1471550,
-   "url": "release/v1.0.85/game-station-v1.0.85-web.zip"
+   "size": 1471583,
+   "url": "release/v1.0.86/game-station-v1.0.86-web.zip"
   }
  ]
 }
