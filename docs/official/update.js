@@ -2,7 +2,8 @@
    联网时读取 release/latest.json，发现更高版本就提示，点一下跳官网页。 */
 (function () {
   if (window.__wingUpd) return; window.__wingUpd = 1;
-  var CUR = '1.0.92';
+  var CUR = '1.0.93';
+  var CODE = 94;
   var SITE = 'https://4756v6wvkm-bit.github.io/cangku/official/';
   var K = 'wing.upd.skip';
   var SRC = [
@@ -74,10 +75,19 @@
   }
   function check(cb) {
     Promise.all(SRC.map(function (u) { return one(u).catch(function () { return null; }); })).then(function (arr) {
+      // 多个源可能缓存不同步，取版本号最高的那个，避免旧缓存盖住新公告
       var d = null;
-      for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].v) { d = arr[i]; break; }
-      var newer = !!(d && cmp(d.v, CUR) > 0);
-      if (newer) show(String(d.v).replace(/^v/i, ''));
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (!it || !/^\d+(\.\d+){0,2}$/.test(String(it.v || '').replace(/^v/i, ''))) continue;
+        if (!d || cmp(it.v, d.v) > 0) d = it;
+      }
+      var rv = d ? String(d.v).replace(/^v/i, '') : '';
+      var newer = !!d && cmp(rv, CUR) > 0;
+      // 双保险：远端 code 不比本地大，就认为只是同一版重发，不再打扰
+      if (newer && typeof d.code === 'number' && d.code <= CODE) newer = false;
+      window.__wingUpdLast = { cur: CUR, code: CODE, remote: rv, remoteCode: d ? d.code : null, newer: newer };
+      if (newer) show(rv);
       if (cb) cb(d ? (newer ? 'new' : 'latest') : 'fail');
     });
   }
@@ -92,6 +102,7 @@
   }
   window.__wingUpdCheck = function () {
     try { localStorage.removeItem('wing.upd.at'); } catch (e) {}
+    window.__wingUpdLast = null;
     return new Promise(function (res) { check(res); });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 1200); });
