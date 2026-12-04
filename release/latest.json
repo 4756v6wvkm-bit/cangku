@@ -1,49 +1,49 @@
 {
  "name": "游戏小站",
- "v": "1.0.82",
- "code": 83,
+ "v": "1.0.83",
+ "code": 84,
  "at": "2026-12-04",
- "tagline": "新玩法塔台指挥，榜单与缓存管理上线",
+ "tagline": "塔台指挥升级：16 机场、多跑道、夜航与除冰",
  "notes": [
-  "新增《塔台指挥》：单跑道管制玩法，进近放行、起飞排队、跑道占用要自己盯，复飞和超时会掉信誉，逐班加架次",
-  "修复「继续玩」图标一闪一闪：原来每帧都在给卡片反复加删同一个 class，现在状态没变就不动 DOM",
-  "旧版本升级提示改成居中弹窗，写明新版本号、存档不丢，可稍后再说或直接跳官网页下载",
-  "新增「榜单」：按本机游玩次数排游玩榜、按收藏排收藏榜，首页顶部一键打开",
-  "新增站内通知条：有任务奖励可领、今天还没签到，都会在首页顶部提示，点一下直达",
-  "离线缓存现在能看到每个包占多少、总共占多少，可单独删也能一键清空；设置里配色新增「夜青」「暖铜」两套免费配色"
+  "塔台指挥新增 16 座机场：重庆江北、北京大兴、首都、上海浦东、广州白云、深圳宝安、成都双流、昆明长水、西安咸阳、哈尔滨太平、乌鲁木齐、拉萨贡嘎、海口美兰、沈阳桃仙、武汉天河、杭州萧山，横向滑栏随时调任",
+  "多跑道管制：1 至 3 条跑道各自独立放行，占用条一眼看清，三跑道机场可以同时压两架落地、一架起飞",
+  "夜航班次：每第 3 班进入夜航，跑道边灯亮起、放行距离从 4 海里放宽到 6 海里，灯光下的飞机带光晕，得分 x1.15",
+  "冬季除冰：哈尔滨、乌鲁木齐、沈阳、首都、大兴、咸阳等机场起飞前必须先除冰，4 秒完成后才能放行，除冰航班 +30 分",
+  "每座机场有跑道数、等级与专属备注，架次随班次和等级增长，飞机排队与进近路径自动错开不重叠",
+  "存档升级到 v2 并兼容旧档：天数、最高分、总得分、信誉、班次全部保留，覆盖安装不丢"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.82.apk",
+   "f": "game-station-v1.0.83.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1651001,
-   "url": "release/v1.0.82/game-station-v1.0.82.apk"
+   "size": 1655097,
+   "url": "release/v1.0.83/game-station-v1.0.83.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.82-windows-setup.exe",
+   "f": "game-station-v1.0.83-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1380973,
-   "url": "release/v1.0.82/game-station-v1.0.82-windows-setup.exe"
+   "size": 1382865,
+   "url": "release/v1.0.83/game-station-v1.0.83-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.82-windows-portable.zip",
+   "f": "game-station-v1.0.83-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1541852,
-   "url": "release/v1.0.82/game-station-v1.0.82-windows-portable.zip"
+   "size": 1544485,
+   "url": "release/v1.0.83/game-station-v1.0.83-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.82-web.zip",
+   "f": "game-station-v1.0.83-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1465713,
-   "url": "release/v1.0.82/game-station-v1.0.82-web.zip"
+   "size": 1468346,
+   "url": "release/v1.0.83/game-station-v1.0.83-web.zip"
   }
  ]
 }
