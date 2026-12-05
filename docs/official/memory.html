@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 第七世界 · 回忆录</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 70% at 50% -8%,#1B1711 0%,#121110 40%,#0A0A08 74%,#080807 100%);
+ color:var(--text);font:400 13px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(28px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.hd{text-align:center;margin:26px 0 6px}
+.seal{width:52px;height:52px;margin:0 auto 14px;border:1px solid rgba(var(--gRGB),.5);border-radius:50%;
+ display:flex;align-items:center;justify-content:center;font-family:Georgia,"Songti SC",serif;font-size:24px;color:#E7C98D;
+ background:radial-gradient(circle at 50% 32%,rgba(var(--gRGB),.18),rgba(0,0,0,0) 68%)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:22px;font-weight:400;letter-spacing:.36em;margin:0 0 8px;text-indent:.36em}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:16px 0 4px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat div{border:1px solid rgba(var(--gRGB),.2);border-radius:10px;padding:9px 6px;text-align:center;background:rgba(255,255,255,.02)}
+.stat em{display:block;font-style:normal;font-size:9.5px;color:var(--dim);letter-spacing:.1em}
+.stat b{font-family:Georgia,serif;font-weight:400;font-size:16px;color:#EADFC5}
+.wrap{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:10px}
+.day{border:1px solid rgba(var(--gRGB),.22);border-radius:12px;padding:12px 13px;
+ background:linear-gradient(160deg,rgba(255,255,255,.036),rgba(255,255,255,.008));break-inside:avoid}
+.day h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;font-weight:400;letter-spacing:.12em;color:#C9A96A;margin:0 0 7px;
+ padding-bottom:6px;border-bottom:1px dashed rgba(var(--gRGB),.2);display:flex;justify-content:space-between;align-items:baseline}
+.day h2 em{font-style:normal;font-size:9px;color:#7E7461;letter-spacing:.08em}
+.day p{margin:0;font-size:12px;line-height:1.95;color:#D9CEB6}
+.day p i{font-style:normal;color:#6F6553;margin:0 4px}
+.empty{text-align:center;color:#8E8470;font-size:12px;line-height:2;padding:40px 10px;border:1px dashed rgba(var(--gRGB),.22);border-radius:14px;margin-top:18px}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:10px;padding:11px 12px;font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.28);color:#C8BCA4}
+.foot{margin-top:18px;font-size:10px;color:#7E7461;line-height:1.9;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<link rel="icon" type="image/png" href="icons/overview.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 回到小站</button>
+
+<div class="hd">
+  <div class="seal">柒</div>
+  <h1>回 忆 录</h1>
+  <div class="sub">THE SEVENTH WORLD · 你在这里留下的时间</div>
+</div>
+<div class="rule"></div>
+
+<div class="stat">
+  <div><em>已点亮世界</em><b id="sApps">0 / 16</b></div>
+  <div><em>留下存档</em><b id="sSave">0</b></div>
+  <div><em>回忆条数</em><b id="sMem">0</b></div>
+</div>
+
+<div id="list" class="wrap"></div>
+
+<div class="acts">
+  <button class="btn ghost" type="button" id="bCopy">复制成文本</button>
+  <button class="btn" type="button" id="bBack">回到小站</button>
+</div>
+
+<div class="foot">这些字只存在你这台设备上，不上传、不同步。<br>删掉浏览器数据，它会跟着一起消失。</div>
+<div class="toast" id="toast"></div>
+
+<script src="journal.js"></script>
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+function toast(t){
+  var el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1900);
+}
+(function(){
+'use strict';
+var L=window.WingLog;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function render(){
+  if(!L){ document.getElementById('list').innerHTML='<div class="empty">记录模块没有加载成功。</div>'; return; }
+  var mem=L.all();
+  var pr=L.progress();
+  document.getElementById('sApps').textContent=pr.done+' / '+pr.total;
+  document.getElementById('sSave').textContent=L.savedCount();
+  document.getElementById('sMem').textContent=mem.length;
+
+  var box=document.getElementById('list');
+  if(!mem.length){
+    box.innerHTML='<div class="empty">还没有回忆。<br>回到小站，随便打开一款应用，这里就会开始记。</div>';
+    return;
+  }
+  /* 按天分组，时间正序 */
+  var days=[], idx={};
+  mem.forEach(function(it){
+    var d=L.fmtDate(it.t);
+    if(idx[d]===undefined){ idx[d]=days.length; days.push({d:d, items:[]}); }
+    days[idx[d]].items.push(it.e);
+  });
+  box.innerHTML=days.map(function(g){
+    return '<div class="day"><h2>'+esc(g.d)+'<em>'+g.items.length+' 条</em></h2>'+
+      '<p>'+g.items.map(function(t){ return esc(t); }).join('<i>——</i>')+'</p></div>';
+  }).join('');
+}
+
+function plain(){
+  var mem=L?L.all():[];
+  var days=[], idx={};
+  mem.forEach(function(it){
+    var d=L.fmtDate(it.t);
+    if(idx[d]===undefined){ idx[d]=days.length; days.push({d:d, items:[]}); }
+    days[idx[d]].items.push(it.e);
+  });
+  return days.map(function(g){ return g.d+'\n'+g.items.join('——'); }).join('\n\n');
+}
+
+document.getElementById('bBack').onclick=wingExit;
+document.getElementById('bCopy').onclick=function(){
+  var txt=plain();
+  if(!txt){ toast('还没有可以复制的回忆'); return; }
+  var done=function(){ toast('已复制，去粘贴吧'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){ fallback(txt); });
+  } else fallback(txt);
+  function fallback(t){
+    var ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，可长按选择'); }
+    ta.remove();
+  }
+};
+render();
+window.addEventListener('wing-mem', render);
+})();
+</script>
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
