@@ -32,6 +32,13 @@ svg#map{display:block;width:100%;height:auto;touch-action:manipulation}
 #map path.hit{stroke:#C9A96A;stroke-width:1.4}
 .legend{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:9px;color:#857C6B}
 .legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
+.tiers{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:8px;font-size:9px;color:#8B8069;align-items:center}
+.tiers .tlab{color:#6F6553;letter-spacing:.1em}
+.tiers .tch{display:flex;align-items:center;gap:4px}
+.tiers .tch i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.mode{display:flex;gap:6px;margin-top:9px}
+.mode button{flex:1;padding:7px 0;border-radius:9px;border:1px solid rgba(201,169,106,.22);background:transparent;color:#8E8470;font-size:11px;letter-spacing:.04em}
+.mode button.on{border-color:rgba(201,169,106,.6);background:rgba(201,169,106,.13);color:#EADFC6}
 .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#8A6B34,#C9A96A);transition:width .3s}
 .btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
@@ -118,10 +125,24 @@ select option{background:#17140F;color:#E7DECB}
   <div class="mapwrap">
     <svg id="map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>
   </div>
-  <div class="legend">
-    <span>轻</span><i style="background:#3A3227"></i><i style="background:#5A4A2E"></i><i style="background:#8A5B2E"></i><i style="background:#A8452B"></i><i style="background:#7C2320"></i><span>重</span>
+  <div class="legend" id="legendBar">
+    <span>轻</span><i style="background:#3A3227"></i><i style="background:#553F22"></i><i style="background:#7A5025"></i><i style="background:#A65A28"></i><i style="background:#C0392B"></i><i style="background:#8E1F1F"></i><span>重</span>
     <span style="margin-left:auto" id="legendMax">占人口 0%</span>
   </div>
+  <div class="tiers" id="tierRow">
+    <span class="tlab">分级阈值</span>
+    <span class="tch"><i style="background:#3A3227"></i>0.05%</span>
+    <span class="tch"><i style="background:#553F22"></i>0.5%</span>
+    <span class="tch"><i style="background:#7A5025"></i>2%</span>
+    <span class="tch"><i style="background:#A65A28"></i>5%</span>
+    <span class="tch"><i style="background:#C0392B"></i>12%</span>
+    <span class="tch"><i style="background:#8E1F1F"></i>25%</span>
+  </div>
+  <div class="mode">
+    <button type="button" id="mCum" class="on">累计分级（锁定峰值）</button>
+    <button type="button" id="mCur">现存分级</button>
+  </div>
+  <div class="tip" id="mapTip">颜色按各国累计感染率切档，只升不降：疫情回落时也不会褪色反弹。</div>
 </div>
 
 <div class="card">
@@ -323,8 +344,11 @@ function paint(force){
     var n=nodes[order[i]];
     totalI+=n.I; cum+=n.I+n.R+n.D; dead+=n.D;
     if((n.I+n.R+n.D)>0.5){ affected++; arr.push(n); }
-    var prev=(n.I+n.R+n.D)/n.c.p;   /* 用累计感染率上色，疫情结束后地图仍保留蔓延痕迹 */
-    var col=heat(prev);
+    var rate=(n.I+n.R+n.D)/n.c.p;   /* 累计感染率：只增不减，用于分级与峰值锁定 */
+    var tv=MAPMODE==='cur' ? (n.I/n.c.p) : rate;
+    var lv=tierOf(tv);
+    if(MAPMODE!=='cur'){ if(lv>(n.peak||0)) n.peak=lv; lv=n.peak||0; }  /* 峰值锁定，回落不降档 */
+    var col=TIER[lv];
     if(n.el.getAttribute('fill')!==col) n.el.setAttribute('fill',col);
   }
   document.getElementById('dayN').textContent=sim.day;
@@ -356,15 +380,26 @@ function maxPrev(){
   for(var i=0;i<order.length;i++){ var n=nodes[order[i]]; m=Math.max(m,(n.I+n.R+n.D)/n.c.p); }
   return m;
 }
-function heat(p){
-  if(!(p>0)) return '#2B251D';
-  var t=Math.min(1, Math.log10(1+p*20000)/Math.log10(20001)); /* 0.005% 起色 */
-  if(t<0.20) return '#3A3227';
-  if(t<0.40) return '#4E3D25';
-  if(t<0.58) return '#7A5025';
-  if(t<0.74) return '#A65A28';
-  if(t<0.88) return '#C0392B';
-  return '#8E1F1F';
+/* 六级分档：0.05% / 0.5% / 2% / 5% / 12% / 25% */
+var TIER=['#2B251D','#3A3227','#553F22','#7A5025','#A65A28','#C0392B','#8E1F1F'];
+var TIER_CUT=[0.0005,0.005,0.02,0.05,0.12,0.25];
+var MAPMODE='cum';
+function tierOf(p){
+  if(!(p>0)) return 0;
+  var lv=1;
+  for(var i=0;i<TIER_CUT.length;i++){ if(p>=TIER_CUT[i]) lv=i+2; }
+  return Math.min(6,lv);
+}
+function heat(p){ return TIER[tierOf(p)]; }
+function setMapMode(m){
+  MAPMODE=m;
+  document.getElementById('mCum').classList.toggle('on',m==='cum');
+  document.getElementById('mCur').classList.toggle('on',m==='cur');
+  document.getElementById('mapTip').textContent = m==='cur'
+    ? '现存感染分级：随康复与死亡回落，颜色会变浅，适合看当下压力。'
+    : '颜色按各国累计感染率切档，只升不降：疫情回落时也不会褪色反弹。';
+  for(var i=0;i<order.length;i++){ nodes[order[i]].el.setAttribute('fill','#2B251D'); }
+  paint(true);
 }
 
 /* ============ 主循环 ============ */
@@ -392,6 +427,8 @@ function setSpeed(s){
   });
   document.getElementById('bStart').textContent = s>0?'暂停':'继续';
 }
+document.getElementById('mCum').onclick=function(){ if(!SIM){ return; } setMapMode('cum'); };
+document.getElementById('mCur').onclick=function(){ if(!SIM){ return; } setMapMode('cur'); };
 Array.prototype.forEach.call(document.querySelectorAll('[data-spd]'),function(b){
   b.onclick=function(){ if(!SIM){ toast('先设置疫情再开始'); return; } setSpeed(Number(b.getAttribute('data-spd'))); };
 });
