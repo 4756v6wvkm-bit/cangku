@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.05",
- "code": 107,
- "at": "2026-12-05",
- "tagline": "天气观测站 + 航图寻路 · 十处增强",
- "notes": "新增《天气观测站》（1999 座机场的 METAR 报文、跑道风分量建议、24 小时气温能见度趋势、观测日志）与《航图寻路》（大圆航路、10 种机型航时燃油、900 km 内备降场、世界海图与航路点表）；回忆录加了年度小结、按应用筛选与单条删除；空难调查加了标准/硬核/专家三档难度与结案报告复制；病毒模拟器加了突变图鉴和地区封锁；塔台指挥加了低能见程序与通话回放；机场经营加了航司签约与旅客满意度；人生模拟器加了年谱（年度回顾+遗憾清单）；航空纪元加了事故档案；首页加了最近 7 天时间线与收藏序排序。",
+ "v": "1.1.06",
+ "code": 108,
+ "at": "2026-12-06",
+ "tagline": "六套背景音乐 + 天气时间穿梭 + 航线明信片",
+ "notes": "背景音乐扩到 6 套曲目（书卷/夜航/雨窗/星港/晨雾/铁皮），默认音量提高约 3 倍并加了低音铺底与压限，左下新增「曲」按钮可选曲、调音量、自动轮播；《天气观测站》加了时间穿梭（前后一天 + 0-23 时滑杆）、中文语音播报与「此刻最恶劣的五座」全球巡视；《航图寻路》加了起飞时刻/到达当地时刻/近似时差、机型航程余量与极地/跨日界线提示、可复制的航线明信片。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.05.apk",
+   "f": "game-station-v1.1.06.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2107294,
-   "url": "release/v1.1.05/game-station-v1.1.05.apk"
+   "size": 2115486,
+   "url": "release/v1.1.06/game-station-v1.1.06.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.05-windows-setup.exe",
+   "f": "game-station-v1.1.06-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1516073,
-   "url": "release/v1.1.05/game-station-v1.1.05-windows-setup.exe"
+   "size": 1518034,
+   "url": "release/v1.1.06/game-station-v1.1.06-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.05-windows-portable.zip",
+   "f": "game-station-v1.1.06-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1969016,
-   "url": "release/v1.1.05/game-station-v1.1.05-windows-portable.zip"
+   "size": 1976345,
+   "url": "release/v1.1.06/game-station-v1.1.06-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.05-web.zip",
+   "f": "game-station-v1.1.06-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1910519,
-   "url": "release/v1.1.05/game-station-v1.1.05-web.zip"
+   "size": 1917848,
+   "url": "release/v1.1.06/game-station-v1.1.06-web.zip"
   }
  ]
 }
