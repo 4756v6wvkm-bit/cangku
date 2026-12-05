@@ -103,6 +103,30 @@ canvas{width:100%;display:block;border-radius:10px;background:#080a09;border:1px
 </div>
 
 <div class="card">
+  <div class="card-h"><h2>时刻 · 时差 · 航程</h2><span class="card-n" id="tzc">—</span></div>
+  <div class="acts" style="align-items:center;gap:10px">
+    <span style="font-size:10px;color:#8A8069;letter-spacing:.1em">起飞时刻（当地）</span>
+    <input id="depT" type="time" value="09:00" style="background:rgba(255,255,255,.04);border:1px solid rgba(201,169,106,.3);border-radius:8px;color:#E7DECB;padding:4px 8px;font:400 12px/1.4 inherit">
+  </div>
+  <div class="grid">
+    <div class="g"><em>到达当地</em><b id="arrLocal">—</b></div>
+    <div class="g"><em>时差</em><b id="tzDiff">—</b></div>
+    <div class="g"><em>机型航程</em><b id="maxR">—</b></div>
+    <div class="g"><em>余量</em><b id="spare">—</b></div>
+  </div>
+  <div class="rw" id="routeNote">—</div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>航线明信片</h2><span class="card-n" id="pcN">—</span></div>
+  <div id="postcard" style="border:1px solid rgba(201,169,106,.34);border-radius:12px;padding:14px 15px;background:linear-gradient(165deg,rgba(201,169,106,.10),rgba(255,255,255,.02));font:400 12px/1.95 Georgia,'Songti SC',serif;color:#E6DAC0;letter-spacing:.04em;white-space:pre-wrap">—</div>
+  <div class="acts">
+    <button class="btn" id="btnPc" type="button">换一句</button>
+    <button class="btn ghost" id="btnPcCopy" type="button">复制明信片</button>
+  </div>
+</div>
+
+<div class="card">
   <div class="card-h"><h2>航路点</h2><span class="card-n" id="wpN">—</span></div>
   <div class="wp" id="wps"></div>
   <div class="acts">
@@ -133,16 +157,16 @@ var AP=window.__WING_AP||[], XY=window.__WING_AXY||{}, CORE=window.__WING_CORE||
 
 /* 机型：巡航速度 km/h，小时油耗 kg/h */
 var ACS=[
-  {n:'C919',   v:830, f:2300},
-  {n:'A320neo',v:840, f:2400},
-  {n:'B737-800',v:840, f:2500},
-  {n:'A321neo',v:830, f:2300},
-  {n:'A330-300',v:870, f:5300},
-  {n:'B787-9', v:900, f:5400},
-  {n:'A350-900',v:900, f:5600},
-  {n:'B777-300ER',v:905, f:7500},
-  {n:'B747-8F', v:900, f:9000},
-  {n:'ARJ21-700',v:780, f:1600}
+  {n:'C919',   v:830, f:2300, r:5555},
+  {n:'A320neo',v:840, f:2400, r:6300},
+  {n:'B737-800',v:840, f:2500, r:5765},
+  {n:'A321neo',v:830, f:2300, r:7400},
+  {n:'A330-300',v:870, f:5300, r:11750},
+  {n:'B787-9', v:900, f:5400, r:14140},
+  {n:'A350-900',v:900, f:5600, r:15000},
+  {n:'B777-300ER',v:905, f:7500, r:13650},
+  {n:'B747-8F', v:900, f:9000, r:8130},
+  {n:'ARJ21-700',v:780, f:1600, r:3700}
 ];
 
 /* 机场表 */
@@ -354,6 +378,7 @@ function render(){
   document.getElementById('wps').innerHTML=rows;
   document.getElementById('wpN').textContent=n+' 段 · 每段约 '+Math.round(dist/n)+' km';
   drawMap(a,b,path,alts);
+  paintMeta(a,b,dist,ac,hours,path);
   paintSaved();
 }
 
@@ -438,7 +463,7 @@ document.getElementById('btnSwap').onclick=function(){
 document.getElementById('btnSave').onclick=function(){
   var a=find(S.from), b=find(S.to);
   var d=new Date();
-  S.saved.push({from:S.from,to:S.to,ac:S.ac,dist:Math.round(gcDist(a,b)),
+  S.saved.push({from:S.from,to:S.to,ac:S.ac,dist:Math.round(gcDist(a,b)),dep:(document.getElementById('depT').value||'09:00'),
     at:(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)});
   S.saved=S.saved.slice(-40);
   save(); paintSaved(); toast('已保存，之后可以在「我的航线」里读取');
@@ -452,8 +477,106 @@ document.getElementById('btnCopy').onclick=function(){
   else toast('这个环境不支持复制');
 };
 
+
+/* ================= 时刻 · 时差 ================= */
+function tzOf(lon,lat){                                  /* 近似时区：先按常见区域，再按经度 */ 
+  if(lat!==undefined){
+    if(lon>73&&lon<135&&lat>17&&lat<54) return 8;        /* 中国 */
+    if(lon>122&&lon<146&&lat>24&&lat<46) return 9;       /* 日本 */
+    if(lon>124&&lon<132&&lat>33&&lat<39) return 9;       /* 韩国 */
+    if(lon>68&&lon<90&&lat>6&&lat<36) return 5.5;        /* 印度 */
+    if(lon>-125&&lon<-67&&lat>24&&lat<50){               /* 美国本土 */
+      if(lon<-114) return -8; if(lon<-102) return -7; if(lon<-88) return -6; return -5;
+    }
+    if(lon>-10&&lon<2&&lat>49&&lat<61) return 0;         /* 英国 */
+    if(lon>2&&lon<16&&lat>42&&lat<55) return 1;          /* 中欧 */
+    if(lon>100&&lon<108&&lat>-11&&lat<6) return 7;       /* 新马印尼西部 */
+    if(lon>128&&lon<154&&lat>-45&&lat<-10) return 10;    /* 澳洲东部 */
+  }
+  return Math.round(lon/15);
+}
+function hhmm(x){ x=((x%24)+24)%24; var h=Math.floor(x), m=Math.round((x%1)*60); if(m===60){m=0;h=(h+1)%24;} return ('0'+h).slice(-2)+':'+('0'+m).slice(-2); }
+
+function paintMeta(a,b,dist,ac,hours,path){
+  var depEl=document.getElementById('depT');
+  var depStr=depEl.value||'09:00';
+  var dp=depStr.split(':'), depH=(+dp[0]||0)+(+dp[1]||0)/60;
+  var tzA=tzOf(a.lon,a.lat), tzB=tzOf(b.lon,b.lat), dtz=tzB-tzA;
+  var arrH=depH+hours+dtz;
+  var dayAdd=Math.floor(arrH/24);
+  document.getElementById('tzc').textContent = '近似时区 UTC'+(tzA>=0?'+':'')+tzA+' / UTC'+(tzB>=0?'+':'')+tzB;
+  document.getElementById('arrLocal').textContent = hhmm(arrH)+(dayAdd>0?' +'+dayAdd+'天':(dayAdd<0?' '+dayAdd+'天':''));
+  document.getElementById('tzDiff').textContent = (dtz===0?'无时差':((dtz>0?'比出发地早 ':'比出发地晚 ')+Math.abs(dtz)+(Math.abs(dtz)%1?' 小时':' 小时')));
+  document.getElementById('maxR').textContent = ac.r?ac.r.toLocaleString()+' km':'—';
+  var sp=(ac.r||0)-dist;
+  document.getElementById('spare').innerHTML = ac.r ? (sp>=0?('<span style="color:#9DBE8A">+'+Math.round(sp)+' km</span>'):('<span style="color:#D08A72">超 '+Math.round(-sp)+' km</span>')) : '—';
+
+  /* 航线特征 */
+  var maxLat=0, crossDate=false, crossEq=false;
+  for(var i=0;i<path.length;i++){
+    if(Math.abs(path[i].lat)>Math.abs(maxLat)) maxLat=path[i].lat;
+    if(i>0){
+      var d0=path[i-1].lon, d1=path[i].lon;
+      if(Math.abs(d0-d1)>180) crossDate=true;
+      if((path[i-1].lat>0)!==(path[i].lat>0)) crossEq=true;
+    }
+  }
+  var notes=[];
+  if(Math.abs(maxLat)>=66.5) notes.push('极地航线 · 最高纬 '+Math.abs(Math.round(maxLat))+'°');
+  else if(Math.abs(maxLat)>=55) notes.push('高纬航线 · 最高纬 '+Math.abs(Math.round(maxLat))+'°');
+  if(crossDate) notes.push('跨国际日期变更线（时刻会跳一天）');
+  if(crossEq) notes.push('穿越赤道');
+  if(ac.r && dist>ac.r) notes.push('超出机型航程，需技术经停');
+  else if(ac.r && dist>ac.r*0.9) notes.push('接近航程上限，注意油量裕度');
+  document.getElementById('routeNote').innerHTML = notes.length?notes.join(' · '):'常规中低纬航线，无特殊运行要求';
+  paintPostcard(a,b,dist,ac,hours,path,maxLat);
+}
+
+/* ================= 航线明信片 ================= */
+var PCLINES=[
+  '窗外云层像被谁摊平的旧宣纸，一行航迹慢慢洇开。',
+  '高空的风把时间吹得很慢，慢到能听见发动机在数拍子。',
+  '起落架收起的那一刻，地面上的琐事就都缩成了小小的方格。',
+  '机翼尖上挂着一线夕阳，像书页边缘烫过的金。',
+  '舷窗外的天由深蓝转向灰白，这一段航路，刚好够想一件事。',
+  '飞行是唯一一种，把"远方"变成"再过几小时"的方式。'
+];
+var pci=0;
+function paintPostcard(a,b,dist,ac,hours,path,maxLat){
+  var d=new Date();
+  var arr=(document.getElementById('depT').value||'09:00');
+  var tzA=tzOf(a.lon,a.lat), tzB=tzOf(b.lon,b.lat);
+  var arrH=(+arr.split(':')[0]||0)+(+arr.split(':')[1]||0)/60+hours+(tzB-tzA);
+  var txt=
+  '· 航 线 明 信 片 ·\n'+
+  (d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日\n')+
+  a.iata+' → '+b.iata+'　'+(a.name||'')+' → '+(b.name||'')+'\n'+
+  '─'.repeat(18)+'\n'+
+  '机型　'+ac.n+'\n'+
+  '距离　'+Math.round(dist).toLocaleString()+' km\n'+
+  '航时　'+(Math.floor(hours)+' 小时 '+Math.round((hours%1)*60)+' 分')+'\n'+
+  '起降　'+arr+'（UTC'+(tzA>=0?'+':'')+tzA+'）→ '+hhmm(arrH)+'（UTC'+(tzB>=0?'+':'')+tzB+'）\n'+
+  '最高纬　'+Math.abs(Math.round(maxLat))+'°\n'+
+  '─'.repeat(18)+'\n'+
+  PCLINES[pci%PCLINES.length];
+  var el=document.getElementById('postcard');
+  el.textContent=txt;
+  document.getElementById('pcN').textContent=PCLINES[pci%PCLINES.length].slice(0,7)+'…';
+  el._txt=txt;
+}
+document.getElementById('btnPc').onclick=function(){ pci++; render(); toast('换了一句'); };
+document.getElementById('btnPcCopy').onclick=function(){
+  var t=document.getElementById('postcard')._txt||'';
+  if(!t){ toast('还没有内容'); return; }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast('明信片已复制');},function(){toast('复制失败');});
+  else toast('这个环境不支持复制');
+};
+document.getElementById('depT').addEventListener('change',function(){ save(); render(); });
+
+
 if(!find(S.from)) S.from='CKG';
 if(!find(S.to)) S.to='LHR';
+try{ if(S.dep) document.getElementById('depT').value=S.dep; }catch(e){}
 paintPlanes(); paintList(''); render();
 window.addEventListener('resize',function(){ render(); });
 })();
