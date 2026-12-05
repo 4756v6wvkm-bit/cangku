@@ -2,8 +2,8 @@
    联网时读取 release/latest.json，发现更高版本就提示，点一下跳官网页。 */
 (function () {
   if (window.__wingUpd) return; window.__wingUpd = 1;
-  var CUR = '1.1.05';
-  var CODE = 107;
+  var CUR = '1.1.06';
+  var CODE = 108;
   var SITE = 'https://4756v6wvkm-bit.github.io/cangku/official/';
   var K = 'wing.upd.skip';
   var SRC = [
@@ -83,7 +83,7 @@
         if (!d || cmp(it.v, d.v) > 0) d = it;
       }
       var rv = d ? String(d.v).replace(/^v/i, '') : '';
-      // 以 versionCode 为准：版本号写法（如 1.1.1 / 1.1.05）不影响判断
+      // 以 versionCode 为准：版本号写法（如 1.1.1 / 1.1.06）不影响判断
       var newer = false;
       if (d) {
         if (typeof d.code === 'number') newer = d.code > CODE;
