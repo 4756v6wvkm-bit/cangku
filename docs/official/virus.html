@@ -151,6 +151,51 @@ select option{background:#17140F;color:#E7DECB}
  background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
  font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---- 进化谱系 ---- */
+.evtab{display:flex;gap:6px;margin-top:9px}
+.evtab button{flex:1;padding:7px 0;border-radius:9px;border:1px solid rgba(var(--gRGB),.24);background:transparent;
+ color:#8E8470;font-size:10.5px;letter-spacing:.04em;font-family:inherit;cursor:pointer}
+.evtab button.on{border-color:rgba(var(--gRGB),.7);background:rgba(var(--gRGB),.14);color:#EADFC6}
+.linechips{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.linechips::-webkit-scrollbar{display:none}
+.linechips button{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.22);background:rgba(255,255,255,.03);color:#9E947E;
+ border-radius:8px;padding:5px 9px;font-size:10.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.linechips button.on{border-color:rgba(var(--gRGB),.72);background:rgba(var(--gRGB),.16);color:#F1E7CF}
+.linechips button b{font-weight:400;color:#C9A96A;font-family:Georgia,serif;margin-left:3px;font-size:9.5px}
+.linehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:11px;font-size:11px;color:#B9A782}
+.linehead em{font-style:normal;color:#8E8470;font-size:9.5px;letter-spacing:.04em}
+.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.lvbtn{border:1px solid rgba(var(--gRGB),.18);background:rgba(255,255,255,.025);border-radius:9px;padding:7px 8px;
+ text-align:left;font-family:inherit;cursor:pointer;color:#9E947E;line-height:1.35}
+.lvbtn b{display:block;font-weight:400;font-size:10.5px;color:#DCCFB4}
+.lvbtn em{font-style:normal;font-size:9px;color:#857C6B;display:block;margin-top:1px}
+.lvbtn .cx{float:right;color:#C9A96A;font-family:Georgia,serif;font-size:10px;margin-left:6px}
+.lvbtn.on{border-color:rgba(var(--gRGB),.62);background:rgba(var(--gRGB),.16)}
+.lvbtn.on b{color:#F1E7CF}
+.lvbtn.next{border-color:rgba(var(--gRGB),.55);background:rgba(var(--gRGB),.06)}
+.lvbtn:disabled{opacity:.4;cursor:default}
+.lvbtn:disabled b{color:#9E947E}
+/* ---- 回放 ---- */
+.rvmask{position:fixed;inset:0;z-index:100;background:rgba(6,5,4,.94);display:none;padding:12px;
+ overflow:auto;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.rvmask.show{display:block}
+.rvcard{max-width:840px;margin:0 auto;border:1px solid rgba(var(--gRGB),.4);border-radius:16px;
+ background:linear-gradient(180deg,#171410,#0B0A08);padding:14px}
+.rv-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rv-h b{font-family:Georgia,"Songti SC",serif;font-weight:400;letter-spacing:.18em;font-size:14px;color:#EADFC5}
+.rv-h span{font-size:9.5px;color:#8E8470;letter-spacing:.1em}
+.rvs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.rvs div{border:1px solid rgba(var(--gRGB),.16);border-radius:8px;padding:6px 8px;text-align:center}
+.rvs em{display:block;font-style:normal;font-size:9px;color:#8E8470;letter-spacing:.05em}
+.rvs b{font-family:Georgia,serif;font-weight:400;font-size:13px;color:#EADFC5}
+.rvbox{margin-top:10px;border:1px solid rgba(var(--gRGB),.18);border-radius:10px;background:rgba(0,0,0,.32);overflow:hidden}
+#rvChart{display:block;width:100%;height:auto;touch-action:none}
+.rvctl{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.rvctl button{flex:1 1 18%;border:1px solid rgba(var(--gRGB),.26);background:rgba(255,255,255,.03);color:#C8BCA4;
+ border-radius:8px;padding:7px 0;font-size:10.5px;font-family:inherit;cursor:pointer}
+.rvctl button.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.16);color:#F4EAD2}
+.rvctl button:disabled{opacity:.4}
+.rvtip{font-size:10px;color:#857C6B;margin-top:8px;line-height:1.7}
 </style>
 <link rel="icon" type="image/png" href="icons/virus.png">
 </head>
@@ -185,6 +230,7 @@ select option{background:#17140F;color:#E7DECB}
   <div class="card-h"><h2>趋 势</h2><span class="card-n" id="chartNote">每日新增 / 现存</span></div>
   <div class="chart" id="chartWrap"><svg id="chart" viewBox="0 0 320 96" preserveAspectRatio="none"></svg></div>
   <div class="eff" id="chartLegend"><b style="color:#C9A96A">—</b> 现存感染 &nbsp; <b style="color:#9C7B3F">—</b> 每日新增 &nbsp; <b style="color:#8E3B32">—</b> 累计死亡</div>
+  <button class="btn ghost sm" type="button" id="bReplay" style="width:100%;margin-top:8px">放大 · 趋势回放</button>
 </div>
 
 <div class="card">
@@ -200,9 +246,21 @@ select option{background:#17140F;color:#E7DECB}
 </div>
 
 <div class="card">
-  <div class="card-h"><h2>进 化</h2><span class="card-n" id="evNote">感染与死亡换取点数</span></div>
+  <div class="card-h"><h2>进 化</h2><span class="card-n" id="evNote">10 条谱系 · 100 级</span></div>
   <div class="dnabar"><b id="dnaNum">0</b><span style="font-size:10.5px;color:#8E8470">进化点 · <span id="varTxt">原型株</span></span></div>
-  <div class="evgrid" id="evGrid"></div>
+  <div style="margin-top:8px">
+    <div class="bar"><i id="lvlBar" style="width:0%"></i></div>
+    <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#8E8470;margin-top:4px">
+      <span id="lvlTxt">进化等级 Lv 0 / 100</span><span id="lvlNext">下一级消耗 1 点</span>
+    </div>
+  </div>
+  <div class="evtab"><button type="button" id="tabTree" class="on">进化谱系</button><button type="button" id="tabSp">变异特化</button></div>
+  <div id="treeWrap">
+    <div class="linechips" id="lineChips"></div>
+    <div class="linehead" id="lineHead"></div>
+    <div class="lvgrid" id="lvGrid"></div>
+  </div>
+  <div id="spWrap" style="display:none"><div class="evgrid" id="evGrid"></div></div>
   <div class="eff" id="evEff"></div>
 </div>
 
@@ -218,7 +276,12 @@ select option{background:#17140F;color:#E7DECB}
     <button class="btn ghost" id="bRestart" type="button">重新设置</button>
     <button class="btn main" id="bStart" type="button">开始模拟</button>
   </div>
+  <div class="acts" style="margin-top:8px">
+    <button class="btn ghost sm" id="bSave" type="button">保存存档</button>
+    <button class="btn ghost sm" id="bLoad" type="button">读取存档</button>
+  </div>
   <div class="acts" style="margin-top:8px"><button class="btn ghost" id="bReport" type="button" style="width:100%">查看本轮结算</button></div>
+  <div class="tip" id="saveTip" style="text-align:center">自动存档：每推进 10 天写一次本机，退出、切后台都会补存。</div>
 </div>
 
 <div class="card">
@@ -255,8 +318,35 @@ select option{background:#17140F;color:#E7DECB}
     <div class="endtxt" id="endTxt"></div>
     <div class="acts" style="margin-top:14px">
       <button class="btn ghost" type="button" id="endClose">看地图</button>
+      <button class="btn ghost" type="button" id="endReplay">趋势回放</button>
       <button class="btn main" type="button" id="endAgain">再来一局</button>
     </div>
+  </div>
+</div>
+
+<div class="rvmask" id="rvMask">
+  <div class="rvcard">
+    <div class="rv-h"><b>趋 势 回 放</b><button class="sh-x" type="button" id="rvClose">✕</button></div>
+    <div class="rvs">
+      <div><em>峰值现存</em><b id="rvPeak">0</b></div>
+      <div><em>累计感染</em><b id="rvCum">0</b></div>
+      <div><em>累计死亡</em><b id="rvDead">0</b></div>
+      <div><em>历时</em><b id="rvDay">0 天</b></div>
+    </div>
+    <div class="rvbox"><svg id="rvChart" viewBox="0 0 720 300" preserveAspectRatio="none"></svg></div>
+    <div class="rvctl">
+      <button type="button" data-rv="all">全览</button>
+      <button type="button" data-rv="in">放大 ＋</button>
+      <button type="button" data-rv="out">缩小 －</button>
+      <button type="button" data-rv="left">←</button>
+      <button type="button" data-rv="right">→</button>
+    </div>
+    <div class="rvctl" style="margin-top:6px">
+      <button type="button" data-rv="tI" class="on">现存</button>
+      <button type="button" data-rv="tN" class="on">新增</button>
+      <button type="button" data-rv="tD" class="on">死亡</button>
+    </div>
+    <div class="rvtip" id="rvTip">在图内按住左右拖动可平移，双指缩放；放大后能看清爆发拐点与疫苗上市的时间差。</div>
   </div>
 </div>
 
@@ -356,15 +446,49 @@ var UPS=[
 ];
 var UPS_BY={}; UPS.forEach(function(u){ UPS_BY[u.k]=u; });
 
+/* ============ 进化谱系：10 条线 × 10 级 = 100 级 ============ */
+/* per(m, owned) 里 owned 为该线购买后的级数（1..10） */
+var LINES=[
+  {k:'air', n:'空气传播', d:'气溶胶与微小飞沫，越点越难被口罩拦住',
+   per:function(m){ m.tr*=1.055; }, fx:function(i){ return '传播 +5.5%（累计 ×'+(Math.pow(1.055,i)).toFixed(2)+'）'; }},
+  {k:'con', n:'接触传播', d:'污染物、门把手与直接接触',
+   per:function(m){ m.tr*=1.04; m.imp*=1.05; }, fx:function(i){ return '传播 +4% · 输入 +5%（累计 ×'+(Math.pow(1.04,i)).toFixed(2)+'）'; }},
+  {k:'cold',n:'耐温性',  d:'寒带与热带的传播折损逐级下降',
+   per:function(m,i){ m.cold=Math.max(0.2, 1-0.08*i); }, fx:function(i){ return '寒带折损 → '+(Math.max(0.2,1-0.08*i)).toFixed(2); }},
+  {k:'fast',n:'潜伏加速',d:'潜伏期更短，爆发更陡',
+   per:function(m){ m.inc*=0.945; }, fx:function(i){ return '潜伏期 −5.5%（累计 ×'+(Math.pow(0.945,i)).toFixed(2)+'）'; }},
+  {k:'hide',n:'隐蔽性',  d:'症状更不显眼，各国响应更慢',
+   per:function(m){ m.vis*=0.955; }, fx:function(i){ return '被发现难度（累计 ×'+(Math.pow(0.955,i)).toFixed(2)+'）'; }},
+  {k:'leth',n:'致死性',  d:'病程终点更致命',
+   per:function(m){ m.fr*=1.10; }, fx:function(i){ return '致死 +10%（累计 ×'+(Math.pow(1.10,i)).toFixed(2)+'）'; }},
+  {k:'escape',n:'免疫逃逸',d:'疫苗效力被逐级削弱',
+   per:function(m){ m.vacEff=Math.min(0.90, m.vacEff+0.038); }, fx:function(i){ return '疫苗后传播系数 → '+Math.min(0.90,(0.22+0.038*i)).toFixed(2); }},
+  {k:'surv',n:'环境存活',d:'体外存活更久，跨境输入更难阻断',
+   per:function(m){ m.imp*=1.075; }, fx:function(i){ return '输入风险 +7.5%（累计 ×'+(Math.pow(1.075,i)).toFixed(2)+'）'; }},
+  {k:'mut', n:'变异活跃',d:'变异更快、幅度更大',
+   per:function(m){ m.mutR=(m.mutR||1)*1.12; }, fx:function(i){ return '变异频率 ×'+(Math.pow(1.12,i)).toFixed(2); }},
+  {k:'chronic',n:'慢性化',d:'感染期延长，持续排毒',
+   per:function(m){ m.rec=(m.rec||7)*1.045; }, fx:function(i){ return '感染期 → '+(7*Math.pow(1.045,i)).toFixed(1)+' 天'; }}
+];
+var LINES_BY={}; LINES.forEach(function(l){ LINES_BY[l.k]=l; });
+var TIER_NAME=['初阶','微调','强化','倍增','深层','高阶','极端','超限','临界','终末'];
+var TREE_LINE='air', EV_TAB='tree';
+function lvCost(i){ return i; }            /* 第 i 级消耗 i 点，一条线 55 点，全树 550 点 */
+function lvAll(sim){
+  var t=0; if(!sim||!sim.tree) return 0;
+  for(var k in sim.tree) t+=sim.tree[k]||0;
+  return Math.min(100,t);
+}
+
 /* ============ 随机变异 ============ */
 var MUTS=[
-  {w:26, t:'传播力上调', f:function(s){ s.mods.tr*=1.08; }, log:function(n){ return '变异株 '+n+' 传播力上调 8%'; }},
-  {w:18, t:'致死性上调', f:function(s){ s.mods.fr*=1.12; }, log:function(n){ return '变异株 '+n+' 致死性上调 12%'; }},
-  {w:16, t:'更隐蔽',     f:function(s){ s.mods.vis*=0.92; }, log:function(n){ return '变异株 '+n+' 更隐蔽，各国更难察觉'; }},
-  {w:12, t:'潜伏期缩短', f:function(s){ s.mods.inc*=0.9; },  log:function(n){ return '变异株 '+n+' 潜伏期缩短 10%'; }},
-  {w:14, t:'疫苗逃逸',   f:function(s){ s.vac=Math.max(0,s.vac*0.62); s.mods.vacEff=Math.min(0.7,s.mods.vacEff+0.12); },
+  {w:26, t:'传播力上调', f:function(s){ s.mods.tr*=1.08; s.mutM.tr*=1.08; }, log:function(n){ return '变异株 '+n+' 传播力上调 8%'; }},
+  {w:18, t:'致死性上调', f:function(s){ s.mods.fr*=1.12; s.mutM.fr*=1.12; }, log:function(n){ return '变异株 '+n+' 致死性上调 12%'; }},
+  {w:16, t:'更隐蔽',     f:function(s){ s.mods.vis*=0.92; s.mutM.vis*=0.92; }, log:function(n){ return '变异株 '+n+' 更隐蔽，各国更难察觉'; }},
+  {w:12, t:'潜伏期缩短', f:function(s){ s.mods.inc*=0.9; s.mutM.inc*=0.9; },  log:function(n){ return '变异株 '+n+' 潜伏期缩短 10%'; }},
+  {w:14, t:'疫苗逃逸',   f:function(s){ s.vac=Math.max(0,s.vac*0.62); s.mods.vacEff=Math.min(0.7,s.mods.vacEff+0.12); s.mutM.vacEff+=0.12; },
    log:function(n){ return '变异株 '+n+' 出现免疫逃逸，疫苗进度回退'; }},
-  {w:14, t:'传播力下调', f:function(s){ s.mods.tr*=0.93; }, log:function(n){ return '变异株 '+n+' 传播力减弱 7%'; }}
+  {w:14, t:'传播力下调', f:function(s){ s.mods.tr*=0.93; s.mutM.tr*=0.93; }, log:function(n){ return '变异株 '+n+' 传播力减弱 7%'; }}
 ];
 
 /* ============ 现实事件 ============ */
@@ -385,6 +509,13 @@ var EVENTS=[
 var SIM=null;
 var speed=0, raf=null, acc=0, last=0;
 var BASE_DAYS_PER_SEC=2.2;
+
+/* 累计感染 → 进化点阈值（对数式递增，最高到千亿级） */
+var AW=(function(){
+  var a=[], v=3e4, i;
+  for(i=0;i<52;i++){ a.push(Math.round(v)); v*= (i<15?1.55:1.22); }
+  return a;
+})();
 
 function fmt(n){
   n=Math.round(n);
@@ -424,8 +555,11 @@ function createSim(virus, startIso){
     seen:{}, log:[], peak:0, dead:0, deadPrev:0, hist:[],
     ifrBase: Math.min(0.995, virus.ifr*mul.fr),
     incBase: Math.max(1, virus.inc||4),
-    mods: {tr:1, fr:1, vis:1, inc:1, vacEff:0.22, imp:1, cold:1},
-    dna:2, dnaAcc:0, up:{}, variants:0, variantName:'原型株',
+    mods: {tr:1, fr:1, vis:1, inc:1, vacEff:0.22, imp:1, cold:1, mutR:1, rec:7},
+    mutM: {tr:1, fr:1, vis:1, inc:1, vacEff:0},
+    dna:2, dnaAcc:0, up:{}, tree:{}, marks:[], vaxDay:0,
+    variants:0, variantName:'原型株',
+    histEvery:2, cum:0, firstImport:0,
     events: [], nextEvent: 28+Math.floor(Math.random()*22)
   };
   order.forEach(function(k){
@@ -492,8 +626,9 @@ function stepDay(){
     if(e.imp) evImp*=e.imp;
   });
 
-  /* 随机变异 */
-  if(!sim.over && Math.random() < 0.008 + Math.min(0.012, sim.day*0.00002)) mutate(sim);
+  /* 随机变异（变异活跃谱系会放大频率与幅度） */
+  var mutR=sim.mods.mutR||1;
+  if(!sim.over && Math.random() < (0.008 + Math.min(0.012, sim.day*0.00002))*mutR) mutate(sim);
 
   var inc=sim.incBase*sim.mods.inc;
   var ifrEff=Math.min(0.995, sim.ifrBase*sim.mods.fr);
@@ -515,7 +650,7 @@ function stepDay(){
     var onset=n.E/inc;                 /* 潜伏期满转为显性感染 */
     n.E-=onset; n.I+=onset;
 
-    var rec=n.I/7;                      /* 显性感染 7 天 */
+    var rec=n.I/(sim.mods.rec||7);      /* 显性感染期，慢性化会拉长 */
     var r=(n.I+n.E)/N;
     var surge=1+2.2*Math.max(0,(r-0.004))/0.02;   /* 医疗挤兑：感染率超 0.4% 后超额死亡 */
     var die=rec*Math.min(0.995, ifrEff*Math.min(2.8, surge));
@@ -545,6 +680,8 @@ function stepDay(){
         m.S-=m.I;
         if(!sim.seen[m.c.i]){
           sim.seen[m.c.i]=1;
+          var nSeen=Object.keys(sim.seen).length;
+          if(nSeen===2 && !sim.firstImport){ sim.firstImport=sim.day; sim.marks.push({d:sim.day,t:m.c.n+' 首例输入',k:'imp'}); }
           logAdd(sim,m.c.n+' 报告首例输入病例','spread');
         }
       }
@@ -567,7 +704,7 @@ function stepDay(){
     var affected=Object.keys(sim.seen).length;
     if(affected>=3){
       sim.vac+=0.0018*(1+0.16*(sim.v.bsl-1))*(1+Math.min(1,totalA/2e6))*(0.6+0.4*visEff)*devAvg*evVac;
-      if(sim.vac>=1){ sim.vac=1; sim.vacReady=true; logAdd(sim,'疫苗获批上市，传播大幅下降','good'); }
+      if(sim.vac>=1){ sim.vac=1; sim.vacReady=true; sim.vaxDay=sim.day; sim.marks.push({d:sim.day,t:'疫苗获批上市',k:'vac'}); logAdd(sim,'疫苗获批上市，传播大幅下降','good'); }
     }
   }
   if(sim.vacReady) effBeta*=sim.mods.vacEff; sim.beta=effBeta;
@@ -576,12 +713,18 @@ function stepDay(){
   for(i=0;i<order.length;i++) sim.dead+=nodes[order[i]].D;
   var newD=sim.dead-sim.deadPrev; sim.deadPrev=sim.dead;
   sim.cum=(sim.cum||0)+newCases;
-  var AW=[3e4,1e5,3e5,8e5,2e6,5e6,1e7,2e7,4e7,7e7,1.2e8,2e8,3.5e8,6e8,1e9,1.6e9,2.5e9,4e9];
+
+  /* 进化点：累计感染达阈值 + 每 30 天计时补给，支撑 100 级长线 */
   if(!sim.dnaIdx) sim.dnaIdx=0;
   while(sim.dnaIdx<AW.length && sim.cum>=AW[sim.dnaIdx]){ sim.dnaIdx++; sim.dna++; }
-  if(sim.day===60||sim.day===120||sim.day===200||sim.day===300) sim.dna++;
-  sim._new=newCases; sim.hist.push({d:sim.day, I:totalA, nw:newCases, D:sim.dead});
-  if(sim.hist.length>400) sim.hist.shift();
+  if(sim.day%30===0) sim.dna++;
+  sim.dnaAcc=sim.cum-(sim.dnaIdx?AW[sim.dnaIdx-1]:0);
+
+  /* 趋势采样：早期每 2 天一点，长了自动抽稀，长局也能保留全程 */
+  sim._new=newCases;
+  var he=sim.histEvery||2;
+  if(sim.day%he===0 || sim.hist.length===0) sim.hist.push({d:sim.day, I:totalA, nw:newCases, D:sim.dead});
+  if(sim.hist.length>1500){ sim.hist=sim.hist.filter(function(_,k){ return k%2===0; }); sim.histEvery=he*2; }
 
   /* 结束判定 */
   var alive=0;
@@ -625,7 +768,7 @@ function paint(force){
   document.getElementById('sR').textContent=ever+' / '+order.length;
   var lm=document.getElementById('legendMax');
   if(lm) lm.textContent=(MAPMODE==='cur'?'最高现存率 ':'最高累计率 ')+(maxPrev(MAPMODE)*100).toFixed(2)+'%';
-  paintChart(sim); paintIv(sim); renderEvolve(sim);
+  paintChart(sim); paintIv(sim); renderEvolve(sim); renderTree(sim); maybeAutoSave(sim);
 
   var vt=document.getElementById('vacTxt'), vb=document.getElementById('vacBar');
   if(sim.vacReady){ vt.textContent='已上市'; vb.style.width='100%'; }
@@ -670,7 +813,6 @@ function renderEvolve(sim){
     g.innerHTML=UPS.map(function(u){
       return '<button class="ev" type="button" disabled><span class="cost">'+u.c+'</span><b>'+u.n+'</b><em>'+u.d+'</em></button>';
     }).join('');
-    document.getElementById('evEff').textContent='开始模拟后感染与死亡会累积进化点，随时可花。';
     return;
   }
   var sig=(sim.uid||'x')+'|'+Object.keys(sim.up).join(',')+'|'+sim.variants;
@@ -688,10 +830,6 @@ function renderEvolve(sim){
     b.classList.toggle('on',!!sim.up[u.k]);
     b.disabled=!canBuy(sim,u);
   });
-  var m=sim.mods;
-  document.getElementById('evEff').innerHTML='当前修正：传播 <b>×'+(m.tr).toFixed(2)+'</b> · 致死 <b>×'+(m.fr).toFixed(2)+
-    '</b> · 隐蔽 <b>×'+(m.vis).toFixed(2)+'</b> · 潜伏 <b>×'+(m.inc).toFixed(2)+'</b>'+
-    '<br><span style="color:#8E8470">已发生 '+sim.variants+' 次变异 · 进化点来自新增感染与死亡</span>';
 }
 document.getElementById('evGrid').addEventListener('click',function(e){
   var b=e.target.closest('[data-up]'); if(!b) return;
@@ -700,10 +838,380 @@ document.getElementById('evGrid').addEventListener('click',function(e){
   if(!u || !canBuy(SIM,u)){ return; }
   SIM.up[u.k]=1; SIM.dna-=u.c;
   u.f(SIM.mods);
-  if(u.k==='air'||u.k==='water'||u.k==='insect'||u.k==='bleed'||u.k==='silent'){ /* 效果即时生效 */ }
-  toast('已进化：'+u.n);
+  toast('已特化：'+u.n);
   paint(true);
 });
+
+/* ============ 进化谱系 UI ============ */
+function renderTree(sim){
+  var chips=document.getElementById('lineChips');
+  var grid=document.getElementById('lvGrid');
+  var head=document.getElementById('lineHead');
+  if(!chips||!grid) return;
+  if(!sim){
+    var eff0=document.getElementById('evEff');
+    if(eff0) eff0.textContent='感染与死亡会累积进化点：10 条谱系各 10 级，共 100 级；另有 8 项变异特化。';
+  }
+  var all=sim?lvAll(sim):0;
+  document.getElementById('lvlBar').style.width=(all/100*100)+'%';
+  document.getElementById('lvlTxt').textContent='进化等级 Lv '+all+' / 100';
+  var L=LINES_BY[TREE_LINE]||LINES[0];
+  var owned=sim? (sim.tree&&sim.tree[L.k]||0) : 0;
+  var nextC=owned<10? lvCost(owned+1) : 0;
+  document.getElementById('lvlNext').textContent = owned>=10 ? '本条已满级'
+    : ('下一级 '+nextC+' 点'+(sim? '（持有 '+sim.dna+'）':''));
+
+  var csig=(sim?(sim.uid||'x'):'x')+'|'+TREE_LINE+'|'+JSON.stringify(sim?sim.tree:null);
+  if(chips.dataset.sig!==csig){
+    chips.dataset.sig=csig;
+    chips.innerHTML=LINES.map(function(l){
+      var c=sim&&sim.tree? (sim.tree[l.k]||0):0;
+      return '<button type="button" data-line="'+l.k+'" class="'+(l.k===TREE_LINE?'on':'')+'">'+l.n+'<b>'+c+'/10</b></button>';
+    }).join('');
+  } else {
+    Array.prototype.forEach.call(chips.querySelectorAll('[data-line]'),function(b){
+      b.classList.toggle('on',b.getAttribute('data-line')===TREE_LINE);
+    });
+  }
+  head.innerHTML='<span>'+L.n+' <em>· '+L.d+'</em></span><em>'+(sim?('第 '+owned+' / 10 级'):'未开始')+'</em>';
+  if(grid.dataset.line!==L.k){
+    grid.dataset.line=L.k;
+    var html='';
+    for(var i=1;i<=10;i++){
+      html+='<button class="lvbtn" type="button" data-lv="'+i+'">'+
+        '<span class="cx">'+lvCost(i)+'</span><b>'+TIER_NAME[i-1]+' · 第'+i+'级</b>'+
+        '<em>'+L.fx(i)+'</em></button>';
+    }
+    grid.innerHTML=html;
+  }
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-lv]'),function(b){
+    var i=Number(b.getAttribute('data-lv'));
+    var on=owned>=i;
+    var isNext=!on && owned===i-1 && !!sim && !sim.over && sim.dna>=lvCost(i);
+    b.className='lvbtn'+(on?' on':'')+(isNext?' next':'');
+    b.disabled=!sim || on || owned<i-1 || sim.dna<lvCost(i) || sim.over;
+    var cx=b.querySelector('.cx'); if(cx) cx.textContent=on?'✓':lvCost(i);
+  });
+}
+document.getElementById('lineChips').addEventListener('click',function(e){
+  var b=e.target.closest('[data-line]'); if(!b) return;
+  TREE_LINE=b.getAttribute('data-line'); renderTree(SIM);
+});
+document.getElementById('lvGrid').addEventListener('click',function(e){
+  var b=e.target.closest('[data-lv]'); if(!b) return;
+  if(!SIM){ toast('先开始模拟'); return; }
+  if(SIM.over){ toast('本轮已经结束'); return; }
+  var L=LINES_BY[TREE_LINE], want=Number(b.getAttribute('data-lv'));
+  var owned=(SIM.tree&&SIM.tree[L.k])||0;
+  if(want!==owned+1){ toast('要先点第 '+(owned+1)+' 级'); return; }
+  var cost=lvCost(want);
+  if(SIM.dna<cost){ toast('进化点不够，还差 '+(cost-SIM.dna)); return; }
+  SIM.dna-=cost;
+  SIM.tree=SIM.tree||{}; SIM.tree[L.k]=want;
+  reapplyTree(SIM);
+  toast(L.n+' 升到第 '+want+' 级');
+  paint(true);
+});
+/* 因为谱系里有绝对值也有乘算，购买/变异后统一重算一层 mods */
+function reapplyTree(sim){
+  var m=sim.mods, k;
+  m.tr=1; m.fr=1; m.vis=1; m.inc=1; m.cold=1; m.vacEff=0.22; m.imp=1; m.mutR=1; m.rec=7;
+  /* 先叠变异特化（含抗疫苗的绝对值） */
+  for(k in sim.up){ if(sim.up[k] && UPS_BY[k]) UPS_BY[k].f(m); }
+  /* 再叠 10 条谱系 */
+  LINES.forEach(function(l){
+    var c=(sim.tree&&sim.tree[l.k])||0;
+    for(var i=1;i<=c;i++) l.per(m,i);
+  });
+  /* 最后叠随机变异累积 */
+  var mm=sim.mutM||{tr:1,fr:1,vis:1,inc:1,vacEff:0};
+  m.tr*=mm.tr; m.fr*=mm.fr; m.vis*=mm.vis; m.inc*=mm.inc;
+  if(mm.vacEff) m.vacEff=Math.min(0.92, m.vacEff+mm.vacEff);
+  var eff=document.getElementById('evEff');
+  if(eff) eff.innerHTML = sim
+    ? ('当前修正：传播 <b>×'+m.tr.toFixed(2)+'</b> · 致死 <b>×'+m.fr.toFixed(2)+'</b> · 隐蔽 <b>×'+m.vis.toFixed(2)+
+       '</b> · 潜伏 <b>×'+m.inc.toFixed(2)+'</b> · 疫苗后 <b>×'+m.vacEff.toFixed(2)+'</b>'+
+       '<br><span style="color:#8E8470">已发生 '+sim.variants+' 次变异 · 谱系共 100 级 · 另有 8 项特化</span>')
+    : '感染与死亡会累积进化点：10 条谱系各 10 级，共 100 级。';
+}
+
+/* ---- 谱系 / 特化 切换 ---- */
+function setEvTab(t){
+  EV_TAB=t;
+  document.getElementById('tabTree').classList.toggle('on',t==='tree');
+  document.getElementById('tabSp').classList.toggle('on',t==='sp');
+  document.getElementById('treeWrap').style.display = t==='tree'?'':'none';
+  document.getElementById('spWrap').style.display = t==='sp'?'':'none';
+}
+document.getElementById('tabTree').onclick=function(){ setEvTab('tree'); };
+document.getElementById('tabSp').onclick=function(){ setEvTab('sp'); };
+
+/* ============ 存档 ============ */
+var SAVE_KEY='wing.virus.save.v2';
+var saveT=0;
+function serializeSave(){
+  if(!SIM || SIM.day<1) return null;
+  var nd=order.map(function(k){
+    var n=nodes[k];
+    return [k,+n.S.toFixed(2),+n.E.toFixed(3),+n.I.toFixed(3),+n.R.toFixed(3),+n.D.toFixed(3),+n.peakI.toFixed(3),n.cleared?1:0,n.peak||0];
+  });
+  var customs=(pick.custom||[]).filter(function(x){ return SYM[x.k]; });
+  return {v:2, ts:Date.now(), sim:SIM, nodes:nd, custom:customs};
+}
+function saveGame(manual){
+  var d=serializeSave();
+  if(!d){ if(manual) toast('还没有进行中的疫情'); return false; }
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(d)); }
+  catch(e){ if(manual) toast('保存失败：存储空间不足'); return false; }
+  if(manual){ toast('已保存 · 第 '+SIM.day+' 天'); }
+  var st=document.getElementById('saveTip');
+  if(st) st.textContent='上次自动存档：第 '+SIM.day+' 天';
+  return true;
+}
+function maybeAutoSave(sim){
+  if(!sim || sim.over) return;
+  var now=Date.now();
+  if(sim.day%10===0 && now-saveT>1500){ saveT=now; saveGame(false); }
+}
+function hasSave(){
+  try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; }
+}
+function peekSave(){
+  try{
+    var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(!d||!d.sim) return null;
+    return {day:d.sim.day||0, name:(d.sim.v&&d.sim.v.n)||'疫情', ts:d.ts||0,
+            cum:d.sim.cum||0, lv:lvAll(d.sim)};
+  }catch(e){ return null; }
+}
+function loadGame(silent){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
+    var d=JSON.parse(raw);
+    if(!d || d.v!==2 || !d.sim) return false;
+    (d.custom||[]).forEach(function(x){ SYM[x.k]=x; });
+    var s=d.sim;
+    if(!s.hist) s.hist=[];
+    if(!s.mods) s.mods={tr:1,fr:1,vis:1,inc:1,vacEff:0.22,imp:1,cold:1,mutR:1,rec:7};
+    if(!s.mods.mutR) s.mods.mutR=1;
+    if(!s.mods.rec) s.mods.rec=7;
+    if(!s.mutM) s.mutM={tr:1,fr:1,vis:1,inc:1,vacEff:0};
+    if(!s.tree) s.tree={};
+    if(!s.up) s.up={};
+    if(!s.marks) s.marks=[];
+    if(!s.log) s.log=[];
+    if(!s.seen) s.seen={};
+    if(!s.events) s.events=[];
+    if(!s.mul) s.mul={tr:1,fr:1,vis:1};
+    if(typeof s.dna!=='number') s.dna=2;
+    if(typeof s.dnaIdx!=='number') s.dnaIdx=0;
+    if(!s.histEvery) s.histEvery=2;
+    SIM=s;
+    order.forEach(function(k){
+      var n=nodes[k];
+      n.S=n.c.p; n.E=0; n.I=0; n.R=0; n.D=0; n.peakI=0; n.cleared=false; n.peak=0;
+    });
+    (d.nodes||[]).forEach(function(a){
+      var n=nodes[a[0]]; if(!n) return;
+      n.S=a[1]; n.E=a[2]; n.I=a[3]; n.R=a[4]; n.D=a[5]; n.peakI=a[6]; n.cleared=!!a[7]; n.peak=a[8]||0;
+    });
+    SIM.over=false;
+    document.getElementById('virusName').textContent=(SIM.v&&SIM.v.n)||'存档疫情';
+    paint(true); setSpeed(0);
+    if(!silent) toast('已读取存档 · 第 '+SIM.day+' 天');
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ============ 趋势回放 ============ */
+var rv={win:[0,1], tI:true, tN:true, tD:true, cur:-1, drag:null};
+function niceMax(v){
+  if(!(v>0)) return 1;
+  var e=Math.pow(10, Math.floor(Math.log10(v))), m=v/e;
+  return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e;
+}
+function drawBig(){
+  var el=document.getElementById('rvChart'); if(!el||!SIM) return;
+  var h=SIM.hist||[];
+  document.getElementById('rvPeak').textContent=fmt(SIM.peak||0);
+  document.getElementById('rvCum').textContent=fmt(SIM.cum||0);
+  var dead=0; order.forEach(function(k){ dead+=nodes[k].D; });
+  document.getElementById('rvDead').textContent=fmt(dead);
+  document.getElementById('rvDay').textContent=(SIM.day||0)+' 天';
+  if(h.length<2){ el.innerHTML='<text x="360" y="150" text-anchor="middle" fill="#6F6553" font-size="12">还没有足够的数据点</text>'; return; }
+
+  var W=720,H=300,L=54,R=52,T=20,B=34;
+  var n=h.length;
+  var a=Math.max(0,Math.floor(rv.win[0]*(n-1))), b=Math.min(n-1,Math.ceil(rv.win[1]*(n-1)));
+  if(b-a<2){ b=Math.min(n-1,a+2); }
+  var seg=h.slice(a,b+1), N=seg.length;
+  var maxL=1,maxD=1;
+  seg.forEach(function(p){ maxL=Math.max(maxL,p.I,p.nw); maxD=Math.max(maxD,p.D); });
+  maxL=niceMax(maxL); maxD=niceMax(maxD);
+  function X(i){ return L+ (N<2?0:(i/(N-1))*(W-L-R)); }
+  function YL(v){ return H-B- (v/maxL)*(H-B-T); }
+  function YD(v){ return H-B- (v/maxD)*(H-B-T); }
+  function pl(key,yf){
+    var out=[], step=Math.max(1,Math.floor(N/700));
+    for(var i=0;i<N;i+=step) out.push(X(i).toFixed(1)+','+yf(seg[i][key]).toFixed(1));
+    out.push(X(N-1).toFixed(1)+','+yf(seg[N-1][key]).toFixed(1));
+    return out.join(' ');
+  }
+  var g='';
+  /* 网格 + 左轴 */
+  for(var i=0;i<=4;i++){
+    var y=T+ (H-B-T)*i/4;
+    g+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'" stroke="rgba(201,169,106,.13)" stroke-width="1"/>';
+    g+='<text x="'+(L-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" fill="#7A715F" font-size="9">'+fmt(maxL*(1-i/4))+'</text>';
+    g+='<text x="'+(W-R+6)+'" y="'+(y+3.5).toFixed(1)+'" fill="#7A5C48" font-size="9">'+fmt(maxD*(1-i/4))+'</text>';
+  }
+  /* x 轴刻度 */
+  for(i=0;i<=4;i++){
+    var idx=Math.round((N-1)*i/4);
+    g+='<text x="'+X(idx).toFixed(1)+'" y="'+(H-B+15)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#7A715F" font-size="9">第 '+seg[idx].d+' 天</text>';
+  }
+  if(rv.tN) g+='<polyline points="'+pl('nw',YL)+'" fill="none" stroke="#9C7B3F" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+  if(rv.tI){
+    var area=pl('I',YL);
+    g+='<polygon points="'+L+','+(H-B)+' '+area+' '+X(N-1).toFixed(1)+','+(H-B)+'" fill="rgba(201,169,106,.10)"/>';
+    g+='<polyline points="'+area+'" fill="none" stroke="#C9A96A" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+  }
+  if(rv.tD) g+='<polyline points="'+pl('D',YD)+'" fill="none" stroke="#8E3B32" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+  /* 标记 */
+  (SIM.marks||[]).forEach(function(mk){
+    if(mk.d<seg[0].d || mk.d>seg[N-1].d) return;
+    var r=(mk.d-seg[0].d)/((seg[N-1].d-seg[0].d)||1);
+    var x=L+r*(W-L-R);
+    g+='<line x1="'+x.toFixed(1)+'" y1="'+T+'" x2="'+x.toFixed(1)+'" y2="'+(H-B)+'" stroke="rgba(201,169,106,.35)" stroke-width="1" stroke-dasharray="3 3"/>';
+    g+='<text x="'+(x+3).toFixed(1)+'" y="'+(T+10)+'" fill="#C9A96A" font-size="9">'+mk.t+'</text>';
+  });
+  /* 峰值点 */
+  if(rv.tI){
+    var pi=0; for(i=1;i<N;i++) if(seg[i].I>seg[pi].I) pi=i;
+    g+='<circle cx="'+X(pi).toFixed(1)+'" cy="'+YL(seg[pi].I).toFixed(1)+'" r="3" fill="#E7C98D"/>';
+  }
+  /* 游标读数 */
+  if(rv.cur>=0){
+    var ci=-1;
+    for(i=0;i<N;i++){ if(seg[i].d>=rv.cur){ ci=i; break; } }
+    if(ci<0) ci=N-1;
+    var cx=X(ci).toFixed(1), p=seg[ci];
+    g+='<line x1="'+cx+'" y1="'+T+'" x2="'+cx+'" y2="'+(H-B)+'" stroke="rgba(231,201,141,.6)" stroke-width="1"/>';
+    g+='<circle cx="'+cx+'" cy="'+YL(p.I).toFixed(1)+'" r="2.6" fill="#C9A96A"/>';
+    var bx=Math.min(W-140, Math.max(L, X(ci)-66));
+    g+='<g><rect x="'+bx+'" y="'+(T+2)+'" width="132" height="46" rx="5" fill="rgba(12,10,8,.92)" stroke="rgba(201,169,106,.4)"/>'+
+       '<text x="'+(bx+7)+'" y="'+(T+16)+'" fill="#EADFC5" font-size="9.5">第 '+p.d+' 天</text>'+
+       '<text x="'+(bx+7)+'" y="'+(T+30)+'" fill="#C9A96A" font-size="9">现存 '+fmt(p.I)+'</text>'+
+       '<text x="'+(bx+70)+'" y="'+(T+30)+'" fill="#C0A060" font-size="9">新增 '+fmt(p.nw)+'</text>'+
+       '<text x="'+(bx+7)+'" y="'+(T+43)+'" fill="#B06A5C" font-size="9">累计死亡 '+fmt(p.D)+'</text></g>';
+  }
+  el.innerHTML=g;
+}
+function openReplay(){
+  if(!SIM || !SIM.hist || SIM.hist.length<2){ toast('先跑几天再来看回放'); return; }
+  rv.win=[0,1]; rv.cur=-1;
+  document.getElementById('rvMask').classList.add('show');
+  drawBig();
+}
+document.getElementById('bReplay').onclick=openReplay;
+document.getElementById('endReplay').onclick=function(){ document.getElementById('endMask').classList.remove('show'); openReplay(); };
+document.getElementById('rvClose').onclick=function(){ document.getElementById('rvMask').classList.remove('show'); };
+Array.prototype.forEach.call(document.querySelectorAll('.rvctl'),function(c){
+ c.addEventListener('click',function(e){
+  var b=e.target.closest('[data-rv]'); if(!b) return;
+  var k=b.getAttribute('data-rv');
+  if(k==='all'){ rv.win=[0,1]; }
+  else if(k==='in'||k==='out'){
+    var a=rv.win[0], bb=rv.win[1], c=(a+bb)/2, w=(bb-a)*(k==='in'?0.55:1.8);
+    if(w>1) w=1; if(w<0.01) w=0.01;
+    var na=c-w/2, nb=c+w/2;
+    if(na<0){ nb-=na; na=0; }
+    if(nb>1){ na-=(nb-1); nb=1; }
+    rv.win=[Math.max(0,na),Math.min(1,nb)];
+  }
+  else if(k==='left'||k==='right'){
+    var ww=rv.win[1]-rv.win[0], sh=ww*0.35*(k==='left'?-1:1);
+    var na2=rv.win[0]+sh, nb2=rv.win[1]+sh;
+    if(na2<0){ na2=0; nb2=ww; }
+    if(nb2>1){ nb2=1; na2=1-ww; }
+    rv.win=[na2,nb2];
+  }
+  else if(k==='tI'){ rv.tI=!rv.tI; b.classList.toggle('on',rv.tI); }
+  else if(k==='tN'){ rv.tN=!rv.tN; b.classList.toggle('on',rv.tN); }
+  else if(k==='tD'){ rv.tD=!rv.tD; b.classList.toggle('on',rv.tD); }
+  drawBig();
+ });
+});
+(function rvPointer(){
+  var el=document.getElementById('rvChart'); if(!el) return;
+  var box=null, startX=0, startWin=[0,1], moved=false;
+  function pos(ev){
+    var r=el.getBoundingClientRect();
+    var x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+    return Math.max(0,Math.min(1,x/r.width));
+  }
+  el.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();
+    box=pos(ev); startX=box; startWin=rv.win.slice(); moved=false;
+    try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  el.addEventListener('pointermove',function(ev){
+    if(!SIM) return;
+    var p=pos(ev);
+    if(box!==null){
+      var dx=p-startX;
+      if(Math.abs(dx)>0.004) moved=true;
+      if(moved){
+        var w=startWin[1]-startWin[0];
+        var na=startWin[0]-dx*w, nb=startWin[1]-dx*w;
+        if(na<0){ na=0; nb=w; }
+        if(nb>1){ nb=1; na=1-w; }
+        rv.win=[na,nb];
+      }
+    }
+    var h=SIM.hist||[]; if(h.length<2) return;
+    var n=h.length, a=Math.floor(rv.win[0]*(n-1)), b=Math.ceil(rv.win[1]*(n-1));
+    rv.cur=h[Math.round(a+p*(b-a))].d;
+    drawBig();
+  });
+  function up(){ box=null; }
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',up);
+  el.addEventListener('pointerleave',function(){ if(box===null){ rv.cur=-1; drawBig(); } });
+})();
+
+/* 存档按钮与离开时补存 */
+document.getElementById('bSave').onclick=function(){ saveGame(true); };
+document.getElementById('bLoad').onclick=function(){
+  if(!hasSave()){ toast('本机没有存档'); return; }
+  setSpeed(0);
+  openLoadConfirm(false);
+};
+function openLoadConfirm(isBoot){
+  var pk=peekSave();
+  if(!pk){ toast('本机没有存档'); if(isBoot) openSetup(); return; }
+  var d=new Date(pk.ts||Date.now());
+  var m=sheet('读 取 存 档',
+    '<div class="hint">'+pk.name+' 已经进行到第 <b>'+pk.day+'</b> 天，累计感染 '+fmt(pk.cum)+
+      '，进化 Lv '+pk.lv+' / 100。'+(isBoot?'上一次退出时的进度还在。':'读取后当前进度会被覆盖。')+'</div>'+
+    '<div class="tip">存档时间 '+d.toLocaleString('zh-CN')+' · 存在本机，覆盖安装不会丢</div>'+
+    '<div class="acts" style="margin-top:12px"><button class="btn ghost" id="rkNew" type="button">放弃存档</button>'+
+    '<button class="btn main" id="rkGo" type="button">继续这局</button></div>');
+  document.getElementById('rkGo').onclick=function(){
+    closeSheet();
+    if(loadGame(false)){ toast('已恢复 · 第 '+SIM.day+' 天'); }
+  };
+  document.getElementById('rkNew').onclick=function(){
+    closeSheet();
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    SIM=null; document.getElementById('virusName').textContent='未开始';
+    paint(true); renderEvolve(null); renderTree(null);
+    openSetup();
+  };
+}
+window.addEventListener('beforeunload',function(){ saveGame(false); });
+document.addEventListener('visibilitychange',function(){ if(document.hidden) saveGame(false); });
+setInterval(function(){ if(SIM && !SIM.over && speed>0) saveGame(false); },20000);
 
 /* ============ 结算 ============ */
 function showEnding(sim){
@@ -1021,7 +1529,7 @@ function openSetup(){
     };
     SIM=createSim(virus, pick.country);
     document.getElementById('virusName').textContent=virus.n;
-    closeSheet(); paint(true); setSpeed(1);
+    closeSheet(); paint(true); setSpeed(1); saveGame(false);
     toast('模拟开始 · 初始位置 '+ISO2NAME[pick.country]);
   };
 }
@@ -1033,6 +1541,7 @@ document.getElementById('bReport').onclick=function(){
 document.getElementById('bRestart').onclick=function(){ setSpeed(0); openSetup(); };
 document.getElementById('bStart').onclick=function(){
   if(!SIM){ openSetup(); return; }
+  if(SIM.over){ toast('本轮已结束，点「再来一局」开新的'); showEnding(SIM); return; }
   setSpeed(speed>0?0:1);
 };
 
@@ -1055,8 +1564,19 @@ function closeSheet(){
 }
 
 buildLegend();
-window.__wingVirus={ get sim(){return SIM;}, nodes:function(){return nodes;}, step:function(n){ for(var i=0;i<(n||1);i++) stepDay(); paint(); }, set:function(v,iso){ SIM=createSim(v,iso); document.getElementById('virusName').textContent=v.n; paint(true); }, top:maxPrev };
-openSetup();
+window.__wingVirus={ get sim(){return SIM;}, nodes:function(){return nodes;}, step:function(n){ for(var i=0;i<(n||1);i++) stepDay(); paint(); }, set:function(v,iso){ SIM=createSim(v,iso); document.getElementById('virusName').textContent=v.n; paint(true); }, top:maxPrev, save:saveGame, load:loadGame };
+setEvTab('tree');
+renderEvolve(null); renderTree(null); paintIv(null);
+/* 启动：先看本机有没有存档，有就问要不要接着玩 */
+(function boot(){
+  if(hasSave() && loadGame(true)){
+    openLoadConfirm(true);
+    var st=document.getElementById('saveTip');
+    if(st) st.textContent='本机有存档 · 第 '+(SIM?SIM.day:0)+' 天';
+  } else {
+    openSetup();
+  }
+})();
 })();
 </script>
 
