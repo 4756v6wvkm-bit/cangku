@@ -24,7 +24,9 @@ var APPS={
   detective: '侦探手记',
   survival:  '余烬十五日',
   maint:     '机库值班',
-  tower:     '塔台指挥'
+  tower:     '塔台指挥',
+  weather:   '天气观测站',
+  navplan:   '航图寻路'
 };
 var TOTAL=0; for(var _k in APPS) TOTAL++;
 
@@ -60,6 +62,10 @@ if(!window.WingLog){
     APPS:APPS,
     TOTAL:TOTAL,
     all:function(){ return ls(MEM,[]); },
+    setAll:function(arr){
+      ss(MEM,(arr||[]).slice(-800));
+      try{ window.dispatchEvent(new CustomEvent('wing-mem')); }catch(e){}
+    },
     clear:function(){ ss(MEM,[]); ss(SEEN,{}); },
     add:add,
     playedMap:function(){ return ls(PLAYED,{}); },
