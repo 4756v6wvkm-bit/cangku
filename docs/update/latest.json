@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.0.98",
- "code": 99,
+ "v": "1.0.99",
+ "code": 100,
  "at": "2026-12-05",
- "tagline": "病毒模拟器：进化树 + 变异 + 现实事件 + 结算评级",
- "notes": "病毒模拟器并入《瘟疫进化》玩法：进化点与 8 项可购进化（空气/水源传播、昆虫媒介、耐寒、加速潜伏、无症状化、出血热、抗疫苗）、随机变异株（希腊字母命名，可触发疫苗逃逸）、10 类现实事件（赛事、峰会、春运、邮轮、寒潮、衰退、援助、试验受挫、变异输入）、按纬度与人口推算的国家差异（气候影响传播、医疗能力影响疫苗进度），以及疫情结束的评级结算面板。",
+ "tagline": "新增徒步求生 / 市场链 OS / 空难调查",
+ "notes": "新增三款应用：①《徒步求生》——按负重打包、海拔与天气驱动的文字生存，体温/体力/饮水/口粮四条线，雪夜扎营、失温与高反会真把人扣下；②《市场链 OS》——复古终端里的供应链经营，买原料、建产线与升级、给成品定价，按需调整产量与库存；③《空难调查》——四起虚构事故，读黑匣子与维修工卡拼时间线，选出致命环节与根本原因，结案后给出完整事故链报告。三款均有本地存档，覆盖安装不丢档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.98.apk",
+   "f": "game-station-v1.0.99.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1905594,
-   "url": "release/v1.0.98/game-station-v1.0.98.apk"
+   "size": 1971551,
+   "url": "release/v1.0.99/game-station-v1.0.99.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.98-windows-setup.exe",
+   "f": "game-station-v1.0.99-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1439319,
-   "url": "release/v1.0.98/game-station-v1.0.98-windows-setup.exe"
+   "size": 1477694,
+   "url": "release/v1.0.99/game-station-v1.0.99-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.98-windows-portable.zip",
+   "f": "game-station-v1.0.99-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1713611,
-   "url": "release/v1.0.98/game-station-v1.0.98-windows-portable.zip"
+   "size": 1779903,
+   "url": "release/v1.0.99/game-station-v1.0.99-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.98-web.zip",
+   "f": "game-station-v1.0.99-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1659730,
-   "url": "release/v1.0.98/game-station-v1.0.98-web.zip"
+   "size": 1726022,
+   "url": "release/v1.0.99/game-station-v1.0.99-web.zip"
   }
  ]
 }
