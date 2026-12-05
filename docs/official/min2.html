@@ -1,0 +1,7 @@
+<!doctype html><html><body><div id="g"><a class="app">x</a></div>
+<script>
+var c=document.querySelector('.app'); var n=0;
+new MutationObserver(ms=>{n+=ms.length}).observe(document.getElementById('g'),{attributes:true,subtree:true,attributeFilter:['class']});
+for(var i=0;i<100;i++) c.classList.remove('gone');
+setTimeout(()=>document.title='n='+n,300);
+</script></body></html>
