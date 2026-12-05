@@ -59,7 +59,8 @@ function draw(cv, opt){
     W.stroke();
   }
 
-  /* 陆地：金点 */
+  /* 陆地：金点（tint>0 时按感染率向暗红过渡） */
+  var tint=opt.tint>0?Math.min(1,opt.tint):0;
   for(k=0;k<DOTS.length;k++){
     var d=DOTS[k];
     var x=d[0]*Math.cos(rot)+d[2]*Math.sin(rot);
@@ -68,24 +69,32 @@ function draw(cv, opt){
     var t=(z+0.15)/1.15;
     px=cx+x*R; py=cy-d[1]*R;
     var r=0.55+0.85*t;
-    W.fillStyle='rgba(201,169,106,'+(0.20+0.62*t).toFixed(3)+')';
+    if(tint>0){
+      var cr=Math.round(201+(198-201)*tint), cg=Math.round(169+(108-169)*tint), cb=Math.round(106+(74-106)*tint);
+      W.fillStyle='rgba('+cr+','+cg+','+cb+','+(0.20+0.62*t).toFixed(3)+')';
+    } else {
+      W.fillStyle='rgba(201,169,106,'+(0.20+0.62*t).toFixed(3)+')';
+    }
     W.beginPath(); W.arc(px,py,r,0,Math.PI*2); W.fill();
   }
 
-  /* 疫情光点（静态） */
-  HOT.forEach(function(h){
+  /* 疫情光点（静态）：opt.hot = [[lon,lat,严重度0-1],...] */
+  var HK = opt.hot && opt.hot.length ? opt.hot : HOT;
+  HK.forEach(function(h){
     var lam=h[0]*Math.PI/180, phi=h[1]*Math.PI/180;
     var vv=[Math.cos(phi)*Math.sin(lam),Math.sin(phi),Math.cos(phi)*Math.cos(lam)];
     var x2=vv[0]*Math.cos(rot)+vv[2]*Math.sin(rot);
     var z2=vv[2]*Math.cos(rot)-vv[0]*Math.sin(rot);
     if(z2<=0.02) return;
     var X=cx+x2*R, Y=cy-vv[1]*R;
-    var g2=W.createRadialGradient(X,Y,0,X,Y,9);
-    g2.addColorStop(0,'rgba(214,120,86,.85)');
+    var sev=h[2]==null?0.55:Math.max(0.15,Math.min(1,h[2]));
+    var rad=6+10*sev;
+    var g2=W.createRadialGradient(X,Y,0,X,Y,rad);
+    g2.addColorStop(0,'rgba(214,120,86,'+(0.35+0.55*sev).toFixed(3)+')');
     g2.addColorStop(1,'rgba(214,120,86,0)');
-    W.fillStyle=g2; W.beginPath(); W.arc(X,Y,9,0,Math.PI*2); W.fill();
-    W.fillStyle='rgba(233,150,116,.95)';
-    W.beginPath(); W.arc(X,Y,1.7,0,Math.PI*2); W.fill();
+    W.fillStyle=g2; W.beginPath(); W.arc(X,Y,rad,0,Math.PI*2); W.fill();
+    W.fillStyle='rgba(233,150,116,'+(0.55+0.4*sev).toFixed(3)+')';
+    W.beginPath(); W.arc(X,Y,1.4+1.6*sev,0,Math.PI*2); W.fill();
   });
 
   /* 边缘光弧 */
