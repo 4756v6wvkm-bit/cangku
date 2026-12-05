@@ -73,6 +73,14 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.2em;fo
 .btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.26);color:#BFB29A;flex:1}
 .btn:disabled{opacity:.35}
 .case-note{margin:7px 2px 0;font-size:10px;color:#8A8069;letter-spacing:.1em}
+.diffbar{display:flex;align-items:center;gap:6px;margin:12px 2px 2px;flex-wrap:wrap}
+.diffbar .dl{font-size:9.5px;letter-spacing:.18em;color:#8A8069}
+.dchip{border:1px solid rgba(var(--gRGB),.28);background:rgba(255,255,255,.02);color:#BFB29A;border-radius:11px;
+ padding:4px 10px;font-size:10.5px;font-family:inherit;letter-spacing:.06em;cursor:pointer}
+.dchip.on{border-color:rgba(var(--gRGB),.7);color:#F3E9D2;background:linear-gradient(160deg,rgba(var(--gRGB),.22),rgba(var(--gRGB),.06))}
+.diffbar em{flex:0 0 100%;font-style:normal;font-size:9.5px;color:#6F6553;letter-spacing:.06em;margin-top:2px}
+.rep-btn{margin-top:10px;border:1px solid rgba(var(--gRGB),.36);background:rgba(255,255,255,.03);color:#D8CBAD;
+ border-radius:9px;padding:8px 12px;font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer}
 .foot{margin-top:13px;font-size:9px;color:#655F52;letter-spacing:.12em;text-align:center;line-height:1.8}
 </style>
 <script src="crash_pool.js"></script>
@@ -84,6 +92,13 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.2em;fo
 <div class="sub">读 证 据 · 排 时 间 线 · 找 致 命 环 节</div>
 <div class="rule"></div>
 
+<div class="diffbar" id="diffBar">
+  <span class="dl">难 度</span>
+  <button class="dchip on" type="button" data-d="easy">标准</button>
+  <button class="dchip" type="button" data-d="hard">硬核</button>
+  <button class="dchip" type="button" data-d="pro">专家</button>
+  <em id="diffNote">三次机会 · 出错给方向提示</em>
+</div>
 <div class="cases" id="caseRow"></div>
 <div class="case-note" id="batchNote"></div>
 
@@ -380,6 +395,12 @@ var CASES=[
 if(window.__CRASHPOOL){ CASES=CASES.concat(window.__CRASHPOOL.build()); }
 
 var done={}, cur=CASES[0], pickL='', pickR='', tries=0, solved=false;
+var DIFF='easy', MAXT=3, DIFFKEY='wing.crash.diff.v1';
+function diffLimit(){ return DIFF==='easy'?3:(DIFF==='hard'?2:1); }
+function diffNote(){
+  return DIFF==='easy'?'三次机会 · 出错给方向提示':
+         (DIFF==='hard'?'两次机会 · 不再给具体提示':'一次机会 · 选错即按最可能假设结案');
+}
 var PER=8, batch=0, order=[];
 
 function byId(id){ for(var i=0;i<CASES.length;i++){ if(CASES[i].id===id) return CASES[i]; } return null; }
@@ -431,7 +452,8 @@ function renderCase(){
    '<div class="pt">② 根本原因</div><div class="chips" id="chipR">'+
      c.roots.map(function(o){ return '<div class="chip" data-r="'+o.id+'">'+o.n+'</div>'; }).join('')+'</div>'+
    '<div class="verdict" id="verdict"></div>'+
-   '<div class="report" id="report"><div class="rt">结 案 报 告</div>'+c.report+'</div>'+
+   '<div class="report" id="report"><div class="rt">结 案 报 告</div>'+c.report+
+     '<button class="rep-btn" type="button" id="bRep">复制结案报告</button></div>'+
   '</div>';
 
   document.getElementById('caseBody').innerHTML=html;
@@ -482,13 +504,17 @@ function submit(){
     return;
   }
   var msg=[];
-  if(!okL) msg.push('致命环节判断偏了 —— '+c.hintLink);
-  if(!okR) msg.push('根本原因还没挖到底 —— '+c.hintRoot);
-  msg.push('（第 '+tries+' / 3 次）');
+  if(DIFF==='easy'){
+    if(!okL) msg.push('致命环节判断偏了 —— '+c.hintLink);
+    if(!okR) msg.push('根本原因还没挖到底 —— '+c.hintRoot);
+  } else {
+    msg.push(!okL&&!okR?'两处判断都不对。':'有一处判断不对。');
+  }
+  msg.push('（第 '+tries+' / '+diffLimit()+' 次·'+({easy:'标准',hard:'硬核',pro:'专家'})[DIFF]+'）');
   showVerdict('no',msg.join('<br>'));
   // 标记错误选中
   [].forEach.call(document.querySelectorAll('.chip.on'),function(el){ el.classList.remove('on'); el.classList.add('wrong'); });
-  if(tries>=3){
+  if(tries>=diffLimit()){
     showVerdict('no',msg.join('<br>')+'<br><br>调查时限到了，报告被迫按最可能假设提交 —— 点“看答案”揭晓。');
   }
 }
@@ -547,6 +573,35 @@ document.getElementById('bReveal').onclick=function(){
   }
 };
 
+try{ var dv=localStorage.getItem(DIFFKEY); if(dv==='hard'||dv==='pro'||dv==='easy') DIFF=dv; }catch(e){}
+function paintDiff(){
+  [].forEach.call(document.querySelectorAll('#diffBar .dchip'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-d')===DIFF);
+  });
+  var n=document.getElementById('diffNote'); if(n) n.textContent=diffNote();
+}
+[].forEach.call(document.querySelectorAll('#diffBar .dchip'),function(b){
+  b.onclick=function(){
+    DIFF=b.getAttribute('data-d'); try{ localStorage.setItem(DIFFKEY,DIFF); }catch(e){}
+    paintDiff(); showVerdict('ok','难度已切到「'+({easy:'标准',hard:'硬核',pro:'专家'})[DIFF]+'」：'+diffNote()+'。');
+  };
+});
+paintDiff();
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('#bRep')) return;
+  var c=cur, txt='【结案报告】'+c.n+' · '+c.code+'\n'+c.brief+'\n\n结论：致命环节 '+
+    (c.links.filter(function(x){return x.id===c.ansLink;})[0]||{}).n+'；根本原因 '+
+    (c.roots.filter(function(x){return x.id===c.ansRoot;})[0]||{}).n+'\n\n'+c.report.replace(/<[^>]+>/g,'');
+  var done2=function(){ showVerdict('ok','结案报告已复制，可直接粘贴。'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done2,fb);
+  else fb();
+  function fb(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done2(); }catch(x){ showVerdict('no','复制失败，可长按报告选中。'); }
+    ta.remove();
+  }
+});
 load(); makeOrder(); batch=0; cur=CASES[order[0]]; renderCases(); renderCase();
 })();
 </script>
