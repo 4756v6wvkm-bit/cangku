@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.03",
- "code": 106,
+ "v": "1.1.05",
+ "code": 107,
  "at": "2026-12-05",
- "tagline": "第七世界变成回忆录 · 市场链 OS 下线",
- "notes": "《市场链 OS》整页下线，桌面少一格；首页底部「第七世界」不再是假的——你在小站里的每一步都会被记下来（创建账号、第一次打开某款应用、在哪留下存档），16 款应用都玩过一遍之后，它就会变成一本按日期排好的回忆录。另外修了若干小毛病。",
+ "tagline": "天气观测站 + 航图寻路 · 十处增强",
+ "notes": "新增《天气观测站》（1999 座机场的 METAR 报文、跑道风分量建议、24 小时气温能见度趋势、观测日志）与《航图寻路》（大圆航路、10 种机型航时燃油、900 km 内备降场、世界海图与航路点表）；回忆录加了年度小结、按应用筛选与单条删除；空难调查加了标准/硬核/专家三档难度与结案报告复制；病毒模拟器加了突变图鉴和地区封锁；塔台指挥加了低能见程序与通话回放；机场经营加了航司签约与旅客满意度；人生模拟器加了年谱（年度回顾+遗憾清单）；航空纪元加了事故档案；首页加了最近 7 天时间线与收藏序排序。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.04.apk",
+   "f": "game-station-v1.1.05.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2016747,
-   "url": "release/v1.1.04/game-station-v1.1.04.apk"
+   "size": 2107294,
+   "url": "release/v1.1.05/game-station-v1.1.05.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.04-windows-setup.exe",
+   "f": "game-station-v1.1.05-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1477719,
-   "url": "release/v1.1.04/game-station-v1.1.04-windows-setup.exe"
+   "size": 1516073,
+   "url": "release/v1.1.05/game-station-v1.1.05-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.04-windows-portable.zip",
+   "f": "game-station-v1.1.05-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1878286,
-   "url": "release/v1.1.04/game-station-v1.1.04-windows-portable.zip"
+   "size": 1969016,
+   "url": "release/v1.1.05/game-station-v1.1.05-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.04-web.zip",
+   "f": "game-station-v1.1.05-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1820465,
-   "url": "release/v1.1.04/game-station-v1.1.04-web.zip"
+   "size": 1910519,
+   "url": "release/v1.1.05/game-station-v1.1.05-web.zip"
   }
  ]
 }
