@@ -82,6 +82,15 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.2em;fo
 .rep-btn{margin-top:10px;border:1px solid rgba(var(--gRGB),.36);background:rgba(255,255,255,.03);color:#D8CBAD;
  border-radius:9px;padding:8px 12px;font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer}
 .foot{margin-top:13px;font-size:9px;color:#655F52;letter-spacing:.12em;text-align:center;line-height:1.8}
+.tlbar{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.tlbtn{width:auto;margin:0;padding:7px 12px;flex:none}
+.tlstep{font:400 10px/1.4 ui-monospace,monospace;color:#A98F7C}
+.ev.on{border-color:rgba(201,169,106,.5);background:rgba(201,169,106,.05)}
+.ev.on .ev-b{display:block}
+.cap-scene{border:1px solid rgba(201,169,106,.18);border-radius:12px;padding:10px 12px;margin-bottom:9px;background:rgba(255,255,255,.02)}
+.cap-q{font-size:11px;color:#C9B58B;margin-top:8px;letter-spacing:.04em}
+.cap-src{font-size:10px;color:#8B8069}
+.chip.wrong{border-color:rgba(180,85,63,.5);color:#C08A78}
 </style>
 <script src="crash_pool.js"></script>
 </head>
@@ -431,6 +440,68 @@ function renderCases(){
   if(n) n.textContent='第 '+(batch+1)+' / '+batchTotal()+' 批 · 案件库共 '+CASES.length+' 起';
 }
 
+/* ---------- 时间轴复盘 + 你是机长 ---------- */
+var tlIdx=-1, tlTimer=null;
+function stripTags(h){ return String(h).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(); }
+function tlGo(i){
+  var evs=[].slice.call(document.querySelectorAll('#caseBody .ev'));
+  if(!evs.length) return;
+  tlIdx=Math.max(-1,Math.min(evs.length-1,i));
+  evs.forEach(function(el,k){
+    el.style.display = (tlIdx<0 || k<=tlIdx) ? '' : 'none';
+    el.classList.toggle('on', k===tlIdx);
+  });
+  var st=document.getElementById('tlStep');
+  if(st) st.textContent = tlIdx<0 ? '共 '+evs.length+' 条证据' : (tlIdx+1)+' / '+evs.length+' · '+evs[tlIdx].querySelector('.tm').textContent;
+}
+function bindTl(){
+  var b=document.getElementById('tlRun');
+  if(!b) return;
+  b.onclick=function(){
+    if(tlTimer){ clearInterval(tlTimer); tlTimer=null; }
+    tlGo(-1);
+    b.textContent='暂停复盘';
+    var evs=document.querySelectorAll('#caseBody .ev').length;
+    tlTimer=setInterval(function(){
+      if(tlIdx>=evs-1){ clearInterval(tlTimer); tlTimer=null; b.textContent='从头再放一次'; return; }
+      tlGo(tlIdx+1);
+    },1400);
+    tlGo(0);
+  };
+}
+function bindCaptain(c){
+  var scene=document.getElementById('capScene'), chips=document.getElementById('capChips');
+  if(!scene||!chips) return;
+  var evs=c.ev||[];
+  var pick=evs[Math.max(0,Math.min(evs.length-1,Math.floor(evs.length*0.42)))];
+  scene.innerHTML='<div class="ev-h"><span class="tm">'+pick.tm+'</span><span class="tt">'+pick.t+'</span></div>'+
+    '<div class="ev-b">'+pick.b+'</div><div class="cap-q">此刻你坐在左座。手上只有这些信息，你要先怀疑哪一环？</div>';
+  var opts=(c.roots||[]).slice();
+  opts.sort(function(a,b){ return a.id<b.id?-1:1; });
+  chips.innerHTML=opts.map(function(o){ return '<div class="chip" data-cap="'+o.id+'">'+o.n+'</div>'; }).join('');
+  var done=false;
+  [].forEach.call(chips.children,function(el){
+    el.onclick=function(){
+      if(done) return;
+      var ok=el.getAttribute('data-cap')===c.ansRoot;
+      var v=document.getElementById('capVerdict');
+      v.className='verdict on '+(ok?'ok':'no');
+      if(ok){
+        done=true; el.classList.add('right');
+        v.innerHTML='<b>你盯住了关键。</b>调查结论里，根本原因正是这一环——'+stripTags((c.roots.filter(function(o){return o.id===c.ansRoot;})[0]||{}).n||'')+'。'+
+          '<br><span class="cap-src">调查摘录：'+stripTags(c.report).slice(0,150)+'…</span>';
+        try{
+          var st=JSON.parse(localStorage.getItem('wing.crash.v1')||'{}');
+          st.cap=(st.cap||0)+1; localStorage.setItem('wing.crash.v1',JSON.stringify(st));
+        }catch(e){}
+      } else {
+        el.classList.add('wrong');
+        v.innerHTML='这一环不是根本原因。再看一眼检修与运行记录：真正的根子在于 <b>'+
+          stripTags((c.roots.filter(function(o){return o.id===c.ansRoot;})[0]||{}).n||'')+'</b>。';
+      }
+    };
+  });
+}
 function renderCase(){
   var c=cur;
   var html=''+
@@ -439,13 +510,19 @@ function renderCase(){
    '<div class="brief">'+c.brief+'</div>'+
    '<div class="kv">'+c.kv.map(function(k){ return '<div><em>'+k[0]+'</em><b>'+k[1]+'</b></div>'; }).join('')+'</div></div>'+
 
-  '<div class="card"><div class="card-h"><h2>证 据 与 时 间 线</h2><span class="card-n">点 击 展 开</span></div>'+
+  '<div class="card"><div class="card-h"><h2>证 据 与 时 间 线</h2><span class="card-n" id="tlHint">点 击 展 开</span></div>'+
+   '<div class="tlbar"><button class="rep-btn tlbtn" type="button" id="tlRun">按 时 间 轴 复 盘</button>'+
+     '<span class="tlstep" id="tlStep"></span></div>'+
    c.ev.map(function(e,i){
      return '<div class="ev" data-e="'+i+'"><div class="ev-h"><span class="tm">'+e.tm+'</span>'+
        '<span class="tt">'+e.t+'</span><span class="ar">›</span></div>'+
        '<div class="ev-b">'+e.b+'</div></div>';
    }).join('')+'</div>'+
 
+  '<div class="card" id="capCard"><div class="card-h"><h2>你 是 机 长</h2><span class="card-n">那 一 刻</span></div>'+
+     '<div class="cap-scene" id="capScene"></div>'+
+     '<div class="chips" id="capChips"></div>'+
+     '<div class="verdict" id="capVerdict"></div></div>'+
   '<div class="card pickm"><div class="card-h"><h2>你 的 结 论</h2><span class="card-n">各 选 一 项</span></div>'+
    '<div class="pt">① 致命环节</div><div class="chips" id="chipL">'+
      c.links.map(function(o){ return '<div class="chip" data-l="'+o.id+'">'+o.n+'</div>'; }).join('')+'</div>'+
@@ -457,6 +534,8 @@ function renderCase(){
   '</div>';
 
   document.getElementById('caseBody').innerHTML=html;
+  tlIdx=-1; if(tlTimer){ clearInterval(tlTimer); tlTimer=null; }
+  bindTl(); bindCaptain(c);
 
   pickL=''; pickR=''; tries=0; solved=!!done[c.id];
   if(solved){
