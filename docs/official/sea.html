@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 航海纪元</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.24);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#171A1A 0%,#111312 42%,#0A0B0B 72%,#080808 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.q{width:100%;margin-top:8px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),.3);border-radius:9px;
+ color:#EADFC5;padding:9px 11px;font-size:11.5px;font-family:inherit;letter-spacing:.04em;outline:none}
+.q::placeholder{color:#7C7361}
+.pick{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pick .f{flex:1;border:1px solid rgba(var(--gRGB),.24);border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.2);cursor:pointer;min-width:0}
+.pick .f.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.1)}
+.pick .f em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.1em}
+.pick .f b{font-family:Georgia,serif;font-size:14px;color:#EFE3C6;font-weight:400;letter-spacing:.06em}
+.pick .f small{display:block;font-size:9.5px;color:#9C927E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list{max-height:196px;overflow:auto}
+.opt{display:flex;align-items:baseline;gap:9px;padding:8px 10px;margin-top:6px;border:1px solid rgba(var(--gRGB),.2);
+ border-radius:9px;cursor:pointer;background:rgba(0,0,0,.18)}
+.opt.on{border-color:rgba(var(--gRGB),.75);background:rgba(var(--gRGB),.1)}
+.opt .k{font-family:Georgia,serif;font-size:11px;color:var(--gold);min-width:46px;letter-spacing:.06em}
+.opt .n{flex:1;font-size:11px;color:#E4D8BE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .c{font-size:9.5px;color:var(--dim);white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px}
+.ch{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.24);border-radius:8px;background:rgba(0,0,0,.2);color:#CFC2A8;
+ font-size:10.5px;padding:6px 10px;font-family:inherit;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.ch.on{border-color:rgba(var(--gRGB),.8);color:#F1E1BA;background:rgba(var(--gRGB),.12)}
+canvas{width:100%;display:block;border-radius:10px;background:#070A0B;border:1px solid rgba(var(--gRGB),.16);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.g{border:1px solid rgba(var(--gRGB),.18);border-radius:9px;padding:7px 3px;text-align:center;background:rgba(255,255,255,.018)}
+.g em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.06em}
+.g b{display:block;font-family:Georgia,serif;font-size:12.5px;color:#EADFC5;font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:9px;padding:9px 10px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.24);color:#C8BCA4}
+.btn:disabled{opacity:.4}
+.log{max-height:170px;overflow:auto;font-size:11px;line-height:1.85;color:#B9AE97}
+.log b{color:#EFE1BE;font-weight:400}
+.log .bad{color:#D79A85}
+.log .good{color:#A9C79B}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8E7444,#E3C88E);width:0}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tiny{font-size:9.5px;color:#8B8270;line-height:1.75}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>航 海 纪 元</h1>
+<div class="sub">MERCHANT · 风帆 · 蒸汽 · 集装箱</div>
+<div class="rule"></div>
+
+<div class="card" id="setup">
+  <div class="card-h"><h2>商 号</h2><span class="card-n" id="eraNow">1500 年</span></div>
+  <input class="q" id="coName" maxlength="12" placeholder="给商号起个名字" autocomplete="off">
+  <div class="chips" id="eraChips"></div>
+  <div class="tiny" style="margin-top:8px" id="eraDesc"></div>
+  <div class="acts"><button class="btn" id="btnStart">起 锚 开 业</button></div>
+  <div class="acts" id="btnResumeWrap" style="display:none"><button class="btn ghost" id="btnResume">读取上次存档</button></div>
+</div>
+
+<div class="card" id="seaChart">
+  <div class="card-h"><h2>海 图</h2><span class="card-n" id="coMapNote">这个年代的通商口岸</span></div>
+  <canvas id="coMap" style="display:block;width:100%"></canvas>
+  <div class="tiny" style="margin-top:6px">金点是这个年代开放的港口。年代越往后，越多的港口会亮起来。</div>
+</div>
+
+<div id="game" style="display:none">
+  <div class="card">
+    <div class="card-h"><h2 id="gCo">商 号</h2><span class="card-n" id="gYear">1500 年 · 春</span></div>
+    <div class="grid">
+      <div class="g"><em>金币</em><b id="gGold">—</b></div>
+      <div class="g"><em>声望</em><b id="gRep">—</b></div>
+      <div class="g"><em>船队</em><b id="gFleet">—</b></div>
+      <div class="g"><em>航次</em><b id="gTrips">—</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>装 货 出 航</h2><span class="card-n" id="routeInfo">选两个港口</span></div>
+    <div class="pick">
+      <div class="f" id="fFrom" data-slot="from"><em>出发港</em><b>—</b><small>—</small></div>
+      <button class="ch" id="btnSwap" type="button" style="padding:9px 8px">⇄</button>
+      <div class="f" id="fTo" data-slot="to"><em>目的港</em><b>—</b><small>—</small></div>
+    </div>
+    <input class="q" id="q" placeholder="搜 上海 / SHA / 里斯本 / Lisbon" autocomplete="off">
+    <div id="list"></div>
+    <div class="chips" id="shipChips"></div>
+    <div class="chips" id="cargoChips"></div>
+    <canvas id="map" height="212"></canvas>
+    <div class="grid">
+      <div class="g"><em>航程</em><b id="vDist">—</b></div>
+      <div class="g"><em>天数</em><b id="vDays">—</b></div>
+      <div class="g"><em>载货</em><b id="vLoad">—</b></div>
+      <div class="g"><em>预计利润</em><b id="vProfit">—</b></div>
+    </div>
+    <div class="bar"><i id="pBar"></i></div>
+    <div class="acts">
+      <button class="btn" id="btnSail">出 航</button>
+      <button class="btn ghost" id="btnDock">进 船 坞</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>航 海 日 志</h2><span class="card-n" id="logN">—</span></div>
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>船 坞</h2><span class="card-n" id="dockN">—</span></div>
+    <div class="chips" id="buyChips"></div>
+    <div class="tiny" style="margin-top:8px">新船按年代解锁；船越大载得越多，吃水也越深，遇上浅滩与运河会更麻烦。</div>
+    <div class="acts">
+      <button class="btn ghost" id="btnSave">存 档</button>
+      <button class="btn ghost" id="btnReset" style="flex:.8">重 开</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; try{save();}catch(e){} location.href=u; }
+(function(){
+'use strict';
+var KEY='wing.sea.v1';
+
+/* ---------- 港口：真实坐标，按年代开放 ---------- */
+var PORTS=[
+ {c:'LIS',n:'里斯本',city:'葡萄牙',lon:-9.14,lat:38.72,from:1450,to:2026},
+ {c:'SEV',n:'塞维利亚',city:'西班牙',lon:-5.99,lat:37.39,from:1500,to:1800},
+ {c:'VCE',n:'威尼斯',city:'意大利',lon:12.33,lat:45.44,from:1400,to:2026},
+ {c:'AMS',n:'阿姆斯特丹',city:'荷兰',lon:4.90,lat:52.37,from:1590,to:2026},
+ {c:'LON',n:'伦敦',city:'英国',lon:-0.12,lat:51.51,from:1550,to:2026},
+ {c:'HAM',n:'汉堡',city:'德国',lon:9.99,lat:53.55,from:1780,to:2026},
+ {c:'RTM',n:'鹿特丹',city:'荷兰',lon:4.48,lat:51.92,from:1870,to:2026},
+ {c:'CAN',n:'广州',city:'中国',lon:113.26,lat:23.13,from:1500,to:2026},
+ {c:'SHA',n:'上海',city:'中国',lon:121.49,lat:31.24,from:1840,to:2026},
+ {c:'HKG',n:'香港',city:'中国',lon:114.17,lat:22.30,from:1841,to:2026},
+ {c:'SIN',n:'新加坡',city:'新加坡',lon:103.85,lat:1.29,from:1819,to:2026},
+ {c:'MLK',n:'马六甲',city:'马来西亚',lon:102.25,lat:2.19,from:1500,to:2026},
+ {c:'CCU',n:'加尔各答',city:'印度',lon:88.36,lat:22.57,from:1600,to:2026},
+ {c:'BOM',n:'孟买',city:'印度',lon:72.88,lat:19.08,from:1700,to:2026},
+ {c:'ADE',n:'亚丁',city:'也门',lon:45.03,lat:12.79,from:1500,to:2026},
+ {c:'CPT',n:'开普敦',city:'南非',lon:18.42,lat:-33.92,from:1652,to:2026},
+ {c:'LAG',n:'拉各斯',city:'尼日利亚',lon:3.39,lat:6.45,from:1800,to:2026},
+ {c:'NYC',n:'纽约',city:'美国',lon:-74.01,lat:40.71,from:1624,to:2026},
+ {c:'NOR',n:'新奥尔良',city:'美国',lon:-90.07,lat:29.95,from:1718,to:2026},
+ {c:'SFO',n:'旧金山',city:'美国',lon:-122.42,lat:37.77,from:1848,to:2026},
+ {c:'LAX',n:'洛杉矶',city:'美国',lon:-118.24,lat:34.05,from:1850,to:2026},
+ {c:'SEA',n:'西雅图',city:'美国',lon:-122.33,lat:47.61,from:1851,to:2026},
+ {c:'RIO',n:'里约热内卢',city:'巴西',lon:-43.17,lat:-22.91,from:1565,to:2026},
+ {c:'VAL',n:'瓦尔帕莱索',city:'智利',lon:-71.62,lat:-33.05,from:1544,to:2026},
+ {c:'HAV',n:'哈瓦那',city:'古巴',lon:-82.38,lat:23.11,from:1550,to:2026},
+ {c:'PAN',n:'巴拿马城',city:'巴拿马',lon:-79.52,lat:8.98,from:1900,to:2026},
+ {c:'SYD',n:'悉尼',city:'澳大利亚',lon:151.21,lat:-33.87,from:1788,to:2026},
+ {c:'TYO',n:'东京',city:'日本',lon:139.69,lat:35.69,from:1600,to:2026},
+ {c:'PUS',n:'釜山',city:'韩国',lon:129.08,lat:35.10,from:1876,to:2026},
+ {c:'JEA',n:'迪拜',city:'阿联酋',lon:55.27,lat:25.20,from:1970,to:2026},
+ {c:'CCJ',n:'卡利卡特',city:'印度',lon:75.78,lat:11.25,from:1400,to:2026},
+ {c:'MCT',n:'马斯喀特',city:'阿曼',lon:58.54,lat:23.61,from:1400,to:2026},
+ {c:'BND',n:'霍尔木兹',city:'伊朗',lon:56.27,lat:27.10,from:1400,to:1700},
+ {c:'MNL',n:'马尼拉',city:'菲律宾',lon:120.98,lat:14.60,from:1571,to:2026},
+ {c:'ACA',n:'阿卡普尔科',city:'墨西哥',lon:-99.90,lat:16.86,from:1565,to:2026},
+ {c:'MFM',n:'澳门',city:'中国',lon:113.55,lat:22.19,from:1557,to:2026},
+ {c:'NGS',n:'长崎',city:'日本',lon:129.87,lat:32.75,from:1571,to:2026},
+ {c:'JKT',n:'巴达维亚',city:'印尼',lon:106.85,lat:-6.13,from:1619,to:2026}
+];
+
+/* ---------- 年代 ---------- */
+var ERAS=[
+ {y:1500,n:'大航海',d:'香料与白银的年代。船小、风不定，一趟走半年，但一船香料能换一座庄园。',
+  cargos:[{n:'香料',v:520},{n:'丝绸',v:430},{n:'白银',v:380}]},
+ {y:1750,n:'风帆贸易',d:'三角贸易与东印度公司。港口多了，货也杂了，海盗与私掠船横行。',
+  cargos:[{n:'糖与咖啡',v:400},{n:'棉花',v:330},{n:'茶叶',v:460}]},
+ {y:1850,n:'蒸汽时代',d:'蒸汽船不再看风脸色，苏伊士与巴拿马把世界缩短了一半。',
+  cargos:[{n:'茶叶',v:420},{n:'煤炭',v:240},{n:'钢铁',v:300}]},
+ {y:1950,n:'散货与油轮',d:'油轮、散货船、冷藏船。战争刚结束，重建需要一切。',
+  cargos:[{n:'原油',v:290},{n:'粮食',v:250},{n:'机械',v:520}]},
+ {y:2026,n:'集装箱时代',d:'一箱标准化，全球变工厂。船越大越省，但运河与港口成了咽喉。',
+  cargos:[{n:'集装箱',v:340},{n:'LNG',v:410},{n:'汽车滚装',v:480}]}
+];
+
+/* ---------- 船型 ---------- */
+var SHIPS=[
+ {id:'caravel',n:'卡拉维尔帆船',era:1500,spd:4.5,cap:120,cost:60,crew:24,buy:0,note:'轻、能逆风，适合近岸'},
+ {id:'galleon',n:'盖伦帆船',era:1600,spd:6,cap:420,cost:110,crew:60,buy:2400,note:'载货翻倍，吃水深'},
+ {id:'clipper',n:'飞剪船',era:1845,spd:13,cap:600,cost:160,crew:32,buy:5200,note:'快得离谱，怕风浪'},
+ {id:'steamer',n:'蒸汽货轮',era:1860,spd:10,cap:1600,cost:300,crew:48,buy:12000,note:'烧煤，不看风向'},
+ {id:'tanker',n:'原油油轮',era:1950,spd:12,cap:12000,cost:520,crew:30,buy:48000,note:'一趟吃三年'},
+ {id:'panamax',n:'巴拿马型散货船',era:1980,spd:13,cap:9000,cost:420,crew:22,buy:62000,note:'卡着运河闸门造'},
+ {id:'ulcs',n:'超大型集装箱船',era:2015,spd:16,cap:24000,cost:760,crew:26,buy:210000,note:'两万四千箱，运河排队'},
+ {id:'dual',n:'双燃料绿色船',era:2022,spd:15,cap:20000,cost:600,crew:24,buy:260000,note:'烧甲醇，碳税友好'}
+];
+
+var EVENTS=[
+ {id:'storm',w:3,t:'风暴',txt:'夜里起了风暴，横摇到 28 度，甲板货被打湿。'},
+ {id:'pirate',w:2,t:'海盗',txt:'两艘小船靠上来，水手拿起了斧头。'},
+ {id:'engine',w:3,t:'机械故障',txt:'主机一个缸不工作了，得漂着修。'},
+ {id:'ice',w:1,t:'浮冰',txt:'瞭望喊了一声：前面有冰。'},
+ {id:'calm',w:2,t:'无风带',txt:'帆垂下来，海面像一块黑玻璃。'},
+ {id:'quar',w:2,t:' quarantine',txt:'目的港挂黄旗，先锚地等检疫。'},
+ {id:'canal',w:2,t:'运河拥堵',txt:'运河口排了三十几条船，一天挪一海里。'},
+ {id:'boom',w:2,t:'行情暴涨',txt:'到港那天，这种货刚好缺。'},
+ {id:'glut',w:2,t:'行情暴跌',txt:'同一港口来了四条同货船，价格被砸穿。'}
+];
+
+var S=null;
+function defState(era,co){
+ return {e:era,y:ERAS[era].y,co:co,gold:900,rep:0,day:0,trips:0,
+   fleet:[{id:'caravel',hp:100}],log:[]};
+}
+function shipById(id){ for(var i=0;i<SHIPS.length;i++) if(SHIPS[i].id===id) return SHIPS[i]; return SHIPS[0]; }
+function eraObj(){ return ERAS[S.e]; }
+function availShips(){ return SHIPS.filter(function(s){ return s.era<=S.y; }); }
+function availPorts(){ return PORTS.filter(function(p){ return p.from<=S.y && p.to>=S.y; }); }
+function portBy(c){ for(var i=0;i<PORTS.length;i++) if(PORTS[i].c===c) return PORTS[i]; return null; }
+function n0(v){ return Math.round(v).toLocaleString('en-US'); }
+function dms(v,pos,neg){ var d=Math.abs(v); return d.toFixed(2)+'°'+(v>=0?pos:neg); }
+
+function toast(t){ var el=document.getElementById('toast'); if(!el){ el=document.createElement('div'); el.className='toast'; el.id='toast'; document.body.appendChild(el);} el.textContent=t; requestAnimationFrame(function(){el.classList.add('on');});
+ clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1700); }
+
+function save(){ if(!S) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function hasSave(){ try{ return !!localStorage.getItem(KEY); }catch(e){ return false; } }
+function loadSave(){ try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.fleet&&s.fleet.length) return s; }catch(e){} return null; }
+
+function haversine(a,b){
+ var R=6371,toR=Math.PI/180;
+ var dLat=(b.lat-a.lat)*toR,dLon=(b.lon-a.lon)*toR;
+ var la1=a.lat*toR,la2=b.lat*toR;
+ var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)*Math.sin(dLon/2);
+ return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function kmToDays(km,spd){ return Math.max(1,Math.round(km/(spd*1.852*24))); }
+
+/* ---------- UI 状态 ---------- */
+var U={from:null,to:null,ship:null,cargo:0,list:'from',q:''};
+
+function start(era,co){
+ S=defState(era,co);
+ U.ship=S.fleet[0].id; U.cargo=0;
+ var ap=availPorts(); U.from=ap[0].c; U.to=ap[1].c;
+ document.getElementById('setup').style.display='none';
+ document.getElementById('game').style.display='';
+ paintAll();
+ pushLog('商号「'+co+'」在'+ERAS[era].n+'开业，第一艘船是'+shipById(S.fleet[0].id).n+'。','good');
+ save();
+}
+
+function paintAll(){ paintHead(); paintShips(); paintCargo(); paintPorts(); paintRoute(); paintMap(); paintLog(); paintBuy(); }
+
+function paintHead(){
+ document.getElementById('gCo').textContent=S.co;
+ document.getElementById('gYear').textContent=S.y+' 年 · 第 '+(Math.floor(S.day/90)+1)+' 季';
+ document.getElementById('gGold').textContent=n0(S.gold);
+ document.getElementById('gRep').textContent=S.rep;
+ document.getElementById('gFleet').textContent=S.fleet.length+' 艘';
+ document.getElementById('gTrips').textContent=S.trips;
+}
+function paintShips(){
+ var box=document.getElementById('shipChips'); var av=availShips();
+ box.innerHTML=av.map(function(s){
+   var own=0; S.fleet.forEach(function(f){ if(f.id===s.id) own++; });
+   return '<button class="ch'+(U.ship===s.id?' on':'')+'" data-ship="'+s.id+'">'+s.n+(own?' ×'+own:'')+'</button>';
+ }).join('');
+ Array.prototype.forEach.call(box.querySelectorAll('[data-ship]'),function(b){
+   b.onclick=function(){ U.ship=b.getAttribute('data-ship'); paintShips(); paintRoute(); paintMap(); };
+ });
+}
+function paintCargo(){
+ var box=document.getElementById('cargoChips'); var cs=eraObj().cargos;
+ box.innerHTML=cs.map(function(c,i){ return '<button class="ch'+(U.cargo===i?' on':'')+'" data-c="'+i+'">'+c.n+' · '+c.v+'/吨</button>'; }).join('');
+ Array.prototype.forEach.call(box.querySelectorAll('[data-c]'),function(b){
+   b.onclick=function(){ U.cargo=+b.getAttribute('data-c'); paintCargo(); paintRoute(); };
+ });
+}
+function paintPorts(){
+ var a=portBy(U.from),b=portBy(U.to);
+ document.querySelector('#fFrom b').textContent=a?a.c:'—';
+ document.querySelector('#fFrom small').textContent=a?a.n+' · '+a.city:'—';
+ document.querySelector('#fTo b').textContent=b?b.c:'—';
+ document.querySelector('#fTo small').textContent=b?b.n+' · '+b.city:'—';
+ document.getElementById('fFrom').classList.toggle('on',U.list==='from');
+ document.getElementById('fTo').classList.toggle('on',U.list==='to');
+ document.getElementById('fFrom').onclick=function(){ U.list='from'; paintPorts(); paintList(); };
+ document.getElementById('fTo').onclick=function(){ U.list='to'; paintPorts(); paintList(); };
+ paintList();
+}
+function paintList(){
+ var q=(document.getElementById('q').value||'').trim().toLowerCase();
+ var ap=availPorts().filter(function(p){
+   if(!q) return true;
+   return (p.c+' '+p.n+' '+p.city).toLowerCase().indexOf(q)>=0;
+ });
+ var cur=U.list==='from'?U.from:U.to;
+ var box=document.getElementById('list');
+ box.innerHTML=ap.slice(0,14).map(function(p){
+   return '<div class="opt'+(p.c===cur?' on':'')+'" data-p="'+p.c+'"><span class="k">'+p.c+'</span>'+
+     '<span class="n">'+p.n+'</span><span class="c">'+p.city+'</span></div>';
+ }).join('') || '<div class="tiny">这个年代还没有这个港口。</div>';
+ Array.prototype.forEach.call(box.querySelectorAll('[data-p]'),function(el){
+   el.onclick=function(){
+     var c=el.getAttribute('data-p');
+     if(U.list==='from'){ if(c===U.to) U.to=U.from; U.from=c; } else { if(c===U.from) U.from=U.to; U.to=c; }
+     paintPorts(); paintRoute(); paintMap();
+   };
+ });
+}
+function paintRoute(){
+ var a=portBy(U.from),b=portBy(U.to),sp=shipById(U.ship);
+ if(!a||!b){ return; }
+ var km=haversine(a,b), days=kmToDays(km,sp.spd);
+ var owned=S.fleet.some(function(f){ return f.id===sp.id; });
+ var cap=owned?sp.cap:Math.round(sp.cap*0.85);
+ var price=eraObj().cargos[U.cargo||0].v;
+ var revenue=price*Math.pow(cap,0.85)*0.024;
+ var cost=(sp.cost*0.12 + sp.crew*0.06)*days + (owned?0:sp.buy*0.08);
+ var profit=Math.round(revenue-cost);
+ document.getElementById('vDist').textContent=n0(km)+' km';
+ document.getElementById('vDays').textContent=days+' 天';
+ document.getElementById('vLoad').textContent=(cap/1000>=1?(cap/1000).toFixed(1)+'k':cap)+' 吨';
+ document.getElementById('vProfit').textContent=(profit>=0?'+':'')+n0(profit);
+ document.getElementById('routeInfo').textContent=a.c+' → '+b.c+(owned?'':' · 租船');
+ var pct=Math.min(100,Math.max(0,(profit/ (Math.abs(profit)+2000))*100));
+ document.getElementById('pBar').style.width=pct+'%';
+ document.getElementById('btnSail').disabled=!owned && S.gold< (sp.buy*0.08);
+}
+
+/* ---------- 地图 ---------- */
+var mapCv=document.getElementById('map');
+function paintMap(){
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ var w=mapCv.clientWidth||340,h=212;
+ mapCv.width=w*dpr; mapCv.height=h*dpr; mapCv.style.height=h+'px';
+ var ctx=mapCv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+ var pad=8, W=w-pad*2, H=h-pad*2;
+ function px(lon,lat){ return [pad+(lon+180)/360*W, pad+(90-lat)/180*H]; }
+ // 经纬网
+ ctx.strokeStyle='rgba(201,169,106,.09)'; ctx.lineWidth=1;
+ for(var lo=-150;lo<=150;lo+=30){ var p=px(lo,0); ctx.beginPath(); ctx.moveTo(p[0],pad); ctx.lineTo(p[0],pad+H); ctx.stroke(); }
+ for(var la=-60;la<=60;la+=30){ var q=px(0,la); ctx.beginPath(); ctx.moveTo(pad,q[1]); ctx.lineTo(pad+W,q[1]); ctx.stroke(); }
+ // 陆地
+ var land=window.__WING_LAND||[];
+ ctx.fillStyle='rgba(201,169,106,.10)'; ctx.strokeStyle='rgba(201,169,106,.26)'; ctx.lineWidth=.6;
+ land.forEach(function(poly){
+   if(!poly||poly.length<3) return;
+   ctx.beginPath();
+   for(var i=0;i<poly.length;i++){ var p=px(poly[i][0],poly[i][1]); if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); }
+   ctx.closePath(); ctx.fill(); ctx.stroke();
+ });
+ // 港口
+ availPorts().forEach(function(p){
+   var q=px(p.lon,p.lat);
+   var sel=(p.c===U.from||p.c===U.to);
+   ctx.beginPath(); ctx.arc(q[0],q[1],sel?3.2:1.7,0,6.283);
+   ctx.fillStyle=sel?'#EBD39A':'rgba(201,169,106,.55)'; ctx.fill();
+ });
+ // 航线
+ var a=portBy(U.from),b=portBy(U.to);
+ if(a&&b){
+   var pa=px(a.lon,a.lat),pb=px(b.lon,b.lat);
+   var mx=(pa[0]+pb[0])/2,my=(pa[1]+pb[1])/2;
+   var dx=pb[0]-pa[0],dy=pb[1]-pa[1],len=Math.sqrt(dx*dx+dy*dy)||1;
+   var cx=mx-dy/len*len*0.12, cy=my+dx/len*len*0.12;
+   ctx.strokeStyle='rgba(232,200,122,.75)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+   ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.quadraticCurveTo(cx,cy,pb[0],pb[1]); ctx.stroke();
+   ctx.setLineDash([]);
+   ell:paintEnd(ctx,pa,'#8FB48A'); paintEnd(ctx,pb,'#D79A85');
+ }
+ if(!land.length){ ctx.fillStyle='rgba(201,169,106,.4)'; ctx.font='11px sans-serif'; ctx.fillText('陆地数据未加载',pad+8,h/2); }
+}
+function paintEnd(ctx,p,col){
+ ctx.beginPath(); ctx.arc(p[0],p[1],4.6,0,6.283); ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.stroke();
+}
+
+/* ---------- 日志 ---------- */
+function pushLog(t,cls){
+ S.log.unshift({t:t,c:cls||'',d:S.day});
+ if(S.log.length>80) S.log.length=80;
+ paintLog();
+}
+function paintLog(){
+ var box=document.getElementById('logBox');
+ box.innerHTML=S.log.map(function(l){
+   var dayTxt=S.y+' 年';
+   return '<div class="'+l.c+'"><b>'+l.t+'</b></div>';
+ }).join('') || '<div class="tiny">还没有记录。出航一次，日志就会开始写。</div>';
+ document.getElementById('logN').textContent=S.log.length+' 条';
+}
+
+/* ---------- 航行结算 ---------- */
+function runVoyage(){
+ var a=portBy(U.from),b=portBy(U.to),sp=shipById(U.ship);
+ if(!a||!b||a.c===b.c){ toast('换个目的港'); return; }
+ var fi=-1; S.fleet.forEach(function(f,i){ if(f.id===sp.id) fi=i; });
+ var rented=false;
+ if(fi<0){ rented=true; }
+ var km=haversine(a,b), days=kmToDays(km,sp.spd);
+ var cap=rented?Math.round(sp.cap*0.85):sp.cap;
+ var cargo=eraObj().cargos[U.cargo||0];
+ var price=cargo.v, revenue=price*Math.pow(cap,0.85)*0.024;
+ var cost=(sp.cost*0.12 + sp.crew*0.06)*days + (rented?sp.buy*0.08:0);
+ if(rented && S.gold<cost){ toast('金币不够付租船费'); return; }
+
+ // 事件
+ var evs=[], n=Math.random()<.55?1:0;
+ if(Math.random()<.4) n++;
+ for(var i=0;i<n;i++){
+   var pool=[]; EVENTS.forEach(function(e){ for(var k=0;k<e.w;k++) pool.push(e); });
+   evs.push(pool[Math.floor(Math.random()*pool.length)]);
+ }
+ var extraCost=0, extraRev=0, delay=0, dmg=0, notes=[];
+ evs.forEach(function(e){
+   if(e.id==='storm'){ dmg=8+Math.random()*14; delay+=2; extraCost+=sp.cost*1.2; notes.push('风暴：船体受损 '+Math.round(dmg)+'%，延误 2 天'); }
+   if(e.id==='pirate'){ var lose=0.08+Math.random()*0.16; extraRev-=revenue*lose; delay+=1; notes.push('海盗：被抢走 '+Math.round(lose*100)+'% 的货'); }
+   if(e.id==='engine'){ delay+=3; extraCost+=sp.cost*2.2; notes.push('机械故障：漂着修了 3 天'); }
+   if(e.id==='ice'){ if(sp.id==='clipper'||sp.id==='caravel'){ dmg+=12; notes.push('浮冰：船首擦出裂口'); } else { delay+=1; notes.push('浮冰：减速绕行'); } }
+   if(e.id==='calm'){ delay+=Math.round(days*0.3); notes.push('无风带：多漂了 '+Math.round(days*0.3)+' 天'); }
+   if(e.id==='quar'){ delay+=4; extraCost+=sp.crew*1.6; notes.push('检疫：锚地等了 4 天'); }
+   if(e.id==='canal'){ delay+=3; extraCost+=sp.cost*3; notes.push('运河拥堵：排队 3 天，加收通行费'); }
+   if(e.id==='boom'){ extraRev+=revenue*0.22; notes.push('行情暴涨：多卖了两成二'); }
+   if(e.id==='glut'){ extraRev-=revenue*0.2; notes.push('行情暴跌：价格被砸掉两成'); }
+ });
+ var gross=revenue+extraRev, net=Math.round(gross-cost-extraCost);
+ S.gold+=net;
+ if(S.gold<0){ S.gold=0; pushLog('账上见底，船东把最后一点家底抵了债。','bad'); }
+ S.day+=days+delay; S.y=ERAS[S.e].y+Math.floor(S.day/365); S.trips++;
+ S.rep+=Math.max(-2,Math.min(3,Math.round((net>0?1:0)+(gross>cost*2?1:0)-dmg/20)));
+ if(!rented){
+   var f=S.fleet[fi];
+   f.hp=Math.max(6,Math.round((f.hp||100)-dmg));
+ } else { S.fleet.push({id:sp.id,hp:100}); }
+ pushLog('第 '+S.trips+' 航次：'+a.n+' → '+b.n+'，'+days+' 天，'+cargo.n+' '+n0(cap)+' 吨，净'+(net>=0?'赚':'亏')+' '+n0(Math.abs(net))+' 金。',net>=0?'good':'bad');
+ notes.forEach(function(t){ pushLog('　· '+t,'bad'); });
+ if(dmg>0 && !rented) pushLog('　· 船体完好度降到 '+S.fleet[fi].hp+'%','bad');
+ paintAll(); save();
+ toast(net>=0?('这一趟赚了 '+n0(net)+' 金'):('这一趟亏了 '+n0(-net)+' 金'));
+}
+
+/* ---------- 船坞 ---------- */
+function paintBuy(){
+ var box=document.getElementById('buyChips');
+ var list=SHIPS.filter(function(s){ return s.era<=S.y; });
+ box.innerHTML=list.map(function(s){
+   var own=S.fleet.filter(function(f){ return f.id===s.id; }).length;
+   return '<button class="ch'+(S.gold>=s.buy?'':'')+'" data-buy="'+s.id+'">'+s.n+' · '+n0(s.buy)+' 金'+(own?' · 已有'+own:'')+'</button>';
+ }).join('');
+ Array.prototype.forEach.call(box.querySelectorAll('[data-buy]'),function(b){
+   b.onclick=function(){
+     var s=shipById(b.getAttribute('data-buy'));
+     if(S.gold<s.buy){ toast('金币不够，差 '+n0(s.buy-S.gold)); return; }
+     S.gold-=s.buy; S.fleet.push({id:s.id,hp:100});
+     pushLog('在船坞买下 '+s.n+'，'+s.note+'。','good');
+     paintAll(); save(); toast('新船入列：'+s.n);
+   };
+ });
+ document.getElementById('dockN').textContent=S.fleet.length+' 艘在册';
+}
+
+/* ---------- 开始页的世界海图 ---------- */
+function drawCoMap(year){
+  var cv=document.getElementById('coMap'); if(!cv) return;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var w=cv.clientWidth||340, h=Math.round(w*0.52);
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px';
+  var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  var pad=8, W=w-pad*2, H=h-pad*2;
+  function px(lon,lat){ return [pad+(lon+180)/360*W, pad+(90-lat)/180*H]; }
+  ctx.strokeStyle='rgba(201,169,106,.07)'; ctx.lineWidth=1;
+  for(var lo=-150;lo<=150;lo+=30){ var p1=px(lo,0); ctx.beginPath(); ctx.moveTo(p1[0],pad); ctx.lineTo(p1[0],pad+H); ctx.stroke(); }
+  for(var la=-60;la<=60;la+=30){ var q1=px(0,la); ctx.beginPath(); ctx.moveTo(pad,q1[1]); ctx.lineTo(pad+W,q1[1]); ctx.stroke(); }
+  var land=window.__WING_LAND||[];
+  ctx.fillStyle='rgba(201,169,106,.13)'; ctx.strokeStyle='rgba(201,169,106,.28)'; ctx.lineWidth=.6;
+  land.forEach(function(poly){
+    if(!poly||poly.length<3) return;
+    ctx.beginPath();
+    for(var i=0;i<poly.length;i++){ var p=px(poly[i][0],poly[i][1]); if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+  var open=PORTS.filter(function(p){ return p.from<=year && p.to>=year; });
+  open.forEach(function(p){
+    var q=px(p.lon,p.lat);
+    ctx.beginPath(); ctx.arc(q[0],q[1],2.1,0,6.283);
+    ctx.fillStyle='rgba(232,200,122,.95)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(q[0],q[1],4.6,0,6.283);
+    ctx.strokeStyle='rgba(201,169,106,.28)'; ctx.stroke();
+  });
+  var note=document.getElementById('coMapNote');
+  if(note) note.textContent=year+' 年 · '+open.length+' 座开放口岸';
+}
+window.__seaCoMap=drawCoMap;
+
+/* ---------- 启动 ---------- */
+(function init(){
+ var sv=loadSave();
+ var eraChips=document.getElementById('eraChips');
+ eraChips.innerHTML=ERAS.map(function(e,i){
+   var lock=(sv&&false);
+   return '<button class="ch" data-era="'+i+'">'+e.y+' · '+e.n+'</button>';
+ }).join('');
+ var pickEra=0;
+ document.getElementById('eraDesc').textContent=ERAS[0].d;
+ Array.prototype.forEach.call(eraChips.querySelectorAll('[data-era]'),function(b){
+   b.onclick=function(){
+     pickEra=+b.getAttribute('data-era');
+     Array.prototype.forEach.call(eraChips.querySelectorAll('[data-era]'),function(x){ x.classList.remove('on'); });
+     b.classList.add('on');
+     document.getElementById('eraDesc').textContent=ERAS[pickEra].d+'（首船：'+(pickEra===0?'卡拉维尔帆船': availShipsFor(ERAS[pickEra].y)[0].n)+'）';
+     document.getElementById('eraNow').textContent=ERAS[pickEra].y+' 年';
+     window.__seaEraYear=ERAS[pickEra].y;
+     drawCoMap(ERAS[pickEra].y);
+   };
+ });
+ eraChips.querySelector('[data-era]').classList.add('on');
+ if(document.readyState==='complete'){ drawCoMap(ERAS[0].y); }
+ else { window.addEventListener('load',function(){ drawCoMap(window.__seaEraYear||ERAS[0].y); }); }
+ document.getElementById('eraDesc').textContent=ERAS[0].d+'（首船：卡拉维尔帆船）';
+ function availShipsFor(y){ return SHIPS.filter(function(s){ return s.era<=y; }); }
+
+ document.getElementById('btnStart').onclick=function(){
+   var co=(document.getElementById('coName').value||'').trim()||'无名商号';
+   start(pickEra,co);
+ };
+ if(sv){
+   document.getElementById('btnResumeWrap').style.display='flex';
+   document.getElementById('btnResume').onclick=function(){
+     S=sv; U.ship=(S.fleet[0]||{}).id|| 'caravel'; U.cargo=0;
+     var ap=availPorts(); U.from=(ap[0]||PORTS[0]).c; U.to=(ap[1]||PORTS[1]).c;
+     document.getElementById('setup').style.display='none';
+     document.getElementById('game').style.display='';
+     paintAll();
+     toast('读档：'+S.co+' · '+S.y+' 年');
+   };
+ }
+
+ document.getElementById('q').addEventListener('input',paintList);
+ document.getElementById('btnSwap').onclick=function(){ var t=U.from; U.from=U.to; U.to=t; paintPorts(); paintRoute(); paintMap(); };
+ document.getElementById('btnSail').onclick=function(){ if(!S) return; runVoyage(); };
+ document.getElementById('btnDock').onclick=function(){ if(!S) return; S.gold+=Math.round(eraObj().cargos[0].v*0.4); pushLog('在船坞做了一笔小修小补，顺手卖了点存货。',''); paintAll(); save(); };
+ document.getElementById('btnSave').onclick=function(){ save(); toast('已存档'); };
+ document.getElementById('btnReset').onclick=function(){
+   if(!confirm('重开会清掉这家商号的所有存档，确定？')) return;
+   try{ localStorage.removeItem(KEY); }catch(e){}
+   location.reload();
+ };
+ window.addEventListener('resize',function(){ if(S) paintMap(); });
+})();
+})();
+</script>
+<script src="world_land.js"></script>
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
