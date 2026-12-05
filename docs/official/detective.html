@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 侦探手记</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card-n{font-size:10px;color:var(--dim)}
+.brief{font-size:11.5px;line-height:1.9;color:#C9BFAB;margin-top:9px}
+.clue{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.16);font-size:11px;line-height:1.75}
+.clue:last-child{border-bottom:0}
+.clue .no{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:1px solid rgba(var(--gRGB),.4);display:grid;place-items:center;
+ font-size:9px;color:var(--gold)}
+.clue.lock{color:#6E675A}
+.clue.lock .no{color:#6E675A;border-color:rgba(255,255,255,.12)}
+.sus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.s{padding:10px;border:1px solid rgba(var(--gRGB),.24);border-radius:10px;background:rgba(255,255,255,.02);cursor:pointer;font-size:11.5px}
+.s.on{border-color:rgba(var(--gRGB),.85);background:rgba(var(--gRGB),.12);color:#F0E4C8}
+.s em{display:block;font-style:normal;font-size:9.5px;color:#8C8272;margin-top:2px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts .btn{flex:1}
+.btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
+ color:#F3E9D2;border-radius:10px;padding:11px 12px;font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.3)}
+.btn:disabled{opacity:.45}
+.result{border:1px solid rgba(var(--gRGB),.5);border-radius:12px;padding:12px;margin-top:12px;
+ background:linear-gradient(165deg,rgba(201,169,106,.15),rgba(201,169,106,.02));font-size:11px;line-height:1.9}
+.result b{color:var(--gold);font-weight:400;letter-spacing:.1em}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.94);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>侦探手记</h1>
+<div class="sub" id="sub">CASE FILE · 第 1 案</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="card-h"><h2 id="cTitle">案 件</h2><span class="card-n" id="apN">行动点 6</span></div>
+  <div class="brief" id="cBrief"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>线 索</h2><span class="card-n" id="clN">0 / 5</span></div>
+  <div id="clues"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>嫌 疑 人</h2><span class="card-n">选一个提交</span></div>
+  <div class="sus" id="suss"></div>
+  <div class="acts">
+    <button class="btn ghost" id="dig" type="button">调查一条线索</button>
+    <button class="btn" id="sub1" type="button">提交结案</button>
+  </div>
+  <div id="res"></div>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+  'use strict';
+  var KEY='wing.detective.v1';
+  var CASES=[
+    { t:'观测站的最后一班', no:'CASE 01 · 南极观测站',
+      b:'换班前 40 分钟，观测员许澄从站里消失。监控缺了 11 分钟，值班表上只剩半行字。',
+      cl:['值班日志最后一条：23:47「天线失锁，申请手动复位」，字迹很急。',
+          '门禁记录显示 23:40 有人用陈默的卡进了设备间，出来时是 23:52。',
+          '许澄的椅子扶手上有一圈干掉的水渍，杯子却不在桌上。',
+          '设备间的备用电池组少了一块，拆装痕迹很新。',
+          '陈默的工位抽屉里有一张次日凌晨去边境的车票。'],
+      s:[{n:'陈默',r:'值班工程师'},{n:'老王',r:'后勤管理员'},{n:'林汐',r:'随站记者'},{n:'郑涛',r:'站长'}],
+      a:0, x:'电池被拆走、凌晨的车票、门禁卡的时间——陈默准备带设备外逃，许澄撞见了，被关在设备间里。搜设备间夹层。' },
+    { t:'静默的货轮', no:'CASE 02 · 近海货轮',
+      b:'一艘货轮在进港前 6 小时失去联络，靠岸后船员都在，唯独船长室反锁，桌上有一份被撕掉一角的配载图。',
+      cl:['轮机日志显示主机在失联前半小时被手动降速。',
+          '厨房当天的餐数比在册船员多出两份。',
+          '大副在甲板摄像头里出现过三次，每次都在同一舷侧。',
+          '轮机长的工具箱少了一把扭力扳手，箱底有新鲜油渍。',
+          '实习生说夜里听见有人往海里丢东西，声音「像铁块」。'],
+      s:[{n:'大副',r:'甲板负责人'},{n:'轮机长',r:'机舱负责人'},{n:'厨师',r:'后勤'},{n:'实习生',r:'跟船学习'}],
+      a:1, x:'降速、丢铁块、少掉的扳手：轮机长在机舱私拆备件卖给接应小船，被船长发现后把人锁在船长室。' },
+    { t:'第三把钥匙', no:'CASE 03 · 市立档案室',
+      b:'闭馆后档案室警报响了 4 分钟，最里侧的库房被打开，一份 1987 年的地契卷宗不见踪影。全馆只有三把钥匙。',
+      cl:['三把钥匙分别在馆长、保安队长、档案员手上，副馆长只有临时授权卡。',
+          '警报记录显示门是「正常开锁」进入的，不是被撬。',
+          '库房地面有一道很细的灰色粉末，从门口一直延伸到第三排架子。',
+          '副馆长上周申请调阅过同一卷宗，被馆长驳回。',
+          '保安队长的巡逻记录在 19:20 到 19:40 之间是空白。'],
+      s:[{n:'档案员',r:'保管钥匙'},{n:'保安队长',r:'巡逻'},{n:'副馆长',r:'临时授权'},{n:'清洁工',r:'闭馆后在场'}],
+      a:2, x:'正常开锁、灰色粉末（石墨粉拓模）、被驳回的调阅申请：副馆长配了钥匙，用石墨粉掩盖拓印痕迹。' }
+  ];
+  function def(){ return {i:0, ap:6, seen:0, solved:[], sel:-1, done:false}; }
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&typeof o.i==='number'){ if(!Array.isArray(o.solved)) o.solved=[]; if(typeof o.ap!=='number') o.ap=6;
+      if(typeof o.seen!=='number') o.seen=0; if(typeof o.sel!=='number') o.sel=-1; return o; } }catch(e){}
+    return def(); }
+  function wr(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  var S=rd();
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n,why){ try{ localStorage.setItem('wing.coins.v1',String(coins()+n));
+      var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1',JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why); }
+
+  function cur(){ return CASES[S.i]; }
+  function paint(){
+    var c=cur();
+    if(!c){ document.getElementById('sub').textContent='CASE FILE · 全部结案';
+      document.getElementById('cTitle').textContent='卷 宗 已 清';
+      document.getElementById('cBrief').textContent='三个案子都结了。你可以在下面重开卷宗，从头再查一遍。';
+      document.getElementById('clues').innerHTML=''; document.getElementById('suss').innerHTML='';
+      document.getElementById('apN').textContent='已结案';
+      document.getElementById('dig').disabled=true; document.getElementById('sub1').disabled=true;
+      document.getElementById('sub1').textContent='重 开 卷 宗';
+      document.getElementById('sub1').onclick=function(){ S=def(); wr(); paint(); toast('卷宗已重置'); };
+      document.getElementById('sub1').disabled=false;
+      return; }
+    document.getElementById('sub').textContent='CASE FILE · 第 '+(S.i+1)+' 案';
+    document.getElementById('cTitle').textContent=c.t;
+    document.getElementById('cBrief').textContent=c.b+'（'+c.no+'）';
+    document.getElementById('apN').textContent='行动点 '+S.ap;
+    document.getElementById('clN').textContent=S.seen+' / '+c.cl.length;
+    document.getElementById('clues').innerHTML=c.cl.map(function(x,k){
+      return '<div class="clue'+(k>=S.seen?' lock':'')+'"><span class="no">'+(k+1)+'</span><span>'+(k>=S.seen?'待调查':x)+'</span></div>';
+    }).join('');
+    document.getElementById('suss').innerHTML=c.s.map(function(x,k){
+      return '<div class="s'+(S.sel===k?' on':'')+'" data-s="'+k+'">'+x.n+'<em>'+x.r+'</em></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-s]'),function(el){
+      el.onclick=function(){ S.sel=+el.getAttribute('data-s'); wr(); paint(); };
+    });
+    document.getElementById('dig').disabled=S.seen>=c.cl.length || S.ap<=0;
+    document.getElementById('dig').textContent=S.ap<=0?'行动点用尽':'调查一条线索';
+    document.getElementById('sub1').disabled=S.sel<0;
+    document.getElementById('sub1').textContent='提交结案';
+    document.getElementById('sub1').onclick=submitCase;
+  }
+  function submitCase(){
+    var c=cur(); if(!c) return;
+    if(S.sel<0){ toast('先选一个嫌疑人'); return; }
+    var ok=S.sel===c.a;
+    if(ok){
+      S.solved.push(c.t); var got=S.i;
+      document.getElementById('res').innerHTML='<div class="result"><b>结案 · 判断正确</b><br>'+c.x+'<br>本费用行动点 '+(6-S.ap)+' 点。</div>';
+      S.i++; S.ap=6; S.seen=0; S.sel=-1;
+      wr(); reward(25+got*5,'破案：'+c.t);
+      setTimeout(function(){ document.getElementById('res').innerHTML=''; paint(); },2400);
+    } else {
+      S.ap=Math.max(0,S.ap-1); wr();
+      document.getElementById('res').innerHTML='<div class="result"><b>判断有误 · 行动点 -1</b><br>再对着线索想一想：谁同时满足「时间」「物件」「动机」三条？</div>';
+      paint();
+    }
+  }
+  document.getElementById('dig').onclick=function(){
+    var c=cur(); if(!c||S.seen>=c.cl.length) return;
+    if(S.ap<=0){ toast('行动点用完了'); return; }
+    S.ap--; S.seen++; wr(); paint();
+    if(S.seen===c.cl.length) toast('线索齐了，可以提交');
+  };
+  paint();
+})();
+</script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
