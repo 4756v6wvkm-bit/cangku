@@ -43,6 +43,20 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:22px;font-weight:400;letter-s
  background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
  font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.filt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-top:14px;-webkit-overflow-scrolling:touch}
+.filt::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.28);background:rgba(255,255,255,.02);color:#C8BCA4;
+ border-radius:12px;padding:5px 10px;font-size:10.5px;letter-spacing:.06em;font-family:inherit;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:rgba(var(--gRGB),.7);background:linear-gradient(160deg,rgba(var(--gRGB),.22),rgba(var(--gRGB),.06));color:#F3E9D2}
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ycard{border:1px solid rgba(var(--gRGB),.2);border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.022)}
+.ycard h3{margin:0 0 5px;font-family:Georgia,serif;font-weight:400;font-size:12px;color:#C9A96A;letter-spacing:.1em}
+.ycard div{font-size:10.5px;color:#9A917C;line-height:1.85}
+.ycard b{color:#EADFC5;font-weight:400;font-family:Georgia,serif}
+.item{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.9;color:#D9CEB6}
+.item span{flex:1}
+.item .del{flex:0 0 auto;border:0;background:transparent;color:#6F6553;font-size:13px;line-height:1.4;padding:0 2px;cursor:pointer}
+.item .del:active{color:#C9A96A}
 </style>
 <link rel="icon" type="image/png" href="icons/overview.png">
 </head>
@@ -62,6 +76,8 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:22px;font-weight:400;letter-s
   <div><em>回忆条数</em><b id="sMem">0</b></div>
 </div>
 
+<div class="filt" id="filt"></div>
+<div class="years" id="years"></div>
 <div id="list" class="wrap"></div>
 
 <div class="acts">
@@ -84,6 +100,45 @@ function toast(t){
 var L=window.WingLog;
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
+var FILTER='all';
+function yearSummary(mem){
+  var by={};
+  mem.forEach(function(it){
+    var y=new Date(it.t).getFullYear();
+    var o=by[y]||(by[y]={n:0,apps:{},days:{}});
+    o.n++; o.days[L.fmtDate(it.t)]=1;
+    for(var k in L.APPS){ if(it.e.indexOf('《'+L.APPS[k]+'》')>=0){ o.apps[k]=1; } }
+  });
+  var ys=Object.keys(by).sort();
+  return ys.map(function(y){
+    var o=by[y];
+    var apps=Object.keys(o.apps);
+    var top=apps.sort(function(a,b){
+      var ca=0,cb=0; mem.forEach(function(it){ if(new Date(it.t).getFullYear()==y){ if(it.e.indexOf('《'+L.APPS[a]+'》')>=0)ca++; if(it.e.indexOf('《'+L.APPS[b]+'》')>=0)cb++; } });
+      return cb-ca;
+    }).slice(0,3).map(function(k){ return L.APPS[k]; });
+    return '<div class="ycard"><h3>'+y+' 年</h3><div>'+
+      '回忆 <b>'+o.n+'</b> 条 · 到站 <b>'+Object.keys(o.days).length+'</b> 天<br>'+
+      '涉及应用 <b>'+apps.length+'</b> 款'+
+      (top.length?'<br>最常打开：'+esc(top.join('、')):'')+'</div></div>';
+  }).join('');
+}
+
+function chips(mem){
+  var names={};
+  for(var k in L.APPS) names[k]=L.APPS[k];
+  var counts={};
+  mem.forEach(function(it){
+    for(var k in names){ if(it.e.indexOf('《'+names[k]+'》')>=0){ counts[k]=(counts[k]||0)+1; break; } }
+  });
+  var ks=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
+  var h='<button class="chip'+(FILTER==='all'?' on':'')+'" type="button" data-f="all">全部 '+mem.length+'</button>';
+  ks.forEach(function(k){
+    h+='<button class="chip'+(FILTER===k?' on':'')+'" type="button" data-f="'+k+'">'+esc(names[k])+' '+counts[k]+'</button>';
+  });
+  return h;
+}
+
 function render(){
   if(!L){ document.getElementById('list').innerHTML='<div class="empty">记录模块没有加载成功。</div>'; return; }
   var mem=L.all();
@@ -92,26 +147,48 @@ function render(){
   document.getElementById('sSave').textContent=L.savedCount();
   document.getElementById('sMem').textContent=mem.length;
 
+  document.getElementById('filt').innerHTML=chips(mem);
+  document.getElementById('years').innerHTML=yearSummary(mem);
+  Array.prototype.forEach.call(document.querySelectorAll('#filt .chip'),function(b){
+    b.onclick=function(){ FILTER=b.getAttribute('data-f'); render(); };
+  });
+
+  var view=mem.map(function(it,i){ return {it:it,i:i}; });
+  if(FILTER!=='all'){
+    var nm=L.APPS[FILTER]||'';
+    view=view.filter(function(o){ return o.it.e.indexOf('《'+nm+'》')>=0; });
+  }
+
   var box=document.getElementById('list');
-  if(!mem.length){
-    box.innerHTML='<div class="empty">还没有回忆。<br>回到小站，随便打开一款应用，这里就会开始记。</div>';
+  if(!view.length){
+    box.innerHTML='<div class="empty">'+(mem.length?'这个应用还没有留下回忆。':'还没有回忆。<br>回到小站，随便打开一款应用，这里就会开始记。')+'</div>';
     return;
   }
-  /* 按天分组，时间正序 */
   var days=[], idx={};
-  mem.forEach(function(it){
-    var d=L.fmtDate(it.t);
+  view.forEach(function(o){
+    var d=L.fmtDate(o.it.t);
     if(idx[d]===undefined){ idx[d]=days.length; days.push({d:d, items:[]}); }
-    days[idx[d]].items.push(it.e);
+    days[idx[d]].items.push(o);
   });
   box.innerHTML=days.map(function(g){
     return '<div class="day"><h2>'+esc(g.d)+'<em>'+g.items.length+' 条</em></h2>'+
-      '<p>'+g.items.map(function(t){ return esc(t); }).join('<i>——</i>')+'</p></div>';
+      g.items.map(function(o){
+        return '<div class="item"><span>'+esc(o.it.e)+'</span><button class="del" type="button" data-i="'+o.i+'" aria-label="删除">×</button></div>';
+      }).join('')+'</div>';
   }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.del'),function(b){
+    b.onclick=function(){
+      var i=+b.getAttribute('data-i');
+      var arr=L.all(); if(i<0||i>=arr.length) return;
+      arr.splice(i,1); L.setAll(arr);
+      toast('删掉了一条'); render();
+    };
+  });
 }
 
 function plain(){
   var mem=L?L.all():[];
+  if(FILTER!=='all'&&L){ var nm=L.APPS[FILTER]||''; mem=mem.filter(function(it){ return it.e.indexOf('《'+nm+'》')>=0; }); }
   var days=[], idx={};
   mem.forEach(function(it){
     var d=L.fmtDate(it.t);
