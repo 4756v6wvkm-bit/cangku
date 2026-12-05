@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.0",
- "code": 101,
+ "v": "1.1.1",
+ "code": 102,
  "at": "2026-12-05",
- "tagline": "徒步五条线路 · 空难八起案件可刷新",
- "notes": "徒步求生扩到五条可选线路：雪脊线（56 km 入门）、珠穆朗玛峰（5364→8848 m，18 段，氧气瓶减半高反）、乔戈里峰（14 段，落石与雪崩，无补给）、亚马逊雨林（96 km 湿热，中暑与脱水为主线，蚊帐与防水袋、开山刀有用）、撒哈拉沙漠（120 km，白昼酷热夜里转寒，水袋与夜行是关键）；每条线有独立海拔曲线、气温模型、天气池与事件池，装备也要跟着换。空难调查从 4 起扩到 8 起：新增雷墙（风切变重着陆）、擦尾（重心超限致结构损伤）、夜航（航图未更新撞山）、交叉（跑道侵入），并加「换一批」按钮，随机重排案件并抽一起未结案的给你。",
+ "tagline": "空难 128 起 · 每批 8 起换一批",
+ "notes": "空难调查案件池扩到 128 起（8 起手写深度案 + 120 起按 20 类事故机理生成），界面每批只显示 8 起，点「换一批」换到下一批全新案件，16 批轮完自动重洗；每起都有独立的证据时间线、6 个致命环节与 5 个根本原因选项、事故链报告与调查组备注，答案位置随机不再固定在第一项。首页与官网描述同步改为“128 起 · 每批 8 起”。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.0.apk",
+   "f": "game-station-v1.1.1.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1979743,
-   "url": "release/v1.1.0/game-station-v1.1.0.apk"
+   "size": 2004390,
+   "url": "release/v1.1.1/game-station-v1.1.1.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.0-windows-setup.exe",
+   "f": "game-station-v1.1.1-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1477473,
-   "url": "release/v1.1.0/game-station-v1.1.0-windows-setup.exe"
+   "size": 1477206,
+   "url": "release/v1.1.1/game-station-v1.1.1-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.0-windows-portable.zip",
+   "f": "game-station-v1.1.1-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1788644,
-   "url": "release/v1.1.0/game-station-v1.1.0-windows-portable.zip"
+   "size": 1813027,
+   "url": "release/v1.1.1/game-station-v1.1.1-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.0-web.zip",
+   "f": "game-station-v1.1.1-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1734763,
-   "url": "release/v1.1.0/game-station-v1.1.0-web.zip"
+   "size": 1759146,
+   "url": "release/v1.1.1/game-station-v1.1.1-web.zip"
   }
  ]
 }
