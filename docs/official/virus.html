@@ -58,6 +58,17 @@ svg#map{display:block;width:100%;height:auto;touch-action:manipulation}
 .hot b{font-weight:400;flex:1;color:#EADFC5}
 .hot span{font-size:10px;color:#948A78}
 .hot em{font-style:normal;color:#D8B98A;font-family:Georgia,serif;min-width:64px;text-align:right}
+.chart{margin-top:9px;border:1px solid rgba(var(--gRGB),.16);border-radius:9px;background:rgba(0,0,0,.22);padding:6px 4px 2px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .cline{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.chart .chz{fill:rgba(201,169,106,.10)}
+.chart .caxis{fill:#6F6553;font-size:8px}
+.ivrow{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.iv{flex:1 1 45%;border:1px solid rgba(var(--gRGB),.24);background:rgba(255,255,255,.03);color:#A79C86;border-radius:9px;
+ padding:9px 10px;font-size:11px;font-family:inherit;text-align:left;cursor:pointer;line-height:1.45}
+.iv b{display:block;color:#DCCFB4;font-weight:400;font-size:11.5px;margin-bottom:2px}
+.iv.on{border-color:rgba(var(--gRGB),.68);background:rgba(var(--gRGB),.16);opacity:1!important}
+.iv:disabled{opacity:.4}
 .symgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .sym{border:1px solid rgba(var(--gRGB),.22);background:rgba(255,255,255,.03);color:#9E947E;border-radius:8px;
  padding:6px 9px;font-size:11px;font-family:inherit;cursor:pointer;line-height:1.3}
@@ -149,6 +160,12 @@ select option{background:#17140F;color:#E7DECB}
 </div>
 
 <div class="card">
+  <div class="card-h"><h2>趋 势</h2><span class="card-n" id="chartNote">每日新增 / 现存</span></div>
+  <div class="chart" id="chartWrap"><svg id="chart" viewBox="0 0 320 96" preserveAspectRatio="none"></svg></div>
+  <div class="eff" id="chartLegend"><b style="color:#C9A96A">—</b> 现存感染 &nbsp; <b style="color:#9C7B3F">—</b> 每日新增 &nbsp; <b style="color:#8E3B32">—</b> 累计死亡</div>
+</div>
+
+<div class="card">
   <div class="card-h"><h2>疫 苗 研 发</h2><span class="card-n" id="vacTxt">未启动</span></div>
   <div class="bar"><i id="vacBar" style="width:0%"></i></div>
   <div class="tip" id="vacTip">出现跨国传播后，各国开始立项；生化等级越高，投入越大、进度越快。</div>
@@ -172,6 +189,16 @@ select option{background:#17140F;color:#E7DECB}
     <button class="btn ghost" id="bRestart" type="button">重新设置</button>
     <button class="btn main" id="bStart" type="button">开始模拟</button>
   </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>干 预 手 段</h2><span class="card-n" id="ivNote">剩余 3 点</span></div>
+  <div class="ivrow" id="ivBox">
+    <button class="iv" type="button" data-iv="mask"><b>全面口罩</b>传播 −20%，立即生效</button>
+    <button class="iv" type="button" data-iv="border"><b>关闭边境</b>跨国输入 −65%</button>
+    <button class="iv" type="button" data-iv="rush"><b>紧急研发</b>疫苗进度 +18%</button>
+  </div>
+  <div class="tip" id="ivTip">每局只有 3 点干预机会，用在哪一步很关键。</div>
 </div>
 
 <div class="card">
@@ -276,20 +303,23 @@ function createSim(virus, startIso){
   var mul=symMul(virus);
   var sim={
     v:virus, day:0, start:startIso, mul:mul,
-    beta: virus.r0*0.5/7*mul.tr, /* 感染期 7 天；0.5 为实际有效接触折减（潜伏期隔离、口罩等） */
+    betaBase: virus.r0*0.50/7*mul.tr,   /* 感染期 7 天；0.50 为有效接触折减（口罩、居家、社交距离等） */
+    beta: virus.r0*0.50/7*mul.tr,
     ifr: Math.min(0.995, virus.ifr*mul.fr),
-    open: 1, vac: 0, vacReady:false,
-    seen:{}, log:[], peak:0, dead:0
+    inc: Math.max(1, virus.inc||4),      /* 潜伏期天数：SEIR 的 E→I */
+    mask:1, border:1, iv:3, ivUsed:{},
+    open:1, vac:0, vacReady:false,
+    seen:{}, log:[], peak:0, dead:0, hist:[]
   };
   order.forEach(function(k){
     var n=nodes[k];
-    n.S=n.c.p; n.I=0; n.R=0; n.D=0;
-    n.el.setAttribute('fill','#2B251D');
+    n.S=n.c.p; n.E=0; n.I=0; n.R=0; n.D=0; n.peak=0; n.peakI=0; n.cleared=false;
+    n.el.setAttribute('fill','#241F19');
     n.el.classList.remove('hit');
   });
   var s=nodes[startIso];
   s.I=Math.min(12, s.S);
-  s.S-=s.I;
+  s.S-=s.I; s.peakI=s.I;
   sim.seen[startIso]=1;
   logAdd(sim,s.c.n+' 出现首批 12 例感染','start');
   return sim;
@@ -304,32 +334,50 @@ function logAdd(sim,t,cls){
 function stepDay(){
   var sim=SIM; if(!sim || sim.over) return;
   sim.day++;
-  var totalI=0, totalN=0, i;
-  for(i=0;i<order.length;i++){ totalI+=nodes[order[i]].I; totalN+=nodes[order[i]].c.p; }
+  var totalA=0, totalN=0, i, n, N;
+  for(i=0;i<order.length;i++){ n=nodes[order[i]]; totalA+=n.I+n.E; totalN+=n.c.p; }
 
-  /* 本地传播 */
+  var inc=sim.inc, newCases=0, effBeta=sim.beta*sim.mask;
+
+  /* 本地传播：S→E（潜伏）→I（显性）→R/D */
   for(i=0;i<order.length;i++){
-    var n=nodes[order[i]];
-    if(n.I<=0) continue;
-    var N=n.c.p;
-    var inf=sim.beta*sim.open*n.S*n.I/N;
+    n=nodes[order[i]];
+    if(n.I<=0 && n.E<=0) continue;
+    N=n.c.p;
+    var inf=effBeta*sim.open*n.S*(n.I+n.E*0.35)/N;
     if(inf>n.S) inf=n.S;
-    var rec=n.I/7;                       /* 7 天病程 */
-    var die=rec*sim.ifr;
-    n.S-=inf; n.I+=inf-rec; n.R+=rec-die; n.D+=die;
-    if(n.I<1 && n.S>N*0.999){ n.I=0; }
-    if(!sim.seen[n.c.i] && n.I>0){ sim.seen[n.c.i]=1; }
+    if(!(inf>0)) inf=0;
+    n.S-=inf; n.E+=inf; newCases+=inf;
+
+    var onset=n.E/inc;                 /* 潜伏期满转为显性感染 */
+    n.E-=onset; n.I+=onset;
+
+    var rec=n.I/7;                      /* 显性感染 7 天 */
+    var r=(n.I+n.E)/N;
+    var surge=1+2.2*Math.max(0,(r-0.004))/0.02;   /* 医疗挤兑：感染率超 0.4% 后超额死亡 */
+    var die=rec*Math.min(0.995, sim.ifr*Math.min(2.8, surge));
+    n.I-=rec;                        /* 康复/死亡从现存中扣除 */
+    n.R+=rec-die; n.D+=die;
+
+    if((n.I+n.E)<0.02){ n.R+=n.I+n.E; n.I=0; n.E=0; }   /* 尾端收敛 */
+    if(n.I+n.E>n.peakI) n.peakI=n.I+n.E;
+    if(!sim.seen[n.c.i] && (n.I+n.E)>0){ sim.seen[n.c.i]=1; }
+    if(!n.cleared && sim.seen[n.c.i] && n.peakI>10 && (n.I+n.E)<0.5){
+      n.cleared=true;
+      logAdd(sim,n.c.n+' 疫情清零','good');
+    }
+    if(n.cleared && (n.I+n.E)>1) n.cleared=false;
   }
 
-  /* 跨国输入：全球感染规模越大越容易输出 */
-  var global=1-Math.exp(-totalI/2000);
+  /* 跨国输入：全球活跃感染规模越大越容易输出 */
+  var global=1-Math.exp(-totalA/2000);
   if(global>0.0001){
     for(i=0;i<order.length;i++){
       var m=nodes[order[i]];
-      if(m.I>0.5) continue;
+      if(m.I+m.E>0.5) continue;
       var w=Math.pow(m.c.p/1e6,0.28);          /* 人口越大、流动性越强 */
-      var p=0.02*sim.open*global*w*0.6;
-      if(Math.random()<p){
+      var pp=0.02*sim.open*global*w*0.6*sim.border;
+      if(Math.random()<pp){
         m.I=Math.max(1,Math.min(30,m.c.p*0.0000005));
         m.S-=m.I;
         if(!sim.seen[m.c.i]){
@@ -340,35 +388,39 @@ function stepDay(){
     }
   }
 
-  /* 各国响应：死亡越多、BSL 越高，越早收紧 */
+  /* 各国响应：死亡越多、症状越显眼，越早收紧 */
   var dFrac=0;
   for(i=0;i<order.length;i++){ dFrac+=nodes[order[i]].D; }
   dFrac=dFrac/totalN;
-  var react=Math.min(1, (dFrac*260 + sim.day/900)*sim.mul.vis);
+  var prevRate=totalA/totalN;
+  var react=Math.min(1, (prevRate*90 + dFrac*320 + sim.day/1500)*sim.mul.vis);
   var bslBoost=1+0.18*(sim.v.bsl-1);
-  sim.open=Math.max(0.16, 1-0.78*react*bslBoost);
+  sim.open=Math.max(0.10, 1-0.82*react*bslBoost);
 
   /* 疫苗 */
   if(sim.vacReady){
-    sim.beta=Math.min(sim.beta, (sim.v.r0*0.35)/7);
+    sim.beta=sim.betaBase*0.22;        /* 疫苗普及后传播降到两成 */
   } else {
     var affected=Object.keys(sim.seen).length;
     if(affected>=3){
-      sim.vac+=0.0013*(1+0.16*(sim.v.bsl-1))*(1+Math.min(1,totalI/2e6))*(0.6+0.4*sim.mul.vis);
+      sim.vac+=0.0018*(1+0.16*(sim.v.bsl-1))*(1+Math.min(1,totalA/2e6))*(0.6+0.4*sim.mul.vis);
       if(sim.vac>=1){ sim.vac=1; sim.vacReady=true; logAdd(sim,'疫苗获批上市，传播大幅下降','good'); }
     }
   }
 
-  /* 节点清理 */
-  if(sim.day%1===0){
-    var alive=0;
-    for(i=0;i<order.length;i++){ if(nodes[order[i]].I>0.5) alive++; }
-    sim.peak=Math.max(sim.peak,totalI);
-    if(alive===0 && totalI<1 && sim.day>30){
-      sim.over=true;
-      logAdd(sim,'疫情结束，最后一例康复','good');
-      setSpeed(0);
-    }
+  sim.dead=0;
+  for(i=0;i<order.length;i++) sim.dead+=nodes[order[i]].D;
+  sim._new=newCases; sim.hist.push({d:sim.day, I:totalA, nw:newCases, D:sim.dead});
+  if(sim.hist.length>400) sim.hist.shift();
+
+  /* 结束判定 */
+  var alive=0;
+  for(i=0;i<order.length;i++){ if(nodes[order[i]].I+nodes[order[i]].E>0.5) alive++; }
+  sim.peak=Math.max(sim.peak,totalA);
+  if(alive===0 && totalA<1 && sim.day>30){
+    sim.over=true;
+    logAdd(sim,'疫情结束，最后一例康复','good');
+    setSpeed(0);
   }
 }
 
@@ -381,14 +433,15 @@ function paint(force){
   var arr=[];
   for(var i=0;i<order.length;i++){
     var n=nodes[order[i]];
-    totalI+=n.I; cum+=n.I+n.R+n.D; dead+=n.D;
-    if((n.I+n.R+n.D)>0.5){ affected++; arr.push(n); }
-    var rate=(n.I+n.R+n.D)/n.c.p;   /* 累计感染率：只增不减，用于峰值锁定 */
-    var tv=MAPMODE==='cur' ? (n.I/n.c.p) : rate;
+    var act=n.I+n.E;
+    totalI+=act; cum+=act+n.R+n.D; dead+=n.D;
+    if((act+n.R+n.D)>0.5){ affected++; arr.push(n); }
+    var rate=(act+n.R+n.D)/n.c.p;   /* 累计感染率：只增不减，用于峰值锁定 */
+    var tv=MAPMODE==='cur' ? (act/n.c.p) : rate;
     var lv=tierOf(tv, MAPMODE);
     if(MAPMODE!=='cur'){ if(lv>(n.peak||0)) n.peak=lv; lv=n.peak||0; }  /* 峰值锁定，回落不降档 */
     var col;
-    if(MAPMODE==='cur' && lv===0 && n.I<0.5 && (n.I+n.R+n.D)>0.5) col=CLEARED;  /* 曾流行、现已清零 */
+    if(MAPMODE==='cur' && lv===0 && act<0.5 && (n.R+n.D)>0.5) col=CLEARED;  /* 曾流行、现已清零 */
     else col=TIER[lv];
     n.lv=lv;
     if(n.el.getAttribute('fill')!==col) n.el.setAttribute('fill',col);
@@ -401,16 +454,17 @@ function paint(force){
   document.getElementById('sR').textContent=ever+' / '+order.length;
   var lm=document.getElementById('legendMax');
   if(lm) lm.textContent=(MAPMODE==='cur'?'最高现存率 ':'最高累计率 ')+(maxPrev(MAPMODE)*100).toFixed(2)+'%';
+  paintChart(sim); paintIv(sim);
 
   var vt=document.getElementById('vacTxt'), vb=document.getElementById('vacBar');
   if(sim.vacReady){ vt.textContent='已上市'; vb.style.width='100%'; }
   else if(Object.keys(sim.seen).length>=3){ vt.textContent='研发中 '+Math.round(sim.vac*100)+'%'; vb.style.width=(sim.vac*100).toFixed(1)+'%'; }
   else { vt.textContent='未启动'; vb.style.width='0%'; }
 
-  arr.sort(function(a,b){ return (b.I+b.R+b.D)-(a.I+a.R+a.D); });
+  arr.sort(function(a,b){ return (b.I+b.E+b.R+b.D)-(a.I+a.E+a.R+a.D); });
   document.getElementById('hotList').innerHTML = arr.slice(0,6).map(function(n){
-    var v=n.I+n.R+n.D, rate=(v/n.c.p*100).toFixed(2);
-    return '<div class="hot"><b>'+n.c.n+'</b><span>累计感染率 '+rate+'% · 现存 '+fmt(n.I)+'</span><em>'+fmt(v)+'</em></div>';
+    var v=n.I+n.E+n.R+n.D, rate=(v/n.c.p*100).toFixed(2);
+    return '<div class="hot"><b>'+n.c.n+'</b><span>累计感染率 '+rate+'% · 现存 '+fmt(n.I+n.E)+'</span><em>'+fmt(v)+'</em></div>';
   }).join('') || '<div class="tip">还没有疫情数据。</div>';
 
   document.getElementById('log').innerHTML = sim.log.map(function(x){
@@ -427,6 +481,63 @@ function paint(force){
   document.getElementById('symEff').innerHTML='当前病原体传播 <b>×'+sim.mul.tr.toFixed(2)+'</b> · 实际致死率 <b>'+(sim.ifr*100).toFixed(2)+'%</b> · 发现速度 <b>×'+sim.mul.vis.toFixed(2)+'</b>'+
     '<br><span style="color:#8E8470">症状越显眼，各国响应越快、疫苗立项越早；越隐蔽，扩散越难被察觉。</span>';
 }
+/* ============ 趋势曲线 ============ */
+function paintChart(sim){
+  var svgEl=document.getElementById('chart'); if(!svgEl) return;
+  var H=96, W=320, pad=6;
+  var h=sim.hist || [];
+  if(h.length<2){ svgEl.innerHTML='<text x="160" y="52" text-anchor="middle" class="caxis">开始模拟后出现曲线</text>'; return; }
+  var n=h.length, stepX=(W-pad*2)/(n-1);
+  var maxI=1, maxD=1, maxN=1;
+  h.forEach(function(pt){ if(pt.I>maxI) maxI=pt.I; if(pt.D>maxD) maxD=pt.D; if(pt.nw>maxN) maxN=pt.nw; });
+  function y(v,max){ return (H-pad) - (v/max)*(H-pad*2-8); }
+  function line(key,max){
+    return h.map(function(pt,i){ return (pad+i*stepX).toFixed(1)+','+y(pt[key],max).toFixed(1); }).join(' ');
+  }
+  svgEl.innerHTML =
+    '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" stroke="rgba(201,169,106,.18)" stroke-width="1"/>'+
+    '<polyline class="cline" stroke="#8E3B32" stroke-opacity=".85" points="'+line('D',maxD)+'"/>'+
+    '<polyline class="cline" stroke="#9C7B3F" stroke-opacity=".9" points="'+line('nw',maxN)+'"/>'+
+    '<polyline class="cline" stroke="#C9A96A" points="'+line('I',maxI)+'"/>'+
+    '<text x="'+pad+'" y="10" class="caxis">峰值 现存 '+fmt(maxI)+'</text>'+
+    '<text x="'+(W-pad)+'" y="10" text-anchor="end" class="caxis">第 '+h[n-1].d+' 天</text>';
+  var cn=document.getElementById('chartNote');
+  if(cn) cn.textContent='近 '+n+' 天 · 三线各自缩放';
+}
+
+/* ============ 干预 ============ */
+function paintIv(sim){
+  var note=document.getElementById('ivNote');
+  if(note) note.textContent = sim ? ('剩余 '+sim.iv+' 点') : '剩余 3 点';
+  Array.prototype.forEach.call(document.querySelectorAll('#ivBox .iv'),function(b){
+    var k=b.getAttribute('data-iv');
+    var used=!!(sim && sim.ivUsed && sim.ivUsed[k]);
+    b.classList.toggle('on', used);
+    if(used && !b.querySelector('.ivok')){
+      var ok=document.createElement('span'); ok.className='ivok'; ok.textContent=' ✓ 已启用';
+      ok.style.cssText='color:#C9A96A;font-size:10.5px'; b.appendChild(ok);
+    }
+    b.disabled=!sim || used || sim.iv<=0;
+  });
+}
+document.getElementById('ivBox').addEventListener('click',function(e){
+  var b=e.target.closest('[data-iv]'); if(!b) return;
+  if(!SIM){ toast('先开始模拟'); return; }
+  if(SIM.over){ toast('本轮已经结束'); return; }
+  var k=b.getAttribute('data-iv');
+  if(SIM.ivUsed[k]){ toast('这项已经用过了'); return; }
+  if(SIM.iv<=0){ toast('干预点用完了'); return; }
+  SIM.iv--; SIM.ivUsed[k]=1;
+  if(k==='mask'){ SIM.mask=0.8; toast('全面口罩：传播 −20%'); }
+  if(k==='border'){ SIM.border=0.35; toast('关闭边境：跨国输入 −65%'); }
+  if(k==='rush'){
+    SIM.vac=Math.min(1,SIM.vac+0.18);
+    if(SIM.vac>=1 && !SIM.vacReady){ SIM.vacReady=true; logAdd(SIM,'疫苗提前获批上市','good'); }
+    toast('紧急研发：疫苗进度 +18%');
+  }
+  paint(true);
+});
+
 function maxPrev(mode){
   var m=0;
   for(var i=0;i<order.length;i++){ var n=nodes[order[i]]; m=Math.max(m, mode==='cur'?(n.I/n.c.p):((n.I+n.R+n.D)/n.c.p)); }
@@ -436,7 +547,7 @@ function maxPrev(mode){
 var TIER=['#241F19','#4E412C','#7A5A22','#A9711F','#C0552A','#B02D2A','#7A1620'];
 var LV_NAME=['无疫情','零星','低流行','中流行','高流行','重疫区','暴发'];
 var CLEARED='#2C4036';            /* 清零：暗绿 */
-var TIER_CUT=[0.001,0.01,0.03,0.08,0.15,0.3];        /* 历史峰值阈值 */
+var TIER_CUT=[0.01,0.03,0.08,0.15,0.3];        /* 历史峰值阈值 */
 var CUT_CUR=[0.0005,0.002,0.006,0.02,0.05];          /* 现存感染率阈值 */
 var MAPMODE='cur';
 function tierOf(p, mode){
@@ -458,11 +569,12 @@ function buildLegend(){
     });
     row+='<span class="tch"><i style="background:'+CLEARED+'"></i>清零</span>';
   } else {
-    bar='<span>轻</span><i style="background:'+TIER[1]+'"></i><i style="background:'+TIER[2]+'"></i><i style="background:'+TIER[3]+'"></i>'+
+    bar='<span>轻</span><i style="background:'+TIER[2]+'"></i><i style="background:'+TIER[3]+'"></i>'+
         '<i style="background:'+TIER[4]+'"></i><i style="background:'+TIER[5]+'"></i><i style="background:'+TIER[6]+'"></i><span>重</span>'+
         '<span style="margin-left:auto" id="legendMax"></span>';
-    ['0.1%','1%','3%','8%','15%','30%'].forEach(function(t,i){
-      row+='<span class="tch"><i style="background:'+TIER[i+1]+'"></i>'+t+'</span>';
+    row+='<span class="tch"><i style="background:'+TIER[1]+'"></i>有病例</span>';
+    ['1%','3%','8%','15%','30%'].forEach(function(t,i){
+      row+='<span class="tch"><i style="background:'+TIER[i+2]+'"></i>'+t+'</span>';
     });
   }
   document.getElementById('legendBar').innerHTML=bar;
@@ -506,8 +618,8 @@ function setSpeed(s){
   });
   document.getElementById('bStart').textContent = s>0?'暂停':'继续';
 }
-document.getElementById('mCum').onclick=function(){ if(!SIM){ return; } setMapMode('cum'); };
-document.getElementById('mCur').onclick=function(){ if(!SIM){ return; } setMapMode('cur'); };
+document.getElementById('mCum').onclick=function(){ setMapMode('cum'); };
+document.getElementById('mCur').onclick=function(){ setMapMode('cur'); };
 Array.prototype.forEach.call(document.querySelectorAll('[data-spd]'),function(b){
   b.onclick=function(){ if(!SIM){ toast('先设置疫情再开始'); return; } setSpeed(Number(b.getAttribute('data-spd'))); };
 });
@@ -520,8 +632,9 @@ svg.addEventListener('click',function(e){
   if(!SIM || SIM.day===0){ pick.country=iso; toast('初始位置：'+ISO2NAME[iso]); markStart(iso); }
   else {
     var n=nodes[iso];
-    var lv=(n.I>0.5)? tierOf(n.I/n.c.p,'cur') : ((n.I+n.R+n.D)>0.5? -1 : 0);
-    toast(n.c.n+' · '+(lv<0?'已清零':LV_NAME[lv])+' · 现存 '+fmt(n.I)+' · 死亡 '+fmt(n.D));
+    var act=n.I+n.E;
+    var lv=(act>0.5)? tierOf(act/n.c.p,'cur') : ((n.R+n.D)>0.5? -1 : 0);
+    toast(n.c.n+' · '+(lv<0?'已清零':LV_NAME[lv])+' · 现存 '+fmt(act)+' · 死亡 '+fmt(n.D));
   }
 });
 function markStart(iso){
