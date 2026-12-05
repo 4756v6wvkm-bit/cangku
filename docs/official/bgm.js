@@ -332,3 +332,133 @@
     trackName: function () { return track().n; }
   };
 })();
+
+/* ================= 小站背景皮肤 · 墨山金尘 =================
+   不用图片文件，全部用 data-URI 的 SVG + 渐变叠层，静态不闪烁。 */
+(function () {
+  if (window.__wingSkin) return; window.__wingSkin = 1;
+
+  function svg(inner, w, h) {
+    return 'url("data:image/svg+xml;charset=utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + inner + '</svg>') + '")';
+  }
+
+  /* 两道远山：细金线勾出的山脊 */
+  var RIDGE =
+    '<path d="M0,300 L70,258 L128,286 L196,206 L252,250 L300,168 L352,236 L410,196 L470,262 L540,214 L600,268 L660,188 L712,246 L770,206 L838,272 L900,226 L958,276 L1020,216 L1080,262 L1140,222 L1200,278 L1268,232 L1330,284 L1440,244" ' +
+      'fill="none" stroke="#C9A96A" stroke-width="5.4" stroke-linejoin="round" opacity=".52"/>' +
+    '<path d="M0,342 L80,312 L150,340 L222,290 L292,330 L366,286 L438,332 L512,296 L584,338 L656,300 L730,342 L806,304 L880,344 L956,308 L1032,346 L1108,312 L1184,348 L1262,314 L1340,350 L1440,318" ' +
+      'fill="none" stroke="#C9A96A" stroke-width="3.2" stroke-linejoin="round" opacity=".26"/>' +
+    '<path d="M0,300 L0,420 L1440,420 L1440,244 L1330,284 L1268,232 L1200,278 L1140,222 L1080,262 L1020,216 L958,276 L900,226 L838,272 L770,206 L712,246 L660,188 L600,268 L540,214 L470,262 L410,196 L352,236 L300,168 L252,250 L196,206 L128,286 L70,258 Z" ' +
+      'fill="#C9A96A" opacity=".07"/>';
+
+  /* 金尘：固定位置的小星点，绝不闪烁 */
+  var dots = '', seed = 7;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  for (var i = 0; i < 26; i++) {
+    var x = (rnd() * 240).toFixed(1), y = (rnd() * 240).toFixed(1),
+        r = (0.45 + rnd() * 0.85).toFixed(2), o = (0.10 + rnd() * 0.22).toFixed(2);
+    dots += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#E6CC96" opacity="' + o + '"/>';
+  }
+  for (var j = 0; j < 7; j++) {
+    var x2 = (rnd() * 240).toFixed(1), y2 = (rnd() * 240).toFixed(1);
+    dots += '<path d="M' + x2 + ',' + (+y2 - 3.2) + ' L' + (+x2 + 0.9) + ',' + (+y2 - 0.9) + ' L' + (+x2 + 3.2) + ',' + y2 +
+            ' L' + (+x2 + 0.9) + ',' + (+y2 + 0.9) + ' L' + x2 + ',' + (+y2 + 3.2) + ' L' + (+x2 - 0.9) + ',' + (+y2 + 0.9) +
+            ' L' + (+x2 - 3.2) + ',' + y2 + ' L' + (+x2 - 0.9) + ',' + (+y2 - 0.9) + ' Z" fill="#F0DDB4" opacity=".16"/>';
+  }
+
+  /* 金线云纹：右上角一枚，作"书口"装饰 */
+  var ORN =
+    '<g fill="none" stroke="#C9A96A" stroke-width="3" opacity=".55">' +
+      '<path d="M300,20 A280,280 0 0 0 20,300" />' +
+      '<path d="M300,56 A244,244 0 0 0 56,300" stroke-width="1.6" opacity=".7"/>' +
+      '<path d="M300,92 A208,208 0 0 0 92,300" stroke-width="1" opacity=".5"/>' +
+    '</g>' +
+    '<g fill="none" stroke="#C9A96A" stroke-width="2.4" opacity=".5">' +
+      '<path d="M300,196 h-44 v44 h44" />' +
+      '<path d="M300,238 h-24 v-24" />' +
+    '</g>';
+
+  /* 宣纸颗粒：极淡的噪点，静态贴图 */
+  var GRAIN =
+    '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/>' +
+    '<feColorMatrix type="saturate" values="0"/></filter>' +
+    '<rect width="160" height="160" filter="url(#n)" opacity=".055"/>';
+
+  var MOUNT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420">' + RIDGE + '</svg>';
+  var DUST_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' + dots + '</svg>';
+  var ORN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">' + ORN + '</svg>';
+  var PAPER = svg(GRAIN, 160, 160);
+
+  function isLight() {
+    var de = document.documentElement;
+    return !!(de && de.classList && de.classList.contains('light'));
+  }
+
+  function uri(svgText) {
+    return 'data:image/svg+xml;charset=utf8,' + encodeURIComponent(svgText);
+  }
+
+  function buildOverlay() {
+    var ov = document.getElementById('wingScape');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'wingScape';
+    ov.setAttribute('aria-hidden', 'true');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden';
+    ov.innerHTML =
+      '<img id="wingRidge" alt="" style="position:absolute;left:50%;bottom:0;width:168%;max-width:none;' +
+        'transform:translateX(-50%);display:block;'+
+        '-webkit-mask-image:linear-gradient(to top,#000 42%,rgba(0,0,0,.35) 76%,transparent 100%);'+
+        'mask-image:linear-gradient(to top,#000 42%,rgba(0,0,0,.35) 76%,transparent 100%)">' +
+      '<img id="wingOrn" alt="" style="position:absolute;top:-70px;right:-96px;width:260px;opacity:.5;display:block">';
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  function apply() {
+    var b = document.body, de = document.documentElement;
+    if (!b) return;
+    var light = isLight();
+
+    /* 底色 + 两团光晕交给 html，页面里的 body 底色让开，免得把装饰层盖住 */
+    de.style.background = light
+      ? 'radial-gradient(115% 58% at 50% -8%, rgba(255,253,247,.95), rgba(255,253,247,0) 62%),' +
+        'radial-gradient(85% 50% at 94% 104%, rgba(186,152,96,.20), rgba(186,152,96,0) 70%),' +
+        'repeating-linear-gradient(90deg, rgba(120,96,58,.05) 0 1px, rgba(0,0,0,0) 1px 54px),' +
+        '#EFE7D4'
+      : 'radial-gradient(110% 56% at 50% -10%, rgba(201,169,106,.10), rgba(201,169,106,0) 62%),' +
+        'radial-gradient(52% 32% at 6% 6%, rgba(201,169,106,.08), rgba(201,169,106,0) 70%),' +
+        'radial-gradient(88% 52% at 96% 104%, rgba(132,100,48,.24), rgba(132,100,48,0) 70%),' +
+        'repeating-linear-gradient(90deg, rgba(201,169,106,.026) 0 1px, rgba(0,0,0,0) 1px 54px),' +
+        '#0A0A08';
+
+    b.style.backgroundColor = 'transparent';
+    b.style.backgroundImage = 'none';
+    b.style.backgroundRepeat = 'no-repeat';
+
+    var ov = buildOverlay();
+    ov.style.backgroundImage = 'url("' + uri(DUST_SVG) + '")';
+    ov.style.backgroundSize = '260px 260px';
+    ov.style.backgroundRepeat = 'repeat';
+    var ridge = ov.querySelector('#wingRidge');
+    var orn = ov.querySelector('#wingOrn');
+    ridge.src = uri(MOUNT_SVG);
+    orn.src = uri(ORN_SVG);
+    ridge.style.opacity = light ? '.75' : '.62';
+    orn.style.opacity = light ? '.5' : '.45';
+  }
+
+  function boot() {
+    apply();
+    try {
+      var de = document.documentElement;
+      if (window.MutationObserver && de) {
+        new MutationObserver(apply).observe(de, { attributes: true, attributeFilter: ['class'] });
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
