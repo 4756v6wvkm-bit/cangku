@@ -209,18 +209,95 @@ select option{background:#17140F;color:#E7DECB}
 </head>
 <body>
 <button class="wex" type="button" onclick="wingExit()">← 退出</button>
+
+<style>
+#vCover{position:relative;padding:2px 2px 8px;text-align:center}
+.vcGlobe{position:relative;margin:0 auto;width:100%;max-width:420px}
+#vGlobe{display:block;width:100%}
+.vcKick{font-family:Georgia,serif;font-size:8px;letter-spacing:.58em;color:#8B8069;margin-top:-2px;padding-left:.58em}
+.vcTitle{font-family:Georgia,"Songti SC",serif;font-size:26px;letter-spacing:.3em;font-weight:400;color:#F2E7CD;margin:9px 0 4px;padding-left:.3em}
+.vcSub{font-size:9.5px;letter-spacing:.26em;color:#948A76;padding-left:.26em}
+.vcLine{height:1px;margin:16px auto 0;max-width:340px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.5),transparent)}
+.vcActs{margin:18px auto 0;max-width:340px;display:flex;flex-direction:column;gap:9px}
+.vcBtn{border:1px solid rgba(201,169,106,.5);border-radius:12px;padding:13px 0;font-family:Georgia,"Songti SC",serif;
+ font-size:14px;letter-spacing:.36em;color:#F3E9D2;background:rgba(255,255,255,.03);cursor:pointer;padding-left:.36em}
+.vcBtn.main{background:linear-gradient(160deg,rgba(201,169,106,.30),rgba(201,169,106,.10));border-color:rgba(201,169,106,.8);
+ box-shadow:0 0 0 1px rgba(201,169,106,.10) inset}
+.vcBtn:active{transform:translateY(1px)}
+.vcFoot{margin:16px auto 0;max-width:340px;font-size:9.5px;line-height:1.85;color:#7E7563;letter-spacing:.02em}
+.vcFoot b{color:#C0AA80;font-weight:400}
+.vpick{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:18px;
+ background:rgba(6,6,5,.70);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.vpick[hidden]{display:none}
+.vpCard{width:100%;max-width:400px;border:1px solid rgba(201,169,106,.3);border-radius:16px;padding:14px;
+ background:linear-gradient(165deg,#14120E,#0B0A08)}
+.vpHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 2px 10px;border-bottom:1px solid rgba(201,169,106,.16)}
+.vpHead b{font-family:Georgia,"Songti SC",serif;font-size:13.5px;font-weight:400;letter-spacing:.2em;color:#EADFC5}
+.vpHead span{font-size:9px;color:#8B8069;letter-spacing:.06em}
+.vpOpt{display:flex;align-items:center;gap:11px;width:100%;margin-top:9px;border:1px solid rgba(201,169,106,.24);
+ border-radius:12px;padding:12px 11px;background:rgba(255,255,255,.025);text-align:left;font-family:inherit;cursor:pointer}
+.vpOpt:active{background:rgba(201,169,106,.10)}
+.vpIcon{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,169,106,.4);
+ display:flex;align-items:center;justify-content:center;font-family:Georgia,"Songti SC",serif;font-size:14px;color:#DCC08A;
+ background:radial-gradient(circle at 35% 30%,rgba(201,169,106,.22),rgba(201,169,106,.04))}
+.vpTxt{flex:1;min-width:0}
+.vpTxt b{display:block;font-family:Georgia,"Songti SC",serif;font-size:13px;font-weight:400;letter-spacing:.14em;color:#F0E4C8}
+.vpTxt em{display:block;font-style:normal;font-size:9.5px;line-height:1.7;color:#948A76;margin-top:3px}
+.vpGo{flex:0 0 auto;font-size:9.5px;letter-spacing:.14em;color:#C9A96A;border:1px solid rgba(201,169,106,.34);border-radius:20px;padding:4px 9px}
+.vpBack{width:100%;margin-top:11px;border:1px solid rgba(201,169,106,.22);background:transparent;color:#A99E88;
+ border-radius:10px;padding:10px 0;font-family:inherit;font-size:11.5px;letter-spacing:.22em;cursor:pointer}
+.vpSave{display:flex;align-items:center;gap:10px;border:1px solid rgba(201,169,106,.18);border-radius:11px;padding:10px 11px;margin-top:9px;background:rgba(255,255,255,.02)}
+.vpSave .s1{flex:1;min-width:0}
+.vpSave b{display:block;font-family:Georgia,"Songti SC",serif;font-size:12px;font-weight:400;color:#E7DCC4;letter-spacing:.1em}
+.vpSave em{display:block;font-style:normal;font-size:9.5px;color:#8B8069;margin-top:3px;line-height:1.6}
+.vpSave button{border:1px solid rgba(201,169,106,.36);background:rgba(255,255,255,.03);color:#D8C9A8;border-radius:8px;
+ padding:6px 9px;font-size:10px;font-family:inherit;cursor:pointer;letter-spacing:.06em}
+.vpSave button.del{border-color:rgba(180,85,63,.4);color:#C08A78}
+.vpEmpty{font-size:10.5px;color:#8B8069;line-height:1.9;padding:12px 2px;text-align:center}
+</style>
+
+<section id="vCover">
+  <div class="vcGlobe"><canvas id="vGlobe"></canvas></div>
+  <div class="vcKick">P A N D E M I C</div>
+  <div class="vcTitle">病毒模拟器</div>
+  <div class="vcSub">生命 · 一颗星球 · 一场疫情</div>
+  <div class="vcLine"></div>
+  <div class="vcActs">
+    <button type="button" class="vcBtn main" id="vStart">开 始</button>
+    <button type="button" class="vcBtn" id="vArch">存 档</button>
+  </div>
+  <div class="vcFoot" id="vFoot">这颗星球上有 78 亿人。<br>你可以是病毒，也可以是挡在它前面的那个人。</div>
+</section>
+
+<div class="vpick" id="vPick" hidden>
+  <div class="vpCard">
+    <div class="vpHead"><b>你要模拟哪一方</b><span>同一颗星球 · 同一场疫情</span></div>
+    <button type="button" class="vpOpt" id="vpVirus">
+      <span class="vpIcon">病</span>
+      <span class="vpTxt"><b>模 拟 病 毒</b><em>你扮演病原体：选落脚点、调传播与生化等级、攒进化点，看它怎样一点点铺满地图。</em></span>
+      <span class="vpGo">进入</span>
+    </button>
+    <button type="button" class="vpOpt" id="vpHuman">
+      <span class="vpIcon">人</span>
+      <span class="vpTxt"><b>模 拟 人 类</b><em>你扮演防疫指挥部：面对真实出现过的病原体，用措施、预算与民心把它按住。</em></span>
+      <span class="vpGo">进入</span>
+    </button>
+    <button type="button" class="vpBack" id="vpBack">返 回</button>
+  </div>
+</div>
+
+<div class="vpick" id="vArchPanel" style="background:rgba(6,6,5,.88)" hidden>
+  <div class="vpCard">
+    <div class="vpHead"><b>本 地 存 档</b><span id="vArchTip">覆盖安装不会丢</span></div>
+    <div id="vArchList"></div>
+    <button type="button" class="vpBack" id="vArchBack">返 回</button>
+  </div>
+</div>
+<div id="vGame" hidden>
 <h1>病毒模拟器</h1>
 <div class="sub">PANDEMIC · <span id="virusName">未开始</span> · 第 <span id="dayN">0</span> 天</div>
 <div class="rule"></div>
 
-<div class="card">
-  <div class="card-h"><h2>剧 本 模 式</h2><span class="card-n">两条线 同一场疫情</span></div>
-  <div class="mode" style="margin-top:9px">
-    <button type="button" class="on" id="mPath">病原体 · 进化</button>
-    <button type="button" id="mHuman">人类 · 防疫</button>
-  </div>
-  <div class="tip" id="modeTip" style="margin-top:8px">病原体模式：你扮演病毒，从零开始感染世界、攒进化点。</div>
-</div>
 
 <div class="res">
   <div class="r"><em>现存感染</em><b id="sI">0</b></div>
@@ -373,6 +450,8 @@ select option{background:#17140F;color:#E7DECB}
     </div>
     <div class="rvtip" id="rvTip">在图内按住左右拖动可平移，双指缩放；放大后能看清爆发拐点与疫苗上市的时间差。</div>
   </div>
+</div>
+
 </div>
 
 <script src="virus_map.js"></script>
@@ -1628,18 +1707,12 @@ function closeSheet(){
 }
 
 buildLegend();
-window.__wingVirus={ get sim(){return SIM;}, nodes:function(){return nodes;}, step:function(n){ for(var i=0;i<(n||1);i++) stepDay(); paint(); }, set:function(v,iso){ SIM=createSim(v,iso); document.getElementById('virusName').textContent=v.n; paint(true); }, top:maxPrev, save:saveGame, load:loadGame };
+window.__wingVirus={ get sim(){return SIM;}, setup:openSetup, peek:peekSave, has:hasSave, load:loadGame, nodes:function(){return nodes;}, step:function(n){ for(var i=0;i<(n||1);i++) stepDay(); paint(); }, set:function(v,iso){ SIM=createSim(v,iso); document.getElementById('virusName').textContent=v.n; paint(true); }, top:maxPrev, save:saveGame, load:loadGame };
 setEvTab('tree');
 renderEvolve(null); renderTree(null); paintIv(null);
 /* 启动：先看本机有没有存档，有就问要不要接着玩 */
 (function boot(){
-  if(hasSave() && loadGame(true)){
-    openLoadConfirm(true);
-    var st=document.getElementById('saveTip');
-    if(st) st.textContent='本机有存档 · 第 '+(SIM?SIM.day:0)+' 天';
-  } else {
-    openSetup();
-  }
+  if(hasSave()) loadGame(true);
 })();
 })();
 </script>
@@ -2135,6 +2208,7 @@ function closeHuman(){
   $('hmMask').classList.remove('on'); $('hmMask').setAttribute('aria-hidden','true');
   HM.open=false; document.body.style.overflow=''; setSpeed(0);
   if(HM.stage==='game'&&!HM.ended) save();
+  if(window.__vShowCover) window.__vShowCover();
 }
 function resetSetup(){
   HM.stage='setup'; HM.ended=false; setSpeed(0);
@@ -2159,16 +2233,7 @@ function setSpeed(n){
 }
 
 /* ---------- 事件 ---------- */
-$('mHuman').onclick=function(){
-  this.classList.add('on'); $('mPath').classList.remove('on');
-  $('modeTip').textContent='人类模式：你扮演防疫指挥部，面对一种真实出现过的病原体。';
-  openHuman();
-};
-$('mPath').onclick=function(){
-  this.classList.add('on'); $('mHuman').classList.remove('on');
-  $('modeTip').textContent='病原体模式：你扮演病毒，从零开始感染世界、攒进化点。';
-  closeHuman();
-};
+window.HumanMode={open:openHuman,close:closeHuman,state:HM,restart:resetSetup};
 $('hmClose').onclick=closeHuman;
 $('hmReroll').onclick=function(){ draft(); };
 $('hmGo').onclick=function(){ startGame(); };
@@ -2184,6 +2249,109 @@ Array.prototype.forEach.call($('hmSpd').querySelectorAll('button'),function(b){
 });
 window.addEventListener('resize',function(){ if(HM.open) drawChart(); });
 window.HumanMode={open:openHuman,close:closeHuman,state:HM};
+})();
+</script>
+
+
+<script src="vglobe.js"></script>
+<script>
+(function(){
+function G(id){ return document.getElementById(id); }
+var CV=G('vCover'), GM=G('vGame'), GK=G('vPick'), GA=G('vArchPanel');
+var drew=false;
+function drawGlobe(){
+  var cv=G('vGlobe'); if(!cv||!window.WingGlobe) return;
+  window.WingGlobe.draw(cv);
+  drew=true;
+}
+function showCover(){
+  CV.hidden=false; G('vGame').hidden=true; GK.hidden=true; GA.hidden=true;
+  window.scrollTo(0,0);
+  drawGlobe();
+  refreshFoot();
+}
+window.__vShowCover=showCover;
+
+function refreshFoot(){
+  var f=G('vFoot'); if(!f) return;
+  var parts=[];
+  try{
+    var v=window.__wingVirus&&window.__wingVirus.peek&&window.__wingVirus.peek();
+    if(v) parts.push('病原体线停在第 <b>'+v.day+'</b> 天');
+  }catch(e){}
+  try{
+    var h=JSON.parse(localStorage.getItem('wing.human.v1')||'null');
+    if(h&&h.day) parts.push('人类线停在第 <b>'+h.day+'</b> 天');
+  }catch(e){}
+  f.innerHTML = parts.length ? parts.join(' · ')+'<br>点「存档」可以接着玩。'
+    : '这颗星球上有 78 亿人。<br>你可以是病毒，也可以是挡在它前面的那个人。';
+}
+
+G('vStart').onclick=function(){ GK.hidden=false; };
+G('vpBack').onclick=function(){ GK.hidden=true; };
+G('vpVirus').onclick=function(){
+  GK.hidden=true; CV.hidden=true; GM.hidden=false;
+  window.scrollTo(0,0);
+  var api=window.__wingVirus;
+  if(api&&!api.sim&&api.setup) api.setup();
+};
+G('vpHuman').onclick=function(){
+  GK.hidden=true; CV.hidden=true; GM.hidden=true;
+  if(window.HumanMode) window.HumanMode.open();
+};
+
+/* 存档面板 */
+function fmtT(ts){
+  if(!ts) return '';
+  var d=new Date(ts);
+  return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+function renderArch(){
+  var box=G('vArchList'); if(!box) return;
+  var rows=[];
+  try{
+    var v=window.__wingVirus&&window.__wingVirus.peek&&window.__wingVirus.peek();
+    if(v) rows.push({k:'virus',t:'病原体 · 进化',d:v.name+' · 第 '+v.day+' 天 · 进化 Lv '+v.lv+'/100',ts:v.ts});
+  }catch(e){}
+  try{
+    var h=JSON.parse(localStorage.getItem('wing.human.v1')||'null');
+    if(h&&h.day) rows.push({k:'human',t:'人类 · 防疫',d:(h.p||'疫情')+' · 第 '+h.day+' 天 · 民心 '+Math.round(h.mood||0),ts:0});
+  }catch(e){}
+  if(!rows.length){
+    box.innerHTML='<div class="vpEmpty">本机还没有存档。<br>两条线各自自动存档，退出后可以接着玩。</div>';
+    return;
+  }
+  box.innerHTML=rows.map(function(r){
+    return '<div class="vpSave"><div class="s1"><b>'+r.t+'</b><em>'+r.d+(r.ts?'<br>'+fmtT(r.ts):'<br>自动存档 · 每 5 天一次')+'</em></div>'+
+      '<button type="button" data-go="'+r.k+'">继续</button>'+
+      '<button type="button" class="del" data-del="'+r.k+'">删除</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('[data-go]'),function(b){
+    b.onclick=function(){
+      var k=b.getAttribute('data-go');
+      GA.hidden=true;
+      if(k==='virus'){
+        CV.hidden=true; GM.hidden=false; window.scrollTo(0,0);
+        if(window.__wingVirus&&window.__wingVirus.load) window.__wingVirus.load(false);
+      }else{
+        CV.hidden=true; GM.hidden=true;
+        if(window.HumanMode) window.HumanMode.open();
+      }
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-del]'),function(b){
+    b.onclick=function(){
+      var k=b.getAttribute('data-del');
+      try{ localStorage.removeItem(k==='virus'?'wing.virus.save.v2':'wing.human.v1'); }catch(e){}
+      renderArch(); refreshFoot();
+    };
+  });
+}
+G('vArch').onclick=function(){ renderArch(); GA.hidden=false; };
+G('vArchBack').onclick=function(){ GA.hidden=true; refreshFoot(); };
+
+window.addEventListener('resize',function(){ if(!CV.hidden) drawGlobe(); });
+if(!CV.hidden) drawGlobe();
 })();
 </script>
 
