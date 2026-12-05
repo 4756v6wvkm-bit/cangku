@@ -1,50 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.0.94",
- "code": 95,
+ "v": "1.0.95",
+ "code": 96,
  "at": "2026-12-05",
- "tagline": "新应用：机场经营",
- "notes": [
-  "新增应用《机场经营》：先挑一座城市选址，再选开局年代（1910、1930、1950、1970、1990、2010、2026），从那年 1 月开始经营，年代决定票价水平、客流规模与能买到的机型",
-  "位置真的会影响收入：48 座真实城市各有需求指数、旅游、商务、货运权重，同一座城市开第二座机场会互相分流；高纬度机场冬季除冰成本更高",
-  "新建机场可以自己填三字码与四字码（IATA 3 位、ICAO 4 位，全站查重），起名后选等级 4F / 4E / 4D / 4C / 3C，等级决定跑道长度上限与能起降的最大机型",
-  "机场可扩建跑道、航站楼、商业街、货运站、停车楼：跑道管放行容量，航站楼管旅客吞吐，商业街与停车楼吃非航收入，货运站吃货量",
-  "19 种机型按年代解锁（DC-3、DC-6、B707、B747、A300、B737-800、A320、B777、B787、A350、A380、C919、ATR 72 等），买来派驻到具体机场才产生运力",
-  "经营有事件：油价走高、经济繁荣与下行、政府补贴、雷暴延误赔付、服务口碑；客流超过容量会掉声望，机队运力不够会提示买飞机",
-  "界面延续墨黑鎏金书卷风，手机上一屏可读完；存档独立在本机，覆盖安装不丢；达成首次建场、三场、五场、现金破十亿、经营满十年会发小站金币"
- ],
+ "tagline": "新应用：病毒模拟器",
+ "notes": "新增《病毒模拟器》：10 种预设病毒 + 自创病原体（R0/致死率/BSL 可调）、可点选全球 162 国作初始位置、按日推演的 SIR 疫情模型（现存/累计/死亡/波及地区）、世界地图累计感染上色、疫苗研发进度、重灾地区榜与疫情通报；顺带修正首页图标清单与单文件版内联地图数据。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.94.apk",
+   "f": "game-station-v1.0.95.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1794720,
-   "url": "release/v1.0.94/game-station-v1.0.94.apk"
+   "size": 1893306,
+   "url": "release/v1.0.95/game-station-v1.0.95.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.94-windows-setup.exe",
+   "f": "game-station-v1.0.95-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1423016,
-   "url": "release/v1.0.94/game-station-v1.0.94-windows-setup.exe"
+   "size": 1439501,
+   "url": "release/v1.0.95/game-station-v1.0.95-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.94-windows-portable.zip",
+   "f": "game-station-v1.0.95-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1604965,
-   "url": "release/v1.0.94/game-station-v1.0.94-windows-portable.zip"
+   "size": 1703676,
+   "url": "release/v1.0.95/game-station-v1.0.95-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.94-web.zip",
+   "f": "game-station-v1.0.95-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1551084,
-   "url": "release/v1.0.94/game-station-v1.0.94-web.zip"
+   "size": 1649795,
+   "url": "release/v1.0.95/game-station-v1.0.95-web.zip"
   }
  ]
 }
