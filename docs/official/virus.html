@@ -261,6 +261,7 @@ select option{background:#17140F;color:#E7DECB}
   <div class="vcKick">P A N D E M I C</div>
   <div class="vcTitle">病毒模拟器</div>
   <div class="vcSub">生命 · 一颗星球 · 一场疫情</div>
+  <div class="vcSub" id="vGlobeStat" style="margin-top:7px;font-size:9px;letter-spacing:.16em;color:#8B8069"></div>
   <div class="vcLine"></div>
   <div class="vcActs">
     <button type="button" class="vcBtn main" id="vStart">开 始</button>
@@ -2259,9 +2260,48 @@ window.HumanMode={open:openHuman,close:closeHuman,state:HM};
 function G(id){ return document.getElementById(id); }
 var CV=G('vCover'), GM=G('vGame'), GK=G('vPick'), GA=G('vArchPanel');
 var drew=false;
+var CENT={};
+function centroid(c){
+  if(!c||!c.d) return null;
+  if(CENT[c.i]) return CENT[c.i];
+  var nums=(c.d.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(nums.length<4) return null;
+  var sx=0,sy=0,n=0;
+  for(var i=0;i+1<nums.length;i+=2){ sx+=nums[i]; sy+=nums[i+1]; n++; }
+  var lon=sx/n/1000*360-180, lat=90-(sy/n)/500*180;
+  CENT[c.i]=[lon,lat];
+  return CENT[c.i];
+}
+function globeStat(){
+  var api=window.__wingVirus, hot=[], tint=0, isoN=0, infN=0, txt='';
+  try{
+    var nd=api&&api.nodes?api.nodes():null;
+    if(nd){
+      var tot=0, inf=0, maxR=0, list=[];
+      for(var k in nd){
+        var n=nd[k]; if(!n||!n.c) continue;
+        tot+=n.c.p||0; inf+=(n.I||0)+(n.E||0);
+        if((n.I||0)>1){ list.push(n); }
+      }
+      isoN=list.length;
+      tint= tot>0?Math.min(0.88, Math.pow(inf/tot,0.55)*1.9) : 0;
+      list.forEach(function(n){
+        var g=centroid(n.c); if(!g) return;
+        var r=(n.I||0)/Math.max(1,n.c.p);
+        hot.push([g[0],g[1],Math.max(0.25,Math.min(1,Math.pow(r,0.35)))]);
+        if(r>maxR) maxR=r;
+      });
+      if(list.length) txt='已波及 '+isoN+' 个地区 · 全球感染 '+(inf/tot*100).toFixed(inf/tot<0.01?3:1)+'%';
+      else txt='星球尚净 · 还没有感染的脚印';
+    }
+  }catch(e){}
+  var st=G('vGlobeStat'); if(st) st.textContent=txt;
+  return {hot:hot,tint:tint};
+}
 function drawGlobe(){
   var cv=G('vGlobe'); if(!cv||!window.WingGlobe) return;
-  window.WingGlobe.draw(cv);
+  var o=globeStat();
+  window.WingGlobe.draw(cv,{tint:o.tint,hot:o.hot});
   drew=true;
 }
 function showCover(){
