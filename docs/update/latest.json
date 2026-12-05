@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.07",
+ "v": "1.1.08",
  "code": 109,
  "at": "2026-12-06",
- "tagline": "专属图标 + 墨山金尘背景",
- "notes": "全部 21 款内置应用换成专属图标：每款一枚金色线描徽记（沙漏/客机/航站楼/山脊/放大镜/病毒球/双牌/齿轮/火箭/流星/四宫格/卷宗/尖括号/星宿/穹顶/指纹/火苗/扳手/塔台/云/罗盘）加右下角小印章，程序化绘制、体积压到 11 KB 一张；背景加入墨山金尘层：两道远山金线、26 颗固定金尘、右上云纹角饰、宣纸颗粒与竖向书页纹，日间模式自动切成暖纸墨山；该层不闪烁、不挡点击。",
+ "tagline": "病毒模拟器 · 人类模式",
+ "notes": "病毒模拟器新增「人类模式」：随机抽取 12 种真实发生过的病原体（1918 大流感、黑死病、天花、霍乱、结核、麻疹、脊灰、SARS、MERS、2009 H1N1、埃博拉、新冠原始株），R0、病死率、潜伏期取自史料与研究估算并在界面标注为非精确值；玩家转为防疫指挥部，用 12 项措施（口罩、社交距离、停课、旅行限制、检测、方舱与 ICU、疫苗加速、救治、信息公开、强制隔离、民生救助、口岸检疫）配合预算与民心对抗 SEIR 传播，含医疗挤兑放大病死率、疫苗研发与接种、民心崩盘、清零/失控/超时四种结局与评级，每 5 天自动存档可续玩。原「病原体·进化」模式完整保留，顶部新增剧本模式切换卡。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.07.apk",
+   "f": "game-station-v1.1.08.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2320360,
-   "url": "release/v1.1.07/game-station-v1.1.07.apk"
+   "size": 2328552,
+   "url": "release/v1.1.08/game-station-v1.1.08.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.07-windows-setup.exe",
+   "f": "game-station-v1.1.08-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1730973,
-   "url": "release/v1.1.07/game-station-v1.1.07-windows-setup.exe"
+   "size": 1730364,
+   "url": "release/v1.1.08/game-station-v1.1.08-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.07-windows-portable.zip",
+   "f": "game-station-v1.1.08-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2178920,
-   "url": "release/v1.1.07/game-station-v1.1.07-windows-portable.zip"
+   "size": 2189410,
+   "url": "release/v1.1.08/game-station-v1.1.08-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.07-web.zip",
+   "f": "game-station-v1.1.08-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2120425,
-   "url": "release/v1.1.07/game-station-v1.1.07-web.zip"
+   "size": 2130915,
+   "url": "release/v1.1.08/game-station-v1.1.08-web.zip"
   }
  ]
 }
