@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.01",
- "code": 103,
+ "v": "1.1.02",
+ "code": 104,
  "at": "2026-12-05",
- "tagline": "版本号改为 1.1.01 · 空难 128 起",
- "notes": "版本号改用「主.次.两位修订号」格式，本版为 1.1.01（此后 1.1.02、1.1.03……次版本进位时修订号归 00）。同时把更新检查的判断改成以 versionCode 为准，改写法不会再出现「已是最新却提示更新」，旧版 1.1.1 也能正确收到本次更新提示。内容沿用：空难调查 128 起案件、每批 8 起、换一批整批轮换。",
+ "tagline": "病毒模拟器 100 级进化 · 存档续玩 · 趋势回放",
+ "notes": "病毒模拟器大改：进化扩展成 10 条谱系 × 10 级共 100 级，另有 8 项变异特化；新增存档系统——每 10 天自动写入本机，退出或切后台补存，下次进入直接接着玩，覆盖安装不丢；新增趋势回放，结束后可放大查看全程现存/新增/死亡曲线，支持缩放、平移与游标读数。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.01.apk",
+   "f": "game-station-v1.1.02.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2004390,
-   "url": "release/v1.1.01/game-station-v1.1.01.apk"
+   "size": 2012582,
+   "url": "release/v1.1.02/game-station-v1.1.02.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.01-windows-setup.exe",
+   "f": "game-station-v1.1.02-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1478093,
-   "url": "release/v1.1.01/game-station-v1.1.01-windows-setup.exe"
+   "size": 1477484,
+   "url": "release/v1.1.02/game-station-v1.1.02-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.01-windows-portable.zip",
+   "f": "game-station-v1.1.02-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1812974,
-   "url": "release/v1.1.01/game-station-v1.1.01-windows-portable.zip"
+   "size": 1877812,
+   "url": "release/v1.1.02/game-station-v1.1.02-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.01-web.zip",
+   "f": "game-station-v1.1.02-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1759093,
-   "url": "release/v1.1.01/game-station-v1.1.01-web.zip"
+   "size": 1820428,
+   "url": "release/v1.1.02/game-station-v1.1.02-web.zip"
   }
  ]
 }
