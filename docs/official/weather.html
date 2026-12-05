@@ -489,7 +489,7 @@ function paintTz(){
   document.getElementById('tzNote').textContent = diff===0 ? '现在' :
     (diff>0?('+'+diff+' 小时'):(diff+' 小时'));
   document.getElementById('hr').value = String(d.getHours());
-  document.getElementById('hrLine').innerHTML = '穿越到 <b>'+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+pad(d.getHours())+':00</b> · '+
+  document.getElementById('hrLine').innerHTML = (WHEN?'穿越到 ':'观测时刻 ')+'<b>'+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+pad(d.getHours())+':00</b> · '+
     '气温 '+Math.round(o.t)+'° · '+o.phen+' · 能见度 '+fmtVis(o.vis);
 }
 document.getElementById('dPrev').onclick=function(){ shiftDay(-1); };
