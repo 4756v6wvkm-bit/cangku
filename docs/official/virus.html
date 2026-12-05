@@ -196,6 +196,14 @@ select option{background:#17140F;color:#E7DECB}
 .rvctl button.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.16);color:#F4EAD2}
 .rvctl button:disabled{opacity:.4}
 .rvtip{font-size:10px;color:#857C6B;margin-top:8px;line-height:1.7}
+.hot .lk{border:1px solid rgba(201,169,106,.45);background:rgba(255,255,255,.04);color:#D8CBAD;
+ border-radius:8px;padding:4px 9px;font-size:10px;font-family:inherit;letter-spacing:.06em;cursor:pointer;flex:0 0 auto}
+.hot .lk:disabled{opacity:.32}
+.mutgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mut{border:1px solid rgba(201,169,106,.2);border-radius:9px;padding:7px 9px;background:rgba(255,255,255,.02);opacity:.5}
+.mut.on{opacity:1;border-color:rgba(201,169,106,.55);background:linear-gradient(160deg,rgba(201,169,106,.14),rgba(201,169,106,.03))}
+.mut b{display:block;font-weight:400;font-size:11.5px;color:#EADFC5;margin-bottom:3px}
+.mut em{font-style:normal;font-size:9.5px;color:#8E8470;letter-spacing:.03em;line-height:1.5}
 </style>
 <link rel="icon" type="image/png" href="icons/virus.png">
 </head>
@@ -262,6 +270,12 @@ select option{background:#17140F;color:#E7DECB}
   </div>
   <div id="spWrap" style="display:none"><div class="evgrid" id="evGrid"></div></div>
   <div class="eff" id="evEff"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>突 变 图 鉴</h2><span class="card-n" id="mutNote">0 / 6 已记录</span></div>
+  <div class="mutgrid" id="mutGrid"></div>
+  <div class="tip" id="mutTip">每出现一次变异株，图鉴里对应条目点亮一次；累计次数越多，这一路变异越常光顾你的毒株。</div>
 </div>
 
 <div class="card">
@@ -599,6 +613,8 @@ function mutate(sim){
   var r=Math.random()*tw, pick=MUTS[0];
   for(var i=0;i<MUTS.length;i++){ r-=MUTS[i].w; if(r<=0){ pick=MUTS[i]; break; } }
   pick.f(sim);
+  sim.seenMut=sim.seenMut||{};
+  var _old=sim.seenMut[pick.t]; sim.seenMut[pick.t]={n:(_old?_old.n:0)+1, d:(_old?_old.d:sim.day)};
   sim.variants++;
   var greek=['Alpha','Beta','Gamma','Delta','Omicron','Lambda','Mu','Zeta','Theta','Kappa'];
   sim.variantName=greek[(sim.variants-1)%greek.length]+' 变异株';
@@ -644,7 +660,8 @@ function stepDay(){
     if(n.I<=0 && n.E<=0) continue;
     N=n.c.p;
     var tb=n.tb + (1-n.tb)*(1-sim.mods.cold);
-    var inf=effBeta*tb*sim.open*n.S*(n.I+n.E*0.35)/N;
+    var lockK=(n.lock && sim.day<n.lock)?0.42:1;   /* 地区封锁：本地传播 −58% */
+    var inf=effBeta*tb*sim.open*lockK*n.S*(n.I+n.E*0.35)/N;
     if(inf>n.S) inf=n.S;
     if(!(inf>0)) inf=0;
     n.S-=inf; n.E+=inf; newCases+=inf;
@@ -780,8 +797,13 @@ function paint(force){
   arr.sort(function(a,b){ return (b.I+b.E+b.R+b.D)-(a.I+a.E+a.R+a.D); });
   document.getElementById('hotList').innerHTML = arr.slice(0,6).map(function(n){
     var v=n.I+n.E+n.R+n.D, rate=(v/n.c.p*100).toFixed(2);
-    return '<div class="hot"><b>'+n.c.n+'</b><span>累计感染率 '+rate+'% · 现存 '+fmt(n.I+n.E)+'</span><em>'+fmt(v)+'</em></div>';
+    var locked=n.lock && sim.day<n.lock;
+    var btn=locked?'<em style="color:#8FA88F">封锁中 · 剩 '+Math.ceil(n.lock-sim.day)+' 天</em>'
+      :'<button class="lk" type="button" data-lk="'+n.c.i+'"'+(sim.iv<=0||sim.over?' disabled':'')+'>封 锁</button>';
+    return '<div class="hot"><b>'+n.c.n+'</b><span>累计感染率 '+rate+'% · 现存 '+fmt(n.I+n.E)+'</span>'+btn+'</div>';
   }).join('') || '<div class="tip">还没有疫情数据。</div>';
+
+  paintMut(sim);
 
   document.getElementById('log').innerHTML = sim.log.map(function(x){
     return '<div><i>第 '+x.d+' 天</i> · '+x.t+'</div>';
@@ -798,6 +820,32 @@ function paint(force){
     '<br>综合（含进化与变异）：传播 <b>×'+(sim.mods.tr*sim.mul.tr).toFixed(2)+'</b> · 致死 <b>×'+(sim.mods.fr*sim.mul.fr).toFixed(2)+'</b> · 实际致死率 <b>'+(sim.ifrBase*sim.mods.fr*100).toFixed(2)+'%</b>'+
     '<br><span style="color:#8E8470">症状越显眼，各国响应越快、疫苗立项越早；越隐蔽，扩散越难被察觉。</span>';
 }
+/* ============ 突变图鉴 ============ */
+function paintMut(sim){
+  var g=document.getElementById('mutGrid'); if(!g) return;
+  var seen=(sim&&sim.seenMut)||{}, n=0;
+  var html=MUTS.map(function(m){
+    var o=seen[m.t];
+    if(o) n++;
+    return '<div class="mut'+(o?' on':'')+'"><b>'+m.t+'</b><em>'+
+      (o?('出现 '+o.n+' 次 · 首次第 '+o.d+' 天'):'尚未出现')+'</em></div>';
+  }).join('');
+  g.innerHTML=html;
+  var note=document.getElementById('mutNote');
+  if(note) note.textContent=n+' / '+MUTS.length+' 已记录';
+}
+document.getElementById('hotList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-lk]'); if(!b) return;
+  if(!SIM||SIM.over){ toast('先开始模拟或本轮已结束'); return; }
+  if(SIM.iv<=0){ toast('干预点用完了'); return; }
+  var i=b.getAttribute('data-lk');
+  var n=nodes[i]; if(!n) return;
+  SIM.iv--; n.lock=SIM.day+60;
+  logAdd(SIM,n.c.n+' 宣布地区封锁 60 天','good');
+  toast(n.c.n+' 封锁：本地传播 −58%，持续 60 天');
+  paint(true);
+});
+
 /* ============ 进化 UI ============ */
 function canBuy(sim,u){
   if(!sim || sim.over) return false;
@@ -955,7 +1003,7 @@ function serializeSave(){
   if(!SIM || SIM.day<1) return null;
   var nd=order.map(function(k){
     var n=nodes[k];
-    return [k,+n.S.toFixed(2),+n.E.toFixed(3),+n.I.toFixed(3),+n.R.toFixed(3),+n.D.toFixed(3),+n.peakI.toFixed(3),n.cleared?1:0,n.peak||0];
+    return [k,+n.S.toFixed(2),+n.E.toFixed(3),+n.I.toFixed(3),+n.R.toFixed(3),+n.D.toFixed(3),+n.peakI.toFixed(3),n.cleared?1:0,n.peak||0,n.lock||0];
   });
   var customs=(pick.custom||[]).filter(function(x){ return SYM[x.k]; });
   return {v:2, ts:Date.now(), sim:SIM, nodes:nd, custom:customs};
@@ -1003,6 +1051,7 @@ function loadGame(silent){
     if(!s.marks) s.marks=[];
     if(!s.log) s.log=[];
     if(!s.seen) s.seen={};
+    if(!s.seenMut) s.seenMut={};
     if(!s.events) s.events=[];
     if(!s.mul) s.mul={tr:1,fr:1,vis:1};
     if(typeof s.dna!=='number') s.dna=2;
@@ -1011,11 +1060,11 @@ function loadGame(silent){
     SIM=s;
     order.forEach(function(k){
       var n=nodes[k];
-      n.S=n.c.p; n.E=0; n.I=0; n.R=0; n.D=0; n.peakI=0; n.cleared=false; n.peak=0;
+      n.S=n.c.p; n.E=0; n.I=0; n.R=0; n.D=0; n.peakI=0; n.cleared=false; n.peak=0; n.lock=0;
     });
     (d.nodes||[]).forEach(function(a){
       var n=nodes[a[0]]; if(!n) return;
-      n.S=a[1]; n.E=a[2]; n.I=a[3]; n.R=a[4]; n.D=a[5]; n.peakI=a[6]; n.cleared=!!a[7]; n.peak=a[8]||0;
+      n.S=a[1]; n.E=a[2]; n.I=a[3]; n.R=a[4]; n.D=a[5]; n.peakI=a[6]; n.cleared=!!a[7]; n.peak=a[8]||0; n.lock=a[9]||0;
     });
     SIM.over=false;
     document.getElementById('virusName').textContent=(SIM.v&&SIM.v.n)||'存档疫情';
