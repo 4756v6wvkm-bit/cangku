@@ -6014,5 +6014,98 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-o
 <script src="ink.js" defer></script>
 <script src="journal.js" defer></script>
 <script src="update.js" defer></script>
+
+<style>
+#yfBtn{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:70;
+ border:1px solid rgba(201,169,106,.45);background:rgba(14,12,10,.82);color:#DCCFB4;border-radius:999px;
+ padding:7px 13px;font:400 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.16em;cursor:pointer;backdrop-filter:blur(6px)}
+#yfMask{position:fixed;inset:0;z-index:200;background:rgba(6,5,4,.72);display:none;align-items:flex-end;justify-content:center}
+#yfMask.on{display:flex}
+#yfSheet{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#141210,#0B0A08 60%);
+ border:1px solid rgba(201,169,106,.3);border-bottom:0;border-radius:16px 16px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));
+ color:#E7DECB;font:400 12px/1.8 -apple-system,system-ui,sans-serif}
+#yfSheet h3{margin:0 0 3px;font-family:Georgia,"Songti SC",serif;font-weight:400;font-size:17px;letter-spacing:.28em;color:#E7C98D;text-align:center}
+#yfSheet .yf-sub{text-align:center;font-size:9px;letter-spacing:.24em;color:#8A8069;margin-bottom:12px}
+#yfSheet .yf-x{position:sticky;top:0;float:right;border:1px solid rgba(201,169,106,.3);background:transparent;color:#B6AA92;
+ border-radius:12px;width:26px;height:26px;font-size:12px;cursor:pointer}
+#yfSheet h4{margin:16px 0 6px;font-size:11px;letter-spacing:.18em;color:#C9A96A;font-weight:400;border-bottom:1px dashed rgba(201,169,106,.22);padding-bottom:5px}
+.yfcard{border:1px solid rgba(201,169,106,.18);border-radius:10px;padding:9px 11px;margin-bottom:7px;background:rgba(255,255,255,.022)}
+.yfcard b{font-weight:400;color:#EADFC5}
+.yfcard em{font-style:normal;color:#8E8470;font-size:10px}
+.yfgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.yfgrid div{border:1px solid rgba(201,169,106,.18);border-radius:9px;padding:8px 9px;background:rgba(255,255,255,.02)}
+.yfgrid em{display:block;font-style:normal;font-size:9px;color:#8A8069;letter-spacing:.1em}
+.yfgrid b{font-family:Georgia,serif;font-weight:400;font-size:15px;color:#EADFC5}
+</style>
+<button id="yfBtn" type="button">年 谱</button>
+<div id="yfMask"><div id="yfSheet"></div></div>
+<script>
+(function(){
+var MK='life-sim-meta-v2';
+function read(){ try{ return JSON.parse(localStorage.getItem(MK)||'null')||{}; }catch(e){ return {}; } }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function yearOf(x){
+  var m=/(\d{4})/.exec(String((x&&x.date)||''));
+  return m?m[1]:'未记年份';
+}
+function render(){
+  var m=read(), h=Array.isArray(m.history)?m.history:[], ends=m.endings||{};
+  var sheet=document.getElementById('yfSheet');
+  var total=16, got=Object.keys(ends).length;
+  var by={}, order=[];
+  h.forEach(function(x){
+    var y=yearOf(x);
+    if(!by[y]){ by[y]={n:0,score:0,age:0,era:{},best:null}; order.push(y); }
+    var g=by[y]; g.n++; g.score+=(Number(x.score)||0); g.age+=(Number(x.age)||0);
+    g.era[x.era||'—']=(g.era[x.era||'—']||0)+1;
+    if(!g.best || (Number(x.score)||0)>(Number(g.best.score)||0)) g.best=x;
+  });
+  order.sort(function(a,b){ return String(b).localeCompare(String(a)); });
+
+  var ages=h.map(function(x){ return Number(x.age)||0; }).filter(function(v){ return v>0; });
+  var avg=ages.length?Math.round(ages.reduce(function(a,b){return a+b;},0)/ages.length):0;
+  var maxAge=ages.length?Math.max.apply(null,ages):0;
+  var minAge=ages.length?Math.min.apply(null,ages):0;
+  var topEnd={}, topName='—', topN=0;
+  h.forEach(function(x){ var k=x.ending||'—'; topEnd[k]=(topEnd[k]||0)+1; if(topEnd[k]>topN){ topN=topEnd[k]; topName=k; } });
+
+  var html='<button class="yf-x" type="button" id="yfClose">✕</button>'+
+    '<h3>人 生 年 谱</h3><div class="yf-sub">YEARS OF A LIFE · 只记在这台设备上</div>';
+
+  if(!h.length){
+    html+='<div class="yfcard">还没有走完任何一生。<br><em>回到人生模拟器，走完第一世，这里就会开始记年。</em></div>';
+  } else {
+    html+='<div class="yfgrid">'+
+      '<div><em>走完几世</em><b>'+h.length+'</b></div>'+
+      '<div><em>平均寿命</em><b>'+avg+' 岁</b></div>'+
+      '<div><em>最长 / 最短</em><b>'+maxAge+' / '+minAge+'</b></div>'+
+      '<div><em>结局收集</em><b>'+got+' / '+total+'</b></div></div>';
+
+    html+='<h4>年 度 回 顾</h4>';
+    order.forEach(function(y){
+      var g=by[y], eras=Object.keys(g.era).sort(function(a,b){ return g.era[b]-g.era[a]; });
+      html+='<div class="yfcard"><b>'+esc(y)+' 年</b> · 走完 '+g.n+' 世<em>　均分 '+Math.round(g.score/g.n)+
+        ' · 平均 '+Math.round(g.age/g.n)+' 岁 · 多在「'+esc(eras[0]||'—')+'」</em>'+
+        (g.best?'<br><em>那年最好的一世：'+esc(g.best.ending||'—')+' · '+esc(g.best.score||0)+' 分 · '+esc(g.best.age||0)+' 岁</em>':'')+
+        '</div>';
+    });
+
+    html+='<h4>遗 憾 清 单</h4>';
+    var items=[];
+    items.push('还有 <b>'+(total-got)+'</b> 个主线结局没有走到。');
+    if(topName!=='—') items.push('最常落回的那一种人生：<b>'+esc(topName)+'</b>（'+topN+' 次）。走得越熟，越容易忘了还有别的路。');
+    if(avg&&avg<55) items.push('平均只活到 <b>'+avg+'</b> 岁 —— 有些提醒，你每次都留到明天。');
+    if(h.length>=5) items.push('你已经把「重来」用得很熟练了。');
+    items.push('这一份清单不会有勾完的一天，这也算它存在的意义。');
+    html+='<div class="yfcard">'+items.map(function(x){ return '· '+x; }).join('<br>')+'</div>';
+  }
+  html+='<div style="margin-top:12px;font-size:9.5px;color:#6F6553;text-align:center;line-height:1.9">数据来自本机人生模拟器的存档 · 不进云、不外传</div>';
+  sheet.innerHTML=html;
+  document.getElementById('yfClose').onclick=function(){ document.getElementById('yfMask').classList.remove('on'); };
+}
+document.getElementById('yfBtn').onclick=function(){ render(); document.getElementById('yfMask').classList.add('on'); };
+document.getElementById('yfMask').addEventListener('click',function(e){ if(e.target.id==='yfMask') e.currentTarget.classList.remove('on'); });
+})();
+</script>
 </body>
 </html>
