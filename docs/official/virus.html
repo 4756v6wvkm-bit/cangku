@@ -58,6 +58,17 @@ svg#map{display:block;width:100%;height:auto;touch-action:manipulation}
 .hot b{font-weight:400;flex:1;color:#EADFC5}
 .hot span{font-size:10px;color:#948A78}
 .hot em{font-style:normal;color:#D8B98A;font-family:Georgia,serif;min-width:64px;text-align:right}
+.evgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ev{flex:1 1 46%;border:1px solid rgba(var(--gRGB),.22);background:rgba(255,255,255,.03);color:#A79C86;border-radius:9px;
+ padding:8px 9px;font-size:10.5px;font-family:inherit;text-align:left;line-height:1.45;cursor:pointer}
+.ev b{display:block;font-size:11.5px;color:#DCCFB4;font-weight:400;margin-bottom:1px}
+.ev em{font-style:normal;color:#8E8470}
+.ev .cost{float:right;color:#C9A96A;font-family:Georgia,serif}
+.ev.on{border-color:rgba(var(--gRGB),.6);background:rgba(var(--gRGB),.15);color:#CFC4AC}
+.ev:disabled{opacity:.38}
+.ev.on:disabled{opacity:1}
+.dnabar{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.dnabar b{font-family:Georgia,serif;font-size:22px;color:#E7C98D;font-weight:400}
 .chart{margin-top:9px;border:1px solid rgba(var(--gRGB),.16);border-radius:9px;background:rgba(0,0,0,.22);padding:6px 4px 2px}
 .chart svg{display:block;width:100%;height:auto}
 .chart .cline{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
@@ -83,6 +94,17 @@ svg#map{display:block;width:100%;height:auto;touch-action:manipulation}
 .symline input[type=range]{width:100%;margin-top:4px}
 .eff{font-size:10.5px;color:#B9A782;margin-top:9px;line-height:1.75}
 .eff b{color:#E7C98D;font-weight:400}
+.endmask{position:fixed;inset:0;background:rgba(8,7,5,.86);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+.endmask.show{display:flex}
+.endcard{width:100%;max-width:380px;border:1px solid rgba(var(--gRGB),.42);border-radius:16px;background:linear-gradient(180deg,#15120E,#0C0B08);
+ padding:20px 18px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.endgrade{font-family:Georgia,serif;font-size:54px;color:#E7C98D;line-height:1;text-align:center;margin:6px 0 2px}
+.endtitle{text-align:center;color:#B9A782;font-size:10.5px;letter-spacing:3px}
+.endgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 8px}
+.endgrid div{border:1px solid rgba(var(--gRGB),.16);border-radius:9px;padding:8px 10px}
+.endgrid span{display:block;font-size:10px;color:#8E8470}
+.endgrid b{font-family:Georgia,serif;font-size:16px;color:#EADFC5;font-weight:400}
+.endtxt{font-size:11px;color:#A79C86;line-height:1.8;margin-top:10px;border-top:1px solid rgba(var(--gRGB),.14);padding-top:10px}
 .log{font-size:10.5px;color:#948A78;line-height:1.85;max-height:132px;overflow:auto}
 .log div{border-bottom:1px dashed rgba(var(--gRGB),.12);padding:3px 0}
 .log i{font-style:normal;color:#B9A782}
@@ -178,6 +200,13 @@ select option{background:#17140F;color:#E7DECB}
 </div>
 
 <div class="card">
+  <div class="card-h"><h2>进 化</h2><span class="card-n" id="evNote">感染与死亡换取点数</span></div>
+  <div class="dnabar"><b id="dnaNum">0</b><span style="font-size:10.5px;color:#8E8470">进化点 · <span id="varTxt">原型株</span></span></div>
+  <div class="evgrid" id="evGrid"></div>
+  <div class="eff" id="evEff"></div>
+</div>
+
+<div class="card">
   <div class="card-h"><h2>控 制</h2><span class="card-n" id="spdTxt">暂停</span></div>
   <div class="speeds" style="margin-top:9px">
     <button type="button" data-spd="0" class="on">暂停</button>
@@ -189,6 +218,7 @@ select option{background:#17140F;color:#E7DECB}
     <button class="btn ghost" id="bRestart" type="button">重新设置</button>
     <button class="btn main" id="bStart" type="button">开始模拟</button>
   </div>
+  <div class="acts" style="margin-top:8px"><button class="btn ghost" id="bReport" type="button" style="width:100%">查看本轮结算</button></div>
 </div>
 
 <div class="card">
@@ -209,6 +239,25 @@ select option{background:#17140F;color:#E7DECB}
 <div class="card">
   <div class="card-h"><h2>疫 情 通 报</h2><span class="card-n">最近 30 条</span></div>
   <div class="log" id="log"></div>
+</div>
+
+<div class="endmask" id="endMask">
+  <div class="endcard">
+    <div class="endtitle">疫 情 结 束</div>
+    <div class="endgrade" id="endGrade">B</div>
+    <div class="endtitle" id="endSub">病原体战绩</div>
+    <div class="endgrid">
+      <div><span>累计感染</span><b id="endInf">0</b></div>
+      <div><span>感染率</span><b id="endRate">0%</b></div>
+      <div><span>死亡</span><b id="endDead">0</b></div>
+      <div><span>历时</span><b id="endDay">0 天</b></div>
+    </div>
+    <div class="endtxt" id="endTxt"></div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn ghost" type="button" id="endClose">看地图</button>
+      <button class="btn main" type="button" id="endAgain">再来一局</button>
+    </div>
+  </div>
 </div>
 
 <script src="virus_map.js"></script>
@@ -270,6 +319,68 @@ var order=[];
   svg.appendChild(frag);
 })();
 
+/* 地理特征：用国界几何的重心纬度 + 人口，推一个"设定"而非真实统计的模型参数 */
+(function countryTraits(){
+  order.forEach(function(k){
+    var n=nodes[k], nums=(n.c.d.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+    var sx=0, sy=0, cnt=0;
+    for(var i=0;i+1<nums.length;i+=2){ sx+=nums[i]; sy+=nums[i+1]; cnt++; }
+    var cx=cnt?sx/cnt:500, cy=cnt?sy/cnt:250;
+    n.lon=cx/MAP.w*360-180;
+    n.lat=90-cy/MAP.h*180;
+    n.zone = Math.abs(n.lat)>=48 ? '寒带' : (Math.abs(n.lat)<=23.5 ? '热带' : '温带');
+    n.tb = n.zone==='热带' ? 1.06 : (n.zone==='寒带' ? 0.94 : 1.0);   /* 气候对传播的影响 */
+    var h=0, nm=n.c.n;
+    for(var j=0;j<nm.length;j++) h=(h*31+nm.charCodeAt(j))%997;
+    n.dev = 0.18+0.78*(h/997);                  /* 医疗/研发能力（设定值） */
+  });
+})();
+
+var devAvg=0.6;
+(function(){
+  var pw=0, ps=0;
+  order.forEach(function(k){ var n=nodes[k]; pw+=n.c.p; ps+=n.c.p*n.dev; });
+  devAvg=ps/pw;
+})();
+
+/* ============ 进化树 ============ */
+var UPS=[
+  {k:'air',   n:'空气传播', c:1, d:'飞沫气溶胶，传播 +15%',  f:function(m){ m.tr*=1.15; }},
+  {k:'water', n:'水源传播', c:1, d:'污染水体，传播 +10%、输入 +20%', f:function(m){ m.tr*=1.10; m.imp*=1.2; }},
+  {k:'cold',  n:'耐寒性',   c:1, d:'寒带国家的传播折损减半', f:function(m){ m.cold=0.5; }},
+  {k:'insect',n:'昆虫媒介', c:2, req:['air','water'], d:'蚊虫携带，传播 +15%', f:function(m){ m.tr*=1.15; }},
+  {k:'fast',  n:'加速潜伏', c:2, d:'潜伏期 −30%，爆发更快', f:function(m){ m.inc*=0.7; }},
+  {k:'silent',n:'无症状化', c:2, d:'症状隐蔽，各国响应慢 25%', f:function(m){ m.vis*=0.75; }},
+  {k:'bleed', n:'出血热',   c:2, d:'致死 +35%，但也更易被发现', f:function(m){ m.fr*=1.35; m.vis*=1.12; }},
+  {k:'resv',  n:'抗疫苗',   c:3, req:['silent','bleed'], d:'疫苗效力大打折扣（降幅 0.22→0.55）', f:function(m){ m.vacEff=0.55; }}
+];
+var UPS_BY={}; UPS.forEach(function(u){ UPS_BY[u.k]=u; });
+
+/* ============ 随机变异 ============ */
+var MUTS=[
+  {w:26, t:'传播力上调', f:function(s){ s.mods.tr*=1.08; }, log:function(n){ return '变异株 '+n+' 传播力上调 8%'; }},
+  {w:18, t:'致死性上调', f:function(s){ s.mods.fr*=1.12; }, log:function(n){ return '变异株 '+n+' 致死性上调 12%'; }},
+  {w:16, t:'更隐蔽',     f:function(s){ s.mods.vis*=0.92; }, log:function(n){ return '变异株 '+n+' 更隐蔽，各国更难察觉'; }},
+  {w:12, t:'潜伏期缩短', f:function(s){ s.mods.inc*=0.9; },  log:function(n){ return '变异株 '+n+' 潜伏期缩短 10%'; }},
+  {w:14, t:'疫苗逃逸',   f:function(s){ s.vac=Math.max(0,s.vac*0.62); s.mods.vacEff=Math.min(0.7,s.mods.vacEff+0.12); },
+   log:function(n){ return '变异株 '+n+' 出现免疫逃逸，疫苗进度回退'; }},
+  {w:14, t:'传播力下调', f:function(s){ s.mods.tr*=0.93; }, log:function(n){ return '变异株 '+n+' 传播力减弱 7%'; }}
+];
+
+/* ============ 现实事件 ============ */
+var EVENTS=[
+  {k:'games',  n:'大型国际赛事开幕', dur:40, beta:1.15, imp:1.3, d:'人群聚集，传播与输入上升'},
+  {k:'summit', n:'全球峰会与航班高峰', dur:30, beta:1.08, imp:1.45, d:'跨洲流动增加'},
+  {k:'spring', n:'春运与长假迁徙', dur:45, beta:1.20, imp:1.25, d:'国内长距离流动激增'},
+  {k:'cruise', n:'邮轮聚集性暴发', dur:25, beta:1.12, imp:1.5, d:'密闭空间与港口输出'},
+  {k:'cold',   n:'极端寒潮来袭', dur:40, beta:1.10, open:1.05, d:'室内聚集，防控松动'},
+  {k:'heat',   n:'酷暑与户外减少', dur:40, beta:0.90, d:'户外活动减少，传播放缓'},
+  {k:'recess', n:'全球经济衰退', dur:60, beta:1.06, open:0.92, vac:0.85, d:'防控投入被削减'},
+  {k:'aid',    n:'国际援助与协作', dur:50, beta:0.96, vac:1.35, d:'检测与研发投入加大'},
+  {k:'trial',  n:'疫苗三期试验受挫', dur:1, vac:-0.22, d:'进度一次性回退'},
+  {k:'variant',n:'境外新变异株输入', dur:1, beta:1.0, imp:2.0, d:'输入风险短时翻倍'}
+];
+
 /* ============ 状态 ============ */
 var SIM=null;
 var speed=0, raf=null, acc=0, last=0;
@@ -299,17 +410,23 @@ function symMul(virus){
           vis: Math.max(0.35, Math.min(2.2, vis))};
 }
 
+var SIM_UID=0;
 function createSim(virus, startIso){
   var mul=symMul(virus);
   var sim={
-    v:virus, day:0, start:startIso, mul:mul,
+    uid:(++SIM_UID), v:virus, day:0, start:startIso, mul:mul,
     betaBase: virus.r0*0.50/7*mul.tr,   /* 感染期 7 天；0.50 为有效接触折减（口罩、居家、社交距离等） */
     beta: virus.r0*0.50/7*mul.tr,
     ifr: Math.min(0.995, virus.ifr*mul.fr),
     inc: Math.max(1, virus.inc||4),      /* 潜伏期天数：SEIR 的 E→I */
     mask:1, border:1, iv:3, ivUsed:{},
     open:1, vac:0, vacReady:false,
-    seen:{}, log:[], peak:0, dead:0, hist:[]
+    seen:{}, log:[], peak:0, dead:0, deadPrev:0, hist:[],
+    ifrBase: Math.min(0.995, virus.ifr*mul.fr),
+    incBase: Math.max(1, virus.inc||4),
+    mods: {tr:1, fr:1, vis:1, inc:1, vacEff:0.22, imp:1, cold:1},
+    dna:2, dnaAcc:0, up:{}, variants:0, variantName:'原型株',
+    events: [], nextEvent: 28+Math.floor(Math.random()*22)
   };
   order.forEach(function(k){
     var n=nodes[k];
@@ -325,6 +442,33 @@ function createSim(virus, startIso){
   return sim;
 }
 
+/* ---- 现实事件 ---- */
+function triggerEvent(sim){
+  var e=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  sim.nextEvent=sim.day+28+Math.floor(Math.random()*30);
+  if(e.dur<=1){
+    if(e.vac) sim.vac=Math.max(0,Math.min(1,sim.vac+e.vac));
+    if(e.imp) sim.mods.imp*=e.imp;      /* 一次性输入冲击，用短事件近似 */
+    if(e.k==='variant') sim.mods.tr*=1.04;
+    logAdd(sim,e.n+' · '+e.d,'event');
+    return;
+  }
+  sim.events.push({k:e.k,n:e.n,until:sim.day+e.dur,beta:e.beta,open:e.open,vac:e.vac,imp:e.imp});
+  logAdd(sim,e.n+' · '+e.d,'event');
+}
+
+/* ---- 随机变异 ---- */
+function mutate(sim){
+  var tw=0; MUTS.forEach(function(m){ tw+=m.w; });
+  var r=Math.random()*tw, pick=MUTS[0];
+  for(var i=0;i<MUTS.length;i++){ r-=MUTS[i].w; if(r<=0){ pick=MUTS[i]; break; } }
+  pick.f(sim);
+  sim.variants++;
+  var greek=['Alpha','Beta','Gamma','Delta','Omicron','Lambda','Mu','Zeta','Theta','Kappa'];
+  sim.variantName=greek[(sim.variants-1)%greek.length]+' 变异株';
+  logAdd(sim,pick.log(sim.variantName),'event');
+}
+
 function logAdd(sim,t,cls){
   sim.log.unshift({d:sim.day,t:t,c:cls||''});
   sim.log=sim.log.slice(0,30);
@@ -337,14 +481,33 @@ function stepDay(){
   var totalA=0, totalN=0, i, n, N;
   for(i=0;i<order.length;i++){ n=nodes[order[i]]; totalA+=n.I+n.E; totalN+=n.c.p; }
 
-  var inc=sim.inc, newCases=0, effBeta=sim.beta*sim.mask;
+  /* 现实事件 */
+  if(sim.day>=sim.nextEvent){ triggerEvent(sim); }
+  sim.events=sim.events.filter(function(e){ return e.until>=sim.day; });
+  var evB=1, evOpen=1, evVac=1, evImp=1;
+  sim.events.forEach(function(e){
+    if(e.beta) evB*=e.beta;
+    if(e.open) evOpen*=e.open;
+    if(e.vac) evVac*=e.vac;
+    if(e.imp) evImp*=e.imp;
+  });
+
+  /* 随机变异 */
+  if(!sim.over && Math.random() < 0.008 + Math.min(0.012, sim.day*0.00002)) mutate(sim);
+
+  var inc=sim.incBase*sim.mods.inc;
+  var ifrEff=Math.min(0.995, sim.ifrBase*sim.mods.fr);
+  var visEff=sim.mul.vis*sim.mods.vis;
+  var newCases=0, effBeta=sim.betaBase*sim.mods.tr*sim.mask*evB;
+  sim.beta=effBeta;
 
   /* 本地传播：S→E（潜伏）→I（显性）→R/D */
   for(i=0;i<order.length;i++){
     n=nodes[order[i]];
     if(n.I<=0 && n.E<=0) continue;
     N=n.c.p;
-    var inf=effBeta*sim.open*n.S*(n.I+n.E*0.35)/N;
+    var tb=n.tb + (1-n.tb)*(1-sim.mods.cold);
+    var inf=effBeta*tb*sim.open*n.S*(n.I+n.E*0.35)/N;
     if(inf>n.S) inf=n.S;
     if(!(inf>0)) inf=0;
     n.S-=inf; n.E+=inf; newCases+=inf;
@@ -355,7 +518,7 @@ function stepDay(){
     var rec=n.I/7;                      /* 显性感染 7 天 */
     var r=(n.I+n.E)/N;
     var surge=1+2.2*Math.max(0,(r-0.004))/0.02;   /* 医疗挤兑：感染率超 0.4% 后超额死亡 */
-    var die=rec*Math.min(0.995, sim.ifr*Math.min(2.8, surge));
+    var die=rec*Math.min(0.995, ifrEff*Math.min(2.8, surge));
     n.I-=rec;                        /* 康复/死亡从现存中扣除 */
     n.R+=rec-die; n.D+=die;
 
@@ -376,7 +539,7 @@ function stepDay(){
       var m=nodes[order[i]];
       if(m.I+m.E>0.5) continue;
       var w=Math.pow(m.c.p/1e6,0.28);          /* 人口越大、流动性越强 */
-      var pp=0.02*sim.open*global*w*0.6*sim.border;
+      var pp=0.02*sim.open*global*w*0.6*sim.border*sim.mods.imp*evImp;
       if(Math.random()<pp){
         m.I=Math.max(1,Math.min(30,m.c.p*0.0000005));
         m.S-=m.I;
@@ -393,23 +556,30 @@ function stepDay(){
   for(i=0;i<order.length;i++){ dFrac+=nodes[order[i]].D; }
   dFrac=dFrac/totalN;
   var prevRate=totalA/totalN;
-  var react=Math.min(1, (prevRate*90 + dFrac*320 + sim.day/1500)*sim.mul.vis);
+  var react=Math.min(1, (prevRate*90 + dFrac*320 + sim.day/1500)*visEff);
   var bslBoost=1+0.18*(sim.v.bsl-1);
-  sim.open=Math.max(0.10, 1-0.82*react*bslBoost);
+  sim.open=Math.max(0.10, (1-0.82*react*bslBoost)*evOpen);
 
   /* 疫苗 */
   if(sim.vacReady){
-    sim.beta=sim.betaBase*0.22;        /* 疫苗普及后传播降到两成 */
+    /* 疫苗普及：传播降到 vacEff 倍（抗疫苗进化会让它失效一半） */
   } else {
     var affected=Object.keys(sim.seen).length;
     if(affected>=3){
-      sim.vac+=0.0018*(1+0.16*(sim.v.bsl-1))*(1+Math.min(1,totalA/2e6))*(0.6+0.4*sim.mul.vis);
+      sim.vac+=0.0018*(1+0.16*(sim.v.bsl-1))*(1+Math.min(1,totalA/2e6))*(0.6+0.4*visEff)*devAvg*evVac;
       if(sim.vac>=1){ sim.vac=1; sim.vacReady=true; logAdd(sim,'疫苗获批上市，传播大幅下降','good'); }
     }
   }
+  if(sim.vacReady) effBeta*=sim.mods.vacEff; sim.beta=effBeta;
 
   sim.dead=0;
   for(i=0;i<order.length;i++) sim.dead+=nodes[order[i]].D;
+  var newD=sim.dead-sim.deadPrev; sim.deadPrev=sim.dead;
+  sim.cum=(sim.cum||0)+newCases;
+  var AW=[3e4,1e5,3e5,8e5,2e6,5e6,1e7,2e7,4e7,7e7,1.2e8,2e8,3.5e8,6e8,1e9,1.6e9,2.5e9,4e9];
+  if(!sim.dnaIdx) sim.dnaIdx=0;
+  while(sim.dnaIdx<AW.length && sim.cum>=AW[sim.dnaIdx]){ sim.dnaIdx++; sim.dna++; }
+  if(sim.day===60||sim.day===120||sim.day===200||sim.day===300) sim.dna++;
   sim._new=newCases; sim.hist.push({d:sim.day, I:totalA, nw:newCases, D:sim.dead});
   if(sim.hist.length>400) sim.hist.shift();
 
@@ -421,6 +591,7 @@ function stepDay(){
     sim.over=true;
     logAdd(sim,'疫情结束，最后一例康复','good');
     setSpeed(0);
+    showEnding(sim);
   }
 }
 
@@ -454,7 +625,7 @@ function paint(force){
   document.getElementById('sR').textContent=ever+' / '+order.length;
   var lm=document.getElementById('legendMax');
   if(lm) lm.textContent=(MAPMODE==='cur'?'最高现存率 ':'最高累计率 ')+(maxPrev(MAPMODE)*100).toFixed(2)+'%';
-  paintChart(sim); paintIv(sim);
+  paintChart(sim); paintIv(sim); renderEvolve(sim);
 
   var vt=document.getElementById('vacTxt'), vb=document.getElementById('vacBar');
   if(sim.vacReady){ vt.textContent='已上市'; vb.style.width='100%'; }
@@ -478,9 +649,86 @@ function paint(force){
     if(x.fr) t.push('致死'+(x.fr>0?'+':'')+Math.round(x.fr*100)+'%');
     return '<span class="sym on" style="cursor:default" title="'+(x.d||'')+'">'+x.n+(t.length?'<em style="font-style:normal;opacity:.62;font-size:9.5px;margin-left:5px">'+t.join('·')+'</em>':'')+'</span>';
   }).join('') : '<span class="sym" style="cursor:default">未设置症状</span>';
-  document.getElementById('symEff').innerHTML='当前病原体传播 <b>×'+sim.mul.tr.toFixed(2)+'</b> · 实际致死率 <b>'+(sim.ifr*100).toFixed(2)+'%</b> · 发现速度 <b>×'+sim.mul.vis.toFixed(2)+'</b>'+
+  document.getElementById('symEff').innerHTML='症状修正 传播 <b>×'+sim.mul.tr.toFixed(2)+'</b> · 致死 <b>×'+sim.mul.fr.toFixed(2)+'</b> · 发现速度 <b>×'+sim.mul.vis.toFixed(2)+'</b>'+
+    '<br>综合（含进化与变异）：传播 <b>×'+(sim.mods.tr*sim.mul.tr).toFixed(2)+'</b> · 致死 <b>×'+(sim.mods.fr*sim.mul.fr).toFixed(2)+'</b> · 实际致死率 <b>'+(sim.ifrBase*sim.mods.fr*100).toFixed(2)+'%</b>'+
     '<br><span style="color:#8E8470">症状越显眼，各国响应越快、疫苗立项越早；越隐蔽，扩散越难被察觉。</span>';
 }
+/* ============ 进化 UI ============ */
+function canBuy(sim,u){
+  if(!sim || sim.over) return false;
+  if(sim.up[u.k]) return false;
+  if(sim.dna<u.c) return false;
+  if(u.req && !u.req.some(function(k){ return !!sim.up[k]; })) return false;
+  return true;
+}
+function renderEvolve(sim){
+  var g=document.getElementById('evGrid');
+  if(!g) return;
+  document.getElementById('dnaNum').textContent = sim ? sim.dna : 2;
+  document.getElementById('varTxt').textContent = sim ? (sim.variants? sim.variantName : '原型株') : '原型株';
+  if(!sim){
+    g.innerHTML=UPS.map(function(u){
+      return '<button class="ev" type="button" disabled><span class="cost">'+u.c+'</span><b>'+u.n+'</b><em>'+u.d+'</em></button>';
+    }).join('');
+    document.getElementById('evEff').textContent='开始模拟后感染与死亡会累积进化点，随时可花。';
+    return;
+  }
+  var sig=(sim.uid||'x')+'|'+Object.keys(sim.up).join(',')+'|'+sim.variants;
+  if(g.dataset.sig!==sig){
+    g.dataset.sig=sig;
+    g.innerHTML=UPS.map(function(u){
+      var owned=!!sim.up[u.k];
+      var lock=u.req && !u.req.some(function(k){ return !!sim.up[k]; });
+      return '<button class="ev'+(owned?' on':'')+'" type="button" data-up="'+u.k+'">'+
+        '<span class="cost">'+(owned?'✓':u.c)+'</span><b>'+u.n+'</b><em>'+u.d+(lock?'（需前置）':'')+'</em></button>';
+    }).join('');
+  }
+  Array.prototype.forEach.call(g.querySelectorAll('[data-up]'),function(b){
+    var u=UPS_BY[b.getAttribute('data-up')];
+    b.classList.toggle('on',!!sim.up[u.k]);
+    b.disabled=!canBuy(sim,u);
+  });
+  var m=sim.mods;
+  document.getElementById('evEff').innerHTML='当前修正：传播 <b>×'+(m.tr).toFixed(2)+'</b> · 致死 <b>×'+(m.fr).toFixed(2)+
+    '</b> · 隐蔽 <b>×'+(m.vis).toFixed(2)+'</b> · 潜伏 <b>×'+(m.inc).toFixed(2)+'</b>'+
+    '<br><span style="color:#8E8470">已发生 '+sim.variants+' 次变异 · 进化点来自新增感染与死亡</span>';
+}
+document.getElementById('evGrid').addEventListener('click',function(e){
+  var b=e.target.closest('[data-up]'); if(!b) return;
+  if(!SIM){ toast('先开始模拟'); return; }
+  var u=UPS_BY[b.getAttribute('data-up')];
+  if(!u || !canBuy(SIM,u)){ return; }
+  SIM.up[u.k]=1; SIM.dna-=u.c;
+  u.f(SIM.mods);
+  if(u.k==='air'||u.k==='water'||u.k==='insect'||u.k==='bleed'||u.k==='silent'){ /* 效果即时生效 */ }
+  toast('已进化：'+u.n);
+  paint(true);
+});
+
+/* ============ 结算 ============ */
+function showEnding(sim){
+  var total=0, inf=0, dead=0;
+  order.forEach(function(k){ var n=nodes[k]; total+=n.c.p; inf+=n.I+n.E+n.R+n.D; dead+=n.D; });
+  var rate=inf/total*100, dr=dead/total*100;
+  var g='D', txt='';
+  if(rate>=60){ g='S'; txt='病原体几乎重塑了世界人口结构，疫苗也只是迟到一步。'; }
+  else if(rate>=40){ g='A'; txt='大范围感染，人类社会付出沉重代价才稳住局面。'; }
+  else if(rate>=25){ g='B'; txt='一场够分量的全球大流行，长期影响难以估量。'; }
+  else if(rate>=10){ g='C'; txt='扩散有限，多数国家靠响应与疫苗把局面压住了。'; }
+  else { g='D'; txt= Object.keys(sim.seen).length<=6 ? '没能走出初始地区，被早期围堵掐灭。' : '扩散被早期围堵压住了，但仍留下了不小的伤口。'; }
+  document.getElementById('endGrade').textContent=g;
+  document.getElementById('endInf').textContent=fmt(inf);
+  document.getElementById('endRate').textContent=rate.toFixed(1)+'%';
+  document.getElementById('endDead').textContent=fmt(dead);
+  document.getElementById('endDay').textContent=sim.day+' 天';
+  document.getElementById('endTxt').innerHTML='死亡率 '+dr.toFixed(2)+'% · 波及 '+Object.keys(sim.seen).length+' / '+order.length+' 国 · '+
+    (sim.vacReady?'疫苗最终上市':'疫苗未能上市')+' · 发生 '+sim.variants+' 次变异<br>'+txt;
+  document.getElementById('endMask').classList.add('show');
+}
+document.getElementById('endClose').onclick=function(){ document.getElementById('endMask').classList.remove('show'); };
+document.getElementById('endAgain').onclick=function(){ document.getElementById('endMask').classList.remove('show'); openSetup();
+renderEvolve(null); };
+
 /* ============ 趋势曲线 ============ */
 function paintChart(sim){
   var svgEl=document.getElementById('chart'); if(!svgEl) return;
@@ -778,6 +1026,10 @@ function openSetup(){
   };
 }
 
+document.getElementById('bReport').onclick=function(){
+  if(!SIM){ toast('先开始模拟'); return; }
+  setSpeed(0); SIM.over=true; showEnding(SIM);
+};
 document.getElementById('bRestart').onclick=function(){ setSpeed(0); openSetup(); };
 document.getElementById('bStart').onclick=function(){
   if(!SIM){ openSetup(); return; }
