@@ -271,6 +271,8 @@ select option{background:#17140F;color:#E7DECB}
     <button type="button" data-spd="1">1×</button>
     <button type="button" data-spd="4">4×</button>
     <button type="button" data-spd="12">12×</button>
+    <button type="button" data-spd="24">24×</button>
+    <button type="button" data-spd="48">48×</button>
   </div>
   <div class="acts">
     <button class="btn ghost" id="bRestart" type="button">重新设置</button>
@@ -1241,7 +1243,11 @@ renderEvolve(null); };
 function paintChart(sim){
   var svgEl=document.getElementById('chart'); if(!svgEl) return;
   var H=96, W=320, pad=6;
-  var h=sim.hist || [];
+  var all=sim.hist || [];
+  /* 固定窗口：只看最近 400 天，长局不会把曲线压成一条线 */
+  var cutoff=(sim.day||0)-400;
+  var h=all.filter(function(pt){ return pt.d>cutoff; });
+  if(h.length<2) h=all.slice(-2);
   if(h.length<2){ svgEl.innerHTML='<text x="160" y="52" text-anchor="middle" class="caxis">开始模拟后出现曲线</text>'; return; }
   var n=h.length, stepX=(W-pad*2)/(n-1);
   var maxI=1, maxD=1, maxN=1;
@@ -1258,7 +1264,7 @@ function paintChart(sim){
     '<text x="'+pad+'" y="10" class="caxis">峰值 现存 '+fmt(maxI)+'</text>'+
     '<text x="'+(W-pad)+'" y="10" text-anchor="end" class="caxis">第 '+h[n-1].d+' 天</text>';
   var cn=document.getElementById('chartNote');
-  if(cn) cn.textContent='近 '+n+' 天 · 三线各自缩放';
+  if(cn) cn.textContent='最近 400 天 · 三线各自缩放';
 }
 
 /* ============ 干预 ============ */
