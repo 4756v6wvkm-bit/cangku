@@ -87,6 +87,22 @@ border:1px solid rgba(var(--gRGB),0.38);color:var(--gold);background:rgba(0,0,0,
 <h1>游 戏 小 站</h1>
 <div class="sub">STATION HUB · 小站中枢</div>
 
+<div class="card" id="planetCard">
+  <h2>星 球 总 览</h2><div class="tag">PLANET OVERVIEW · 二十四颗星球，一份档案</div>
+  <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+    <canvas id="planetCv" width="150" height="150" style="width:112px;height:112px;flex:0 0 112px"></canvas>
+    <div style="flex:1;min-width:0">
+      <div class="grid" style="margin-top:0">
+        <div class="kpi"><b id="plLit">0/24</b><span>已点亮星球</span></div>
+        <div class="kpi"><b id="plSize">0 KB</b><span>档案总量</span></div>
+        <div class="kpi"><b id="plLast">—</b><span>最近一次落笔</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="plRows" style="margin-top:10px"></div>
+  <div class="tools"><button type="button" id="plRefresh">重新扫描全部星球</button></div>
+</div>
+
 <div class="card">
   <h2>今日挑战</h2><div class="tag">DAILY TRIALS · 每日 0 点刷新</div>
   <div id="dailyList"><div class="empty">载入中…</div></div>
@@ -182,7 +198,7 @@ border:1px solid rgba(var(--gRGB),0.38);color:var(--gold);background:rgba(0,0,0,
   </div>
 </div>
 
-<div class="foot">数据来自本机五个页面的存档 · 换设备请用「存档中心」导出<br>游戏小站 v1.1.09</div>
+<div class="foot">数据来自本机五个页面的存档 · 换设备请用「存档中心」导出<br>游戏小站 v1.1.10</div>
 
 <script>
 /* ---------- 小站中枢：金币 / 每日挑战 / 成就墙 / 存档中心 / 设置 ---------- */
@@ -861,5 +877,92 @@ border:1px solid rgba(var(--gRGB),0.38);color:var(--gold);background:rgba(0,0,0,
 <script src="ink.js" defer></script>
 <script src="journal.js" defer></script>
 <script src="update.js" defer></script>
+
+<script>
+/* ---------- 星球总览：把二十四款应用的存档点亮成一颗星球 ---------- */
+(function(){
+  'use strict';
+  var APPS=[
+    ['人生模拟器','life-sim-meta-v2'],['航空纪元','air.tycoon.v1'],['谁是卧底','wing.undercover.v1'],
+    ['系统纪元','sys.era.v1'],['星空跑酷','wing.runner.v1'],['宇宙纪元','uni.v1'],
+    ['代码工坊','wing.code.v1'],['星宿翻牌','wing.starcard.v1'],['星际拓荒','wing.colony.v1'],
+    ['余烬十五日','wing.survival.v1'],['机库值班','wing.maint.v1'],['塔台指挥','wing.tower.v2'],
+    ['天气观测站','wing.weather.v1'],['航图寻路','wing.navplan.v1'],['机场经营','wing.airporttycoon.v1'],
+    ['病毒模拟器','wing.virus.save.v2'],['空难调查','wing.crash.v1'],['徒步求生','wing.hike.v1'],
+    ['航海纪元','wing.sea.v1'],['城市规划局','wing.city.v1'],['汽车纪元','wing.car.v1'],
+    ['我的档案','wing.profile.v1'],['回忆录','wing.memory.v1'],['小站档案','wing.daily.v1']
+  ];
+  function raw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function scan(){
+    var lit=[], total=0;
+    APPS.forEach(function(a){
+      var v=raw(a[1]);
+      if(v){ lit.push(a[0]); total += v.length; }
+    });
+    return {lit:lit,total:total};
+  }
+  function draw(litN){
+    var cv=document.getElementById('planetCv'); if(!cv) return;
+    var dpr=Math.min(2,window.devicePixelRatio||1), W=150, H=150;
+    cv.width=W*dpr; cv.height=H*dpr;
+    var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    var cx=W/2, cy=H/2, R=62;
+    /* 球体底色 */
+    var g=ctx.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1,cx,cy,R);
+    g.addColorStop(0,'rgba(201,169,106,.16)'); g.addColorStop(1,'rgba(10,14,10,.9)');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,6.283); ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(201,169,106,.28)'; ctx.lineWidth=1; ctx.stroke();
+    /* 点阵：斐波那契球面分布，永久静止 */
+    var N=110, ga=Math.PI*(3-Math.sqrt(5));
+    for(var i=0;i<N;i++){
+      var y=1-(i/(N-1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=ga*i;
+      var x=Math.cos(th)*r, z=Math.sin(th)*r;
+      var on = i < Math.round(N*litN/24);
+      ctx.beginPath();
+      ctx.arc(cx+x*R*0.94, cy+y*R*0.94, on?1.5:1.0, 0, 6.283);
+      ctx.fillStyle = on?'rgba(232,200,122,.95)':'rgba(201,169,106,.20)';
+      ctx.fill();
+    }
+    /* 经纬网 */
+    ctx.strokeStyle='rgba(201,169,106,.10)';
+    for(var k=-2;k<=2;k++){
+      var yy=k*R*0.34, rr=Math.sqrt(Math.max(0,R*R-yy*yy));
+      ctx.beginPath(); ctx.ellipse(cx,cy+yy,rr,rr*0.18,0,0,6.283); ctx.stroke();
+    }
+    for(var m=0;m<3;m++){
+      ctx.beginPath(); ctx.ellipse(cx,cy,R*Math.cos(m*0.6),R,0,0,6.283); ctx.stroke();
+    }
+    /* 外圈刻度 */
+    ctx.strokeStyle='rgba(201,169,106,.22)';
+    ctx.beginPath(); ctx.arc(cx,cy,R+5,0,6.283); ctx.stroke();
+  }
+  function paint(){
+    var r=scan(), n=r.lit.length;
+    document.getElementById('plLit').textContent=n+'/24';
+    document.getElementById('plSize').textContent=(r.total>1024*1024? (r.total/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(r.total/1024))+' KB');
+    var last='—';
+    try{
+      var best=0;
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i)||''; if(k.indexOf('wing.')!==0 && k.indexOf('air.')!==0 && k.indexOf('life-sim')!==0 && k.indexOf('uni.')!==0 && k.indexOf('sys.')!==0) continue;
+        var v=localStorage.getItem(k)||''; var m=v.match(/"ts":(\d{12,})/);
+        if(m && +m[1]>best) best=+m[1];
+      }
+      if(best){ var d=new Date(best); last=(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+    }catch(e){}
+    document.getElementById('plLast').textContent=last;
+    document.getElementById('plRows').innerHTML=APPS.map(function(a){
+      var v=raw(a[1]); var on=!!v;
+      var kb=on?Math.max(1,Math.round(v.length/1024)):0;
+      return '<div class="row"><span>'+a[0]+'</span><em style="color:'+(on?'var(--gold)':'var(--dim)')+'">'+(on?('已点亮 · '+kb+' KB'):'未点亮')+'</em></div>';
+    }).join('');
+    draw(n);
+  }
+  window.__plPaint=paint;
+  document.getElementById('plRefresh').onclick=paint;
+  paint();
+})();
+</script>
 </body>
 </html>
