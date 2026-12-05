@@ -376,7 +376,10 @@ function openUI(force){
     var p = mode === 'create' ? create(nick, pw) : login(nick, pw);
     p.then(function(){
       err('');
-      if (mode === 'create') toast('账户已创建 · ' + nick + '（云端存档）');
+      if (mode === 'create') {
+        toast('账户已创建 · ' + nick + '（云端存档）');
+        try { if (window.WingLog) window.WingLog.add('你创建了一个账号 · ' + nick, 'acct:' + nick); } catch (e) {}
+      }
       else toast('已登录 · 存档已取回');
       setTimeout(function(){ location.reload(); }, 1100);
     }, function(e){
