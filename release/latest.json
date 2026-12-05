@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
  "v": "1.1.03",
- "code": 105,
+ "code": 106,
  "at": "2026-12-05",
- "tagline": "趋势图锁定 400 天 · 新增 24×/48× 倍率",
- "notes": "病毒模拟器：趋势图改为固定展示最近 400 天，长局也会保持清晰拐点；倍率新增 24× 与 48×（实测约 106 天/秒），跑几千天不用等。连同上一版的 100 级进化谱系、自动存档续玩与趋势回放一并可用。",
+ "tagline": "第七世界变成回忆录 · 市场链 OS 下线",
+ "notes": "《市场链 OS》整页下线，桌面少一格；首页底部「第七世界」不再是假的——你在小站里的每一步都会被记下来（创建账号、第一次打开某款应用、在哪留下存档），16 款应用都玩过一遍之后，它就会变成一本按日期排好的回忆录。另外修了若干小毛病。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.03.apk",
+   "f": "game-station-v1.1.04.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2012582,
-   "url": "release/v1.1.03/game-station-v1.1.03.apk"
+   "size": 2016747,
+   "url": "release/v1.1.04/game-station-v1.1.04.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.03-windows-setup.exe",
+   "f": "game-station-v1.1.04-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1477801,
-   "url": "release/v1.1.03/game-station-v1.1.03-windows-setup.exe"
+   "size": 1477719,
+   "url": "release/v1.1.04/game-station-v1.1.04-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.03-windows-portable.zip",
+   "f": "game-station-v1.1.04-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1877944,
-   "url": "release/v1.1.03/game-station-v1.1.03-windows-portable.zip"
+   "size": 1878286,
+   "url": "release/v1.1.04/game-station-v1.1.04-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.03-web.zip",
+   "f": "game-station-v1.1.04-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1820559,
-   "url": "release/v1.1.03/game-station-v1.1.03-web.zip"
+   "size": 1820465,
+   "url": "release/v1.1.04/game-station-v1.1.04-web.zip"
   }
  ]
 }
