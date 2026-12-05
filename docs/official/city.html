@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 城市规划局</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.24);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#191713 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.22em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.q{width:100%;margin-top:8px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),.3);border-radius:9px;
+ color:#EADFC5;padding:9px 11px;font-size:11.5px;font-family:inherit;outline:none}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.g{border:1px solid rgba(var(--gRGB),.18);border-radius:9px;padding:7px 3px;text-align:center;background:rgba(255,255,255,.018)}
+.g em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.06em}
+.g b{display:block;font-family:Georgia,serif;font-size:12.5px;color:#EADFC5;font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden}
+canvas{width:100%;display:block;border-radius:12px;border:1px solid rgba(var(--gRGB),.16);background:#070807;touch-action:manipulation}
+.tools{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.tl{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.24);border-radius:9px;background:rgba(0,0,0,.2);color:#CFC2A8;
+ font-size:10.5px;padding:7px 10px;font-family:inherit;cursor:pointer;letter-spacing:.04em;white-space:nowrap;text-align:center}
+.tl.on{border-color:rgba(var(--gRGB),.85);color:#F1E1BA;background:rgba(var(--gRGB),.13)}
+.tl i{display:block;font-style:normal;font-size:8.5px;color:#8C8270;margin-top:1px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:9px;padding:9px 10px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.24);color:#C8BCA4}
+.log{max-height:180px;overflow:auto;font-size:11px;line-height:1.85;color:#B9AE97}
+.log b{color:#EFE1BE;font-weight:400}
+.log .bad{color:#D79A85}.log .good{color:#A9C79B}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8E7444,#E3C88E);width:0}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tiny{font-size:9.5px;color:#8B8270;line-height:1.8}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>城 市 规 划 局</h1>
+<div class="sub">PLANNING · 1900 — 2026</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="card-h"><h2 id="cityName">新 城</h2><span class="card-n" id="cYear">1900 年</span></div>
+  <input class="q" id="nameIn" maxlength="10" placeholder="给城市起个名字" autocomplete="off" style="display:none">
+  <div class="grid4">
+    <div class="g"><em>人口</em><b id="vPop">0</b></div>
+    <div class="g"><em>财政</em><b id="vCash">—</b></div>
+    <div class="g"><em>幸福</em><b id="vHap">—</b></div>
+    <div class="g"><em>污染</em><b id="vPol">—</b></div>
+  </div>
+  <div class="bar"><i id="bHap"></i></div>
+  <div class="acts">
+    <button class="btn" id="btnTick">推 进 五 年</button>
+    <button class="btn ghost" id="btnSave" style="flex:.7">存 档</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>地 块</h2><span class="card-n" id="tileTip">选一种建筑，再点空地</span></div>
+  <canvas id="map" height="330"></canvas>
+  <div class="tools" id="tools"></div>
+  <div class="tiny" style="margin-top:8px" id="toolDesc">住宅提供人口，商业提供税，工厂提供就业但污染；公园、医院、学校拉幸福；地铁治堵；机场把城市接到天上。</div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>市 政 通 报</h2><span class="card-n" id="logN">—</span></div>
+  <div class="log" id="logBox"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>规 划 分 析</h2><span class="card-n" id="trafficN">交通 —</span></div>
+  <div class="grid4">
+    <div class="g"><em>住房</em><b id="vHouse">0</b></div>
+    <div class="g"><em>岗位</em><b id="vJob">0</b></div>
+    <div class="g"><em>医疗</em><b id="vMed">0</b></div>
+    <div class="g"><em>教育</em><b id="vEdu">0</b></div>
+  </div>
+  <div class="tiny" style="margin-top:8px" id="linkNote">—</div>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; try{save();}catch(e){} location.href=u; }
+(function(){
+'use strict';
+var KEY='wing.city.v1', N=6;
+
+var TYPES=[
+ {id:'house', n:'住宅', c:'住', cost:120, up:8,  y:1900, pop:260, pol:1,  hap:2,  desc:'一片六层砖楼，能住二百多人。'},
+ {id:'shop',  n:'商业', c:'商', cost:160, up:6,  y:1900, job:120, pol:2,  hap:1, tax:26, desc:'沿街店铺，交税最实在。'},
+ {id:'factory',n:'工厂', c:'厂', cost:220, up:10, y:1900, job:340, pol:9,  hap:-4, tax:34, desc:'就业发动机，也是烟囱。'},
+ {id:'park',  n:'公园', c:'园', cost:90,  up:4,  y:1900, pol:-3, hap:8, desc:'一块绿地，便宜又讨喜。'},
+ {id:'school',n:'学校', c:'学', cost:260, up:12, y:1912, hap:4, edu:1, desc:'教育抬高长期人口上限。'},
+ {id:'hosp',  n:'医院', c:'医', cost:300, up:14, y:1920, hap:5, med:1, desc:'疫病来时，医院决定死多少人。'},
+ {id:'metro', n:'地铁', c:'铁', cost:420, up:16, y:1969, hap:3, traffic:1, desc:'一条线穿过市区，堵车立刻缓解。'},
+ {id:'plant', n:'电站', c:'电', cost:340, up:8,  y:1935, job:60, pol:7, traffic:0, desc:'没有电，工厂转不动；有了电，天也灰了。'},
+ {id:'airport',n:'机场', c:'空', cost:680, up:22, y:1946, job:420, pol:6, hap:2, traffic:-1, desc:'跑道一铺，城市就接上了天。'}
+];
+function T(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i]; return null; }
+
+var S=null, U={tool:'house', sel:-1};
+
+function initState(name){
+ var t=[]; for(var i=0;i<N*N;i++) t.push(null);
+ return {name:name||'新港城', y:1900, cash:1400, tiles:t, log:[], pop:0, hap:50, pol:0, year:0};
+}
+function toast(t){ var el=document.getElementById('toast'); if(!el){el=document.createElement('div');el.className='toast';el.id='toast';document.body.appendChild(el);} el.textContent=t; requestAnimationFrame(function(){el.classList.add('on');}); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('on');},1700); }
+function save(){ if(!S) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function loadSave(){ try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.tiles&&s.tiles.length===N*N) return s; }catch(e){} return null; }
+
+function calc(){
+ var pop=0,job=0,pol=0,hap=50,hous=0,med=0,edu=0,traffic=0,tax=0,up=0;
+ S.tiles.forEach(function(id){
+   if(!id) return; var t=T(id); if(!t) return;
+   if(t.pop) pop+=t.pop;
+   if(t.job) job+=t.job;
+   if(t.pol) pol+=t.pol;
+   if(t.hap) hap+=t.hap;
+   if(t.med) med+=t.med;
+   if(t.edu) edu+=t.edu;
+   if(t.traffic) traffic+=t.traffic;
+   if(t.tax) tax+=t.tax;
+   if(t.up) up+=t.up;
+   if(t.id==='house') hous+=1;
+ });
+ // 岗位不足压人口，幸福按人均
+ var jobGap=Math.max(0,pop*0.42-job);
+ pop=Math.round(pop*Math.max(.5,1-jobGap/Math.max(200,pop*0.9))*Math.min(1.35,1+edu*0.05));
+ var hapFinal=Math.max(0,Math.min(100,hap - pol*1.2 - jobGap/120 + traffic*4));
+ return {pop:pop,job:job,pol:pol,hap:Math.round(hapFinal),hous:hous,med:med,edu:edu,traffic:traffic,tax:tax,up:up};
+}
+
+function paintAll(){ paintHead(); paintTools(); paintMap(); paintLog(); paintStat(); }
+function paintHead(){
+ document.getElementById('cityName').textContent=S.name;
+ document.getElementById('cYear').textContent=S.y+' 年 · 第 '+(S.y-1895<0?1:Math.floor((S.y-1900)/5)+1)+' 期';
+ var c=calc();
+ var pp=Math.max(S.pop||0,c.pop);
+ document.getElementById('vPop').textContent=pp>=10000?(pp/10000).toFixed(1)+'万':pp;
+ document.getElementById('vCash').textContent=S.cash>=0?'¥'+Math.round(S.cash):'-¥'+Math.round(-S.cash);
+ document.getElementById('vHap').textContent=c.hap;
+ document.getElementById('vPol').textContent=c.pol;
+ document.getElementById('bHap').style.width=c.hap+'%';
+}
+function paintTools(){
+ var box=document.getElementById('tools');
+ box.innerHTML=TYPES.filter(function(t){ return t.y<=S.y; }).map(function(t){
+   return '<button class="tl'+(U.tool===t.id?' on':'')+'" data-t="'+t.id+'">'+t.n+'<i>'+t.cost+'</i></button>';
+ }).join('')+'<button class="tl'+(U.tool==='clear'?' on':'')+'" data-t="clear">拆除<i>半价</i></button>';
+ Array.prototype.forEach.call(box.querySelectorAll('[data-t]'),function(b){
+   b.onclick=function(){ U.tool=b.getAttribute('data-t'); U.sel=-1; paintTools(); paintMap(); };
+ });
+ var t=T(U.tool);
+ document.getElementById('toolDesc').textContent=t?t.desc:'拆除会把地块退回空地，只返还一半造价。';
+}
+function paintStat(){
+ var c=calc();
+ document.getElementById('vHouse').textContent=c.hous;
+ document.getElementById('vJob').textContent=c.job;
+ document.getElementById('vMed').textContent=c.med;
+ document.getElementById('vEdu').textContent=c.edu;
+ document.getElementById('trafficN').textContent='交通 '+(c.traffic>=2?'通畅':c.traffic>=0?'一般':'拥堵');
+ var ap=null; S.tiles.forEach(function(id,i){ if(id==='airport') ap=i; });
+ var note='—';
+ if(ap!==null){
+   var t=0; try{ var a=JSON.parse(localStorage.getItem('wing.airporttycoon.v1')||'null'); t=a?1:0; }catch(e){}
+   note='你的城市有一座机场（第 '+(ap+1)+' 号地块）。'+(t?'机场经营那边也有你的机场，两个存档各算各的，但旅客会互相加成。':'去《机场经营》再建一座，城市旅客会更多。');
+ }
+ document.getElementById('linkNote').textContent=note;
+}
+
+/* ---------- 画布 ---------- */
+var cv=document.getElementById('map'), ratio=0;
+function paintMap(){
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ var w=cv.clientWidth||340, h=330;
+ cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px';
+ var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+ var pad=8, size=Math.min(w-pad*2,h-pad*2), cell=size/N, ox=(w-size)/2, oy=(h-size)/2;
+ ratio={ox:ox,oy:oy,cell:cell};
+ // 底：墨色格
+ for(var r=0;r<N;r++) for(var c=0;c<N;c++){
+   var x=ox+c*cell, y=oy+r*cell, id=S.tiles[r*N+c];
+   ctx.fillStyle= id? shade(id) : 'rgba(255,255,255,.025)';
+   ctx.fillRect(x+1,y+1,cell-2,cell-2);
+   ctx.strokeStyle='rgba(201,169,106,.16)'; ctx.lineWidth=.7; ctx.strokeRect(x+1,y+1,cell-2,cell-2);
+   if(id){
+     var t=T(id);
+     ctx.fillStyle='rgba(240,226,190,.92)';
+     ctx.font=Math.round(cell*0.4)+'px Georgia,serif';
+     ctx.textAlign='center'; ctx.textBaseline='middle';
+     ctx.fillText(t.c, x+cell/2, y+cell/2-2);
+   }
+ }
+ // 选中框
+ if(U.sel>=0){
+   var rr=Math.floor(U.sel/N), cc=U.sel%N;
+   ctx.strokeStyle='rgba(232,200,122,.95)'; ctx.lineWidth=1.6;
+   ctx.strokeRect(ox+cc*cell+2, oy+rr*cell+2, cell-4, cell-4);
+ }
+ ctx.strokeStyle='rgba(201,169,106,.3)'; ctx.lineWidth=1; ctx.strokeRect(ox,oy,size,size);
+}
+function shade(id){
+ var m={house:'rgba(122,150,170,.34)',shop:'rgba(190,164,104,.34)',factory:'rgba(150,104,88,.36)',
+  park:'rgba(110,150,110,.36)',school:'rgba(150,130,178,.34)',hosp:'rgba(178,110,110,.34)',
+  metro:'rgba(110,140,150,.36)',plant:'rgba(160,140,96,.34)',airport:'rgba(120,130,160,.4)'};
+ return m[id]||'rgba(255,255,255,.05)';
+}
+cv.addEventListener('click',function(e){
+ if(!S) return;
+ var rect=cv.getBoundingClientRect();
+ var x=(e.clientX-rect.left)*(cv.clientWidth/rect.width);
+ var y=(e.clientY-rect.top)*(cv.clientHeight/rect.height);
+ if(!ratio) return;
+ var c=Math.floor((x-ratio.ox)/ratio.cell), r=Math.floor((y-ratio.oy)/ratio.cell);
+ if(c<0||c>=N||r<0||r>=N) return;
+ var i=r*N+c;
+ U.sel=i;
+ if(U.tool==='clear'){
+   if(!S.tiles[i]){ paintMap(); return; }
+   var t0=T(S.tiles[i]); S.cash+=Math.round(t0.cost*0.5);
+   S.tiles[i]=null; pushLog('拆掉一块'+t0.n+'，回收 ¥'+Math.round(t0.cost*0.5)+'。','');
+   paintAll(); save(); return;
+ }
+ var t=T(U.tool); if(!t) return;
+ if(t.y>S.y){ toast('这个年代还没有'+t.n); return; }
+ if(S.tiles[i]){ toast('这块地已经有建筑了，先拆'); return; }
+ if(S.cash<t.cost){ toast('财政不够，差 ¥'+Math.round(t.cost-S.cash)); return; }
+ S.cash-=t.cost; S.tiles[i]=t.id;
+ pushLog('在 ('+(c+1)+','+(r+1)+') 建了一座'+t.n+'，花 ¥'+t.cost+'。','good');
+ paintAll(); save();
+});
+
+/* ---------- 推进 ---------- */
+function tick(){
+ var c=calc();
+ var tax=c.tax*6 + Math.round(c.pop*0.9), up=c.up*5;
+ S.cash += tax - up;
+ S.y += 5; S.year++;
+ // 人口：向住房容量靠拢，再叠一层自然增减
+ var capPop=c.pop, basePop=S.pop||capPop;
+ var rate=c.hap>65?0.09:(c.hap>45?0.04:-0.05);
+ S.pop=Math.max(0,Math.round(basePop+(capPop-basePop)*0.4+basePop*rate));
+ pushLog(S.y+' 年 · 人口 '+S.pop+'，税入 ¥'+Math.round(tax)+'，维护 ¥'+up+'，幸福 '+c.hap+'。',S.cash<0?'bad':'');
+ // 事件
+ var roll=Math.random();
+ if(c.pol>26 && roll<0.5){
+   S.cash-=Math.round(c.pop*0.6);
+   pushLog('　· 烟尘超标，呼吸道门诊排长队，医疗支出增加。','bad');
+ }
+ if(c.traffic<0 && roll<0.55){
+   S.cash-=Math.round(c.pop*0.4);
+   pushLog('　· 早晚高峰堵成一锅粥，物流成本上涨。','bad');
+ }
+ if(c.med<1 && roll<0.3){
+   var die=Math.round(c.pop*0.04);
+   S.pop-=die;
+   pushLog('　· 一场流感，没有医院托底，走了 '+die+' 人。','bad');
+ }
+ if(c.edu>0 && roll>0.7){
+   S.cash+=Math.round(c.edu*400);
+   pushLog('　· 毕业生留下来创业，多了一笔税。','good');
+ }
+ if(S.y>=2026){ S.y=2026; }
+ paintAll(); save();
+}
+function pushLog(t,cls){
+ S.log.unshift({t:t,c:cls||''}); if(S.log.length>70) S.log.length=70; paintLog();
+}
+function paintLog(){
+ document.getElementById('logBox').innerHTML=S.log.map(function(l){ return '<div class="'+l.c+'">'+l.t+'</div>'; }).join('') || '<div class="tiny">还没有通报。先建几块地，再推进五年。</div>';
+ document.getElementById('logN').textContent=S.log.length+' 条';
+}
+
+/* ---------- 启动 ---------- */
+(function(){
+ var sv=loadSave();
+ if(sv){ S=sv; }
+ else { S=initState('新港城'); }
+ document.getElementById('cityName').textContent=S.name;
+
+ var nm=document.getElementById('cityName');
+ nm.style.cursor='pointer';
+ nm.onclick=function(){
+   var v=prompt('城市改名',S.name);
+   if(v){ S.name=v.slice(0,10); paintAll(); save(); }
+ };
+
+ document.getElementById('btnTick').onclick=function(){
+   if(S.y>=2026){ toast('已经到 2026 年了，这座城的样子定下来了'); return; }
+   tick();
+ };
+ document.getElementById('btnSave').onclick=function(){ save(); toast('已存档'); };
+
+ if(!sv){ pushLog('1900 年，规划局挂牌。你手上只有一块空地和 ¥1400。',''); }
+ paintAll();
+ window.addEventListener('resize',function(){ paintMap(); });
+})();
+})();
+</script>
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
