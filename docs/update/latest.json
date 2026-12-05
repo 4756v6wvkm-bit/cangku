@@ -11,7 +11,7 @@
    "n": "Android 安装包",
    "f": "game-station-v1.1.07.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2058216,
+   "size": 2320360,
    "url": "release/v1.1.07/game-station-v1.1.07.apk"
   },
   {
@@ -19,7 +19,7 @@
    "n": "Windows 安装包",
    "f": "game-station-v1.1.07-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1468923,
+   "size": 1730973,
    "url": "release/v1.1.07/game-station-v1.1.07-windows-setup.exe"
   },
   {
@@ -27,7 +27,7 @@
    "n": "Windows 免安装",
    "f": "game-station-v1.1.07-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1912679,
+   "size": 2178920,
    "url": "release/v1.1.07/game-station-v1.1.07-windows-portable.zip"
   },
   {
@@ -35,7 +35,7 @@
    "n": "网页版",
    "f": "game-station-v1.1.07-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1854184,
+   "size": 2120425,
    "url": "release/v1.1.07/game-station-v1.1.07-web.zip"
   }
  ]
