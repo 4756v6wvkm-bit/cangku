@@ -124,6 +124,20 @@ canvas{width:100%;display:block;border-radius:10px;background:rgba(0,0,0,.25);bo
 </div>
 
 <div class="card">
+  <div class="card-h"><h2>时间穿梭</h2><span class="card-n" id="tzNote">现在</span></div>
+  <div class="acts"><button class="btn ghost" id="dPrev" type="button">前一天</button><button class="btn ghost" id="dNow" type="button">现在</button><button class="btn ghost" id="dNext" type="button">后一天</button></div>
+  <input id="hr" type="range" min="0" max="23" step="1" style="width:100%;accent-color:#C9A96A;margin:10px 0 4px">
+  <div class="rw" id="hrLine">—</div>
+  <div class="acts"><button class="btn" id="btnSpeak" type="button">🔊 语音播报</button><button class="btn ghost" id="btnStopSpeak" type="button">停止</button></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>此刻最恶劣的五座</h2><span class="card-n" id="worstN">—</span></div>
+  <div class="acts"><button class="btn ghost" id="btnWorst" type="button">换一批 · 全球巡视</button></div>
+  <div class="log" id="worst"></div>
+</div>
+
+<div class="card">
   <div class="card-h"><h2>观测日志</h2><span class="card-n" id="logN">0 条</span></div>
   <div class="acts"><button class="btn" id="btnRec" type="button">记录这次观测</button><button class="btn ghost" id="btnCopy" type="button">复制全部</button></div>
   <div class="log" id="log"></div>
@@ -285,7 +299,7 @@ function rwyAdvice(ap,o){
 
 /* ---------- 趋势 ---------- */
 function series(ap){
-  var out=[], now=new Date();
+  var out=[], now=when();
   for(var k=0;k<24;k++){
     var d=new Date(now.getTime()+k*3600*1000);
     var o=obs(ap,d);
@@ -350,8 +364,11 @@ function fmtWind(dir,spd){
   var n=names[Math.round(dir/45)%8];
   return n+'风 '+spd;
 }
+var WHEN=null;                 /* null = 现在；否则为穿越后的时刻 */
+function when(){ return WHEN? new Date(WHEN.getTime()) : new Date(); }
+
 function render(){
-  var o=obs(CUR);
+  var o=obs(CUR, when());
   document.getElementById('apName').textContent=CUR.iata+' · '+CUR.name;
   document.getElementById('apSub').textContent=CUR.icao+' · '+(CUR.city||'')+' · 标高 '+(CUR.elev>=0?CUR.elev+' ft':Math.abs(CUR.elev)+' ft')+' · 等级 '+(CUR.lv||'-');
   document.getElementById('btnFav').textContent=S.fav.indexOf(CUR.iata)>=0?'★ 已收藏':'☆ 收藏';
@@ -455,8 +472,119 @@ document.getElementById('btnCopy').onclick=function(){
   else toast('这个环境不支持复制');
 };
 
-paintFavs(); paintList(''); render();
-setInterval(function(){ render(); }, 60000); /* 每分钟跟着时钟走一格 */
+
+/* ================= 时间穿梭 ================= */
+function shiftDay(n){
+  var base=WHEN?new Date(WHEN.getTime()):new Date();
+  base.setDate(base.getDate()+n);
+  WHEN = (n===0 && !WHEN) ? null : base;
+  if(n===0) WHEN=null;
+  render(); paintTz();
+}
+function paintTz(){
+  var now=new Date();
+  var o=obs(CUR, when());
+  var d=o.when;
+  var diff=Math.round((d-now)/3600000);
+  document.getElementById('tzNote').textContent = diff===0 ? '现在' :
+    (diff>0?('+'+diff+' 小时'):(diff+' 小时'));
+  document.getElementById('hr').value = String(d.getHours());
+  document.getElementById('hrLine').innerHTML = '穿越到 <b>'+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+pad(d.getHours())+':00</b> · '+
+    '气温 '+Math.round(o.t)+'° · '+o.phen+' · 能见度 '+fmtVis(o.vis);
+}
+document.getElementById('dPrev').onclick=function(){ shiftDay(-1); };
+document.getElementById('dNext').onclick=function(){ shiftDay(1); };
+document.getElementById('dNow').onclick=function(){ WHEN=null; render(); paintTz(); };
+document.getElementById('hr').addEventListener('input',function(){
+  var h=+this.value;
+  var base=WHEN?new Date(WHEN.getTime()):new Date();
+  base.setHours(h,0,0,0);
+  WHEN=base;
+  render(); paintTz();
+});
+
+/* ================= 语音播报 ================= */
+var speaking=false;
+function speak(text,onend){
+  var bridge=(window.WingTts&&typeof window.WingTts.speak==='function')?window.WingTts:null;
+  if(bridge){
+    try{ bridge.speak(text); if(onend) setTimeout(onend,Math.min(30000,text.length*260)); return true; }catch(e){}
+  }
+  if(window.speechSynthesis && typeof SpeechSynthesisUtterance!=='undefined'){
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='zh-CN'; u.rate=1.02; u.pitch=1;
+      var vs=[]; try{ vs=window.speechSynthesis.getVoices()||[]; }catch(e){}
+      for(var i=0;i<vs.length;i++){ if(/zh|Chinese/i.test(vs[i].lang+' '+vs[i].name)){ u.voice=vs[i]; break; } }
+      if(onend){ u.onend=onend; u.onerror=onend; }
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      return true;
+    }catch(e){}
+  }
+  return false;
+}
+function stopSpeak(){
+  try{ if(window.WingTts&&window.WingTts.stop) window.WingTts.stop(); }catch(e){}
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+}
+function speakNow(){
+  var o=obs(CUR, when());
+  var dir=fmtWind(o.wdir,o.wspd);
+  var txt='天气观测播报。'+CUR.name+'，'+CUR.iata+'。当前'+(o.phen)+'，气温'+Math.round(o.t)+'摄氏度，露点'+Math.round(o.dew)+'度。'+
+    (o.wspd<1?'静风':(dir+' 每秒'+o.wspd+'米'))+(o.gust?'，阵风每秒'+o.gust+'米':'')+
+    '。能见度'+(o.vis>=9999?'十公里以上':(o.vis>=1000?(o.vis/1000).toFixed(1)+'公里':o.vis+'米'))+
+    '。修正海压'+o.qnh+'。';
+  var adv=rwyAdvice(CUR,o).replace(/<[^>]+>/g,'');
+  txt += adv.replace(/·/g,'，')+'。';
+  if(!speak(txt)){ toast('这个环境没有可用的语音引擎'); return; }
+  toast('正在播报 '+CUR.iata);
+  document.getElementById('btnSpeak').textContent='🔊 播报中';
+  setTimeout(function(){ document.getElementById('btnSpeak').textContent='🔊 语音播报'; }, Math.min(20000, txt.length*230));
+}
+document.getElementById('btnSpeak').onclick=speakNow;
+document.getElementById('btnStopSpeak').onclick=function(){ stopSpeak(); toast('已停止播报'); };
+
+/* ================= 全球最恶劣 ================= */
+var WSEED=0;
+function severity(ap,o){
+  var sc=0;
+  if(o.vis<600) sc+=42; else if(o.vis<1500) sc+=32; else if(o.vis<3000) sc+=20; else if(o.vis<6000) sc+=8;
+  sc += Math.min(18, o.wspd*0.9);
+  sc += Math.min(10, (o.gust||0)*0.7);
+  if(o.ts) sc+=22; if(o.snow) sc+=16; if(o.precip) sc+=8; if(o.fog) sc+=14; if(o.dust) sc+=9;
+  var adv=rwyAdvice(ap,o); var m=adv.match(/侧风 (\d+)/); if(m) sc+=Math.min(14, +m[1]*1.1);
+  if(o.t>38||o.t<-25) sc+=10;
+  return Math.round(sc);
+}
+function paintWorst(){
+  var pool=[], seen={};
+  function take(a){ if(!a||seen[a.icao]) return; seen[a.icao]=1; pool.push(a); }
+  S.fav.forEach(function(k){ take(find(k)); });
+  /* 一批抽 70 座，按 WSEED 轮转，保证每次都不同 */
+  var step=Math.max(1,Math.floor(ALL.length/70));
+  for(var i=0;i<70;i++){ take(ALL[(WSEED*37 + i*step)%ALL.length]); }
+  var w=when();
+  var rows=pool.map(function(a){
+    var o=obs(a,w);
+    return {a:a,o:o,sc:severity(a,o)};
+  }).sort(function(x,y){ return y.sc-x.sc; }).slice(0,5);
+  document.getElementById('worstN').textContent='第 '+(WSEED+1)+' 批 · '+w.getMonth()+1+'/'+w.getDate()+' '+pad(w.getHours())+'时';
+  var box=document.getElementById('worst');
+  if(!rows.length){ box.innerHTML='<div class="empty">暂无数据</div>'; return; }
+  box.innerHTML=rows.map(function(r,i){
+    return '<div class="lg" data-k="'+r.a.icao+'"><b>'+(i+1)+'. '+r.a.iata+'</b><em>'+r.a.name+'</em>'+
+      '<span>'+r.o.phen+' · '+Math.round(r.o.t)+'° · '+fmtVis(r.o.vis)+' · '+Math.round(r.o.wspd)+'m/s · 恶劣 '+r.sc+'</span></div>';
+  }).join('');
+  box.querySelectorAll('.lg').forEach(function(el){
+    el.onclick=function(){ var a=find(el.getAttribute('data-k')); if(a){ CUR=a; S.base=a.iata; save(); render(); paintFavs(); paintTz(); } };
+  });
+}
+document.getElementById('btnWorst').onclick=function(){ WSEED++; paintWorst(); toast('换了一批，全球巡视第 '+(WSEED+1)+' 批'); };
+
+
+paintFavs(); paintList(''); render(); paintTz(); paintWorst();
+setInterval(function(){ if(!WHEN){ render(); paintTz(); } }, 60000); /* 每分钟跟着时钟走一格 */
 })();
 </script>
 <script src="bgm.js" defer></script>
