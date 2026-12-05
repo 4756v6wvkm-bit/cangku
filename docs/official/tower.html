@@ -114,6 +114,14 @@ body.pz .fl{opacity:.9}
 .pop .rows div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
 .pop .rows b{color:var(--gold);font-weight:400}
 /* 语音状态提示条 */
+.card-h .rep{margin-left:auto;border:1px solid rgba(var(--gRGB),.36);background:rgba(255,255,255,.03);color:#D8CBAD;
+ border-radius:8px;padding:3px 8px;font-size:9.5px;font-family:inherit;letter-spacing:.04em;cursor:pointer}
+.log .lg.voiceable{cursor:pointer}
+.log .lg.voiceable:active{color:#E8D9B6}
+.log .lg.voiceable::after{content:' 🔊';font-size:8.5px;opacity:.55}
+.lvp{margin-left:auto;border:1px solid rgba(var(--gRGB),.4);background:rgba(255,255,255,.03);color:#C8BCA4;
+ border-radius:8px;padding:3px 9px;font-size:9.5px;font-family:inherit;cursor:pointer;letter-spacing:.04em}
+.lvp.on{border-color:rgba(var(--gRGB),.8);color:#F3E9D2;background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.06))}
 .ttsTip{display:none;align-items:center;gap:8px;margin:9px 14px 0;padding:8px 10px;
  border:1px solid rgba(200,110,90,.4);border-radius:10px;background:rgba(200,110,90,.09);
  font-size:10.5px;line-height:1.65;color:#D9A18C}
@@ -167,7 +175,7 @@ body.pz .fl{opacity:.9}
 </div>
 
 <div class="card">
-  <div class="card-h"><h2>通 话 记 录</h2><span class="card-n">最近 14 条</span></div>
+  <div class="card-h"><h2>通 话 记 录</h2><span class="card-n" id="logNote">最近 14 条 · 点一行回放</span><button class="rep" id="repAll" type="button">▶ 回放最近 3 条</button></div>
   <div class="log" id="log"></div>
 </div>
 
@@ -644,14 +652,35 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   function gnow(){ return S.paused?S.frozen:(performance.now()-S.acc); }
   var PL=[];
   var logEl=$('log');
+  var LOGH=[];   /* 通话历史，供回放 */
+  function voiceOf(raw){
+    var v=String(raw).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ');
+    v=v.replace(/([A-Z]{2})(\d{3,4})/g,function(_,a,b){ return sayCall(a+b); });
+    v=v.replace(/跑道\s*(\d{1,2})([LRC]?)/g,function(_,a,b){ return '跑道 '+sayNum(a)+(b==='L'?'左':b==='R'?'右':b==='C'?'中':''); });
+    return v;
+  }
   function addLog(txt,cls){
+    var raw=String(txt).replace(/<[^>]+>/g,'');
+    var vx=voiceOf(raw);
+    LOGH.unshift({t:Date.now(), vx:vx, cls:cls||''});
+    LOGH=LOGH.slice(0,40);
     var d=document.createElement('div');
+    d.className='lg voiceable';
+    d.setAttribute('title','点一下回放这句');
     d.innerHTML=cls==='bad'?('<i>'+txt+'</i>'):(cls==='ok'?('<span class="ok">'+txt+'</span>'):txt);
     var t=document.createElement('span'); t.style.cssText='float:right;font-size:9px;color:#6E6757'; t.textContent=clock();
     d.appendChild(t);
+    d.onclick=function(){ speak(vx); toast('回放：'+vx); };
     logEl.insertBefore(d,logEl.firstChild);
     while(logEl.children.length>14) logEl.removeChild(logEl.lastChild);
   }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#repAll'); if(!b) return;
+    if(!LOGH.length){ toast('还没有通话'); return; }
+    var list=LOGH.slice(0,3).reverse();
+    list.forEach(function(x,i){ setTimeout(function(){ speak(x.vx); },i*2600); });
+    toast('回放最近 '+list.length+' 条');
+  });
 
   /* ---------- 机场条 ---------- */
   var apQ='', apF='all', pendK=null, pendT=0, apMore=60;
@@ -763,7 +792,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
     var ap=apBy(SV.ap); S.ap=ap;
     var n=ap.rws.length;
     S.need=Math.min(4+Math.round(SV.day*0.55)+(ap.tier-1)*2+n,18);
-    S.done=0; S.score=0; S.spec=0; S.rep=SV.rep; S.active=true; S.over=false; S.spawned=0;
+    S.done=0; S.score=0; S.spec=0; S.rep=SV.rep; S.active=true; S.over=false; S.spawned=0; S.lvp=false;
     S.rws=ap.rws.map(function(r){ return r; });
     S.busy=ap.rws.map(function(){ return {on:false,until:0}; });
     S.night=(SV.day%3===0);
@@ -850,8 +879,10 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
   function need(){
     var b=S.night?6:4;
     if(S.wxk==='low'||S.wxk==='snow') b+=2;
-    return Math.min(b,6);
+    if(S.lvp) b-=1;                 /* 低能见程序：允许缩小间隔 */
+    return Math.max(3,Math.min(b,6));
   }
+  function lvpOk(){ return S.wxk==='low'||S.wxk==='snow'||S.wxk==='storm'; }
 
   function pzBlock(){ if(S.paused){ toast('本班已暂停 · 先点右上角继续'); blip(300,120); return true; } return false; }
 
@@ -979,16 +1010,16 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       if(p.emg==='mayday'){ add=520; S.spec++; addLog('<b>'+p.cs+'</b> MAYDAY 处置成功 · 消防确认安全','ok'); }
       else if(p.emg==='panpan'){ add=300; S.spec++; addLog('<b>'+p.cs+'</b> 低油量航班安全落地','ok'); }
       else if(p.emg==='vip'){ add=Math.round(add*3); S.spec++; addLog('<b>'+p.cs+'</b> 专机保障完成 · 三倍分值','ok'); }
-      add=Math.round(add*S.wx.score*(S.night?1.15:1));
+      add=Math.round(add*S.wx.score*(S.night?1.15:1)*(S.lvp?1.06:1));
       S.score+=add;
       addLog('<b>'+p.cs+'</b> '+(p.type==='arr'?'落地脱离':'离地爬升')+' · +'+add,'ok');
     } else if(why==='复飞'){
       if(p.emg==='panpan'){
-        S.rep=Math.max(0,S.rep-16); S.score-=260;
+        S.rep=Math.max(0,S.rep-(S.lvp?22:16)); S.score-=(S.lvp?340:260);
         addLog('<b>'+p.cs+'</b> PAN-PAN 油量耗尽 · 严重事件','bad');
         speak('发生严重事件，'+sayCall(p.cs)+'，油量耗尽');
       } else if(p.emg==='mayday'){
-        S.rep=Math.max(0,S.rep-20); S.score-=320;
+        S.rep=Math.max(0,S.rep-(S.lvp?26:20)); S.score-=(S.lvp?420:320);
         addLog('<b>'+p.cs+'</b> MAYDAY 未获落地 · 事故征候','bad');
       } else {
         S.rep=Math.max(0,S.rep-8); S.score-=100; addLog('<b>'+p.cs+'</b> 距离耗尽自动复飞','bad');
@@ -1496,7 +1527,17 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
       '<span class="wx"><span style="color:#8C8168">放行</span> <b>'+need()+' NM</b></span>';
     var cl=[]; for(var i=0;i<S.closed.length;i++) if(S.closed[i]) cl.push(S.rws[i][0]+'/'+S.rws[i][1]);
     if(cl.length) h+='<span class="wx closed">关闭 <b>'+cl.join(' ')+'</b></span>';
+    if(true){
+      h+='<button class="lvp'+(S.lvp?' on':'')+'" type="button" id="lvpBtn">'+(S.lvp?'低能见程序 开':'低能见程序 关')+'</button>';
+    }
     $('wxBar').innerHTML=h;
+    var lb=$('lvpBtn');
+    if(lb) lb.onclick=function(){
+      S.lvp=!S.lvp;
+      toast(S.lvp?'已启用低能见程序：间隔缩到 '+need()+' NM，得分 ×1.06，出错扣更多':'已关闭低能见程序');
+      addLog('塔台 · 本场转入'+(S.lvp?'低能见运行':'正常运行')+'，放行间隔 <b>'+need()+' NM</b>','ok');
+      paintWx(); paintHud();
+    };
   }
   function paintHud(){
     if(!$('sDone')) return;
