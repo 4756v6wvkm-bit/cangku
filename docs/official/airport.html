@@ -108,6 +108,15 @@ select option{background:#17140F;color:#E7DECB}
 .sel{padding:4px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--gRGB),.28);color:#DCCFB4;font-size:10.5px;font-family:inherit;max-width:132px}
 .hint{font-size:11px;color:#B9A782;background:rgba(var(--gRGB),.07);border:1px solid rgba(var(--gRGB),.2);
  border-radius:9px;padding:8px 10px;line-height:1.7;margin-top:10px}
+.airrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:7px}
+.airchip{border:1px solid rgba(201,169,106,.3);border-radius:999px;padding:2px 8px;font-size:9.5px;color:#CFC2A6;letter-spacing:.04em}
+.airchip.dim{color:#7C7460;border-color:rgba(201,169,106,.16)}
+.cg{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed rgba(201,169,106,.16)}
+.cg:last-child{border-bottom:0}
+.cg b{flex:0 0 62px;font-weight:400;font-size:11.5px;color:#E3D7BC}
+.cg span{flex:1;font-size:10px;color:#8E8470;line-height:1.6}
+.cg button{border:1px solid rgba(201,169,106,.4);background:rgba(255,255,255,.03);color:#D8CBAD;border-radius:8px;padding:4px 9px;font-size:10px;font-family:inherit;cursor:pointer}
+.cg button:disabled{opacity:.35}
 </style>
 <link rel="icon" type="image/png" href="icons/airport.png">
 </head>
@@ -262,7 +271,8 @@ function rd(){
       if(!Array.isArray(o.ev)) o.ev=[];
       if(!o.stat) o.stat={pax:0,profit:0,months:0};
       if(!o.done) o.done={};
-      o.ap.forEach(function(a){ a.fac=a.fac||defFac(); FACS.forEach(function(f){ if(typeof a.fac[f.k]!=='number') a.fac[f.k]=1; }); });
+      o.ap.forEach(function(a){ a.fac=a.fac||defFac(); FACS.forEach(function(f){ if(typeof a.fac[f.k]!=='number') a.fac[f.k]=1; });
+        a.air=Array.isArray(a.air)?a.air:[]; if(typeof a.sat!=='number') a.sat=68; });
       return o;
     }
   }catch(e){}
@@ -294,6 +304,45 @@ function coins(n,why){
 function logAdd(t,cls){
   S.log.unshift({y:S.year,m:S.month,t:t,c:cls||''});
   S.log=S.log.slice(0,24);
+}
+
+/* ============ 航司与合作 ============ */
+var CARRIERS=[
+  {k:'CA',n:'国航',cap:26,fee:2600,tier:3},
+  {k:'MU',n:'东航',cap:22,fee:2200,tier:3},
+  {k:'CZ',n:'南航',cap:24,fee:2400,tier:3},
+  {k:'3U',n:'川航',cap:14,fee:1300,tier:2},
+  {k:'HU',n:'海航',cap:16,fee:1500,tier:2},
+  {k:'9C',n:'春秋',cap:12,fee:900,tier:2},
+  {k:'MF',n:'厦航',cap:15,fee:1400,tier:2},
+  {k:'LH',n:'汉莎',cap:10,fee:1800,tier:4},
+  {k:'UA',n:'美联航',cap:11,fee:1900,tier:4},
+  {k:'EK',n:'阿联酋',cap:9,fee:2100,tier:4}
+];
+function carrierOf(k){ for(var i=0;i<CARRIERS.length;i++) if(CARRIERS[i].k===k) return CARRIERS[i]; return null; }
+function airSupply(a){
+  var sum=0; (a.air||[]).forEach(function(k){
+    var c=carrierOf(k); if(!c) return;
+    var t=TIERS[a.tier];
+    sum += c.cap * (t.cap/60) * (0.8+0.4*((a.fac.rwy||1)-1)/2);
+  });
+  return sum;
+}
+function carrierOk(a,c){
+  var t=TIERS[a.tier];
+  if(c.tier===4 && !(t.cap>=80)) return '四星以上机场才谈得下来';
+  return '';
+}
+/* 满意度：容量/需求、设施、航司网络 */
+function satOf(a,m){
+  var base=62;
+  var crowd=m.cap>0?m.demand/m.cap:2;
+  if(crowd>1.15) base-=Math.min(26,(crowd-1.15)*40);
+  else base+=Math.min(8,(1.15-crowd)*10);
+  base+=(a.fac.term||1)*3+(a.fac.shop||1)*2.2+(a.fac.park||1)*1.6;
+  base+=(a.air||[]).length*1.4;
+  if(m.supply<m.demand*0.85) base-=8;
+  return Math.max(18,Math.min(99,Math.round(base)));
 }
 
 /* ============ 经济模型 ============ */
@@ -353,7 +402,7 @@ function apModel(a){
   // 事件
   S.ev.forEach(function(v){ if(v.k==='boom'&&v.until>S.year) demBase*=1.2; if(v.k==='crisis'&&v.until>S.year) demBase*=0.55; });
   var fe=facilityEffect(a);
-  var supply=fleetCap(a);
+  var supply=fleetCap(a)+airSupply(a);
   var pax=Math.min(demBase, fe.cap, supply);
   var yieldPax=e.yield*(1+(c.biz||0)*0.18);
   var aero=pax*yieldPax;
@@ -370,8 +419,14 @@ function apModel(a){
   S.fleet.forEach(function(f){ if(f.ap===a.id) ops+=typeOf(f.k).op*0.6; });
   var oil=1; S.ev.forEach(function(v){ if(v.k==='oil') oil=1.15; });
   ops*=oil; cost*=oil;
+  /* 航司网络带来中转客流，满意度再反哺一点需求 */
+  var airN=(a.air||[]).length;
+  if(airN) rev*=1+Math.min(0.12,airN*0.022);
   var profit=rev-cost-ops;
-  return {demand:demBase, cap:fe.cap, capR:fe.capR, capT:fe.capT, supply:supply, pax:pax,
+  var sat=satOf(a,{demand:demBase,cap:fe.cap,supply:supply});
+  a.sat=sat;
+  if(sat>=85) demBase*=1.03; else if(sat<55) demBase*=0.94;
+  return {demand:demBase, cap:fe.cap, capR:fe.capR, capT:fe.capT, supply:supply, pax:pax, sat:sat,
     rev:rev, cost:cost+ops, profit:profit, yieldPax:yieldPax, lost:Math.max(0,demBase-fe.cap)};
 }
 
@@ -403,6 +458,14 @@ function paint(){
         '<span>容量 <b>'+n0(m.cap)+'</b> 万</span>'+
         '<span>月利润 <b class="'+(m.profit>=0?'pos':'neg')+'">'+(m.profit>=0?'+':'')+n0(m.profit)+'</b> 万</span>'+
       '</div>'+
+      '<div class="ap-num">'+
+        '<span>满意度 <b style="color:'+(m.sat>=80?'#8FBF7A':m.sat>=60?'#D8CBAD':'#C97C6A')+'">'+m.sat+'</b></span>'+
+        '<span>航司 <b>'+((a.air||[]).length||0)+'</b> 家</span>'+
+      '</div>'+
+      '<div class="airrow">'+(((a.air||[]).length)?a.air.map(function(k){
+        var c=carrierOf(k); return '<span class="airchip">'+esc(c?c.n:k)+'</span>';
+      }).join(''):'<span class="airchip dim">还没有航司入驻</span>')+
+        '<button class="btn sm ghost" data-air="'+a.id+'" type="button">签约航司</button></div>'+
       '<div class="ap-num" style="margin-top:5px">'+
         (flag?'<span style="color:#A08F6E">'+esc(flag)+'</span>':'')+
       '</div>'+
@@ -435,6 +498,9 @@ function paint(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-addplane]'),function(b){
     b.onclick=function(){ openBuy(b.getAttribute('data-addplane')); };
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-air]'),function(b){
+    b.onclick=function(){ openCarriers(b.getAttribute('data-air')); };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-move]'),function(sel){
     sel.onchange=function(){
       var f=S.fleet.filter(function(x){ return x.id===sel.getAttribute('data-move'); })[0];
@@ -446,6 +512,33 @@ function paint(){
 }
 
 /* ============ 弹层 ============ */
+function openCarriers(id){
+  var a=null; S.ap.forEach(function(x){ if(x.id===id) a=x; });
+  if(!a) return;
+  a.air=a.air||[];
+  var t=TIERS[a.tier];
+  var body=CARRIERS.map(function(c){
+    var signed=a.air.indexOf(c.k)>=0;
+    var fee=Math.round(c.fee*(t.cap/60));
+    var block=carrierOk(a,c);
+    return '<div class="cg"><b>'+esc(c.n)+'</b><span>运力 +'+Math.round(c.cap*(t.cap/60))+' 万/月'+
+      (block?'<br><span style="color:#C97C6A">'+block+'</span>':'')+'</span>'+
+      '<button type="button" data-sign="'+c.k+'"'+(signed||block?' disabled':'')+'>'+(signed?'已签约':'签约 '+n0(fee)+' 万')+'</button></div>';
+  }).join('');
+  var m=sheet('签 约 航 司 · '+esc(a.iata), body+
+    '<div class="tip" style="font-size:10.5px;color:#8E8470;line-height:1.8;margin-top:10px">签约后这家航司的航班会带来稳定客流与中转量，机场满意度也会随网络变密而上升。四星级机场（4F/4E）才谈得下洲际航司。</div>');
+  m.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-sign]'); if(!b) return;
+    var k=b.getAttribute('data-sign'), c=carrierOf(k); if(!c) return;
+    if(a.air.indexOf(k)>=0) return;
+    var fee=Math.round(c.fee*(t.cap/60));
+    if(S.cash<fee){ toast('现金不够，签约需要 '+n0(fee)+' 万'); return; }
+    S.cash-=fee; a.air.push(k);
+    logAdd(a.iata+' 与'+c.n+'签约，运力 +'+Math.round(c.cap*(t.cap/60))+' 万/月','ok');
+    wr(); paint(); closeSheet(); toast(c.n+' 已入驻 '+a.iata);
+  });
+}
+
 function sheet(title, bodyHTML){
   closeSheet();
   var mask=document.createElement('div'); mask.className='mask'; mask.id='sheetMask';
