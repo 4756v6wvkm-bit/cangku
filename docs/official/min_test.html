@@ -1,0 +1,6 @@
+<!doctype html><html><body><div id="grid"></div>
+<script>
+var g=document.getElementById('grid');
+g.innerHTML=Array.from({length:18},(_,i)=>'<a class="app" href="x.html">A'+i+'</a>').join('');
+new MutationObserver(ms=>{window.__n=(window.__n||0)+ms.length}).observe(g,{attributes:true,subtree:true});
+</script></body></html>
