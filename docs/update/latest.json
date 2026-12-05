@@ -1,0 +1,42 @@
+{
+ "name": "游戏小站",
+ "v": "1.0.95",
+ "code": 96,
+ "at": "2026-12-05",
+ "tagline": "新应用：病毒模拟器",
+ "notes": "新增《病毒模拟器》：10 种预设病毒 + 自创病原体（R0/致死率/BSL 可调）、可点选全球 162 国作初始位置、按日推演的 SIR 疫情模型（现存/累计/死亡/波及地区）、世界地图累计感染上色、疫苗研发进度、重灾地区榜与疫情通报；顺带修正首页图标清单与单文件版内联地图数据。",
+ "files": [
+  {
+   "k": "apk",
+   "n": "Android 安装包",
+   "f": "game-station-v1.0.95.apk",
+   "hint": "安卓 8.0+ · 覆盖安装不丢存档",
+   "size": 1893306,
+   "url": "release/v1.0.95/game-station-v1.0.95.apk"
+  },
+  {
+   "k": "exe",
+   "n": "Windows 安装包",
+   "f": "game-station-v1.0.95-windows-setup.exe",
+   "hint": "NSIS 安装 · 桌面快捷方式",
+   "size": 1439501,
+   "url": "release/v1.0.95/game-station-v1.0.95-windows-setup.exe"
+  },
+  {
+   "k": "zip",
+   "n": "Windows 免安装",
+   "f": "game-station-v1.0.95-windows-portable.zip",
+   "hint": "解压即玩 · 免安装",
+   "size": 1703676,
+   "url": "release/v1.0.95/game-station-v1.0.95-windows-portable.zip"
+  },
+  {
+   "k": "web",
+   "n": "网页版",
+   "f": "game-station-v1.0.95-web.zip",
+   "hint": "解压后打开 index.html",
+   "size": 1649795,
+   "url": "release/v1.0.95/game-station-v1.0.95-web.zip"
+  }
+ ]
+}
