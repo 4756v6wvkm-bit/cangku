@@ -94,11 +94,12 @@ select option{background:#17140F;color:#E7DECB}
 .fac .fm b{font-weight:400;font-size:12px;color:#EADFC5}
 .fac .fm span{display:block;font-size:10px;color:#948A78;margin-top:2px}
 .lv{font-style:normal;font-size:9px;color:var(--gold);margin-left:5px}
-.plane{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.plane{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;padding:10px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
 .plane:last-child{border-bottom:0}
 .plane .pi{font-family:Georgia,serif;font-size:11px;color:#C9A96A;min-width:64px}
 .plane .pm{flex:1;min-width:0;font-size:10.5px;color:#948A78}
-.plane .pm b{display:block;font-weight:400;font-size:12px;color:#EADFC5}
+.plane .pm b{display:block;font-weight:400;font-size:12px;color:#EADFC5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plane select{flex:1 0 100%;max-width:none;margin-top:2px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
  background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
  font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
@@ -390,7 +391,7 @@ function paint(){
   document.getElementById('apN').textContent=S.ap.length+' 座';
   var html=S.ap.map(function(a){
     var m=apModel(a), c=cityOf(a.city);
-    var flag=m.lost>1?'客流超过容量 · 尽快扩建':(m.supply<m.demand*0.92?'机队运力不足 · 需要买飞机':(m.pax<0.5?'几乎没有航班 · 先派驻飞机':''));
+    var flag=m.lost>1?('需求 '+n0(m.demand)+' 万 > 容量 '+n0(m.cap)+' 万 · 该扩建了'):(m.supply<m.demand*0.92?'机队运力不足 · 需要买飞机':(m.pax<0.5?'几乎没有航班 · 先派驻飞机':''));
     return '<div class="ap">'+
       '<div class="ap-top">'+
         '<div class="code"><i>'+esc(a.iata)+'</i><s>'+esc(a.icao)+'</s></div>'+
