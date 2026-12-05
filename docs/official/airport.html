@@ -320,6 +320,18 @@ var CARRIERS=[
   {k:'EK',n:'阿联酋',cap:9,fee:2100,tier:4}
 ];
 function carrierOf(k){ for(var i=0;i<CARRIERS.length;i++) if(CARRIERS[i].k===k) return CARRIERS[i]; return null; }
+/* 游戏内的三家联盟（虚构席位，不与现实航司联盟挂钩）：同联盟航司够多才有联程加成 */
+var ALLIANCES=[
+  {k:'A',n:'天穹联盟',mem:['CA','LH','UA'],bonus:0.06},
+  {k:'B',n:'星桥联盟',mem:['MU','CZ','9C'],bonus:0.05},
+  {k:'C',n:'寰宇航空联盟',mem:['HU','MF','EK'],bonus:0.07}
+];
+function alliOf(k){ for(var i=0;i<ALLIANCES.length;i++) if(ALLIANCES[i].k===k) return ALLIANCES[i]; return null; }
+function alliScore(a){
+  var al=alliOf(a.alli); if(!al) return {n:0,bonus:0};
+  var n=(a.air||[]).filter(function(x){ return al.mem.indexOf(x)>=0; }).length;
+  return {n:n, bonus:n>=2?al.bonus*(1+Math.min(0.5,(n-2)*0.25)):0, label:al.n};
+}
 function airSupply(a){
   var sum=0; (a.air||[]).forEach(function(k){
     var c=carrierOf(k); if(!c) return;
@@ -422,6 +434,11 @@ function apModel(a){
   /* 航司网络带来中转客流，满意度再反哺一点需求 */
   var airN=(a.air||[]).length;
   if(airN) rev*=1+Math.min(0.12,airN*0.022);
+  /* 联盟席位：同联盟两家以上航司入驻，中转联程才转得起来 */
+  var asb=alliScore(a); if(asb.bonus) rev*=1+asb.bonus;
+  /* 枢纽：全站只能有一座，中转客流加成 */
+  var isHub=(S.hub===a.id);
+  if(isHub){ demBase*=1.12; rev*=1.06; }
   var profit=rev-cost-ops;
   var sat=satOf(a,{demand:demBase,cap:fe.cap,supply:supply});
   a.sat=sat;
@@ -654,6 +671,15 @@ function openDetail(id){
   var a=S.ap.filter(function(x){ return x.id===id; })[0]; if(!a) return;
   function body(){
     var m=apModel(a);
+    var asNow=alliScore(a);
+    var alliHTML=ALLIANCES.map(function(al){
+      var n=(a.air||[]).filter(function(x){ return al.mem.indexOf(x)>=0; }).length;
+      var on=a.alli===al.k;
+      return '<button class="btn sm'+(on?'':' ghost')+'" data-alli="'+al.k+'" type="button" style="margin:0 6px 6px 0">'+
+        al.n+' · 成员 '+n+'/'+al.mem.length+'</button>';
+    }).join('')+
+    '<div class="tip" style="margin:2px 0 8px">同联盟至少 2 家航司入驻才有联程加成（'+
+      (asNow.bonus?('当前 +'+Math.round(asNow.bonus*100)+'%'):'当前无加成')+'）。联盟名称为游戏内虚构席位。</div>';
     var facHTML=FACS.map(function(f){
       var lv=a.fac[f.k]||0, c=ageFacilityCost(a,f), can=lv<f.max && S.cash>=c;
       return '<div class="fac"><div class="fi">'+f.ic+'</div><div class="fm"><b>'+f.n+'<i class="lv">Lv '+lv+'</i></b><span>'+f.d+'</span></div>'+
@@ -666,6 +692,11 @@ function openDetail(id){
         '<span>月成本 <b>'+n0(m.cost)+'</b> 万</span><span>月利润 <b class="'+(m.profit>=0?'pos':'neg')+'">'+(m.profit>=0?'+':'')+n0(m.profit)+'</b> 万</span></div>'+
       (m.lost>1?'<div class="hint">需求比容量高 '+n0(m.lost)+' 万人次，旅客开始流失、准点率下滑。先扩跑道或航站楼。</div>':'')+
       (m.supply<m.demand*0.9?'<div class="hint">运力不足：机队每月只能承运 '+n0(m.supply)+' 万人次。买飞机并派驻到这里。</div>':'')+
+      '<div class="lab">联 盟 席 位</div>'+alliHTML+
+      '<div class="lab">枢 纽 指 定</div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+        '<button class="btn sm'+(S.hub===a.id?'':' ghost')+'" data-hub="'+a.id+'" type="button">'+(S.hub===a.id?'已是枢纽 · 点击取消':'把这里设为枢纽')+'</button>'+
+        '<span class="tip" style="margin:0">枢纽 +12% 中转需求、+6% 收入，全站仅一座。</span></div>'+
       '<div class="lab">设 施 扩 建</div>'+facHTML+
       '<div class="tip">跑道管容量上限，航站楼管旅客吞吐，商业街与停车楼吃非航收入，货运站吃货量。</div>';
   }
@@ -674,6 +705,20 @@ function openDetail(id){
     Array.prototype.forEach.call(document.querySelectorAll('[data-up]'),function(b){
       b.onclick=function(){ upgrade(a,b.getAttribute('data-up'),rerender); };
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-alli]'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-alli');
+        a.alli = (a.alli===k?'':k);
+        wr(); paint(); rerender();
+        toast(a.alli?('已加入 '+alliOf(a.alli).n):'已退出联盟');
+      };
+    });
+    var hb=document.querySelector('[data-hub]');
+    if(hb) hb.onclick=function(){
+      S.hub = (S.hub===a.id?null:a.id);
+      wr(); paint(); rerender();
+      toast(S.hub?('枢纽定为 '+a.iata):'已取消枢纽');
+    };
   }
   sheet('机 场 详 情', body());
   rerender();
@@ -734,6 +779,20 @@ function tick(months){
       else if(m.pax>1 && m.supply>=m.demand*0.95) S.rep=Math.min(100,S.rep+0.06);
     });
     S.cash+=monthProfit; S.stat.pax+=monthPax; S.stat.profit+=monthProfit; S.stat.months++;
+    // 延误连锁：枢纽一旦拥堵，全国各站跟着晚点
+    if(S.hub){
+      var hubAp=null; S.ap.forEach(function(a){ if(a.id===S.hub) hubAp=a; });
+      if(hubAp){
+        var hm=apModel(hubAp);
+        if(hm.sat<55 && Math.random()<0.35){
+          S.rep=Math.max(0,S.rep-0.3);
+          logAdd('枢纽 '+hubAp.iata+' 准点率跌破六成，延误沿中转航线传导到各站。','bad');
+        } else if(hm.sat>=80 && Math.random()<0.12){
+          logAdd('枢纽 '+hubAp.iata+' 中转衔接顺畅，联程旅客回流。','good');
+          S.cash+=Math.round(hm.pax*0.6);
+        }
+      }
+    }
     // 事件
     if(Math.random()<0.09) randomEvent();
     S.month++;
