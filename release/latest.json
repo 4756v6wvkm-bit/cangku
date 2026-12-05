@@ -1,48 +1,50 @@
 {
  "name": "游戏小站",
- "v": "1.0.93",
- "code": 94,
+ "v": "1.0.94",
+ "code": 95,
  "at": "2026-12-05",
- "tagline": "修复误报新版本",
+ "tagline": "新应用：机场经营",
  "notes": [
-  "修掉「已经是最新版本却提示有新版本」：上一版打了包之后只同步了塔台文件，APK 和 Windows 包里那份 update.js 还停在 1.0.91，于是自己比自己旧、误报有新版本；现在五端内嵌版本号逐一对齐并加了发布前自检，版本不一致直接不允许发布",
-  "更新检查加双保险：远端版本号不比本地高就不弹；远端 code 不比本地大（同一版重发）也不弹；多个更新源缓存不同步时取版本最高的那个，避免旧缓存盖住新公告",
-  "设置里的「检查更新」现在是强制查询，不受 6 小时节流和「稍后」跳过记录影响，点了就一定给结果",
-  "塔台跑道继续按真实经纬度绘制（奥黑尔 04/22 斜交、亚特兰大五条平行、多伦多 05/23 横穿）",
-  "新增 setver.py 一键改版本号、verify_release.py 发布前校验五端版本一致性，防止同类问题再发生"
+  "新增应用《机场经营》：先挑一座城市选址，再选开局年代（1910、1930、1950、1970、1990、2010、2026），从那年 1 月开始经营，年代决定票价水平、客流规模与能买到的机型",
+  "位置真的会影响收入：48 座真实城市各有需求指数、旅游、商务、货运权重，同一座城市开第二座机场会互相分流；高纬度机场冬季除冰成本更高",
+  "新建机场可以自己填三字码与四字码（IATA 3 位、ICAO 4 位，全站查重），起名后选等级 4F / 4E / 4D / 4C / 3C，等级决定跑道长度上限与能起降的最大机型",
+  "机场可扩建跑道、航站楼、商业街、货运站、停车楼：跑道管放行容量，航站楼管旅客吞吐，商业街与停车楼吃非航收入，货运站吃货量",
+  "19 种机型按年代解锁（DC-3、DC-6、B707、B747、A300、B737-800、A320、B777、B787、A350、A380、C919、ATR 72 等），买来派驻到具体机场才产生运力",
+  "经营有事件：油价走高、经济繁荣与下行、政府补贴、雷暴延误赔付、服务口碑；客流超过容量会掉声望，机队运力不够会提示买飞机",
+  "界面延续墨黑鎏金书卷风，手机上一屏可读完；存档独立在本机，覆盖安装不丢；达成首次建场、三场、五场、现金破十亿、经营满十年会发小站金币"
  ],
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.0.93.apk",
+   "f": "game-station-v1.0.94.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 1753615,
-   "url": "release/v1.0.93/game-station-v1.0.93.apk"
+   "size": 1794720,
+   "url": "release/v1.0.94/game-station-v1.0.94.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.0.93-windows-setup.exe",
+   "f": "game-station-v1.0.94-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 1398980,
-   "url": "release/v1.0.93/game-station-v1.0.93-windows-setup.exe"
+   "size": 1423401,
+   "url": "release/v1.0.94/game-station-v1.0.94-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.0.93-windows-portable.zip",
+   "f": "game-station-v1.0.94-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 1565866,
-   "url": "release/v1.0.93/game-station-v1.0.93-windows-portable.zip"
+   "size": 1604931,
+   "url": "release/v1.0.94/game-station-v1.0.94-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.0.93-web.zip",
+   "f": "game-station-v1.0.94-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 1511985,
-   "url": "release/v1.0.93/game-station-v1.0.93-web.zip"
+   "size": 1551050,
+   "url": "release/v1.0.94/game-station-v1.0.94-web.zip"
   }
  ]
 }
