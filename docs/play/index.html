@@ -407,6 +407,15 @@ body.sp-lock{overflow:hidden}
 .moreapps em{font-style:normal;color:#C9A96A;font-family:ui-monospace,monospace;letter-spacing:0}
 .morehint{font-size:9.5px;color:#8C8168;letter-spacing:.12em;text-align:center}
 
+/* 底部三键导航 */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;max-width:520px;margin:0 auto;
+ background:rgba(12,11,9,.94);backdrop-filter:blur(8px);border-top:1px solid rgba(201,169,106,.24);
+ padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.bnav a{flex:1;text-align:center;text-decoration:none;color:#8C8168;font-size:10px;letter-spacing:.14em;padding:5px 0 3px;font-family:inherit}
+.bnav a i{display:block;font-size:15px;font-style:normal;line-height:1.2;margin-bottom:1px;opacity:.72}
+.bnav a.on{color:#C9A96A}
+.bnav a.on i{opacity:1}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </style>
 <link rel="icon" type="image/png" href="icons/overview.png">
 </head>
@@ -689,7 +698,7 @@ body.sp-lock{overflow:hidden}
         '<button class="sc-b" id="scManage" style="margin-top:8px">应用管理 <em>删除 / 恢复 / 昵称</em></button>' +
         '<div class="sc-r"><span>开发者模式<em>统一控制台 · 全站存档 / 资源 / 航空参数</em></span><button class="sc-t" id="scDev">进入</button></div>' +
         '<button class="sc-b" id="scReload" style="margin-top:8px">刷新页面</button>' +
-        '<div class="sc-f">游戏小站 v1.1.17 · 点图标进入，进度自动保存</div>' +
+        '<div class="sc-f">游戏小站 v1.1.18 · 点图标进入，进度自动保存</div>' +
         '</div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('on'); });
@@ -3723,5 +3732,10 @@ body.coinframe .app .icon{box-shadow:0 0 0 1px rgba(201,169,106,.55),0 0 14px rg
 <script src="devmode.js" defer></script>
 <script src="journal.js" defer></script>
 <script src="update.js" defer></script>
+<nav class="bnav">
+  <a href="index.html" class="on"><i>▦</i>应 用</a>
+  <a href="tutorial.html"><i>▶</i>教 程</a>
+  <a href="my.html"><i>☰</i>我 的</a>
+</nav>
 </body>
 </html>
