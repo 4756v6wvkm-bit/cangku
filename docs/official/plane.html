@@ -296,13 +296,13 @@ function plan(cv,p){
       }else{
         /* 螺旋桨：在机翼前缘画桨盘 + 三片桨叶 */
         var r=Math.max(2.2,chord*(E.n>=6?0.24:E.n===4?0.32:0.44)), py=wy-chord*(E.push?-0.30:0.05);
-        x.beginPath(); x.arc(ex,py,r,0,6.283); x.strokeStyle='rgba(214,178,110,.30)'; x.stroke();  /* 桨盘 */
-        x.beginPath();
-        for(var b=0;b<3;b++){
-          var a=b*Math.PI/3;
-          x.moveTo(ex-Math.cos(a)*r,py-Math.sin(a)*r); x.lineTo(ex+Math.cos(a)*r,py+Math.sin(a)*r);
+        x.beginPath(); x.arc(ex,py,r,0,6.283); x.strokeStyle='rgba(214,178,110,.34)'; x.stroke();  /* 桨盘 */
+        x.beginPath();                                                                             /* 两片细桨叶 */
+        for(var b=0;b<2;b++){
+          var a=0.5+b*Math.PI;
+          x.moveTo(ex-Math.cos(a)*r*0.86,py-Math.sin(a)*r*0.86); x.lineTo(ex+Math.cos(a)*r*0.86,py+Math.sin(a)*r*0.86);
         }
-        x.strokeStyle='rgba(214,178,110,.6)'; x.stroke();
+        x.strokeStyle='rgba(214,178,110,.30)'; x.stroke();
         x.beginPath(); x.arc(ex,py,Math.max(1.4,r*0.16),0,6.283); x.fillStyle='rgba(214,178,110,.55)'; x.fill();
         x.strokeStyle=gold;
       }
@@ -313,10 +313,10 @@ function plan(cv,p){
       x.beginPath(); x.arc(cx,ny,nr,0,6.283); x.strokeStyle='rgba(214,178,110,.28)'; x.stroke();
       x.beginPath();
       for(var b2=0;b2<3;b2++){
-        var a2=b2*Math.PI/3;
-        x.moveTo(cx-Math.cos(a2)*nr,ny-Math.sin(a2)*nr); x.lineTo(cx+Math.cos(a2)*nr,ny+Math.sin(a2)*nr);
+        var a2=0.5+b2*Math.PI/3;
+        x.moveTo(cx-Math.cos(a2)*nr*0.88,ny-Math.sin(a2)*nr*0.88); x.lineTo(cx+Math.cos(a2)*nr*0.88,ny+Math.sin(a2)*nr*0.88);
       }
-      x.strokeStyle='rgba(214,178,110,.6)'; x.stroke();
+      x.strokeStyle='rgba(214,178,110,.34)'; x.stroke();
       x.beginPath(); x.arc(cx,ny,Math.max(1.6,nr*0.2),0,6.283); x.fillStyle='rgba(214,178,110,.6)'; x.fill();
       x.strokeStyle=gold;
     }
