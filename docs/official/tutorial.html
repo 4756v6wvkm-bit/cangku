@@ -164,7 +164,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="revBox"></div>
 </div>
 
-<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.03</div>
+<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.04</div>
 
 <div class="toast" id="toast"></div>
 <nav class="nav">
@@ -248,7 +248,8 @@ var SYSAPPS=[
   ['星宿翻牌','翻牌点亮二十八宿','starcard.html','starcard'],
   ['代码工坊','多语言编辑器 · 本地跑','code.html','code'],
   ['总览','全部存档一张图','overview.html','overview'],
-  ['我的档案','统计 · 成就 · 徽章','profile.html','profile']
+  ['我的档案','统计 · 成就 · 徽章','profile.html','profile'],
+  ['灵异调查','749 局 · 十级诡异 · 鬼器','haunt.html','haunt']
 ];
 function sysMatch(k){
   if(!k) return true;
@@ -272,14 +273,14 @@ function sysCardHtml(){
     '<div class="stag">SYSTEM GUIDE · 官方内置 · 不占本机上传 · 7 步 + 全站速览</div></div>'+
     '<span class="sx2" id="sysTog">收 起</span></div>'+
     '<div class="sb">'+
-    '<div class="step"><i>1</i><b>首页挑一个应用</b>首页就是那面墨黑鎏金的格子墙，一格一个应用，一共 25 个；不清楚玩哪个就点右下角「随机」，顶部搜索栏能按名字或关键词筛。图标右上角有金色小星的，是你收藏过的。</div>'+
+    '<div class="step"><i>1</i><b>首页挑一个应用</b>首页就是那面墨黑鎏金的格子墙，一格一个应用，一共 26 个；不清楚玩哪个就点右下角「随机」，顶部搜索栏能按名字或关键词筛。图标右上角有金色小星的，是你收藏过的。</div>'+
     '<div class="step"><i>2</i><b>进度自己存，不用管</b>每个应用都会把存档写进这台设备，中途退出、杀进程、重启手机都不丢；玩过的格子会标「继续」，直接从上次那里接着来。</div>'+
     '<div class="step"><i>3</i><b>换设备不丢档</b>「我的 → 存档中心」能把整套存档导出成一段文字或一个文件，新设备粘回去就恢复；登录同一个昵称，还能自动同步。</div>'+
     '<div class="step"><i>4</i><b>底下三格导航</b>「应用」回首页；「教程」就是这一页；「我的」里是账号、金币、成就、我的档案、总览，还有每日任务和回忆录。</div>'+
     '<div class="step"><i>5</i><b>看别人怎么玩</b>「已发布」里是审核通过的玩家教程，上面搜索框按标题 / 上传者 / 游戏名实时筛，直接搜「塔台」「病毒」也能出结果。</div>'+
     '<div class="step"><i>6</i><b>自己传一段教程</b>选视频 → 填标题 → 可匿名 → 提交审核。视频只存在本机、不上服务器；本页底部有审核员入口，自己设口令就能通过，通过后出现在「已发布」。</div>'+
     '<div class="step"><i>7</i><b>版本与更新</b>联网打开会检查新版本，有新版本弹一次提示；覆盖安装不会清掉存档。官网的「历史版本」能翻每一版的更新说明。</div>'+
-    '<div class="sec">全 站 速 览 · 25 个 应 用</div>'+
+    '<div class="sec">全 站 速 览 · 26 个 应 用</div>'+
     '<div class="grid">'+sysChips(k)+'</div>'+
     '<div class="egg">彩蛋 · 第七世界：把每个应用都玩一遍、都留下存档，再回去看看「我的」里那扇门。</div>'+
     '<a class="go" href="index.html">去 首 页 挑 一 个 应 用 →</a>'+
