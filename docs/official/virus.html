@@ -388,18 +388,9 @@ select option{background:#17140F;color:#E7DECB}
 </div>
 
 <div class="card">
-  <div class="card-h"><h2>干 预 手 段</h2><span class="card-n" id="ivNote">剩余 3 点</span></div>
-  <div class="ivrow" id="ivBox">
-    <button class="iv" type="button" data-iv="mask"><b>全面口罩</b>传播 −20%，立即生效</button>
-    <button class="iv" type="button" data-iv="border"><b>关闭边境</b>跨国输入 −65%</button>
-    <button class="iv" type="button" data-iv="rush"><b>紧急研发</b>疫苗进度 +18%</button>
-  </div>
-  <div class="tip" id="ivTip">每局只有 3 点干预机会，用在哪一步很关键。</div>
-</div>
-
-<div class="card">
   <div class="card-h"><h2>重 灾 地 区</h2><span class="card-n">按累计感染</span></div>
   <div id="hotList"><div class="tip">还没有疫情数据。</div></div>
+  <div class="tip">各国会自己决定封锁、检测与疫苗采购——人类防御全自动，不需要你操作；你只负责病原体这一侧。手动防御措施全部在「模拟人类」里。</div>
 </div>
 
 <div class="card">
@@ -743,13 +734,27 @@ function stepDay(){
   var newCases=0, effBeta=sim.betaBase*sim.mods.tr*sim.mask*evB;
   sim.beta=effBeta;
 
+  /* 人类自动防疫：感染率过线的地区自行封锁，病毒模式不接受手动操作 */
+  var ALTHR=0.006*(1+0.18*(3-(sim.v.bsl||2)));
+  for(i=0;i<order.length;i++){
+    var an=nodes[order[i]];
+    var ar=(an.I+an.E)/an.c.p;
+    if(!sim.over && ar>ALTHR && (!an.lock || sim.day>=an.lock) &&
+       (an.lockAt===undefined || sim.day-an.lockAt>120)){
+      an.lock=sim.day+45+Math.floor(Math.random()*31);
+      an.lockAt=sim.day;
+      sim.autoLocks=(sim.autoLocks||0)+1;
+      logAdd(sim,an.c.n+' 自行宣布地区封锁 '+Math.round(an.lock-sim.day)+' 天','good');
+    }
+  }
+
   /* 本地传播：S→E（潜伏）→I（显性）→R/D */
   for(i=0;i<order.length;i++){
     n=nodes[order[i]];
     if(n.I<=0 && n.E<=0) continue;
     N=n.c.p;
     var tb=n.tb + (1-n.tb)*(1-sim.mods.cold);
-    var lockK=(n.lock && sim.day<n.lock)?0.42:1;   /* 地区封锁：本地传播 −58% */
+    var lockK=(n.lock && sim.day<n.lock)?0.55:1;   /* 地区自行封锁：本地传播 −45% */
     var inf=effBeta*tb*sim.open*lockK*n.S*(n.I+n.E*0.35)/N;
     if(inf>n.S) inf=n.S;
     if(!(inf>0)) inf=0;
@@ -876,7 +881,7 @@ function paint(force){
   document.getElementById('sR').textContent=ever+' / '+order.length;
   var lm=document.getElementById('legendMax');
   if(lm) lm.textContent=(MAPMODE==='cur'?'最高现存率 ':'最高累计率 ')+(maxPrev(MAPMODE)*100).toFixed(2)+'%';
-  paintChart(sim); paintIv(sim); renderEvolve(sim); renderTree(sim); maybeAutoSave(sim);
+  paintChart(sim); renderEvolve(sim); renderTree(sim); maybeAutoSave(sim);
 
   var vt=document.getElementById('vacTxt'), vb=document.getElementById('vacBar');
   if(sim.vacReady){ vt.textContent='已上市'; vb.style.width='100%'; }
@@ -887,8 +892,8 @@ function paint(force){
   document.getElementById('hotList').innerHTML = arr.slice(0,6).map(function(n){
     var v=n.I+n.E+n.R+n.D, rate=(v/n.c.p*100).toFixed(2);
     var locked=n.lock && sim.day<n.lock;
-    var btn=locked?'<em style="color:#8FA88F">封锁中 · 剩 '+Math.ceil(n.lock-sim.day)+' 天</em>'
-      :'<button class="lk" type="button" data-lk="'+n.c.i+'"'+(sim.iv<=0||sim.over?' disabled':'')+'>封 锁</button>';
+    var btn=locked?'<em style="color:#8FA88F">已自行封锁 · 剩 '+Math.ceil(n.lock-sim.day)+' 天</em>'
+      :'<em style="color:#7E7563">人类尚未封锁</em>';
     return '<div class="hot"><b>'+n.c.n+'</b><span>累计感染率 '+rate+'% · 现存 '+fmt(n.I+n.E)+'</span>'+btn+'</div>';
   }).join('') || '<div class="tip">还没有疫情数据。</div>';
 
@@ -923,17 +928,7 @@ function paintMut(sim){
   var note=document.getElementById('mutNote');
   if(note) note.textContent=n+' / '+MUTS.length+' 已记录';
 }
-document.getElementById('hotList').addEventListener('click',function(e){
-  var b=e.target.closest('[data-lk]'); if(!b) return;
-  if(!SIM||SIM.over){ toast('先开始模拟或本轮已结束'); return; }
-  if(SIM.iv<=0){ toast('干预点用完了'); return; }
-  var i=b.getAttribute('data-lk');
-  var n=nodes[i]; if(!n) return;
-  SIM.iv--; n.lock=SIM.day+60;
-  logAdd(SIM,n.c.n+' 宣布地区封锁 60 天','good');
-  toast(n.c.n+' 封锁：本地传播 −58%，持续 60 天');
-  paint(true);
-});
+/* 封锁已改为人类自动执行：病毒模式不再提供手动封锁入口 */
 
 /* ============ 进化 UI ============ */
 function canBuy(sim,u){
@@ -1405,39 +1400,7 @@ function paintChart(sim){
   if(cn) cn.textContent='最近 400 天 · 三线各自缩放';
 }
 
-/* ============ 干预 ============ */
-function paintIv(sim){
-  var note=document.getElementById('ivNote');
-  if(note) note.textContent = sim ? ('剩余 '+sim.iv+' 点') : '剩余 3 点';
-  Array.prototype.forEach.call(document.querySelectorAll('#ivBox .iv'),function(b){
-    var k=b.getAttribute('data-iv');
-    var used=!!(sim && sim.ivUsed && sim.ivUsed[k]);
-    b.classList.toggle('on', used);
-    if(used && !b.querySelector('.ivok')){
-      var ok=document.createElement('span'); ok.className='ivok'; ok.textContent=' ✓ 已启用';
-      ok.style.cssText='color:#C9A96A;font-size:10.5px'; b.appendChild(ok);
-    }
-    b.disabled=!sim || used || sim.iv<=0;
-  });
-}
-document.getElementById('ivBox').addEventListener('click',function(e){
-  var b=e.target.closest('[data-iv]'); if(!b) return;
-  if(!SIM){ toast('先开始模拟'); return; }
-  if(SIM.over){ toast('本轮已经结束'); return; }
-  var k=b.getAttribute('data-iv');
-  if(SIM.ivUsed[k]){ toast('这项已经用过了'); return; }
-  if(SIM.iv<=0){ toast('干预点用完了'); return; }
-  SIM.iv--; SIM.ivUsed[k]=1;
-  if(k==='mask'){ SIM.mask=0.8; toast('全面口罩：传播 −20%'); }
-  if(k==='border'){ SIM.border=0.35; toast('关闭边境：跨国输入 −65%'); }
-  if(k==='rush'){
-    SIM.vac=Math.min(1,SIM.vac+0.18);
-    if(SIM.vac>=1 && !SIM.vacReady){ SIM.vacReady=true; logAdd(SIM,'疫苗提前获批上市','good'); }
-    toast('紧急研发：疫苗进度 +18%');
-  }
-  paint(true);
-});
-
+/* ============ 地区封锁 ============ */
 function maxPrev(mode){
   var m=0;
   for(var i=0;i<order.length;i++){ var n=nodes[order[i]]; m=Math.max(m, mode==='cur'?(n.I/n.c.p):((n.I+n.R+n.D)/n.c.p)); }
@@ -1710,7 +1673,7 @@ function closeSheet(){
 buildLegend();
 window.__wingVirus={ get sim(){return SIM;}, setup:openSetup, peek:peekSave, has:hasSave, load:loadGame, nodes:function(){return nodes;}, step:function(n){ for(var i=0;i<(n||1);i++) stepDay(); paint(); }, set:function(v,iso){ SIM=createSim(v,iso); document.getElementById('virusName').textContent=v.n; paint(true); }, top:maxPrev, save:saveGame, load:loadGame };
 setEvTab('tree');
-renderEvolve(null); renderTree(null); paintIv(null);
+renderEvolve(null); renderTree(null);
 /* 启动：先看本机有没有存档，有就问要不要接着玩 */
 (function boot(){
   if(hasSave()) loadGame(true);
@@ -1814,7 +1777,7 @@ renderEvolve(null); renderTree(null); paintIv(null);
         <button class="hbton ghost" type="button" id="hmReroll">换一种病原体</button>
         <button class="hbton" type="button" id="hmGo">开 始 防 疫</button>
       </div>
-      <div class="hmtip">病原体都取自真实发生过的疫情，R0、病死率、潜伏期为史料与研究给出的估算区间，用于推演，不是精确值。你只有有限预算与民心，措施越严疫情压得住、社会越吃不消。</div>
+      <div class="hmtip">口罩、封锁、边境与疫苗加速都在下面的「防疫措施」里，不再另设一次性按钮——重复的功能已合并。病原体都取自真实发生过的疫情，R0、病死率、潜伏期为史料与研究给出的估算区间，用于推演，不是精确值。你只有有限预算与民心，措施越严疫情压得住、社会越吃不消。</div>
     </div>
 
     <div id="hmGame" style="display:none">
@@ -1848,6 +1811,12 @@ renderEvolve(null); renderTree(null); paintIv(null);
 if(window.__wingHuman) return; window.__wingHuman=1;
 var KEY='wing.human.v1';
 var $=function(id){ return document.getElementById(id); };
+/* 人类模式自己的提示条：病毒模式的 toast 在另一个闭包里，这里不能直接用 */
+function toast(t){
+  var el=document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el);
+  setTimeout(function(){ el.classList.add('on'); },20);
+  setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ if(el.parentNode)el.parentNode.removeChild(el); },380); },1700);
+}
 
 /* ---------- 真实病原体 ---------- */
 var PATHS=[
@@ -1895,6 +1864,7 @@ var MEAS=[
 
 var HM={open:false, stage:'setup', p:null, day:0, budget:100, mood:60, diff:'norm',
   S:1, E:0, I:0, R:0, D:0, V:0, on:{}, prog:0, vaccReady:false, vaccineOn:false,
+  ivUsed:{}, ivMask:1, ivBorder:1, ivLock:0,
   peak:0, cum:0, hist:[], log:[], speed:0, timer:null, ended:false, peakDay:0};
 
 function fmt(n){
@@ -1926,7 +1896,7 @@ function startGame(){
   var p=HM.p, diff=HM.diff;
   HM.stage='game'; HM.day=0; HM.ended=false;
   HM.S=1-0.00005; HM.E=0.00005; HM.I=0; HM.R=0; HM.D=0; HM.V=0;
-  HM.prog=0; HM.vaccReady=false; HM.vaccineOn=false; HM.on={}; HM.hist=[]; HM.log=[]; HM.peak=0; HM.cum=0.00005;
+  HM.prog=0; HM.vaccReady=false; HM.vaccineOn=false; HM.on={}; HM.ivUsed={}; HM.ivMask=1; HM.ivBorder=1; HM.ivLock=0; HM.hist=[]; HM.log=[]; HM.peak=0; HM.cum=0.00005;
   HM.budget = diff==='easy'?150:(diff==='hard'?72:105);
   HM.mood = diff==='easy'?70:(diff==='hard'?52:60);
   HM.cfrScale = diff==='easy'?0.85:(diff==='hard'?1.15:1);
@@ -2069,6 +2039,7 @@ function renderMeas(){
   Array.prototype.forEach.call(box.querySelectorAll('[data-k]'),function(b){
     b.onclick=function(){ toggleMeas(b.getAttribute('data-k')); };
   });
+  
   if(HM.vaccReady){
     var has=box.querySelector('[data-k="vacc"]');
     if(!has){
@@ -2174,7 +2145,7 @@ function save(){
   try{
     localStorage.setItem(KEY,JSON.stringify({p:HM.p.n,day:HM.day,budget:HM.budget,mood:HM.mood,diff:HM.diff,
       S:HM.S,E:HM.E,I:HM.I,R:HM.R,D:HM.D,V:HM.V,on:HM.on,prog:HM.prog,vaccReady:HM.vaccReady,
-      vaccineOn:HM.vaccineOn,peak:HM.peak,peakDay:HM.peakDay,cum:HM.cum,hist:HM.hist.slice(-60),log:HM.log.slice(-12)}));
+      vaccineOn:HM.vaccineOn,peak:HM.peak,peakDay:HM.peakDay,cum:HM.cum,ivUsed:HM.ivUsed,ivMask:HM.ivMask,ivBorder:HM.ivBorder,ivLock:HM.ivLock,hist:HM.hist.slice(-60),log:HM.log.slice(-12)}));
   }catch(e){}
 }
 function load(){
@@ -2186,6 +2157,7 @@ function load(){
     HM.p=p; HM.day=o.day; HM.budget=o.budget; HM.mood=o.mood; HM.diff=o.diff||'norm';
     HM.S=o.S; HM.E=o.E; HM.I=o.I; HM.R=o.R; HM.D=o.D; HM.V=o.V; HM.on=o.on||{};
     HM.prog=o.prog||0; HM.vaccReady=!!o.vaccReady; HM.vaccineOn=!!o.vaccineOn;
+    HM.ivUsed=o.ivUsed||{}; HM.ivMask=o.ivMask||1; HM.ivBorder=o.ivBorder||1; HM.ivLock=o.ivLock||0;
     HM.peak=o.peak||0; HM.peakDay=o.peakDay||0; HM.cum=o.cum||0; HM.hist=o.hist||[]; HM.log=o.log||[];
     HM.ended=false; HM.stage='game'; HM.cfrScale=1;
     $('hmSetup').style.display='none'; $('hmGame').style.display='block'; $('hmEnd').style.display='none';
