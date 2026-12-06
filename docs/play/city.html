@@ -79,6 +79,16 @@ canvas{width:100%;display:block;border-radius:12px;border:1px solid rgba(var(--g
  background:rgba(0,0,0,.2);color:#CFC3A8;font-size:8.5px;line-height:1.35;letter-spacing:0;font-family:inherit;white-space:nowrap}
 .qs button.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F2E7CB}
 .qs button:disabled{opacity:.34}
+.namewrap{display:flex;gap:7px;margin-top:9px;align-items:center}
+.namewrap .q{flex:1}
+.nameok{flex:0 0 auto;padding:8px 13px;border-radius:8px;border:1px solid rgba(201,169,106,.6);
+ background:rgba(201,169,106,.18);color:#F4E9CE;font-size:11px;letter-spacing:.1em;font-family:inherit}
+.lnname{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;align-items:center;padding:9px 10px;
+ border:1px dashed rgba(201,169,106,.4);border-radius:9px;background:rgba(201,169,106,.05)}
+.lnname-t{flex:1 1 100%;font-size:10px;letter-spacing:.12em;color:#B9AE97}
+.lnname .q{flex:1 1 130px;min-width:0}
+.lnabort{flex:0 0 auto;padding:8px 10px;border-radius:8px;border:1px solid rgba(201,169,106,.26);
+ background:transparent;color:#B9AE97;font-size:11px;font-family:inherit}
 </style>
 </head>
 <body>
@@ -89,7 +99,10 @@ canvas{width:100%;display:block;border-radius:12px;border:1px solid rgba(var(--g
 
 <div class="card">
   <div class="card-h"><h2 id="cityName">新 城</h2><span class="card-n" id="cYear">1900 年</span></div>
-  <input class="q" id="nameIn" maxlength="10" placeholder="给城市起个名字" autocomplete="off" style="display:none">
+  <div class="namewrap" id="nameWrap" style="display:none">
+    <input class="q" id="nameIn" maxlength="12" placeholder="给城市起个名字" autocomplete="off">
+    <button class="nameok" id="nameOk" type="button">改 名</button>
+  </div>
   <div class="grid4">
     <div class="g"><em>人口</em><b id="vPop">0</b></div>
     <div class="g"><em>财政</em><b id="vCash">—</b></div>
@@ -130,6 +143,12 @@ canvas{width:100%;display:block;border-radius:12px;border:1px solid rgba(var(--g
   <div class="lnbar">
     <button type="button" class="lnmk" id="lnMetro">＋ 新 建 地 铁 线</button>
     <button type="button" class="lnmk" id="lnBus">＋ 新 建 公 交 线</button>
+  </div>
+  <div class="lnname" id="lnNameWrap" style="display:none">
+    <div class="lnname-t" id="lnNameTip">给这条线路起个名字</div>
+    <input class="q" id="lnName" maxlength="12" placeholder="例如 1 号线 / 环城公交" autocomplete="off">
+    <button class="nameok" id="lnStart" type="button">开 始 划 线</button>
+    <button class="lnabort" id="lnAbort" type="button">取 消</button>
   </div>
   <div class="tiny" style="margin-top:7px">点两个以上的地块设站，线路就按站点顺序连起来；站越多，治堵和破圈的效果越明显，维护费也越高。线路名字可以自己起，建成后还能改。</div>
   <div class="lineList" id="lineList"></div>
@@ -254,7 +273,9 @@ function calc(){
 function paintAll(){ paintHead(); paintTools(); paintMap(); paintLog(); paintStat(); paintLand(); paintLinePanel(); }
 function paintHead(){
  document.getElementById('cityName').textContent=S.name;
- document.getElementById('cYear').textContent=S.y+' 年 · 第 '+(S.y-1895<0?1:Math.floor((S.y-1900)/5)+1)+' 期';
+ document.getElementById('cYear').textContent = S.y>2026
+   ? (S.y+' 年 · 长期经营 · 第 '+Math.floor((S.y-1900)/5+1)+' 期')
+   : (S.y+' 年 · 第 '+(S.y-1895<0?1:Math.floor((S.y-1900)/5)+1)+' 期');
  var c=calc();
  var pp=Math.max(S.pop||0,c.pop);
  document.getElementById('vPop').textContent=pp>=10000?(pp/10000).toFixed(1)+'万':pp;
@@ -316,8 +337,8 @@ function paintStat(){
 
 /* ---------- 扩建 ---------- */
 function ringCost(ring){
- /* 线性增长：指数曲线在 256×256 那一环会到天文数字，改成随环数线性抬价 */
- return Math.round(260*(1+ring*0.55));
+ /* 从 6×6 扩到 256×256 一共 125 环，合计约 ¥21 万；越外环略贵，但不会到天文数字 */
+ return Math.round(200*(1+ring*0.12));
 }
 function expandCost(){
  var ring=(S.gw-BASE_G)/2;
@@ -648,17 +669,29 @@ function lineStationsText(){
  var l=U.line; if(!l) return '';
  return (LINE_K[l.k]?LINE_K[l.k].n:'线路')+' · 已落 '+l.pts.length+' 站';
 }
-function startLine(k){
+var PEND_K=null;
+function openLineForm(k){
  var kk=LINE_K[k]; if(!kk) return;
  if(S.y< (k==='metro'?1969:1908)){ toast((k==='metro'?'地铁 1969 年通车':'公交 1908 年出现')+'，这个年代还没有'); return; }
- var nm=prompt('给这条'+(k==='metro'?'地铁':'公交')+'线路起个名字','');
- if(nm===null) return;
- nm=String(nm).trim().slice(0,12);
- if(!nm){ toast('名字不能空着，再点一次可以取个名字'); return; }
+ PEND_K=k;
+ var w=document.getElementById('lnNameWrap'), i=document.getElementById('lnName');
+ w.style.display='flex';
+ var cnt=(S.lines||[]).filter(function(l){ return l.k===k; }).length+1;
+ document.getElementById('lnNameTip').textContent='给这条'+(k==='metro'?'地铁':'公交')+'线路起个名字';
+ i.value=(k==='metro'?'M':'B')+cnt+' 号线';
+ setTimeout(function(){ i.focus(); i.select(); },30);
+ paintLinePanel();
+}
+function startLine(k,nm){
+ var kk=LINE_K[k]; if(!kk) return;
+ if(S.y< (k==='metro'?1969:1908)){ toast((k==='metro'?'地铁 1969 年通车':'公交 1908 年出现')+'，这个年代还没有'); return; }
+ nm=String(nm||'').trim().slice(0,12);
+ if(!nm){ toast('名字不能空着'); return; }
  U.line={k:k, n:nm, pts:[], color:LINE_PALETTE[(S.lines||[]).length%LINE_PALETTE.length]};
  U.tool='line';
+ document.getElementById('lnNameWrap').style.display='none';
  paintAll(); paintLinePanel();
- toast('点地图落站：至少两站，点「完成」通车');
+ toast('点地图落站：至少两站，点「完成通车」');
 }
 function placeStation(i){
  if(!U.line) return;
@@ -674,17 +707,35 @@ function placeStation(i){
 function cancelLine(){
  U.line=null; U.tool='house'; paintAll(); paintLinePanel(); toast('已取消，没有花一分钱');
 }
+function extendLine(idx){
+ var l=S.lines[idx]; if(!l) return;
+ if(U.line){ toast('先把正在划的线路完成或取消'); return; }
+ U.line={k:l.k, n:l.n, pts:l.pts.slice(), color:l.color, ext:idx, extBase:l.pts.length};
+ U.tool='line';
+ paintLinePanel(); paintAll();
+ toast('接着给「'+l.n+'」加站：点空地落站，完成后按新增站数计费');
+}
 function finishLine(){
  var l=U.line; if(!l) return;
  if(l.pts.length<2){ toast('一条线至少要两站'); return; }
- var k=LINE_K[l.k], cost=l.pts.length*k.per;
- if(S.cash<cost){ toast('铺这条线要 ¥'+fmtM(cost)+'，财政不够'); return; }
+ var k=LINE_K[l.k];
+ var added = l.ext!=null ? Math.max(0, l.pts.length-(l.extBase||0)) : l.pts.length;
+ if(l.ext!=null && added<1){ toast('还没有新增站点'); return; }
+ var cost=(l.ext!=null?added:l.pts.length)*k.per;
+ if(S.cash<cost){ toast('这段要 ¥'+fmtM(cost)+'，财政不够'); return; }
  S.cash-=cost;
- S.lines=(S.lines||[]).concat([{k:l.k,n:l.n,pts:l.pts.slice(),color:l.color}]);
- pushLog(l.n+'（'+(l.k==='metro'?'地铁':'公交')+'）通车，'+l.pts.length+' 站，造价 ¥'+fmtM(cost)+'。','good');
+ if(l.ext!=null){
+   var old=S.lines[l.ext];
+   if(old){ old.pts=l.pts.slice(); old.color=old.color||l.color; }
+   pushLog(l.n+'（'+(l.k==='metro'?'地铁':'公交')+'）加 '+added+' 站，现共 '+l.pts.length+' 站，造价 ¥'+fmtM(cost)+'。','good');
+   toast(l.n+' 加了 '+added+' 站');
+ } else {
+   S.lines=(S.lines||[]).concat([{k:l.k,n:l.n,pts:l.pts.slice(),color:l.color}]);
+   pushLog(l.n+'（'+(l.k==='metro'?'地铁':'公交')+'）通车，'+l.pts.length+' 站，造价 ¥'+fmtM(cost)+'。','good');
+   toast(l.n+' 通车了');
+ }
  U.line=null; U.tool='house';
  paintAll(); paintLinePanel(); save();
- toast(l.n+' 通车了');
 }
 function renameLine(idx){
  var l=S.lines[idx]; if(!l) return;
@@ -708,11 +759,12 @@ function paintLinePanel(){
  var mk=(S.lines||[]).map(function(l,i){
    return '<div class="lnrow"><i style="background:'+lineColor(l,i)+'"></i>'+
      '<span class="lnm">'+l.n+'<em>'+(l.k==='metro'?'地铁':'公交')+' · '+l.pts.length+' 站</em></span>'+
-     '<button class="lnb" data-rn="'+i+'">改名</button><button class="lnb del" data-rm="'+i+'">拆除</button></div>';
+     '<button class="lnb" data-ex="'+i+'">加站</button><button class="lnb" data-rn="'+i+'">改名</button><button class="lnb del" data-rm="'+i+'">拆除</button></div>';
  }).join('');
- var draft=U.line?('<div class="lndraft">正在划「'+U.line.n+'」· '+lineStationsText()+
+ var draft=U.line?('<div class="lndraft">'+(U.line.ext!=null?'正在给「'+U.line.n+'」加站':'正在划「'+U.line.n+'」')+'· '+lineStationsText()+
    '<div class="lnacts"><button class="lnb go" id="lnDone">完成通车</button><button class="lnb" id="lnCancel">取消</button></div></div>'):'';
  box.innerHTML=(mk||'<div class="tiny" style="padding:2px 0 4px">还没有线路。先建一条地铁，堵车会明显缓解。</div>')+draft;
+ Array.prototype.forEach.call(box.querySelectorAll('[data-ex]'),function(b){ b.onclick=function(){ extendLine(+b.getAttribute('data-ex')); }; });
  Array.prototype.forEach.call(box.querySelectorAll('[data-rn]'),function(b){ b.onclick=function(){ renameLine(+b.getAttribute('data-rn')); }; });
  Array.prototype.forEach.call(box.querySelectorAll('[data-rm]'),function(b){ b.onclick=function(){ dropLine(+b.getAttribute('data-rm')); }; });
  if(U.line){
@@ -827,18 +879,40 @@ function paintLog(){
 
  var nm=document.getElementById('cityName');
  nm.style.cursor='pointer';
+ nm.title='点一下可以改城市名';
  nm.onclick=function(){
-   var v=prompt('城市改名',S.name);
-   if(v){ S.name=v.slice(0,10); paintAll(); save(); }
+   var w=document.getElementById('nameWrap'), i=document.getElementById('nameIn');
+   var on=w.style.display!=='none';
+   w.style.display=on?'none':'flex';
+   if(!on){ i.value=S.name; setTimeout(function(){ i.focus(); i.select(); },30); }
  };
+ function commitName(){
+   var i=document.getElementById('nameIn');
+   var v=String(i.value||'').trim().slice(0,12);
+   if(!v){ toast('名字不能空着'); return; }
+   S.name=v; document.getElementById('nameWrap').style.display='none';
+   paintAll(); save(); toast('城市已改名 · '+v);
+ }
+ document.getElementById('nameOk').onclick=commitName;
+ document.getElementById('nameIn').addEventListener('keydown',function(e){ if(e.key==='Enter') commitName(); });
 
  document.getElementById('btnTick').onclick=function(){
    tick();
  };
  document.getElementById('btnSave').onclick=function(){ save(); toast('已存档'); };
  document.getElementById('btnExpand').onclick=expand;
- document.getElementById('lnMetro').onclick=function(){ startLine('metro'); };
- document.getElementById('lnBus').onclick=function(){ startLine('bus'); };
+ document.getElementById('lnMetro').onclick=function(){ openLineForm('metro'); };
+ document.getElementById('lnBus').onclick=function(){ openLineForm('bus'); };
+ document.getElementById('lnStart').onclick=function(){
+   if(!PEND_K) return;
+   startLine(PEND_K, document.getElementById('lnName').value);
+ };
+ document.getElementById('lnAbort').onclick=function(){
+   PEND_K=null; document.getElementById('lnNameWrap').style.display='none';
+ };
+ document.getElementById('lnName').addEventListener('keydown',function(e){
+   if(e.key==='Enter') document.getElementById('lnStart').click();
+ });
  var qs=document.getElementById('quickSize');
  if(qs) Array.prototype.forEach.call(qs.querySelectorAll('[data-n]'),function(b){
    b.onclick=function(){
