@@ -582,14 +582,15 @@ window.__wingFly=function(pl){
     /* 跑道 */
     var z0=Math.max(st.dist,3), z1=st.dist+3000;
     if(z1>6){
-      var q=[prj(-22.5,z0),prj(22.5,z0),prj(22.5,z1),prj(-22.5,z1)];
+      var HW=34;
+      var q=[prj(-HW,z0),prj(HW,z0),prj(HW,z1),prj(-HW,z1)];
       ctx.beginPath(); ctx.moveTo(q[0].x,q[0].y); ctx.lineTo(q[1].x,q[1].y);
       ctx.lineTo(q[2].x,q[2].y); ctx.lineTo(q[3].x,q[3].y); ctx.closePath();
       ctx.fillStyle='rgba(84,82,72,.97)'; ctx.fill();
       ctx.strokeStyle='rgba(232,200,122,.55)'; ctx.lineWidth=Math.max(1,2*Math.min(1,400/Math.max(z0,40))); ctx.stroke();
       /* 中心线 */
       ctx.fillStyle='rgba(236,224,190,.85)';
-      for(var d=z0+60; d<z1-40; d+=90){
+      for(var d=z0+40; d<z1-40; d+=75){
         var a2=prj(-0.9,d), b2=prj(0.9,d+45);
         ctx.fillRect(a2.x, b2.y, Math.max(1,(b2.x-a2.x)), Math.max(1,(a2.y-b2.y)));
       }
@@ -603,7 +604,7 @@ window.__wingFly=function(pl){
       }
       /* 边灯 */
       for(var lz=z0; lz<z1; lz+=120){
-        [-23.5,23.5].forEach(function(lx){
+        [-HW-1.5,HW+1.5].forEach(function(lx){
           var pt=prj(lx,lz);
           ctx.beginPath(); ctx.arc(pt.x,pt.y, Math.max(1, Math.min(4, 90/Math.max(lz,30))),0,6.283);
           ctx.fillStyle='rgba(240,214,150,.75)'; ctx.fill();
