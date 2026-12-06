@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.18",
+ "v": "2.0.01",
  "code": 118,
  "at": "2026-12-06",
  "tagline": "伪 3D 飞行 · 城市扩地 · 官网入口修正",
- "notes": "这轮主要在三处。一、航空纪元：自创公司时可以直接上传一张图片当公司标志（选 PNG/JPG，自动裁成方形存进存档，集团页、排行榜、3D 预览里都会显示）；机型卡片和 3D 预览里新增「起飞」「平飞」「故障史」——起先是地面滑跑、抬轮、收起落架、爬升，平飞是巡航高度下的姿态与速度稳定，画面按机型自己的翼展、机长、发动机数、巡航速度生成；故障史列出这款机型在你这局里真实结算过的运行事故、事故次数与可靠性百分比。二、新增《教程》：主页面底部多了三个按钮「应用 / 教程 / 我的」。教程里可以自己录一段传上来，填标题、可勾匿名，提交后进入待审核；审核员在页面底部设一个本机口令就能通过或驳回，通过的才出现在「已发布」里。视频只存在本机，不会传服务器。三、新增「我的」：账号名称、登录状态、最后同步时间、金币/成就/玩过多少应用，以及我的档案、总览、教程、回忆录四个入口——档案和总览从首页挪进了这里。版本号 1.1.18，覆盖安装不丢存档。",
+ "notes": "2.0 这一版两件事。一、城市规划局放开上限：地块最大到 256×256，一次就能扩到 32 / 64 / 128 / 256；2026 年不再封顶，推进五年之后进入「长期经营」，可以一直往后发展，年代按五年一期继续滚。公共交通加了地铁线和公交线，先起名字再沿地块点站，站越多治堵和破圈越明显，建成后名字还能改。二、教程页加了搜索栏：按标题或上传者实时过滤，命中的条数直接显示在下面，点 ✕ 清空。版本号改成 2.0.01，覆盖安装不丢存档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.18.apk",
+   "f": "game-station-v2.0.01.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2521972,
-   "url": "release/v1.1.18/game-station-v1.1.18.apk"
+   "size": 2530164,
+   "url": "release/v2.0.01/game-station-v2.0.01.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.18-windows-setup.exe",
+   "f": "game-station-v2.0.01-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2159587,
-   "url": "release/v1.1.18/game-station-v1.1.18-windows-setup.exe"
+   "size": 2163985,
+   "url": "release/v2.0.01/game-station-v2.0.01-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.18-windows-portable.zip",
+   "f": "game-station-v2.0.01-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2380229,
-   "url": "release/v1.1.18/game-station-v1.1.18-windows-portable.zip"
+   "size": 2386457,
+   "url": "release/v2.0.01/game-station-v2.0.01-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.18-web.zip",
+   "f": "game-station-v2.0.01-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2379597,
-   "url": "release/v1.1.18/game-station-v1.1.18-web.zip"
+   "size": 2385825,
+   "url": "release/v2.0.01/game-station-v2.0.01-web.zip"
   }
  ]
 }
