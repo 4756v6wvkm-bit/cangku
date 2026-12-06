@@ -559,6 +559,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     { n: '城市规划局', d: '1900 起造城 · 256×256', g: 'city', p: 'city.html', ic: 'icons/city.png' },
     { n: '汽车纪元',   d: '造车 · 车机 · 年销', g: 'car', p: 'car.html', ic: 'icons/car.png' },
     { n: '机型图鉴',   d: '历史机型 · 翼展载量', g: 'planedex', p: 'plane.html', ic: 'icons/planedex.png' },
+    { n: '灵异调查',   d: '749 局 · 十级诡异', g: 'haunt', p: 'haunt.html', ic: 'icons/haunt.png' },
   ];
 
   try { window.__wingApps = LIST; } catch (e) {}
@@ -702,7 +703,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         '<button class="sc-b" id="scManage" style="margin-top:8px">应用管理 <em>删除 / 恢复 / 昵称</em></button>' +
         '<div class="sc-r"><span>开发者模式<em>统一控制台 · 全站存档 / 资源 / 航空参数</em></span><button class="sc-t" id="scDev">进入</button></div>' +
         '<button class="sc-b" id="scReload" style="margin-top:8px">刷新页面</button>' +
-        '<div class="sc-f">游戏小站 v2.0.03 · 点图标进入，进度自动保存</div>' +
+        '<div class="sc-f">游戏小站 v2.0.04 · 点图标进入，进度自动保存</div>' +
         '</div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('on'); });
