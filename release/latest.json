@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.13",
- "code": 115,
+ "v": "1.1.14",
+ "code": 116,
  "at": "2026-12-06",
- "tagline": "机型图鉴 · 发动机布局按真实构型重画",
- "notes": "把《机型图鉴》示意图里的发动机布局按真实构型重画了一遍：翼吊双发/四发/六发的位置改成真实比例（四发在 33% 与 55% 半翼展处，六发三档错开），三发宽体（727、DC-10、MD-11）中间那台现在画在垂尾根部而不是机翼中线上，Ju 52 / 福特三发这类活塞三发仍然是机头一台加翼下两台；活塞机画成桨盘加三片桨叶，喷气机画成带进气口的吊舱；COMAC ARJ21 改成尾吊双发，SR-71 的发动机半埋在翼根，U-2 的单发在机身里所以翼下不再乱加吊舱，滑翔机保持无动力。吊舱尺寸也按机型大小收了一档，四发六发不再互相压在一起。版本号 1.1.13，覆盖安装不丢存档。",
+ "tagline": "修漏洞 + 收藏筛选 / 上下翻 / 随机开",
+ "notes": "这轮主要修《机型图鉴》的漏洞，顺带补功能。修掉的：左上角「退出」按钮点了会报错（这个页面没定义退出函数，现在补上了）；两架对比里首飞年份被写成「1,903 年」（千分位不该出现在年份上）；对比栏弹出时会盖住列表最后一行（现在自动给页面留出底部空间）；手机横竖屏切换后示意图像素错位不重绘（现在会重绘）；另外把收藏从「只能收藏不能看」补全了——列表里的星标可以直接点，分类行多了「★ 收藏 N」，只显示收藏过的机型，取消收藏会自动回到全部。新功能：详情页加了「‹ 上一架 / 下一架」，按当前筛选结果连续翻，不用退出再点；首页「查机型」下面加了随机开一架。版本号 1.1.14，覆盖安装不丢存档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.13.apk",
+   "f": "game-station-v1.1.14.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 2435672,
-   "url": "release/v1.1.13/game-station-v1.1.13.apk"
+   "url": "release/v1.1.14/game-station-v1.1.14.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.13-windows-setup.exe",
+   "f": "game-station-v1.1.14-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2087780,
-   "url": "release/v1.1.13/game-station-v1.1.13-windows-setup.exe"
+   "size": 2088173,
+   "url": "release/v1.1.14/game-station-v1.1.14-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.13-windows-portable.zip",
+   "f": "game-station-v1.1.14-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2294246,
-   "url": "release/v1.1.13/game-station-v1.1.13-windows-portable.zip"
+   "size": 2294687,
+   "url": "release/v1.1.14/game-station-v1.1.14-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.13-web.zip",
+   "f": "game-station-v1.1.14-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2293614,
-   "url": "release/v1.1.13/game-station-v1.1.13-web.zip"
+   "size": 2294055,
+   "url": "release/v1.1.14/game-station-v1.1.14-web.zip"
   }
  ]
 }
