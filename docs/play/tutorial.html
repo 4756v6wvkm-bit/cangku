@@ -151,7 +151,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <input class="in" id="vTitle" maxlength="30" placeholder="例如：塔台指挥怎么读进近指令">
   <div class="chk"><input type="checkbox" id="vAnon"><label for="vAnon">匿名发布（不显示账号名称）</label></div>
   <button class="btn" id="vGo" type="button">提 交 审 核</button>
-  <div class="empty" id="upNote" style="margin-top:8px">视频只存在这台设备里，不会上传到任何服务器；提交后进入「待审核」，审核员通过后才会出现在「已发布」里。</div>
+  <div class="empty" id="upNote" style="margin-top:8px">视频只存在这台设备里，不会上传到任何服务器；提交后进入「待审核」，审核员凭口令认证后通过，才会出现在「已发布」里。</div>
 </div>
 
 <div class="card">
@@ -164,7 +164,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="revBox"></div>
 </div>
 
-<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.07</div>
+<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.08</div>
 
 <div class="toast" id="toast"></div>
 <nav class="nav">
@@ -179,6 +179,7 @@ function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'i
 (function(){
 'use strict';
 var META='wing.tut.meta.v1', REV='wing.tut.rev.v1';
+var REV_CODE='540888';            /* 站长预置的审核员口令 */
 var meta=[]; try{ meta=JSON.parse(localStorage.getItem(META)||'[]'); if(!Array.isArray(meta)) meta=[]; }catch(e){ meta=[]; }
 var tab='pub', db=null, urls={}, chosen=null, reviewing=false;
 
@@ -278,7 +279,7 @@ function sysCardHtml(){
     '<div class="step"><i>3</i><b>换设备不丢档</b>「我的 → 存档中心」能把整套存档导出成一段文字或一个文件，新设备粘回去就恢复；登录同一个昵称，还能自动同步。</div>'+
     '<div class="step"><i>4</i><b>底下三格导航</b>「应用」回首页；「教程」就是这一页；「我的」里是账号、金币、成就、我的档案、总览，还有每日任务和回忆录。</div>'+
     '<div class="step"><i>5</i><b>看别人怎么玩</b>「已发布」里是审核通过的玩家教程，上面搜索框按标题 / 上传者 / 游戏名实时筛，直接搜「塔台」「病毒」也能出结果。</div>'+
-    '<div class="step"><i>6</i><b>自己传一段教程</b>选视频 → 填标题 → 可匿名 → 提交审核。视频只存在本机、不上服务器；本页底部有审核员入口，自己设口令就能通过，通过后出现在「已发布」。</div>'+
+    '<div class="step"><i>6</i><b>自己传一段教程</b>选视频 → 填标题 → 可匿名 → 提交审核。视频只存在本机、不上服务器；本页底部有审核员入口，得用站长发的口令认证才能通过，通过后出现在「已发布」。</div>'+
     '<div class="step"><i>7</i><b>版本与更新</b>联网打开会检查新版本，有新版本弹一次提示；覆盖安装不会清掉存档。官网的「历史版本」能翻每一版的更新说明。</div>'+
     '<div class="sec">全 站 速 览 · 26 个 应 用</div>'+
     '<div class="grid">'+sysChips(k)+'</div>'+
@@ -323,7 +324,7 @@ function paintList(){
   if($('sRes')) $('sRes').textContent = k ? ('搜索「'+k+'」· 玩家视频 '+arr.length+' 条'+(showSys?' · 官方新手教程 1 条':'')) : '';
   if(!arr.length){
     if(k){ box.innerHTML='<div class="empty">没有匹配「'+k.replace(/</g,'&lt;')+'」的视频。换个词，或者点右上角的 ✕ 清掉搜索。</div>'; return; }
-    box.innerHTML='<div class="empty">'+(t==='pub'?'还没有通过审核的教程。可以自己先录一段传上来，再点下面的审核员入口自己过一下。':(t==='wait'?'没有待审核的视频。':'你还没上传过视频。'))+'</div>';
+    box.innerHTML='<div class="empty">'+(t==='pub'?'还没有通过审核的教程。可以自己先录一段传上来，再找审核员用口令过一下。':(t==='wait'?'没有待审核的视频。':'你还没上传过视频。'))+'</div>';
     return;
   }
   box.innerHTML = arr.map(function(v){ return cardHtml(v,t); }).join('');
@@ -387,29 +388,37 @@ $('vGo').addEventListener('click', function(){
 });
 
 /* ---------- 审核 ---------- */
-function revPass(){ try{ return localStorage.getItem(REV)||''; }catch(e){ return ''; } }
+var revTry=0, revLock=0;
+function revOk(){ try{ return localStorage.getItem(REV)==='1'; }catch(e){ return false; } }
+function revSet(on){ try{ localStorage.setItem(REV, on?'1':'0'); }catch(e){} }
 $('revBtn').addEventListener('click', function(){
   if(reviewing){ reviewing=false; $('revBox').innerHTML=''; $('revBtn').textContent='登 录'; paintList(); return; }
-  var set=revPass();
   var box=$('revBox');
-  if(!set){
-    box.innerHTML='<div class="empty">这台设备还没有审核员口令，先设一个（只存在本机，用于防止随手点通过）。</div>'+
-      '<input class="in" id="revNew" type="text" maxlength="16" placeholder="设置审核员口令（至少 4 位）">'+
-      '<button class="btn" id="revSet" type="button">设 置 并 进 入</button>';
-    $('revSet').onclick=function(){
-      var v=$('revNew').value.trim();
-      if(v.length<4){ toast('至少 4 位'); return; }
-      try{ localStorage.setItem(REV, v); }catch(e){}
-      enterReview();
-    };
+  if(revOk()){
+    box.innerHTML='<div class="empty">本机已认证审核员。离开时可以点下面退出。</div>'+
+      '<button class="btn" id="revIn0" type="button">进 入 审 核 台</button>'+
+      '<button class="mini no" id="revOut" type="button" style="margin-top:8px">退 出 审 核 员 身 份</button>';
+    $('revIn0').onclick=enterReview;
+    $('revOut').onclick=function(){ revSet(false); $('revBox').innerHTML=''; toast('已退出审核员身份'); };
     return;
   }
-  box.innerHTML='<input class="in" id="revIn" type="password" placeholder="输入审核员口令">'+
-    '<button class="btn" id="revGo" type="button">进 入 审 核 台</button>'+
-    '<div class="empty" style="margin-top:6px">忘记口令可以清掉站点数据重设（会一起清存档，慎用）。</div>';
+  var now=Date.now();
+  if(revLock>now){
+    box.innerHTML='<div class="empty">口令连续输错，已锁定 '+(Math.ceil((revLock-now)/1000))+' 秒后再试。</div>';
+    setTimeout(function(){ $('revBox').innerHTML=''; }, Math.min(3000, revLock-now));
+    return;
+  }
+  box.innerHTML='<div class="empty">审核员身份需要口令。口令由站长统一发放，本页不提供自助设置。</div>'+
+    '<input class="in" id="revIn" type="password" inputmode="numeric" maxlength="12" placeholder="输入审核员口令">'+
+    '<button class="btn" id="revGo" type="button">认 证 并 进 入 审 核 台</button>'+
+    '<div class="empty" style="margin-top:6px">连错 3 次会锁 60 秒。口令认证只在本机记录，不联网。</div>';
   $('revGo').onclick=function(){
-    if($('revIn').value!==revPass()){ toast('口令不对'); return; }
-    enterReview();
+    var v=$('revIn').value.trim();
+    if(v===REV_CODE){ revSet(true); revTry=0; enterReview(); return; }
+    revTry++;
+    $('revIn').value='';
+    if(revTry>=3){ revLock=Date.now()+60000; revTry=0; toast('口令错误 3 次，锁定 60 秒'); $('revBox').innerHTML='<div class="empty">已锁定 60 秒。</div>'; setTimeout(function(){ $('revBox').innerHTML=''; },60000); return; }
+    toast('口令不对 · 还可试 '+(3-revTry)+' 次');
   };
 });
 function enterReview(){
