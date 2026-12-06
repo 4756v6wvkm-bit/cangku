@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>灵异调查 · 游戏小站</title>
+<meta name="theme-color" content="#0B0A0C">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/app.png">
+<style>
+:root{
+  --bg:#0A0908; --panel:rgba(22,19,17,.86); --line:rgba(176,142,88,.28);
+  --gold:#D9C08A; --gold2:#9C7B4A; --txt:#DED6C6; --dim:#8B8272;
+  --red:#B4372C; --red2:#7E1F18; --green:#6E8F5E;
+  --gRGB:176,142,88;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{margin:0;background:transparent}
+body{min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom));overflow-x:hidden}
+h1,h2,h3{font-family:Georgia,"Songti SC",serif;font-weight:400;letter-spacing:.2em;margin:0}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* ---------- 荒街底景（纯 CSS，静态，不闪） ---------- */
+.street{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(120% 60% at 50% 8%, #16171d 0%, #0c0c10 55%, #060607 100%)}
+.street:before{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;
+  background:
+    linear-gradient(180deg, rgba(28,26,24,0) 0%, rgba(26,24,22,.95) 26%, #0f0e0d 100%)}
+.street:after{content:"";position:absolute;left:50%;bottom:0;width:180%;height:58%;
+  transform:translateX(-50%);background:
+   repeating-linear-gradient(96deg, rgba(58,54,48,.16) 0 2px, transparent 2px 46px),
+   linear-gradient(180deg, rgba(70,64,56,.10), rgba(0,0,0,0));
+  clip-path:polygon(50% 0,50% 0,100% 100%,0 100%)}
+.fog{position:fixed;left:0;right:0;bottom:26%;height:200px;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%, rgba(150,148,140,.13), rgba(0,0,0,0) 70%)}
+.sky{position:fixed;left:0;right:0;bottom:2%;height:158px;z-index:-1;opacity:.42;
+  background:
+   repeating-linear-gradient(90deg,
+     rgba(56,53,60,.95) 0 38px, transparent 38px 54px,
+     rgba(44,42,48,.9) 54px 104px, transparent 104px 122px,
+     rgba(62,58,66,.9) 122px 168px, transparent 168px 186px,
+     rgba(46,44,52,.92) 186px 234px, transparent 234px 256px);
+  mask-image:linear-gradient(180deg,#000 0 72%,rgba(0,0,0,.15) 100%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 72%,rgba(0,0,0,.15) 100%)}
+.sky:before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(180deg, rgba(20,19,22,.95), rgba(12,11,13,1))}
+.sky:after{content:"";position:absolute;right:17%;top:-150px;width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 42% 40%, rgba(196,86,58,.62), rgba(130,44,32,.22) 62%, transparent 72%);
+  filter:blur(1.5px)}
+.lamp{position:fixed;left:8%;top:0;width:2px;height:46%;z-index:-1;
+  background:linear-gradient(180deg, rgba(120,110,92,.42), rgba(120,110,92,0))}
+.lamp:before{content:"";position:absolute;left:-13px;top:4px;width:28px;height:10px;border-radius:0 0 12px 12px;
+  background:rgba(210,186,132,.16);box-shadow:0 0 26px 8px rgba(214,190,136,.10)}
+
+/* ---------- 顶栏 ---------- */
+.wex{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:70;
+  padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(12,10,9,.82);
+  font-size:11px;letter-spacing:.08em;color:#B9AE99}
+
+/* ---------- 开场 ---------- */
+#intro{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:calc(70px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.badge749{font-size:10px;letter-spacing:.42em;color:#7C6A4C}
+.t1{font-size:32px;letter-spacing:.34em;color:#E8DCC2;margin-top:8px;text-indent:.34em;
+  text-shadow:0 0 26px rgba(0,0,0,.9)}
+.sub{font-size:11.5px;color:#8A8072;letter-spacing:.12em;margin-top:10px;max-width:330px}
+.sep{width:100%;height:1px;margin:20px 0 16px;
+  background:linear-gradient(90deg, rgba(var(--gRGB),0), rgba(var(--gRGB),.5), rgba(var(--gRGB),0))}
+.pick{font-size:10px;letter-spacing:.2em;color:#7E7466;margin-bottom:9px}
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rg{border:1px solid rgba(var(--gRGB),.22);border-radius:10px;background:rgba(0,0,0,.4);
+  padding:9px 10px;text-align:left}
+.rg b{display:block;font-weight:400;font-size:12.5px;color:#E3D6BB;letter-spacing:.06em}
+.rg span{display:block;font-size:10px;color:#847A6A;margin-top:2px}
+.rg.on{border-color:rgba(180,55,44,.85);background:rgba(80,20,16,.5)}
+.rg.on b{color:#F1D9C0}
+.acts{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(20,18,16,.9);color:#E4D9C4;font-size:14px;letter-spacing:.28em;text-indent:.28em}
+.btn.red{background:linear-gradient(180deg,#8E2A21,#5E1712);border-color:rgba(220,120,100,.5);color:#F6DCCF;
+  box-shadow:0 10px 26px rgba(90,16,12,.5),inset 0 1px 0 rgba(255,210,190,.16)}
+.btn.ghost{font-size:12px;letter-spacing:.18em;text-indent:.18em;color:#A99E88;padding:11px}
+.btn:active{transform:translateY(1px)}
+.tiny{font-size:10px;color:#6C6458;letter-spacing:.1em;margin-top:14px;line-height:1.9}
+
+/* ---------- 游戏页 ---------- */
+#game{display:none;padding:calc(54px + env(safe-area-inset-top)) 16px 0}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rank{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:.14em;color:#EDE0C6}
+.rank i{font-style:normal;font-size:10px;letter-spacing:.2em;color:#8A7C64;display:block;margin-top:3px}
+.expbar{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.07);margin:12px 0 4px;overflow:hidden}
+.expbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8E2A21,#D2A24F);
+  border-radius:99px;transition:width .4s ease}
+.exptxt{display:flex;justify-content:space-between;font-size:9.5px;color:#7E7466;letter-spacing:.08em}
+.hpbar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);margin-top:10px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#6E8F5E,#A6C08A);transition:width .3s}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.card{border:1px solid rgba(var(--gRGB),.2);border-radius:14px;background:linear-gradient(180deg,rgba(24,21,19,.92),rgba(14,13,12,.92));
+  padding:12px 13px 13px}
+.card h3{font-size:10.5px;letter-spacing:.2em;color:#96876C;margin-bottom:8px}
+.stat{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:#C9BEAA;margin-top:5px}
+.stat b{font-weight:400;color:#F0E3C8;font-family:ui-monospace,monospace;font-size:13px}
+.card.full{grid-column:1/-1}
+.gold{color:#E0BE79}
+.red{color:#D87264}
+
+.tasks{margin-top:16px}
+.task{border:1px solid rgba(var(--gRGB),.18);border-radius:12px;background:rgba(16,15,13,.9);
+  padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.task .ti{flex:1;min-width:0}
+.task .tn{font-size:13px;color:#E7DAC1;letter-spacing:.04em}
+.task .tm{font-size:10px;color:#847A6A;margin-top:3px;letter-spacing:.04em}
+.task .tt{flex:none;text-align:right;font-size:10px;color:#8A7C64}
+.task .tt b{display:block;font-family:ui-monospace,monospace;font-size:13px;color:#D9A85E;font-weight:400}
+.task.q{border-color:rgba(180,55,44,.4);background:linear-gradient(180deg,rgba(40,14,12,.6),rgba(14,12,11,.9))}
+.task .go{flex:none;padding:7px 13px;border-radius:9px;border:1px solid rgba(180,55,44,.5);
+  background:rgba(90,24,18,.5);font-size:11.5px;color:#EFD3C4;letter-spacing:.1em}
+.rank-pill{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:4px;border:1px solid currentColor;margin-left:5px;vertical-align:1px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(10,9,8,.95);border-top:1px solid rgba(var(--gRGB),.2);backdrop-filter:blur(8px)}
+.bar button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:rgba(24,21,19,.9);
+  font-size:12px;letter-spacing:.16em;color:#D6C9B0}
+.bar button.hot{border-color:rgba(180,55,44,.55);background:rgba(74,20,16,.7);color:#F0D6C6}
+
+/* ---------- 弹层 ---------- */
+.mask{position:fixed;inset:0;z-index:90;background:rgba(4,4,5,.82);display:none;
+  align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.mask.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;
+  background:linear-gradient(180deg,#1A1714,#0C0B0A);border:1px solid rgba(var(--gRGB),.28);border-bottom:0;
+  padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sh-h h2{font-size:15px;letter-spacing:.26em;color:#EADCC0}
+.x{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);color:#B7AB94;font-size:13px;line-height:1}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.row:last-child{border-bottom:0}
+.row .rn{flex:1;font-size:12.5px;color:#DED2BA}
+.row .rn em{display:block;font-style:normal;font-size:10px;color:#847A6A;margin-top:2px}
+.buy{flex:none;padding:6px 12px;border-radius:8px;border:1px solid rgba(var(--gRGB),.45);
+  background:rgba(var(--gRGB),.1);font-size:11px;color:#E7D6B4}
+.buy[disabled]{opacity:.4}
+.log{font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.9;color:#A89C86;
+  background:rgba(0,0,0,.4);border:1px solid rgba(var(--gRGB),.14);border-radius:10px;padding:10px;max-height:150px;overflow:auto}
+.log b{color:#D9A85E;font-weight:400}
+.log .bad{color:#D4736A}
+
+.fight{text-align:center}
+.fight .gh{font-family:Georgia,"Songti SC",serif;font-size:26px;letter-spacing:.3em;color:#E9D6BE;margin:6px 0}
+.fight .gd{font-size:11px;color:#8B8272;letter-spacing:.1em}
+.odds{margin:16px 0;font-size:33px;font-family:ui-monospace,monospace;color:#D9A85E;letter-spacing:.04em}
+.odds small{font-size:12px;color:#8A7C64;letter-spacing:.1em;display:block;margin-top:4px}
+.qmark{color:#B4372C;letter-spacing:.3em}
+
+.end{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  padding:24px;background:radial-gradient(60% 50% at 50% 40%,rgba(60,14,12,.9),#040405 70%)}
+.end.on{display:flex}
+.end-in{max-width:420px;text-align:center}
+.end .tag{font-size:10px;letter-spacing:.36em;color:#8C7A5E}
+.end h2{font-size:24px;letter-spacing:.28em;color:#EADAC0;margin:14px 0 10px}
+.end p{font-size:12.5px;line-height:2;color:#A99E8A;margin:0 0 8px}
+.end .fin{margin-top:18px;font-size:10px;letter-spacing:.18em;color:#6E6658}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:130;padding:9px 15px;border-radius:999px;
+  background:rgba(24,20,17,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC8;font-size:12px;
+  opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+.toast.on{opacity:1}
+.idx{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
+.idx span{font-size:9.5px;padding:2px 7px;border-radius:99px;border:1px solid rgba(var(--gRGB),.28);color:#9C9078}
+.idx span.on{color:#F0DCC0;border-color:rgba(180,55,44,.6);background:rgba(80,22,18,.5)}
+.small{font-size:10px;color:#7E7466;letter-spacing:.06em;line-height:1.9}
+.inv{font-size:11px;color:#C4B89F;line-height:1.9}
+.inv .it{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(var(--gRGB),.12)}
+.inv .it b{font-weight:400;color:#E6D6B6}
+</style>
+</head>
+<body>
+<div class="street"></div><div class="sky"></div><div class="fog"></div><div class="lamp"></div>
+
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+
+<!-- ============ 开场 ============ -->
+<section id="intro">
+  <div class="wrap" style="padding:0">
+    <div class="badge749">749 局 · 存档编号 0749</div>
+    <h1 class="t1">灵异调查</h1>
+    <div class="sub">你是 749 局里辈分最低的灵异调查员。夜里有人报案，你就得去。城市里的东西，比档案上写的多。</div>
+    <div class="sep"></div>
+    <div class="pick">选 择 初 始 调 查 区 域</div>
+    <div class="regions" id="regions"></div>
+    <div class="acts">
+      <button class="btn red" id="bStart" type="button">开 始 调 查</button>
+      <button class="btn ghost" id="bCont" type="button">继 续 上 一 份 档 案</button>
+      <button class="btn ghost" id="bWipe" type="button">销 毁 档 案 重 开</button>
+    </div>
+    <div class="tiny">区域越危险，报案里的东西越凶，鬼器和经验也越厚。<br>死一次就结束，存档只留到最后一口气之前。</div>
+  </div>
+</section>
+
+<!-- ============ 游戏 ============ -->
+<section id="game">
+  <div class="wrap" style="padding:0">
+    <div class="hd">
+      <div>
+        <div class="rank" id="gRank">普通诡异调查员</div>
+        <i class="i" style="font-style:normal;font-size:10px;letter-spacing:.2em;color:#8A7C64" id="gRankNo">第 1 级 / 共 11 级</i>
+      </div>
+      <div style="text-align:right">
+        <div class="exptxt" style="justify-content:flex-end;gap:6px"><span>鬼币</span></div>
+        <div class="gold" style="font-family:ui-monospace,monospace;font-size:17px" id="gCoin">0</div>
+      </div>
+    </div>
+    <div class="expbar"><i id="gExp"></i></div>
+    <div class="exptxt"><span id="gExpTxt">0 / 100</span><span id="gPlace">—</span></div>
+    <div class="hpbar"><i id="gHp" style="width:100%"></i></div>
+    <div class="exptxt" style="margin-top:4px"><span>体征</span><span id="gHpTxt">100 / 100</span></div>
+
+    <div class="cards">
+      <div class="card full">
+        <h3>属 性 面 板</h3>
+        <div class="stat"><span>攻击</span><b id="sAtk">8</b></div>
+        <div class="stat"><span>防御</span><b id="sDef">6</b></div>
+        <div class="stat"><span>敏捷</span><b id="sAgi">7</b></div>
+        <div class="stat"><span>拥有鬼器</span><b id="sItem">0 件</b></div>
+        <div class="stat"><span>护身符</span><b id="sCharm">无</b></div>
+      </div>
+    </div>
+
+    <div class="tasks">
+      <h3 style="font-size:10.5px;letter-spacing:.2em;color:#96876C;margin:18px 0 10px">今 夜 报 案</h3>
+      <div id="taskList"></div>
+      <button class="btn ghost" id="bRefresh" style="margin-top:4px" type="button">换 一 批 报 案</button>
+    </div>
+
+    <h3 style="font-size:10.5px;letter-spacing:.2em;color:#96876C;margin:22px 0 8px">档 案 记 录</h3>
+    <div class="log" id="gLog"></div>
+  </div>
+</section>
+
+<div class="bar" id="bar" style="display:none">
+  <button id="bShop" type="button">商 店</button>
+  <button id="bInv" type="button">鬼 器</button>
+  <button id="bSave" type="button" class="hot">存 档</button>
+</div>
+
+<!-- 弹层：商店 -->
+<div class="mask" id="mShop"><div class="sheet">
+  <div class="sh-h"><h2>7 4 9 供 应 处</h2><button class="x" data-cl="mShop" type="button">✕</button></div>
+  <div class="small" style="margin-bottom:6px">鬼币 <b class="gold" id="shopCoin">0</b> · 东西不便宜，命更贵。</div>
+  <div id="shopList"></div>
+</div></div>
+
+<!-- 弹层：鬼器 -->
+<div class="mask" id="mInv"><div class="sheet">
+  <div class="sh-h"><h2>鬼 器 库</h2><button class="x" data-cl="mInv" type="button">✕</button></div>
+  <div class="small" style="margin-bottom:8px">等级越高的鬼器越难驾驭，硬上会被反噬；驾驭失败也有极小概率被它记住。</div>
+  <div id="invList"></div>
+</div></div>
+
+<!-- 弹层：出击 -->
+<div class="mask" id="mFight"><div class="sheet">
+  <div class="fight">
+    <div class="gd" id="fPlace">—</div>
+    <div class="gh" id="fGhost">—</div>
+    <div class="gd" id="fDesc">—</div>
+    <div class="odds" id="fOdds">—<small>成 功 概 率</small></div>
+    <div class="small" id="fNote" style="margin-bottom:14px"></div>
+    <button class="btn red" id="bGo" type="button">出 手</button>
+    <button class="btn ghost" id="bFlee" type="button" style="margin-top:8px">退 回</button>
+  </div>
+</div></div>
+
+<!-- 弹层：同僚 -->
+<div class="mask" id="mRival"><div class="sheet">
+  <div class="sh-h"><h2>有 人 先 到 了</h2></div>
+  <div class="small" id="rvTxt" style="margin-bottom:6px">—</div>
+  <div id="rvActs">
+    <button class="btn red" id="rvNo" type="button" style="margin-top:10px">不 交</button>
+    <button class="btn ghost" id="rvYes" type="button" style="margin-top:8px">交 出 去</button>
+  </div>
+</div></div>
+
+<!-- 结局 -->
+<div class="end" id="endBox"><div class="end-in">
+  <div class="tag" id="eTag">BAD END</div>
+  <h2 id="eTitle">—</h2>
+  <p id="eBody">—</p>
+  <div class="fin" id="eFin">—</div>
+  <button class="btn red" id="eAgain" type="button" style="margin-top:22px">重 新 建 档</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   灵异调查 · 749 局档案
+   ========================================================= */
+var KEY='wing.haunt.v1';
+
+/* 鬼：等级 0 起 */
+var GH=[
+ {n:'灰',        exp:10,      base:50, drop:['F']},
+ {n:'白',        exp:100,     base:20, drop:['F','E']},
+ {n:'黑',        exp:500,     base:10, drop:['E','D','C','B']},
+ {n:'白衣厉鬼',  exp:1000,    base:5,  drop:['D','C','B','A','S']},
+ {n:'红衣厉鬼',  exp:10000,   base:0,  grow:6, drop:['A','S','SS','SSS']},
+ {n:'超级厉鬼',  exp:50000,   base:0.5,grow:5, drop:['SS','SSS']},
+ {n:'血煞',      exp:200000,  base:0,  grow:8, drop:['SSS','SSSS','神']},
+ {n:'鬼王',      exp:1000000, base:0,  grow:9, drop:['SSSS','神']},
+ {n:'鬼帝',      exp:5000000, base:0,  grow:9, drop:['SSSS','神']},
+ {n:'鬼皇',      exp:20000000,base:0,  grow:9, drop:['神']}
+];
+var RANKS=['普通诡异调查员','诡异调查小队队长','诡异调查中队队长','诡异调查大队队长','诡异调查特区区长','城市负责人','省级负责人','副局长','局长','半神','神明'];
+/* 升级所需经验：100, 1000, 1万 … */
+function need(i){ return Math.pow(10, i+2); }   /* i=0 -> 100 */
+
+/* 鬼器等级 */
+var ITEM={
+ F:   {atk:2,  def:1, agi:1,  car:92, back:6},
+ E:   {atk:5,  def:3, agi:2,  car:80, back:9},
+ D:   {atk:9,  def:5, agi:4,  car:66, back:13},
+ C:   {atk:14, def:8, agi:6,  car:54, back:18},
+ B:   {atk:22, def:12,agi:9,  car:42, back:24},
+ A:   {atk:34, def:18,agi:14, car:30, back:32},
+ S:   {atk:52, def:26,agi:20, car:20, back:42},
+ SS:  {atk:80, def:40,agi:30, car:12, back:55},
+ SSS: {atk:120,def:60,agi:44, car:7,  back:70},
+ SSSS:{atk:180,def:90,agi:62, car:4,  back:88},
+ 神:  {atk:300,def:150,agi:100,car:1.5,back:110}
+};
+var ITEM_NAMES={
+ F:['白纸人','旧铜铃','半截香','槐木筷'],
+ E:['阴阳镜','断头绳','血手印','招魂幡'],
+ D:['镇魂钉','纸扎轿','灰衣','哭丧棒'],
+ C:['人皮灯笼','尸油灯','青灯','引魂铃'],
+ B:['骨伞','百鬼图','黑棺钉','口含钱'],
+ A:['锁魂链','判官笔','鬼面','阴兵符'],
+ S:['血衣','无常索','夜行灯','断魂刀'],
+ SS:['煞骨','九幽幡','红衣','鬼火灯'],
+ SSS:['血煞珠','幽冥印','万魂匣','黄泉灯'],
+ SSSS:['血海镜','灭魂钟','尸皇甲','阴司令'],
+ 神:['天鬼眼','轮回盘','阴司印','无常簿']
+};
+
+/* 区域：数量与平均等级 */
+var REGIONS=[
+ {n:'平静 · 老城区',  d:'报案多是灰、白',   lv:0.6, num:5},
+ {n:'低风险 · 城南',  d:'白、黑出没',       lv:1.4, num:6},
+ {n:'中风险 · 纺织厂',d:'黑与白衣混杂',     lv:2.2, num:6},
+ {n:'高风险 · 无灯巷',d:'白衣厉鬼常见',     lv:3.1, num:6},
+ {n:'极高风险 · 第七病栋', d:'红衣也有传闻',lv:4.0, num:7}
+];
+
+var SHOP=[
+ {k:'fu',  n:'黄纸灵符',  d:'攻击 +1（可反复买）',      p:30},
+ {k:'jian',n:'桃木短剑',  d:'攻击 +3，一次性的老物件',  p:120},
+ {k:'vest',n:'加厚护心镜',d:'防御 +3',                  p:150},
+ {k:'inc', n:'养神香',    d:'敏捷 +2',                  p:130},
+ {k:'pill',n:'复原散',    d:'回满体征',                 p:90},
+ {k:'intel',n:'线人情报', d:'下一次出手成功率 +15%',    p:200},
+ {k:'charm',n:'开光护身符',d:'致命时替你挡一次',        p:600}
+];
+
+/* ---------------- 状态 ---------------- */
+var S=null, cur=null, intel=0;
+
+function fresh(regionIdx){
+  return {
+    at:Date.now(), region:regionIdx, rank:0, exp:0, coin:120,
+    hp:100, maxHp:100,
+    base:{atk:8, def:6, agi:7},
+    bonus:{atk:0, def:0, agi:0},
+    items:[], charm:0,
+    kills:0, tasks:0, bloodKilled:false, eggs:0, log:[]
+  };
+}
+function load(){ try{ var r=localStorage.getItem(KEY); if(!r) return null; var o=JSON.parse(r); return (o&&o.rank!=null&&o.region!=null)?o:null; }catch(e){ return null; } }
+function save(silent){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if(!silent) toast('已存档 · 编号 0749');
+}
+function $(id){ return document.getElementById(id); }
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('on'); },1800); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* 属性合计 */
+function A(k){
+  var v=S.base[k]+S.bonus[k];
+  for(var i=0;i<S.items.length;i++){ var it=S.items[i]; if(it.on) v+=(ITEM[it.t][k]||0); }
+  return v;
+}
+function maxHp(){ return 100 + Math.floor(A('def')*2.2); }
+
+/* 击杀基础概率（含等级加成、属性加成） */
+function chanceOf(tier){
+  var g=GH[tier], r=S.rank;
+  var base=g.base;
+  if(g.grow!=null && r>=g.grow){ base += (r-g.grow+1)*(tier>=6?2:1.5); }
+  base += r;                                  /* 每升一级 +1% */
+  var power=(A('atk')*0.55 + A('agi')*0.45) - tier*14;
+  base += Math.max(-22, Math.min(26, power/6));
+  if(intel>0) base += 15;
+  return Math.max(0, Math.min(96, base));
+}
+
+/* ---------------- 开场 ---------------- */
+function paintRegions(){
+  var h='';
+  for(var i=0;i<REGIONS.length;i++){
+    h+='<button class="rg'+(i===0?' on':'')+'" data-r="'+i+'" type="button"><b>'+esc(REGIONS[i].n)+'</b><span>'+esc(REGIONS[i].d)+'</span></button>';
+  }
+  $('regions').innerHTML=h;
+  $('regions').onclick=function(e){
+    var b=e.target.closest('[data-r]'); if(!b) return;
+    var all=this.querySelectorAll('.rg');
+    for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+    b.classList.add('on');
+  };
+}
+function chosenRegion(){
+  var b=document.querySelector('#regions .rg.on');
+  return b? +b.getAttribute('data-r') : 0;
+}
+function startNew(){
+  S=fresh(chosenRegion());
+  S.maxHp=maxHp();
+  save(true); enterGame();
+  log('报到第一天。分配区域：'+REGIONS[S.region].n);
+}
+function enterGame(){
+  $('intro').style.display='none';
+  $('game').style.display='block';
+  $('bar').style.display='flex';
+  newTasks(); paint();
+}
+
+/* ---------------- 任务 ---------------- */
+var tasks=[];
+function newTasks(){
+  var rg=REGIONS[S.region], n=rg.num, h=[];
+  var top=Math.min(9, Math.floor(rg.lv+1.6)), used={};
+  for(var i=0;i<n;i++){
+    var t=Math.max(0, Math.min(top, Math.round(rnd(rg.lv-1.2, rg.lv+1.3))));
+    var k=mkTask(t), guard=0;
+    while(used[k.name] && guard++<12){ k=mkTask(t); }
+    used[k.name]=1;
+    h.push(k);
+  }
+  /* 偶尔塞一条远超等级的“问号案”，一批最多一条 */
+  if(Math.random()<0.5){
+    var qk=mkTask(Math.min(9, top+1), true);
+    if(!used[qk.name]) h.splice(Math.floor(Math.random()*h.length),0,qk);
+  }
+  tasks=h;
+}
+function mkTask(tier, q){
+  var titles={
+    0:['楼道里的脚步声','十三层的灯','空屋里的电视','半夜的敲门','水龙头自己开了','猫对着墙叫'],
+    1:['夜班公交末班车','镜子里多了一个人','井盖下的哭声','电梯停在负四层','旧衣柜里的呼吸','无人接听的座机'],
+    2:['纺织厂三号机位','黑水塘','失踪的外卖员','地下室的水声','楼道里的纸钱','凌晨四点的黑板'],
+    3:['无灯巷的白影','医院四号病床','旧照相馆','停尸房少了一具','走廊尽头的白衣','凌晨的输液架'],
+    4:['红衣新娘','第七病栋','殡仪馆夜班','礼堂里的喜宴','红伞下的女人','婚庆公司的订单'],
+    5:['电梯里的第五人','烂尾楼顶','化工厂守夜人','桥洞下的戏台','深夜的儿童笑声','第七次跳闸'],
+    6:['血煞 · 旧城隍庙','血写的名册','地下的祠堂','供桌上的生肉','雨夜的红轿'],
+    7:['鬼王 · 废弃车站','百鬼夜行','城北乱葬岗','站台上的广播','无人的检票口'],
+    8:['鬼帝 · 老宅','阴兵过境','深井','县志缺的那页','老宅的第八间房'],
+    9:['鬼皇 · 无字碑','万鬼朝','第七夜','不存在的那条街','天黑之后的路牌']
+  };
+  var tset=titles[tier]||titles[3];
+  return {
+    id:Math.random().toString(36).slice(2,8),
+    tier:tier, q:!!q || tier>=S.rank+3,
+    name:pick(tset),
+    place:pick(['城西','城南','北站','老城区','码头','工业园','第七街']),
+    coins: GH[tier].exp
+  };
+}
+function paintTasks(){
+  var h='';
+  for(var i=0;i<tasks.length;i++){
+    var t=tasks[i], g=GH[t.tier];
+    var ch=chanceOf(t.tier);
+    var shown=t.q? '<span class="qmark">? ? ?</span>' : (ch.toFixed(0)+'%');
+    var pill=t.q? '' : '<span class="rank-pill" style="color:#B08A5A">'+esc(g.n)+'</span>';
+    h+='<div class="task'+(t.q?' q':'')+'">'+
+       '<div class="ti"><div class="tn">'+esc(t.name)+pill+'</div>'+
+       '<div class="tm">'+esc(t.place)+' · 报案等级 '+(t.q?'未知':esc(g.n))+' · 经验/鬼币 '+g.exp+'</div></div>'+
+       '<div class="tt">'+shown+'<b>'+g.exp+'</b></div>'+
+       '<button class="go" data-t="'+i+'" type="button">接 案</button></div>';
+  }
+  $('taskList').innerHTML=h;
+  $('taskList').onclick=function(e){
+    var b=e.target.closest('[data-t]'); if(!b) return;
+    openFight(tasks[+b.getAttribute('data-t')]);
+  };
+}
+
+/* ---------------- 战斗 ---------------- */
+function openFight(t){
+  cur=t;
+  var ch=chanceOf(t.tier), g=GH[t.tier];
+  $('fPlace').textContent='报案地点 · '+t.place;
+  $('fGhost').textContent=t.q? '？ ？ ？' : g.n;
+  $('fDesc').textContent=t.name;
+  $('fOdds').innerHTML=(t.q?'<span class="qmark">? ? ?</span>':ch.toFixed(0)+'%')+'<small>成 功 概 率</small>';
+  var note='';
+  if(t.q) note='档案里没有这一条。你手里的东西不一定管用。';
+  else if(ch<15) note='建议先去供用处补点东西。';
+  else if(ch<45) note='有点悬，抓紧。';
+  else note='可以上。';
+  $('fNote').textContent=note;
+  $('mFight').classList.add('on');
+}
+function doFight(){
+  if(!cur) return;
+  var t=cur, ch=chanceOf(t.tier), g=GH[t.tier];
+  $('mFight').classList.remove('on');
+  intel=0;
+  var roll=Math.random()*100;
+  log('接案：'+t.name+'（'+(t.q?'未知':g.n)+'）· 判定 '+ch.toFixed(0)+'%');
+  if(roll<ch){
+    /* 胜 */
+    var exp=g.exp, coin=g.exp;
+    S.exp+=exp; S.coin+=coin; S.kills++; S.tasks++;
+    log('<b>击杀 '+ (t.q?'诡异':g.n) +'</b> · 经验 +'+exp+' · 鬼币 +'+coin);
+    /* 掉落 */
+    if(Math.random()<0.55){
+      var tiers=g.drop;
+      var tt=pick(tiers);
+      if(tt){
+        var nm=pick(ITEM_NAMES[tt]||['无名鬼器']);
+        S.items.push({id:Math.random().toString(36).slice(2,8), t:tt, n:nm, on:false});
+        log('拾得鬼器 · ['+tt+'] '+nm);
+      }
+    }
+    if(t.tier===6 && !S.bloodKilled){ S.bloodKilled=true; }
+    checkRank();
+    paint();
+    save(true);
+    if(S.bloodKilled && S.rank>=7){ ending(3); return; }
+    if(t.tier>=3 && Math.random()<0.3){ rival(t.tier); return; }
+    setTimeout(function(){ newTasks(); paintTasks(); }, 260);
+  }else{
+    /* 败：受伤或死 */
+    var dmg=Math.round((18+t.tier*9) * rnd(0.8,1.5));
+    hurt(dmg,'诡异');
+  }
+  cur=null;
+}
+function hurt(dmg,src){
+  S.hp-=dmg;
+  log('<span class="bad">受伤 -'+dmg+' 体征</span>（'+src+'）');
+  if(S.hp<=0){
+    if(S.charm>0){ S.charm--; S.hp=Math.round(maxHp()*0.4); log('护身符碎了。你还有一口气。'); paint(); save(true); return; }
+    S.hp=0; paint(); save(true); ending(1); return;
+  }
+  paint(); save(true);
+}
+
+/* ---------------- 升级 ---------------- */
+function checkRank(){
+  while(S.rank<10 && S.exp>=need(S.rank)){
+    S.exp-=need(S.rank);
+    S.rank++;
+    S.maxHp=maxHp(); S.hp=Math.min(maxHp(), S.hp+30);
+    log('<b>升任 '+RANKS[S.rank]+'</b> · 台账换了新的封皮');
+  }
+}
+
+/* ---------------- 结局 ---------------- */
+var ENDS={
+ 1:{tag:'BAD END',t:'死于诡异',b:'报案地点没有回来的路。第二天早班的人只捡到你的工作证，编号被红笔划了一道。'},
+ 2:{tag:'BAD END',t:'死于同僚',b:'你不该去碰别人手里那件东西。749 局的茶水里，总有人愿意多放一勺东西。'},
+ 3:{tag:'GOOD END',t:'世上再无血煞',b:'那本名册最后一页被撕下来烧了。城市的夜里终于不再有人低声数你的名字。'},
+ 4:{tag:'BAD END',t:'被鬼器接管',b:'你还在写字，字迹却不是你的。档案里你的照片上，眼睛被人用墨涂掉了。'},
+ 5:{tag:'SECRET END',t:'你才是那一行',b:'档案室的最后一格柜子写着 0749。里面是你的封存记录，日期比你出生那年还早四十年。你一直不是调查员——你是这局里资历最老的案子。'}
+};
+function ending(k){
+  var e=ENDS[k];
+  $('eTag').textContent=e.tag;
+  $('eTitle').textContent=e.t;
+  $('eBody').textContent=e.b;
+  $('eFin').textContent='区域 '+REGIONS[S.region].n+' · '+RANKS[S.rank]+' · 击杀 '+S.kills+' 起 · 鬼器 '+S.items.length+' 件';
+  $('endBox').classList.add('on');
+  try{ localStorage.removeItem(KEY); }catch(err){}
+}
+
+/* ---------------- 同僚 ---------------- */
+var rivalTier=0;
+function rival(tier){
+  rivalTier=tier;
+  var who=pick(['一个挂着同样证件的同僚','隔壁区的老调查员','穿便装的中年人','两个没见过面的同事']);
+  $('rvTxt').textContent=who+'从暗处走出来，说你手里的东西该归局里——也就是归他。他没把手从口袋里拿出来。';
+  $('mRival').classList.add('on');
+}
+$('rvYes').onclick=function(){
+  $('mRival').classList.remove('on');
+  var g=Math.round(GH[rivalTier].exp*0.4);
+  S.coin+=g;
+  log('你把手里的东西递了过去，换回 '+g+' 鬼币和一句“懂事”。');
+  paint(); save(true); newTasks(); paintTasks();
+};
+$('rvNo').onclick=function(){
+  $('mRival').classList.remove('on');
+  var win=Math.max(12, Math.min(88, 45 + (A('atk')+A('agi')-rivalTier*12)/3));
+  if(Math.random()*100<win){
+    log('<b>你赢了</b> · 对方的东西也留下了');
+    S.coin+=Math.round(GH[rivalTier].exp*0.6);
+    S.items.push({id:Math.random().toString(36).slice(2,8), t:pick(GH[rivalTier].drop)||'D', n:'同僚的遗留物', on:false});
+    paint(); save(true); newTasks(); paintTasks();
+  }else{
+    var dmg=Math.round((30+rivalTier*14)*rnd(.9,1.4));
+    log('<span class="bad">你输了</span> · 对方没打算留活口');
+    if(Math.random()<0.45 && S.hp-dmg<=0){ S.hp=0; paint(); save(true); ending(2); return; }
+    hurt(dmg,'同僚');
+    if(S.hp>0){ newTasks(); paintTasks(); }
+  }
+};
+
+/* ---------------- 商店 ---------------- */
+function paintShop(){
+  $('shopCoin').textContent=S.coin;
+  var h='';
+  for(var i=0;i<SHOP.length;i++){
+    var s=SHOP[i], dis=S.coin<s.p?' disabled':'';
+    h+='<div class="row"><div class="rn">'+esc(s.n)+'<em>'+esc(s.d)+'</em></div>'+
+       '<button class="buy" data-s="'+i+'"'+dis+' type="button">'+s.p+' 币</button></div>';
+  }
+  $('shopList').innerHTML=h;
+  $('shopList').onclick=function(e){
+    var b=e.target.closest('[data-s]'); if(!b) return;
+    buy(SHOP[+b.getAttribute('data-s')]);
+  };
+}
+function buy(s){
+  if(S.coin<s.p){ toast('鬼币不够'); return; }
+  S.coin-=s.p;
+  if(s.k==='fu') S.bonus.atk+=1;
+  else if(s.k==='jian') S.bonus.atk+=3;
+  else if(s.k==='vest') S.bonus.def+=3;
+  else if(s.k==='inc') S.bonus.agi+=2;
+  else if(s.k==='pill') S.hp=Math.max(S.hp, maxHp());
+  else if(s.k==='intel'){ intel=1; toast('线人给了你一条消息 · 下次 +15%'); }
+  else if(s.k==='charm') S.charm++;
+  if(s.k==='pill') S.hp=maxHp();
+  paint(); paintShop(); save(true);
+  toast('已入手 · '+s.n);
+}
+
+/* ---------------- 鬼器 ---------------- */
+function paintInv(){
+  if(!S.items.length){ $('invList').innerHTML='<div class="small">一件也没有。去接案，或者去抢。</div>'; return; }
+  var h='';
+  for(var i=0;i<S.items.length;i++){
+    var it=S.items[i], m=ITEM[it.t];
+    h+='<div class="row"><div class="rn">'+esc(it.n)+' <span class="rank-pill" style="color:#B08A5A">'+it.t+'</span>'+
+       '<em>'+(it.on?'已驾驭':'驾驭率 '+m.car+'%')+' · 攻+'+m.atk+' 防+'+m.def+' 敏+'+m.agi+'</em></div>'+
+       '<button class="buy" data-i="'+i+'" type="button">'+(it.on?'卸 下':'驾 驭')+'</button></div>';
+  }
+  $('invList').innerHTML=h;
+  $('invList').onclick=function(e){
+    var b=e.target.closest('[data-i]'); if(!b) return;
+    toggleItem(+b.getAttribute('data-i'));
+  };
+}
+function toggleItem(i){
+  var it=S.items[i], m=ITEM[it.t];
+  if(it.on){ it.on=false; log('卸下 '+it.n); paint(); paintInv(); save(true); return; }
+  var p=m.car - (it.t==='神'?0:0);
+  if(Math.random()*100<p){
+    it.on=true;
+    log('<b>驾驭 '+it.n+'（'+it.t+'）</b>');
+    if(it.t==='神'&&S.rank>=10){ ending(5); return; }
+    paint(); paintInv(); save(true);
+  }else{
+    var dmg=Math.round(m.back*rnd(.8,1.3));
+    log('<span class="bad">'+it.n+' 反噬</span> · 体征 -'+dmg);
+    if(it.t==='SS'||it.t==='SSS'||it.t==='SSSS'||it.t==='神'){
+      if(Math.random()<0.16){ S.hp-=dmg*2; paint(); save(true); ending(4); return; }
+    }
+    hurt(dmg,'鬼器反噬'); paintInv();
+  }
+}
+
+/* ---------------- 绘制 ---------------- */
+function log(t){
+  S.log.unshift({t:t, at:Date.now()});
+  if(S.log.length>60) S.log.length=60;
+  paintLog();
+}
+function paintLog(){
+  var h='';
+  for(var i=0;i<Math.min(14,S.log.length);i++) h+='<div>'+S.log[i].t+'</div>';
+  $('gLog').innerHTML=h||'<div>暂无记录。</div>';
+}
+function paint(){
+  S.maxHp=maxHp();
+  if(S.hp>S.maxHp) S.hp=S.maxHp;
+  $('gRank').textContent=RANKS[S.rank];
+  $('gRankNo').textContent='第 '+(S.rank+1)+' 级 / 共 11 级';
+  var nd=need(S.rank);
+  $('gExp').style.width=(S.rank>=10?100:Math.min(100,S.exp/nd*100))+'%';
+  $('gExpTxt').textContent=(S.rank>=10?'已到顶':(S.exp+' / '+nd))+' · 经验';
+  $('gPlace').textContent=REGIONS[S.region].n;
+  $('gCoin').textContent=S.coin;
+  $('gHp').style.width=Math.max(0,S.hp/S.maxHp*100)+'%';
+  $('gHpTxt').textContent=Math.max(0,S.hp)+' / '+S.maxHp;
+  $('sAtk').textContent=A('atk'); $('sDef').textContent=A('def'); $('sAgi').textContent=A('agi');
+  $('sItem').textContent=S.items.length+' 件';
+  $('sCharm').textContent=S.charm? ('×'+S.charm):'无';
+  $('shopCoin').textContent=S.coin;
+  paintTasks(); paintLog();
+}
+
+/* ---------------- 绑定 ---------------- */
+paintRegions();
+$('bStart').onclick=function(){
+  var old=load();
+  if(old && !confirm('已有档案（'+RANKS[old.rank]+'），要覆盖重开吗？')) return;
+  startNew();
+};
+$('bCont').onclick=function(){
+  var o=load();
+  if(!o){ toast('没有找到档案'); return; }
+  S=o; if(!S.log) S.log=[];
+  enterGame(); log('翻开旧档 · 继续。');
+};
+$('bWipe').onclick=function(){
+  if(!confirm('确定销毁档案？不可恢复。')) return;
+  localStorage.removeItem(KEY); toast('档案已销毁');
+};
+$('bShop').onclick=function(){ paintShop(); $('mShop').classList.add('on'); };
+$('bInv').onclick=function(){ paintInv(); $('mInv').classList.add('on'); };
+$('bSave').onclick=function(){ save(); };
+$('bRefresh').onclick=function(){ newTasks(); paintTasks(); log('换了一批报案。'); save(true); };
+$('bGo').onclick=doFight;
+$('bFlee').onclick=function(){ $('mFight').classList.remove('on'); cur=null; };
+$('eAgain').onclick=function(){ location.reload(); };
+document.querySelectorAll('[data-cl]').forEach(function(b){
+  b.onclick=function(){ $(b.getAttribute('data-cl')).classList.remove('on'); };
+});
+document.querySelectorAll('.mask').forEach(function(m){
+  m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('on'); });
+});
+function wingExit(){ if(history.length>1) history.back(); else location.href='index.html'; }
+window.__haunt=function(){ return S; };
+</script>
+</body>
+</html>
