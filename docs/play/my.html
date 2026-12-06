@@ -50,6 +50,27 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;fon
 .row b{display:block;font-size:12.5px;font-weight:400;letter-spacing:.06em;color:#EADFC8}
 .row span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px;letter-spacing:.05em}
 .row i{font-style:normal;color:#6E6757;font-size:14px}
+.sec{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18);padding:13px 14px 14px}
+.sec h2{font-size:11px;letter-spacing:.24em;color:#C9B48C;font-weight:400;margin:0 0 2px;font-family:Georgia,"Songti SC",serif}
+.sec .tg{font-size:8.5px;letter-spacing:.2em;color:#6E6757;margin-bottom:10px}
+.prog{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#6E5A2E,#D9BE84)}
+.ptxt{display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim);letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:8px;border:1px solid rgba(var(--gRGB),.14);
+ background:rgba(0,0,0,.26);text-decoration:none;color:#8B8272;font-size:9.5px;letter-spacing:.02em;overflow:hidden}
+.chip img{width:16px;height:16px;border-radius:4px;flex:none;opacity:.55}
+.chip b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.on{color:#EFE2C6;border-color:rgba(var(--gRGB),.42);background:rgba(var(--gRGB),.1)}
+.chip.on img{opacity:1}
+.chip.on:after{content:"";width:4px;height:4px;border-radius:50%;background:#D9BE84;flex:none;margin-left:auto}
+.rec{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed rgba(var(--gRGB),.12);text-decoration:none;color:inherit}
+.rec:last-child{border-bottom:0}
+.rec img{width:26px;height:26px;border-radius:7px;flex:none}
+.rec .rt{flex:1;font-size:11.5px;color:#DCCFB4}
+.rec .rd{font-size:9px;color:#6E6757}
+.rec .ra{font-size:9px;color:#8C8168}
+.hint{font-size:9.5px;color:#6E6757;line-height:1.8;margin-top:8px;letter-spacing:.04em}
 .note{font-size:9.5px;line-height:1.9;color:#7C7460;margin-top:12px;letter-spacing:.04em}
 .foot{text-align:center;font-size:9.5px;color:#6E6757;letter-spacing:.12em;line-height:2;margin-top:16px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;max-width:520px;margin:0 auto;
@@ -89,14 +110,32 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;fon
 </div>
 
 <div class="list">
-  <a class="row" href="profile.html"><div class="ic">档</div><div class="tx"><b>我的档案</b><span>统计、成就、最近游玩</span></div><i>›</i></a>
-  <a class="row" href="overview.html"><div class="ic">览</div><div class="tx"><b>总览</b><span>五个世界的档案与设置</span></div><i>›</i></a>
   <a class="row" href="tutorial.html"><div class="ic">▶</div><div class="tx"><b>教程</b><span>玩家上传的视频教程</span></div><i>›</i></a>
   <a class="row" href="memory.html"><div class="ic">忆</div><div class="tx"><b>回忆录</b><span>这一年你打开过哪些世界</span></div><i>›</i></a>
 </div>
 
+<section class="sec">
+  <h2>我 的 档 案</h2>
+  <div class="tg">PROFILE · 统计 / 收藏 / 最近</div>
+  <div class="ptxt"><span>成就墙</span><span id="achTxt">0 项</span></div>
+  <div class="prog"><i id="achBar" style="width:0"></i></div>
+  <div class="ptxt"><span>收藏的应用</span><span id="favTxt">0 个</span></div>
+  <div id="favList" class="hint">还没收藏过。首页图标右上角点星就能收藏。</div>
+  <div style="margin-top:12px;font-size:9.5px;letter-spacing:.14em;color:#7C7460">最 近 游 玩</div>
+  <div id="recList" class="hint">还没有记录。</div>
+</section>
+
+<section class="sec">
+  <h2>总 览</h2>
+  <div class="tg">ALL SAVES · 每个应用一条进度</div>
+  <div class="ptxt"><span>已建档</span><span id="ovTxt">0 / 26</span></div>
+  <div class="prog"><i id="ovBar" style="width:0"></i></div>
+  <div class="grid" id="ovGrid"></div>
+  <div class="hint" id="ovHint">点格子直接进对应应用；带金点的是这台设备上已经有存档的。</div>
+</section>
+
 <div class="note" id="note"></div>
-<div class="foot">账号用于把存档同步到私有仓库 · 换设备用同一昵称和密码取回<br>游戏小站 v2.0.08</div>
+<div class="foot">账号用于把存档同步到私有仓库 · 换设备用同一昵称和密码取回<br>游戏小站 v2.0.09</div>
 
 <nav class="nav">
   <a href="index.html"><i>▦</i>应 用</a>
@@ -144,8 +183,86 @@ $('bSync').onclick=function(){
   var b=this;
   window.WingAcct.push(false).then(function(ok){ b.textContent= ok?'已 同 步':'同 步 失 败'; setTimeout(function(){ b.textContent='立 即 同 步'; }, 1600); });
 };
+/* ---------- 我的档案 + 总览（融合自 profile / overview） ---------- */
+var APPS=[
+  ['人生模拟器','life-sim-meta-v2','life.html','life'],
+  ['航空纪元','air.tycoon.v1','aviation.html','aviation'],
+  ['机场经营','wing.airporttycoon.v1','airport.html','airport'],
+  ['塔台指挥','wing.tower.v2','tower.html','tower'],
+  ['机型图鉴','wing.planedex.v1','plane.html','planedex'],
+  ['机库值班','wing.maint.v1','maint.html','maint'],
+  ['天气观测站','wing.weather.v1','weather.html','weather'],
+  ['航图寻路','wing.navplan.v1','navplan.html','navplan'],
+  ['城市规划局','wing.city.v1','city.html','city'],
+  ['汽车纪元','wing.car.v1','car.html','car'],
+  ['航海纪元','wing.sea.v1','sea.html','sea'],
+  ['星际拓荒','wing.colony.v1','colony.html','colony'],
+  ['病毒模拟器','wing.virus.save.v2','virus.html','virus'],
+  ['灵异调查','wing.haunt.v1','haunt.html','haunt'],
+  ['系统纪元','sys.era.v1','system.html','system'],
+  ['宇宙纪元','uni.v1','universe.html','universe'],
+  ['余烬十五日','wing.survival.v1','survival.html','survival'],
+  ['徒步求生','wing.hike.v1','hike.html','hike'],
+  ['空难调查','wing.crash.v1','crash.html','crash'],
+  ['侦探手记','wing.detective.v1','detective.html','detective'],
+  ['谁是卧底','wing.undercover.v1','undercover.html','undercover'],
+  ['星空跑酷','wing.runner.v1','runner.html','star'],
+  ['星宿翻牌','wing.starcard.v1','starcard.html','starcard'],
+  ['代码工坊','wing.code.v1','code.html','code'],
+  ['回忆录','wing.memory.v1','memory.html','mine'],
+  ['小站档案','wing.profile.v1','profile.html','profile']
+];
+function raw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function jp(k,d){ try{ var v=raw(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+
+function paintOverview(){
+  var lit=0, h='';
+  APPS.forEach(function(a){
+    var on = !!raw(a[1]);
+    if(on) lit++;
+    h+='<a class="chip'+(on?' on':'')+'" href="'+a[2]+'"><img src="icons/'+a[3]+'.png" alt=""><b>'+a[0]+'</b></a>';
+  });
+  var g=$('ovGrid'); if(!g) return;
+  g.innerHTML=h;
+  $('ovTxt').textContent=lit+' / '+APPS.length;
+  $('ovBar').style.width=(lit/APPS.length*100)+'%';
+  $('ovHint').textContent = lit
+    ? '这台设备上 '+lit+' 个应用已有存档，点格子接着玩；换设备请用上面的账户同步。'
+    : '还没有任何存档。点格子进一个应用，系统会自动建档。';
+}
+
+function paintProfile(){
+  var ach=jp('wing.ach.v1',{})||{}, n=0;
+  Object.keys(ach).forEach(function(k){ if(ach[k]) n++; });
+  $('achTxt').textContent=n+' 项';
+  $('achBar').style.width=Math.min(100,n/40*100)+'%';
+
+  var fav=jp('wing.fav.v1',{})||{}, fh='', fn=0;
+  APPS.forEach(function(a){
+    var hit = fav[a[2]] || fav[a[0]] || fav[a[1]] || fav[a[3]] || fav['g:'+a[2]];
+    if(hit){ fn++; fh+='<a class="chip on" href="'+a[2]+'"><img src="icons/'+a[3]+'.png" alt=""><b>'+a[0]+'</b></a>'; }
+  });
+  $('favTxt').textContent=fn+' 个';
+  $('favList').innerHTML = fn? '<div class="grid">'+fh+'</div>' : '还没收藏过。首页图标右上角点星就能收藏。';
+
+  var rec=jp('wing.recent',[])||[], rh='';
+  (Array.isArray(rec)?rec:[]).slice(0,5).forEach(function(x){
+    var id=String(x.id||''), href='', icon=x.c||'';
+    if(id.indexOf('g:')===0) href=id.slice(2);
+    if(!href) return;
+    var nm=APPS.filter(function(a){ return a[2]===href; })[0];
+    if(!icon && nm) icon='icons/'+nm[3]+'.png';
+    var t=x.at? new Date(x.at).toLocaleDateString('zh-CN') : '';
+    rh+='<a class="rec" href="'+href+'">'+(icon?'<img src="'+icon+'" alt="">':'<img src="icons/app192.png" alt="">')+
+        '<div class="rt">'+String(x.t||href).replace(/[&<>]/g,'')+'</div><div class="ra">继续 ›</div><div class="rd">'+t+'</div></a>';
+  });
+  $('recList').innerHTML = rh || '还没有记录。去首页挑一个应用。';
+}
+
 paint();
-setInterval(paint, 4000);
+paintProfile();
+paintOverview();
+setInterval(function(){ paint(); paintProfile(); paintOverview(); }, 4000);
 })();
 </script>
 </body>
