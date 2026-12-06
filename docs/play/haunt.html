@@ -106,6 +106,14 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .card h3{font-size:10.5px;letter-spacing:.2em;color:#96876C;margin-bottom:8px}
 .stat{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:#C9BEAA;margin-top:5px}
 .stat b{font-weight:400;color:#F0E3C8;font-family:ui-monospace,monospace;font-size:13px}
+.stat em{font-style:normal;color:#8A7C64;font-size:9.5px;margin-left:4px}
+.pt{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ margin:2px 0 10px;padding:7px 10px;border-radius:9px;border:1px dashed rgba(var(--gRGB),.32);background:rgba(0,0,0,.3)}
+.pt span{font-size:10.5px;color:#A3967C;letter-spacing:.08em}
+.pt b{font-family:ui-monospace,monospace;font-weight:400;color:#E2C98C;font-size:14px}
+.plus{width:26px;height:26px;border-radius:50%;border:1px solid rgba(var(--gRGB),.55);
+ background:rgba(var(--gRGB),.12);color:#EBD9B4;font-size:15px;line-height:1;flex:none}
+.plus[disabled]{opacity:.28}
 .card.full{grid-column:1/-1}
 .gold{color:#E0BE79}
 .red{color:#D87264}
@@ -224,9 +232,10 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div class="cards">
       <div class="card full">
         <h3>属 性 面 板</h3>
-        <div class="stat"><span>攻击</span><b id="sAtk">8</b></div>
-        <div class="stat"><span>防御</span><b id="sDef">6</b></div>
-        <div class="stat"><span>敏捷</span><b id="sAgi">7</b></div>
+        <div class="pt"><span>可选属性点 · 点 + 加到对应属性</span><b id="sPts">10</b></div>
+        <div class="stat"><span>攻击</span><span style="display:flex;align-items:center;gap:6px"><b id="sAtk">8</b><button class="plus" data-up="atk" type="button">+</button></span></div>
+        <div class="stat"><span>防御</span><span style="display:flex;align-items:center;gap:6px"><b id="sDef">6</b><button class="plus" data-up="def" type="button">+</button></span></div>
+        <div class="stat"><span>敏捷</span><span style="display:flex;align-items:center;gap:6px"><b id="sAgi">7</b><button class="plus" data-up="agi" type="button">+</button></span></div>
         <div class="stat"><span>拥有鬼器</span><b id="sItem">0 件</b></div>
         <div class="stat"><span>护身符</span><b id="sCharm">无</b></div>
       </div>
@@ -400,7 +409,7 @@ function fresh(regionIdx){
   return {
     at:Date.now(), region:regionIdx, rank:0, exp:0, coin:120,
     hp:100, maxHp:100,
-    base:{atk:8, def:6, agi:7},
+    base:{atk:8, def:6, agi:7}, pts:10,
     bonus:{atk:0, def:0, agi:0},
     items:[], charm:0,
     kills:0, tasks:0, bloodKilled:false, eggs:0, log:[]
@@ -603,6 +612,7 @@ function checkRank(){
     S.exp-=need(S.rank);
     S.rank++;
     S.maxHp=maxHp(); S.hp=Math.min(maxHp(), S.hp+30);
+    S.pts=(S.pts||0)+3;
     log('<b>升任 '+RANKS[S.rank]+'</b> · 台账换了新的封皮');
   }
 }
@@ -656,6 +666,20 @@ $('rvNo').onclick=function(){
     if(S.hp>0){ newTasks(); paintTasks(); }
   }
 };
+
+/* ---------------- 加点 ---------------- */
+document.querySelectorAll('.plus[data-up]').forEach(function(b){
+  b.onclick=function(){
+    var k=b.getAttribute('data-up');
+    if(!S || (S.pts||0)<=0){ toast('没有可分配的属性点'); return; }
+    S.pts--;
+    S.base[k]++;
+    if(k==='def'){ S.maxHp=maxHp(); S.hp=S.maxHp; }
+    log('属性点 +1 → '+(k==='atk'?'攻击':k==='def'?'防御':'敏捷'));
+    paint(); save(true);
+    toast('已加 1 点');
+  };
+});
 
 /* ---------------- 商店 ---------------- */
 function paintShop(){
@@ -746,6 +770,12 @@ function paint(){
   $('gHp').style.width=Math.max(0,S.hp/S.maxHp*100)+'%';
   $('gHpTxt').textContent=Math.max(0,S.hp)+' / '+S.maxHp;
   $('sAtk').textContent=A('atk'); $('sDef').textContent=A('def'); $('sAgi').textContent=A('agi');
+  var pn=(S.pts==null?0:S.pts);
+  $('sPts').textContent=pn;
+  ['atk','def','agi'].forEach(function(k){
+    var b=document.querySelector('.plus[data-up="'+k+'"]');
+    if(b) b.disabled = pn<=0;
+  });
   $('sItem').textContent=S.items.length+' 件';
   $('sCharm').textContent=S.charm? ('×'+S.charm):'无';
   $('shopCoin').textContent=S.coin;
