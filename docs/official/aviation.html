@@ -1775,6 +1775,9 @@ body.in-mfr .desk-hint{display:none}
       <button id="pvSpin" type="button" class="on" data-inspector-id="html:ea65b970:446">自动旋转</button>
       <button id="pvReset" type="button" data-inspector-id="html:ea65b970:447">重置视角</button>
       <button id="pvRename" type="button" data-inspector-id="html:ea65b970:448">改名</button>
+      <button id="pvFly" type="button">起 飞</button>
+      <button id="pvCruise" type="button">平 飞</button>
+      <button id="pvHist" type="button">故 障 史</button>
     </div>
   </div>
 </div>
@@ -6462,6 +6465,9 @@ function advanceYear() {
           : '年产 ' + Math.round(m.cap * loadOf(m)) + ' 架 · 负荷 ' + Math.round(loadOf(m) * 100) + '% · 累计交付 <em>' + num(m.made) + '</em> 架 · 累计收入 <em>' + money(m.rev) + '</em>') + '</span>' +
         '<div class="model-acts">' +
         '<button class="mini-btn pv" data-pv="' + m.id + '" type="button">3D 预览</button>' +
+        '<button class="mini-btn" data-fly="' + m.id + '" type="button">起飞</button>' +
+        '<button class="mini-btn" data-cruise="' + m.id + '" type="button">平飞</button>' +
+        '<button class="mini-btn" data-hist="' + m.id + '" type="button">故障史 ' + ((S.incidents || []).filter(function (x) { return x.model === m.name; }).length || '') + '</button>' +
         (modelCert(m) ? '' : '<button class="mini-btn" data-test="' + m.id + '" type="button">试飞</button>') +
         '<button class="mini-btn" data-rename="' + m.id + '" type="button">' + (LANG === 'en' ? 'RENAME' : '改名') + '</button>' +
         '<button class="mini-btn" data-variant="' + m.id + '" type="button">衍生</button>' +
@@ -6491,6 +6497,15 @@ function advanceYear() {
         var id = +btn.getAttribute('data-pv');
         var mm = S.models.filter(function (x) { return x.id === id; })[0];
         if (mm) pv3dOpen(mm);
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-fly],[data-cruise],[data-hist]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = +(btn.getAttribute('data-fly') || btn.getAttribute('data-cruise') || btn.getAttribute('data-hist'));
+        var mm = S.models.filter(function (x) { return x.id === id; })[0];
+        if (!mm) return;
+        if (btn.hasAttribute('data-hist')) { window.AVHist && window.AVHist.open(mm, S); return; }
+        window.AVFly && window.AVFly.open(mm, btn.hasAttribute('data-cruise') ? 'cruise' : 'takeoff');
       });
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-test]'), function (btn) {
@@ -6852,7 +6867,8 @@ function advanceYear() {
       shape: shape, icon: icon,
       c1: /^#[0-9a-fA-F]{6}$/.test(l.c1 || '') ? l.c1 : (p ? p.c1 : base.c1),
       c2: /^#[0-9a-fA-F]{6}$/.test(l.c2 || '') ? l.c2 : (p ? p.c2 : base.c2),
-      text: String(l.text || '').slice(0, 3).replace(/[<>&"]/g, '')
+      text: String(l.text || '').slice(0, 3).replace(/[<>&"]/g, ''),
+      img: (typeof l.img === 'string' && /^data:image\/(png|jpeg|webp)/.test(l.img) && l.img.length < 900000) ? l.img : ''
     };
   }
   function logoIconMark(icon, fg) {
@@ -6870,6 +6886,11 @@ function advanceYear() {
   }
   function logoSvg(l, size, extraClass) {
     l = normLogo(l);
+    if (l.img) {
+      var rad = l.shape === 'shield' ? '14%' : (l.shape === 'wing' ? '20%' : '50%');
+      return '<img class="logo-svg logo-img ' + (extraClass || '') + '" src="' + l.img + '" width="' + size + '" height="' + size +
+        '" alt="" style="border-radius:' + rad + ';object-fit:cover;display:inline-block">';
+    }
     var fg = lumHex(l.c1) > 0.56 ? '#241B0D' : '#F7EDD6';
     var uid = 'lg' + Math.random().toString(36).slice(2, 8);
     var shape = l.shape === 'shield'
@@ -8089,6 +8110,9 @@ function advanceYear() {
         '<div class="logo-grid" id="logoPick">' + LOGO_PRESETS.map(function (p) {
           return '<button type="button" class="logo-choice' + (logoMode === 'preset' && chosenLogo.preset === p.id ? ' on' : '') + '" data-logo-preset="' + p.id + '">' + logoSvg(p, 34) + '<em>' + (en ? p.en : p.n) + '</em></button>';
         }).join('') + '</div>' +
+        '<div class="logo-up"><label class="logo-up-b" for="logoFile">⬆ 上 传 图 片 做 标 志</label>' +
+        '<input type="file" id="logoFile" accept="image/*" style="display:none">' +
+        '<span class="logo-up-h">自己的 PNG / JPG 都行，会自动裁成方形存进存档</span></div>' +
         '<div class="logo-custom"><div class="logo-custom-top"><div class="logo-custom-preview" id="logoPreview">' + logoSvg(chosenLogo, 56) + '</div>' +
         '<div class="logo-custom-fields">' +
         '<label class="logo-field">徽章形状<select class="logo-select" id="logoShape">' +
@@ -8131,7 +8155,8 @@ function advanceYear() {
         icon: $('logoIcon') ? $('logoIcon').value : chosenLogo.icon,
         c1: $('logoC1') ? $('logoC1').value : chosenLogo.c1,
         c2: $('logoC2') ? $('logoC2').value : chosenLogo.c2,
-        text: $('logoText') ? $('logoText').value.trim() : chosenLogo.text });
+        text: $('logoText') ? $('logoText').value.trim() : chosenLogo.text,
+        img: chosenLogo.img || '' });
     }
     if ($('liveryPick')) Array.prototype.forEach.call($('liveryPick').querySelectorAll('[data-livery-pick]'), function (b) {
       b.addEventListener('click', function () {
@@ -8158,6 +8183,34 @@ function advanceYear() {
       logoMode = 'custom';
       chosenLogo = readCustomLogo();
       refreshLogoPreview();
+    });
+    if ($('logoFile')) $('logoFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { toast('请选一张图片'); return; }
+      if (f.size > 8 * 1024 * 1024) { toast('图片太大了，换一张 8MB 以内的'); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var SZ = 192, cv = document.createElement('canvas');
+          cv.width = SZ; cv.height = SZ;
+          var cx = cv.getContext('2d');
+          var k = Math.max(SZ / im.width, SZ / im.height);
+          var w = im.width * k, h = im.height * k;
+          cx.fillStyle = '#F7EEDC'; cx.fillRect(0, 0, SZ, SZ);
+          cx.drawImage(im, (SZ - w) / 2, (SZ - h) / 2, w, h);
+          chosenLogo = normLogo({ preset: 'custom', shape: chosenLogo.shape, icon: chosenLogo.icon,
+            c1: chosenLogo.c1, c2: chosenLogo.c2, text: chosenLogo.text,
+            img: cv.toDataURL('image/jpeg', 0.88) });
+          logoMode = 'custom';
+          refreshLogoPreview();
+          toast('标志图片已载入，下面点开公司时会用它');
+        };
+        im.onerror = function () { toast('读不出这张图片'); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
     });
     if ($('logoApply')) $('logoApply').addEventListener('click', function () {
       logoMode = 'custom'; chosenLogo = readCustomLogo(); refreshLogoPreview();
@@ -10268,6 +10321,19 @@ function advanceYear() {
       var id = PV.modelId;
       pv3dClose();
       if (id != null) openRename(+id);
+    });
+    function pvCurModel() { return PV.modelId != null ? S.models.filter(function (x) { return x.id === PV.modelId; })[0] : null; }
+    if ($('pvFly')) $('pvFly').addEventListener('click', function () {
+      var mm = pvCurModel(); if (!mm) return; pv3dClose();
+      window.AVFly && window.AVFly.open(mm, 'takeoff');
+    });
+    if ($('pvCruise')) $('pvCruise').addEventListener('click', function () {
+      var mm = pvCurModel(); if (!mm) return; pv3dClose();
+      window.AVFly && window.AVFly.open(mm, 'cruise');
+    });
+    if ($('pvHist')) $('pvHist').addEventListener('click', function () {
+      var mm = pvCurModel(); if (!mm) return;
+      window.AVHist && window.AVHist.open(mm, S);
     });
     $('pv3d').addEventListener('click', function (e) { if (e.target === $('pv3d')) pv3dClose(); });
     $('pvSpin').addEventListener('click', function () {
@@ -15409,5 +15475,392 @@ box.addEventListener('click',function(e){
 });
 })();
 </script>
+<style>
+.logo-up{display:flex;flex-direction:column;gap:5px;margin:9px 0 10px;padding:9px 10px;border:1px dashed rgba(20,20,14,.24);border-radius:3px;background:rgba(255,253,246,.6)}
+.logo-up-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;border:1px solid rgba(180,70,58,.42);border-radius:2px;background:#FFFDF6;color:#A13B2D;font-size:11px;letter-spacing:.12em;cursor:pointer}
+.logo-up-h{font-size:9.5px;color:#7A705D;letter-spacing:.04em;line-height:1.6}
+.logo-img{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.avf-w{position:fixed;inset:0;z-index:2147483200;background:rgba(8,9,11,.96);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));font-family:var(--sans,system-ui);color:#E6DCC4}
+.avf-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px 8px}
+.avf-t{font-family:var(--serif,Georgia,serif);font-size:15px;letter-spacing:.14em;color:#EFE4C8}
+.avf-s{font-size:9.5px;letter-spacing:.2em;color:#8C8168;margin-top:3px}
+.avf-x{width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,169,106,.4);background:transparent;color:#CDBF9F;font-size:16px}
+.avf-c{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.avf-c canvas{width:100%;height:100%;display:block}
+.avf-hud{display:flex;gap:10px;padding:6px 16px 4px;flex-wrap:wrap}
+.avf-k{flex:1 1 30%;min-width:88px;border:1px solid rgba(201,169,106,.22);border-radius:8px;padding:6px 9px;background:rgba(24,22,18,.7)}
+.avf-k span{display:block;font-size:9px;letter-spacing:.16em;color:#8C8168}
+.avf-k b{display:block;font-family:ui-monospace,monospace;font-size:15px;color:#EFE4C8;letter-spacing:.02em;margin-top:2px}
+.avf-k b i{font-style:normal;font-size:9.5px;color:#8C8168;margin-left:2px}
+.avf-acts{display:flex;gap:8px;padding:8px 16px 2px;flex-wrap:wrap}
+.avf-acts button{flex:1 1 auto;padding:9px 10px;border-radius:9px;border:1px solid rgba(201,169,106,.34);background:transparent;color:#D8CBAA;font-size:11px;letter-spacing:.1em;font-family:inherit}
+.avf-acts button.on{background:rgba(201,169,106,.16);color:#F3E8CD;border-color:rgba(201,169,106,.7)}
+.avf-note{padding:8px 16px 0;font-size:9.5px;line-height:1.7;color:#7C7460;letter-spacing:.03em}
+.avh-w{position:fixed;inset:0;z-index:2147483200;background:rgba(8,9,11,.95);display:flex;align-items:flex-end}
+.avh-b{width:100%;max-height:86vh;overflow:auto;background:#151310;border-radius:16px 16px 0 0;border-top:1px solid rgba(201,169,106,.4);padding:16px 18px calc(22px + env(safe-area-inset-bottom));color:#E6DCC4}
+.avh-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.avh-h h3{margin:0;font-family:var(--serif,Georgia,serif);font-size:17px;letter-spacing:.08em;color:#F0E4C8}
+.avh-h p{margin:4px 0 0;font-size:10px;letter-spacing:.14em;color:#8C8168}
+.avh-x{border:0;background:none;color:#C9A96A;font-size:22px;line-height:1}
+.avh-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.avh-st div{border:1px solid rgba(201,169,106,.22);border-radius:9px;padding:8px;text-align:center;background:rgba(24,22,18,.6)}
+.avh-st span{display:block;font-size:9px;letter-spacing:.12em;color:#8C8168}
+.avh-st b{display:block;font-family:var(--serif,Georgia,serif);font-size:16px;color:#EFE4C8;margin-top:3px}
+.avh-row{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(201,169,106,.14)}
+.avh-row em{font-style:normal;flex:0 0 46px;font-family:ui-monospace,monospace;font-size:11px;color:#C9A96A}
+.avh-row div{flex:1;min-width:0}
+.avh-row b{display:block;font-size:12px;color:#E6DCC4;font-weight:600;letter-spacing:.02em}
+.avh-row span{display:block;font-size:10px;color:#8C8168;margin-top:3px;line-height:1.6}
+.avh-note{font-size:10px;line-height:1.8;color:#8C8168;margin-top:12px}
+</style>
+<script>
+/* ================= 航空纪元 · 飞行演示（起飞 / 平飞）与机型故障档案 =================
+   纯前端示意动画：用机型自身的翼展、机长、发动机数、巡航速度、航程生成画面，
+   不对应任何具体飞机的真实飞行数据。 */
+(function () {
+  'use strict';
+  function esc(t) { return String(t == null ? '' : t).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+  function cv2d(cv) { try { return cv.getContext('2d'); } catch (e) { return null; } }
+
+  var FLY = { raf: 0, key: 0 };
+
+  function scene(model, phase) {
+    var dims = { span: +model.span || 30, len: +model.len || 20, wid: +model.wid || 3 };
+    var spd = +model.spd || 620, rng = +model.rng || 2400, eng = +model.en || 2;
+    var kind = model.kind || 'pax';
+    var st = {
+      t: 0, phase: phase === 'cruise' ? 'cruise' : 'roll',
+      spd: 0, alt: 0, pitch: 0, gear: 1, x: 0, fuel: 100,
+      target: phase === 'cruise' ? { spd: spd, alt: 10600, pitch: 2 } : null,
+      run: 0, clouds: [], dust: []
+    };
+    for (var i = 0; i < 14; i++) st.clouds.push({ x: Math.random(), y: 0.12 + Math.random() * 0.5, s: 0.4 + Math.random() * 0.9 });
+    st.phase = phase === 'cruise' ? 'cruise' : 'roll';
+    if (st.phase === 'cruise') { st.spd = spd; st.alt = 10600; st.pitch = 2; st.gear = 0; st.fuel = 78; }
+    return { st: st, dims: dims, spd: spd, rng: rng, eng: eng, kind: kind };
+  }
+
+  function phName(s) {
+    return ({ roll: '地面滑跑', rotate: '抬轮', climb: '爬升', cruise: '平飞巡航', done: '巡航稳定' })[s] || s;
+  }
+
+  function open(model, phase) {
+    close();
+    var sc = scene(model, phase);
+    var wrap = document.createElement('div');
+    wrap.className = 'avf-w';
+    wrap.innerHTML =
+      '<div class="avf-h"><div><div class="avf-t">' + esc(model.name || '新机型') + '</div>' +
+      '<div class="avf-s">' + (phase === 'cruise' ? 'LEVEL FLIGHT · 平 飞' : 'TAKE OFF · 起 飞') + ' · 示意动画</div></div>' +
+      '<button class="avf-x" type="button">✕</button></div>' +
+      '<div class="avf-c"><canvas></canvas></div>' +
+      '<div class="avf-hud">' +
+      '<div class="avf-k"><span>空 速</span><b id="fSpd">0<i>km/h</i></b></div>' +
+      '<div class="avf-k"><span>高 度</span><b id="fAlt">0<i>m</i></b></div>' +
+      '<div class="avf-k"><span>阶 段</span><b id="fPh" style="font-size:12px;letter-spacing:.1em">滑跑</b></div>' +
+      '<div class="avf-k"><span>起 落 架</span><b id="fGear" style="font-size:12px;letter-spacing:.1em">放下</b></div>' +
+      '<div class="avf-k"><span>燃 油</span><b id="fFuel">100<i>%</i></b></div>' +
+      '<div class="avf-k"><span>俯 仰</span><b id="fPit">0<i>°</i></b></div>' +
+      '</div>' +
+      '<div class="avf-acts">' +
+      '<button type="button" data-tk class="' + (phase === 'cruise' ? '' : 'on') + '">起 飞</button>' +
+      '<button type="button" data-cr class="' + (phase === 'cruise' ? 'on' : '') + '">平 飞</button>' +
+      '<button type="button" data-pause>暂 停</button>' +
+      '</div>' +
+      '<div class="avf-note">依据机型自身参数生成：翼展 ' + sc.dims.span + ' m · 机长 ' + sc.dims.len + ' m · ' + sc.eng + ' 台发动机 · 巡航 ' + sc.spd + ' km/h · 航程 ' + sc.rng + ' km。' +
+      (sc.kind === 'glider' ? '滑翔机没有动力，起飞段按牵引概念演示。' : '') + '</div>';
+    document.body.appendChild(wrap);
+
+    var cv = wrap.querySelector('canvas'), ctx = cv2d(cv);
+    var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    function size() {
+      var box = cv.parentNode.getBoundingClientRect();
+      W = Math.max(200, box.width); H = Math.max(180, box.height);
+      cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(dpr, dpr); }
+    }
+    size();
+    window.addEventListener('resize', size);
+
+    var paused = false;
+    var $ = function (id) { return wrap.querySelector('#' + id); };
+
+    function step(dt) {
+      var s = sc.st;
+      if (s.phase === 'roll') {
+        s.spd = Math.min(sc.spd * 0.62, s.spd + dt * sc.spd * 0.55);
+        s.run += s.spd / 3.6 * dt;
+        s.pitch = 0;
+        if (s.spd > sc.spd * 0.5) s.phase = 'rotate';
+      } else if (s.phase === 'rotate') {
+        s.pitch = Math.min(13, s.pitch + dt * 9);
+        s.spd = Math.min(sc.spd * 0.86, s.spd + dt * sc.spd * 0.3);
+        s.alt += Math.max(0, s.pitch) * dt * 3.4;
+        s.run += s.spd / 3.6 * dt;
+        if (s.pitch >= 12.5) { s.phase = 'climb'; }
+      } else if (s.phase === 'climb') {
+        s.pitch = 12 - Math.min(8, (s.alt / 900));
+        s.spd = Math.min(sc.spd, s.spd + dt * sc.spd * 0.22);
+        s.alt += s.spd * Math.sin(s.pitch * Math.PI / 180) * 0.62 * dt;
+        if (s.gear && s.alt > 90) s.gear = 0;
+        if (s.alt > 900) s.phase = 'cruise';
+      } else if (s.phase === 'cruise') {
+        var ta = 10600, tp = 2;
+        s.alt += (ta - s.alt) * Math.min(1, dt * 0.5);
+        s.pitch += (tp - s.pitch) * Math.min(1, dt * 1.4);
+        s.spd += (sc.spd - s.spd) * Math.min(1, dt * 0.8);
+        s.gear = 0;
+      }
+      s.fuel = Math.max(0, s.fuel - dt * (s.phase === 'cruise' ? 0.06 : 0.22));
+      s.t += dt;
+      for (var i = 0; i < sc.st.clouds.length; i++) {
+        var c = sc.st.clouds[i];
+        c.x -= dt * (0.03 + s.spd / sc.spd * 0.09) * (0.6 + c.s * 0.7);
+        if (c.x < -0.25) { c.x = 1.25; c.y = 0.1 + Math.random() * 0.55; c.s = 0.4 + Math.random() * 0.9; }
+      }
+    }
+
+    function hsl(rgb) { return 'rgb(' + rgb.join(',') + ')'; }
+
+    function drawPlane(cx, cy, scale, pitch, gear) {
+      var d = sc.dims, L = Math.max(90, Math.min(300, W * 0.56)) * scale;
+      var bodyH = L * (d.wid / Math.max(6, d.len)) * 1.5;
+      if (!isFinite(bodyH) || bodyH < 8) bodyH = L * 0.16;
+      var span = L * (d.span / Math.max(6, d.len)) * 0.5;
+      if (span > L * 1.1) span = L * 1.1;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-pitch * Math.PI / 180);
+      var gold = 'rgba(232,214,170,';
+      // 机翼（后掠）
+      ctx.beginPath();
+      ctx.moveTo(L * 0.10, bodyH * 0.06);
+      ctx.lineTo(-L * 0.16, bodyH * 0.06 + span * 0.34);
+      ctx.lineTo(-L * 0.30, bodyH * 0.06 + span * 0.40);
+      ctx.lineTo(-L * 0.12, bodyH * 0.06 + bodyH * 0.22);
+      ctx.closePath();
+      ctx.fillStyle = gold + '.30)';
+      ctx.fill();
+      ctx.strokeStyle = gold + '.55)'; ctx.lineWidth = 1.1; ctx.stroke();
+      // 机身
+      var nose = L * 0.5, tail = -L * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(nose, 0);
+      ctx.bezierCurveTo(nose * 0.9, -bodyH * 0.5, L * 0.1, -bodyH * 0.55, tail * 0.8, -bodyH * 0.34);
+      ctx.lineTo(tail, -bodyH * 0.30);
+      ctx.lineTo(tail, bodyH * 0.30);
+      ctx.lineTo(tail * 0.8, bodyH * 0.34);
+      ctx.bezierCurveTo(L * 0.1, bodyH * 0.55, nose * 0.9, bodyH * 0.5, nose, 0);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(238,230,208,.94)';
+      ctx.fill();
+      ctx.strokeStyle = gold + '.85)'; ctx.lineWidth = 1.2; ctx.stroke();
+      // 舷窗
+      if (sc.kind === 'pax' || sc.kind === 'mil') {
+        ctx.fillStyle = 'rgba(38,44,50,.55)';
+        var n = Math.max(4, Math.round(L / 26)), gap = (L * 0.62) / n;
+        for (var i = 0; i < n; i++) {
+          ctx.beginPath();
+          ctx.arc(-L * 0.30 + i * gap, -bodyH * 0.06, Math.max(0.9, L * 0.006), 0, 6.283);
+          ctx.fill();
+        }
+      }
+      // 垂尾
+      ctx.beginPath();
+      ctx.moveTo(tail * 0.92, -bodyH * 0.28);
+      ctx.lineTo(tail * 0.98, -bodyH * 0.28 - L * 0.20);
+      ctx.lineTo(tail * 0.62, -bodyH * 0.30);
+      ctx.closePath();
+      ctx.fillStyle = gold + '.55)'; ctx.fill();
+      ctx.strokeStyle = gold + '.85)'; ctx.stroke();
+      // 发动机
+      var eN = Math.max(0, Math.min(6, sc.eng));
+      for (var e = 0; e < eN; e++) {
+        var ex = L * 0.02 - (e % 3) * L * 0.09;
+        var ey = bodyH * 0.30 + (e > 2 ? L * 0.10 : 0);
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, L * 0.055, Math.max(2.4, bodyH * 0.20), 0, 0, 6.283);
+        ctx.fillStyle = 'rgba(212,198,166,.92)'; ctx.fill();
+        ctx.strokeStyle = gold + '.8)'; ctx.stroke();
+      }
+      // 起落架
+      if (gear) {
+        ctx.strokeStyle = gold + '.7)'; ctx.lineWidth = 1.4;
+        [[L * 0.30, 1], [-L * 0.04, 1], [tail * 0.75, 0.8]].forEach(function (g) {
+          ctx.beginPath();
+          ctx.moveTo(g[0], bodyH * 0.26);
+          ctx.lineTo(g[0], bodyH * 0.26 + L * 0.10 * g[1]);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(g[0], bodyH * 0.26 + L * 0.10 * g[1], Math.max(1.6, L * 0.014), 0, 6.283);
+          ctx.fillStyle = 'rgba(20,18,14,.9)'; ctx.fill();
+        });
+      }
+      ctx.restore();
+      return { L: L, bodyH: bodyH };
+    }
+
+    function draw() {
+      if (!ctx) return;
+      var s = sc.st;
+      ctx.clearRect(0, 0, W, H);
+      var altK = Math.min(1, s.alt / 9000);
+      // 天空
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgb(' + Math.round(12 + altK * 4) + ',' + Math.round(18 + altK * 22) + ',' + Math.round(32 + altK * 48) + ')');
+      g.addColorStop(0.62, 'rgb(' + Math.round(28 + altK * 30) + ',' + Math.round(34 + altK * 40) + ',' + Math.round(46 + altK * 54) + ')');
+      g.addColorStop(1, 'rgb(18,19,22)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var hz = H * (0.62 - altK * 0.30);
+      // 云
+      ctx.fillStyle = 'rgba(236,228,208,' + (0.05 + altK * 0.10) + ')';
+      sc.st.clouds.forEach(function (c) {
+        var cw = W * 0.14 * c.s, ch = cw * 0.30;
+        var cxp = c.x * (W + cw * 2) - cw, cyp = c.y * hz;
+        ctx.beginPath();
+        ctx.ellipse(cxp, cyp, cw * 0.5, ch, 0, 0, 6.283);
+        ctx.ellipse(cxp + cw * 0.28, cyp - ch * 0.4, cw * 0.32, ch * 0.7, 0, 0, 6.283);
+        ctx.ellipse(cxp - cw * 0.3, cyp - ch * 0.2, cw * 0.26, ch * 0.6, 0, 0, 6.283);
+        ctx.fill();
+      });
+      // 地面 / 跑道
+      if (altK < 0.99) {
+        ctx.fillStyle = 'rgba(30,32,26,' + (1 - altK * 0.9) + ')';
+        ctx.fillRect(0, hz, W, H - hz);
+        if (s.alt < 320) {
+          // 跑道（透视）
+          var near = Math.min(1, 1 - s.alt / 320);
+          var topW = W * 0.05, botW = W * (0.42 + near * 0.5);
+          var g2 = ctx.createLinearGradient(0, hz, 0, H);
+          g2.addColorStop(0, 'rgba(96,94,84,' + (0.5 * near + 0.2) + ')');
+          g2.addColorStop(1, 'rgba(74,72,64,' + (0.9 * near + 0.1) + ')');
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - topW / 2, hz);
+          ctx.lineTo(W / 2 + topW / 2, hz);
+          ctx.lineTo(W / 2 + botW / 2, H);
+          ctx.lineTo(W / 2 - botW / 2, H);
+          ctx.closePath(); ctx.fillStyle = g2; ctx.fill();
+          // 中线
+          var ph = (s.run % 60) / 60;
+          ctx.fillStyle = 'rgba(238,226,190,.8)';
+          for (var i = 0; i < 16; i++) {
+            var k = (i + ph) / 16;
+            var yy = hz + Math.pow(k, 2.2) * (H - hz);
+            var ww = (topW + (botW - topW) * Math.pow(k, 2.2)) * 0.035;
+            ctx.fillRect(W / 2 - ww / 2, yy, ww, Math.max(1.2, (H - hz) * 0.012 * k));
+          }
+          // 边灯
+          for (var j = 0; j < 10; j++) {
+            var kk = (j + (s.run % 40) / 40) / 10;
+            var y2 = hz + Math.pow(kk, 2.2) * (H - hz);
+            var w2 = (topW + (botW - topW) * Math.pow(kk, 2.2)) / 2;
+            ctx.fillStyle = 'rgba(240,206,140,.55)';
+            ctx.fillRect(W / 2 - w2 - 2, y2 - 1, 2.5, 2.5);
+            ctx.fillRect(W / 2 + w2 - 0.5, y2 - 1, 2.5, 2.5);
+          }
+        }
+      }
+      // 飞机
+      var cy = H * (0.52 - s.alt / 22000);
+      var sc2 = 1 - Math.min(0.35, s.alt / 40000);
+      drawPlane(W * 0.5, cy, sc2, s.pitch, s.gear);
+      // HUD 文本
+      var hud = function (txt, x, y, size, color) {
+        ctx.font = '600 ' + size + 'px ui-monospace,monospace';
+        ctx.fillStyle = color || 'rgba(232,220,190,.85)';
+        ctx.fillText(txt, x, y);
+      };
+      hud(phName(s.phase), 14, 24, 11, 'rgba(201,169,106,.95)');
+      hud('ALT ' + Math.round(s.alt) + ' m', 14, 42, 11);
+      hud('SPD ' + Math.round(s.spd) + ' km/h', 14, 58, 11);
+      var w = $('fSpd'), a = $('fAlt'), ph = $('fPh'), ge = $('fGear'), fu = $('fFuel'), pt = $('fPit');
+      if (w) w.innerHTML = Math.round(s.spd) + '<i>km/h</i>';
+      if (a) a.innerHTML = Math.round(s.alt) + '<i>m</i>';
+      if (ph) ph.textContent = phName(s.phase);
+      if (ge) { ge.textContent = s.gear ? '放下' : '收起'; ge.style.color = s.gear ? '#E8A997' : '#CFC3A6'; }
+      if (fu) fu.innerHTML = Math.round(s.fuel) + '<i>%</i>';
+      if (pt) pt.innerHTML = Math.round(s.pitch) + '<i>°</i>';
+    }
+
+    var last = 0;
+    function loop(ts) {
+      if (!document.body.contains(wrap)) return;
+      var now = ts || 0;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      last = now;
+      if (!paused) step(dt);
+      draw();
+      FLY.raf = requestAnimationFrame(loop);
+    }
+    FLY.raf = requestAnimationFrame(loop);
+
+    wrap.querySelector('.avf-x').onclick = close;
+    var ab = wrap.querySelectorAll('[data-tk],[data-cr],[data-pause]');
+    Array.prototype.forEach.call(ab, function (b) {
+      b.onclick = function () {
+        if (b.hasAttribute('data-pause')) {
+          paused = !paused; b.classList.toggle('on', paused);
+          b.textContent = paused ? '继 续' : '暂 停';
+          return;
+        }
+        var cruise = b.hasAttribute('data-cr');
+        wrap.querySelector('[data-tk]').classList.toggle('on', !cruise);
+        wrap.querySelector('[data-cr]').classList.toggle('on', cruise);
+        if (cruise) {
+          sc.st.phase = 'cruise'; sc.st.gear = 0; sc.st.pitch = 2;
+          if (sc.st.alt < 3000) sc.st.alt = 3000;
+        } else {
+          sc.st.phase = 'roll'; sc.st.alt = 0; sc.st.spd = 0; sc.st.pitch = 0; sc.st.gear = 1; sc.st.run = 0; sc.st.fuel = 100;
+        }
+        paused = false;
+        wrap.querySelector('[data-pause]').classList.remove('on');
+        wrap.querySelector('[data-pause]').textContent = '暂 停';
+      };
+    });
+  }
+
+  function close() {
+    cancelAnimationFrame(FLY.raf);
+    var w = document.querySelector('.avf-w');
+    if (w) w.remove();
+  }
+
+  /* ---------------- 机型故障档案 ---------------- */
+  function openHist(model, S) {
+    var old = document.querySelector('.avh-w'); if (old) old.remove();
+    var list = ((S && S.incidents) || []).filter(function (x) { return x.model === model.name; });
+    var rel = 90 - Math.max(0, (S && S.year ? S.year - (model.born || S.year) : 0)) * 1.15 - (model.incidents || 0) * 5;
+    rel = Math.max(32, Math.min(99, Math.round(rel)));
+    var made = Math.round(model.made || 0);
+    var wrap = document.createElement('div');
+    wrap.className = 'avh-w';
+    var rows = list.length ? list.slice().reverse().map(function (x) {
+      return '<div class="avh-row"><em>' + esc(x.y) + '</em><div><b>运行中事故 · 停场检查</b>' +
+        '<span>机队停场、返厂改装与赔偿累计支出 ' + Math.round(x.cost || 0).toLocaleString() + ' 元；品牌与客户信心受损。</span></div></div>';
+    }).join('') : '<div class="avh-row"><em>—</em><div><b>没有事故记录</b><span>这款机型在册运行期间没有触发过事故结算。可靠性会随机龄与机队负荷逐年下降，定期翻新能压回去。</span></div></div>';
+    wrap.innerHTML = '<div class="avh-b">' +
+      '<div class="avh-h"><div><h3>' + esc(model.name || '机型') + '</h3><p>TYPE RECORD · 故 障 与 事 故 档 案</p></div><button class="avh-x" type="button">×</button></div>' +
+      '<div class="avh-st">' +
+      '<div><span>可靠性</span><b>' + rel + '%</b></div>' +
+      '<div><span>事故次数</span><b>' + (model.incidents || 0) + '</b></div>' +
+      '<div><span>累计交付</span><b>' + made + ' 架</b></div>' +
+      '</div>' +
+      rows +
+      '<div class="avh-note">可靠性 = 90 − 机龄 × 1.15 − 事故次数 × 5，再加技术项加成，区间 32–99%。' +
+      '下面列出这款机型在本局里真实结算过的运行事故（只保留最近 20 条全局记录）。' +
+      (model.grounded ? '<br><b style="color:#E8A997">当前状态：停飞中。</b>' : '') +
+      (model.stop ? '<br>当前状态：已停产，仍在机队里服役。' : '') + '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.querySelector('.avh-x').onclick = function () { wrap.remove(); };
+    wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
+  }
+
+  window.AVFly = { open: open, close: close };
+  window.AVHist = { open: openHist };
+})();
+</script>
+
 </body>
 </html>
