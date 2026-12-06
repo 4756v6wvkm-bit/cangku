@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.12",
- "code": 114,
+ "v": "1.1.13",
+ "code": 115,
  "at": "2026-12-06",
- "tagline": "新增《机型图鉴》· 43 型历史飞机",
- "notes": "新增第 25 个应用《机型图鉴》：收录 43 型真实历史飞机，从 1903 年的莱特飞行者一号、DC-3、B-17、协和、747、A380，一直排到安-225、C919 和三款滑翔机。每架都能看到翼展、机长、最大起飞重量、最大载客、最大载货、最大油量、滑翔比、速度、航程、实用升限和动力，配一张按真实翼展等比缩放的俯视示意图。支持按客机 / 货机 / 军机 / 通用 / 滑翔机 / 早期分类、四个年代段、五种排序筛选，关键词搜机名或国家，可收藏，也可以挑两架直接并排对比（更大的那一项会标成金色）。数据全部取自公开资料，标注为近似值，不改写历史。版本号 1.1.12，覆盖安装不丢存档。",
+ "tagline": "机型图鉴 · 发动机布局按真实构型重画",
+ "notes": "把《机型图鉴》示意图里的发动机布局按真实构型重画了一遍：翼吊双发/四发/六发的位置改成真实比例（四发在 33% 与 55% 半翼展处，六发三档错开），三发宽体（727、DC-10、MD-11）中间那台现在画在垂尾根部而不是机翼中线上，Ju 52 / 福特三发这类活塞三发仍然是机头一台加翼下两台；活塞机画成桨盘加三片桨叶，喷气机画成带进气口的吊舱；COMAC ARJ21 改成尾吊双发，SR-71 的发动机半埋在翼根，U-2 的单发在机身里所以翼下不再乱加吊舱，滑翔机保持无动力。吊舱尺寸也按机型大小收了一档，四发六发不再互相压在一起。版本号 1.1.13，覆盖安装不丢存档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.12.apk",
+   "f": "game-station-v1.1.13.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 2435672,
-   "url": "release/v1.1.12/game-station-v1.1.12.apk"
+   "url": "release/v1.1.13/game-station-v1.1.13.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.12-windows-setup.exe",
+   "f": "game-station-v1.1.13-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2087078,
-   "url": "release/v1.1.12/game-station-v1.1.12-windows-setup.exe"
+   "size": 2087780,
+   "url": "release/v1.1.13/game-station-v1.1.13-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.12-windows-portable.zip",
+   "f": "game-station-v1.1.13-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2293204,
-   "url": "release/v1.1.12/game-station-v1.1.12-windows-portable.zip"
+   "size": 2294246,
+   "url": "release/v1.1.13/game-station-v1.1.13-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.12-web.zip",
+   "f": "game-station-v1.1.13-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2292572,
-   "url": "release/v1.1.12/game-station-v1.1.12-web.zip"
+   "size": 2293614,
+   "url": "release/v1.1.13/game-station-v1.1.13-web.zip"
   }
  ]
 }
