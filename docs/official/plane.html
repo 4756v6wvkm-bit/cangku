@@ -77,6 +77,7 @@ canvas{width:100%;display:block;border-radius:10px;background:#070A0B;border:1px
 
 <div class="card">
   <div class="card-h"><h2>查 机 型</h2><span class="card-n" id="cnt">—</span></div>
+  <div class="chips"><button class="ch" id="rnd" type="button">🎲 随机开一架</button><span class="card-n" style="align-self:center">43 型 · 点开看数据</span></div>
   <input class="q" id="q" placeholder="搜机型 / 国家 / 年份，如 747、DC-3、滑翔">
   <div class="chips" id="catChips"></div>
   <div class="chips" id="eraChips"></div>
@@ -150,8 +151,9 @@ var CATS=[['all','全部'],['airliner','客机'],['freighter','货机'],['milita
 var CATN={airliner:'客机',freighter:'货机',military:'军机',general:'通用',glider:'滑翔机',early:'早期'};
 var ERAS=[['all','全部年代'],['a','1903–1939'],['b','1940–1969'],['c','1970–1999'],['d','2000 至今']];
 var SORTS=[['y','按年代'],['span','按翼展'],['pax','按载客'],['pay','按载货'],['rng','按航程']];
-var U={cat:'all',era:'all',sort:'y',q:'',fav:[]}, CMP=[];
+var U={cat:'all',era:'all',sort:'y',q:'',fav:[],onlyFav:false}, CMP=[];
 var KEY='wing.planedex.v1';
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
 function G(id){return document.getElementById(id);}
 function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.fav)U.fav=o.fav;}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:U.fav}));}catch(e){}}
@@ -159,6 +161,7 @@ function toast(t){var el=G('toast');el.textContent=t;el.classList.add('on');clea
 function n0(v){return (v||0).toLocaleString('en-US');}
 function era(y){return y<1940?'a':y<1970?'b':y<2000?'c':'d';}
 function match(p){
+  if(U.onlyFav&&U.fav.indexOf(p.en)<0)return false;
   if(U.cat!=='all'&&p.cat!==U.cat)return false;
   if(U.era!=='all'&&era(p.y)!==U.era)return false;
   var q=U.q.trim().toLowerCase();
@@ -178,7 +181,8 @@ function view(){
   return a;
 }
 function paintChips(){
-  G('catChips').innerHTML=CATS.map(function(c){return '<button class="ch'+(U.cat===c[0]?' on':'')+'" data-cat="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
+  var favChip='<button class="ch'+(U.onlyFav?' on':'')+'" data-favonly="1" type="button">★ 收藏 '+U.fav.length+'</button>';
+  G('catChips').innerHTML=favChip+CATS.map(function(c){return '<button class="ch'+(U.cat===c[0]&&!U.onlyFav?' on':'')+'" data-cat="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
   G('eraChips').innerHTML=ERAS.map(function(c){return '<button class="ch'+(U.era===c[0]?' on':'')+'" data-era="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
   G('sortChips').innerHTML=SORTS.map(function(c){return '<button class="ch'+(U.sort===c[0]?' on':'')+'" data-sort="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
 }
@@ -190,13 +194,17 @@ function paintList(){
     var pax=p.pax?('载客 <b>'+p.pax+'</b> 人'):'无载客';
     var pay=p.pay?('载货 <b>'+n0(p.pay)+'</b> kg'):'';
     return '<div class="it" data-i="'+PLANES.indexOf(p)+'">'+
-      '<div class="top"><span class="nm">'+p.n+'</span><span class="yr">'+p.y+'</span><span class="fav">'+f+'</span></div>'+
+      '<div class="top"><span class="nm">'+p.n+'</span><span class="yr">'+p.y+'</span><span class="fav" data-fav="1" style="padding:0 2px">'+f+'</span></div>'+
       '<div class="en">'+p.en+' · '+p.c+' · '+CATN[p.cat]+'</div>'+
       '<div class="kv"><span>翼展 <b>'+p.span+'</b> m</span>'+ (p.glide?('<span>滑翔比 <b>'+p.glide+':1</b></span>'):'') +'<span>'+pax+'</span>'+(pay?'<span>'+pay+'</span>':'')+'</div>'+
     '</div>';
   }).join(''):'<div class="empty">没有符合条件的结果，把搜索词去掉试试。</div>';
   [].forEach.call(G('list').querySelectorAll('.it'),function(el){
-    el.onclick=function(){ open(PLANES[+el.getAttribute('data-i')]); };
+    el.onclick=function(ev){
+      var pp=PLANES[+el.getAttribute('data-i')];
+      if(ev.target&&ev.target.hasAttribute&&ev.target.hasAttribute('data-fav')){ toggleFav(pp); return; }
+      open(pp);
+    };
   });
 }
 function row(k,v){return v?('<div class="tr"><em>'+k+'</em><b>'+v+'</b></div>'):'';}
@@ -357,28 +365,45 @@ function open(p){
     '<div class="note">'+p.note+'</div>'+
     '<div class="note" style="color:#7E7565">数据为公开资料近似值（百科、厂商公开手册、博物馆展板），不同改型/构型会有差异。</div>'+
     '<div class="acts"><button class="btn" id="bFav" type="button">'+(U.fav.indexOf(p.en)>=0?'★ 已收藏':'☆ 收藏这架')+'</button>'+
-    '<button class="btn ghost" id="bCmp" type="button">加入对比</button></div></div>';
+    '<button class="btn ghost" id="bCmp" type="button">加入对比</button></div>'+
+    '<div class="acts"><button class="btn ghost" id="bPrev" type="button">‹ 上一架</button>'+
+    '<button class="btn ghost" id="bNext" type="button">下一架 ›</button></div></div>';
   document.body.appendChild(m);
   requestAnimationFrame(function(){m.classList.add('on');});
-  plan(G('cCv'),p);
+  curP=p; plan(G('cCv'),p);
   m.addEventListener('click',function(e){ if(e.target===m) close(m); });
   m.querySelector('.sh-x').onclick=function(){ close(m); };
   G('bFav').onclick=function(){
-    var i=U.fav.indexOf(p.en);
-    if(i>=0){U.fav.splice(i,1);this.textContent='☆ 收藏这架';toast('已取消收藏');}
-    else{U.fav.push(p.en);this.textContent='★ 已收藏';toast('已收藏（★ 标记会留在列表里）');}
-    save(); paintList();
+    toggleFav(p);
+    this.textContent = U.fav.indexOf(p.en)>=0?'★ 已收藏':'☆ 收藏这架';
+    paintChips();
   };
+  G('bPrev').onclick=function(){ step(-1,p,m); };
+  G('bNext').onclick=function(){ step(1,p,m); };
   G('bCmp').onclick=function(){
     if(CMP.length>=2){ toast('最多同时对比两架，先清空'); return; }
     if(CMP.indexOf(p)>=0){ toast('已经在对比里了'); return; }
     CMP.push(p); syncCmp(); close(m);
   };
 }
-function close(m){ m.classList.remove('on'); setTimeout(function(){ if(m.parentNode)m.parentNode.removeChild(m); },220); }
+function toggleFav(p){
+  var i=U.fav.indexOf(p.en);
+  if(i>=0){ U.fav.splice(i,1); toast('已取消收藏'); }
+  else { U.fav.push(p.en); toast('已收藏'); }
+  save(); paintChips(); paintList();
+}
+function step(dir,cur,mask){
+  var arr=view(); if(!arr.length)return;
+  var i=arr.indexOf(cur);
+  i=(i<0?0:i+dir+arr.length)%arr.length;
+  close(mask);
+  setTimeout(function(){ open(arr[i]); },240);
+}
+function close(m){ if(m&&m.id==='mask')curP=null; m.classList.remove('on'); setTimeout(function(){ if(m.parentNode)m.parentNode.removeChild(m); },220); }
 function syncCmp(){
   var bar=G('cmpbar');
   bar.classList.toggle('on',CMP.length>0);
+  document.body.style.paddingBottom = CMP.length? 'calc(86px + env(safe-area-inset-bottom))' : '';
   G('cmpTxt').textContent = CMP.length? ('对比：'+CMP.map(function(p){return p.n;}).join('  vs  ')) : '对比：—';
 }
 function compare(){
@@ -396,7 +421,7 @@ function compare(){
   m.innerHTML='<div class="sheet"><div class="sh-h"><b>两 架 对 比</b><button class="sh-x" type="button">✕</button></div>'+
     '<div class="tr" style="border-bottom:1px solid rgba(201,169,106,.3);margin-top:8px"><em>项目</em>'+
       '<b style="flex:1;text-align:right;color:#E8C97C">'+a.n+'</b><b style="flex:1;text-align:right;color:#E8C97C">'+b.n+'</b></div>'+
-    cell('首飞',a.y,b.y,1,' 年')+
+    cell('首飞',a.y,b.y,0,' 年')+
     cell('翼展',a.span,b.span,1,' m')+
     cell('机长',a.len,b.len,1,' m')+
     cell('最大起飞重量',a.mtow,b.mtow,1,' kg')+
@@ -418,14 +443,17 @@ function compare(){
 /* ---- 事件 ---- */
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.hasAttribute&&t.hasAttribute('data-cat')){U.cat=t.getAttribute('data-cat');paintChips();paintList();}
+  if(t.hasAttribute&&t.hasAttribute('data-favonly')){U.onlyFav=!U.onlyFav;paintChips();paintList();}
+  if(t.hasAttribute&&t.hasAttribute('data-cat')){U.cat=t.getAttribute('data-cat');U.onlyFav=false;paintChips();paintList();}
   if(t.hasAttribute&&t.hasAttribute('data-era')){U.era=t.getAttribute('data-era');paintChips();paintList();}
   if(t.hasAttribute&&t.hasAttribute('data-sort')){U.sort=t.getAttribute('data-sort');paintChips();paintList();}
 });
 G('q').addEventListener('input',function(){U.q=this.value;paintList();});
+G('rnd').onclick=function(){ open(PLANES[Math.floor(Math.random()*PLANES.length)]); };
 G('cmpGo').onclick=compare;
 G('cmpClear').onclick=function(){CMP=[];syncCmp();toast('已清空对比');};
-window.addEventListener('resize',function(){var m=G('cCv');if(m){}});
+var curP=null;
+window.addEventListener('resize',function(){ if(curP&&G('cCv')) plan(G('cCv'),curP); });
 load(); paintChips(); paintList(); syncCmp();
 </script>
 <script src="bgm.js" defer></script>
