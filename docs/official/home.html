@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>游戏小站</title>
+<style>
+  html,body{margin:0;height:100%;background:#0A0C09;color:#E8DCC0;
+    font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow:hidden}
+  .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  .t{font-size:26px;letter-spacing:.34em;padding-left:.34em;color:#F2E7CD}
+  .s{font-size:9.5px;letter-spacing:.26em;color:#8B8069;padding-left:.26em}
+  .l{height:1px;width:150px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.6),transparent)}
+  a{color:#C9A96A;font-size:11px;letter-spacing:.12em;text-decoration:none;border-bottom:1px solid rgba(201,169,106,.4);padding-bottom:2px}
+  .hint{font-size:10px;color:#6F6757;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="t">游 戏 小 站</div>
+  <div class="s">SEVEN WORLDS · 云 端 扩 充</div>
+  <div class="l"></div>
+  <div class="hint" id="hint">正在进入主页面…</div>
+  <a href="index.html" id="go">若没有自动跳转，点这里</a>
+</div>
+<script>
+(function(){
+  var target='index.html';
+  function go(){ try{ location.replace(target); }catch(e){ location.href=target; } }
+  setTimeout(go,60);
+  document.getElementById('go').addEventListener('click',function(e){ e.preventDefault(); go(); });
+})();
+</script>
+</body>
+</html>
