@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 空难调查</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#948B78;--line:rgba(201,169,106,.26);--gRGB:201,169,106;
+ --ok:#8FBF7A;--bad:#C97C6A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -12%,#181510 0%,#111110 44%,#0A0A08 76%,#080807 100%);
+ color:var(--text);font:400 13px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:13px 13px calc(126px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;text-decoration:none}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:15px 0 3px}
+.sub{font-size:9.5px;letter-spacing:.2em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 2px}
+.cases{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch}
+.cases::-webkit-scrollbar{display:none}
+.case{flex:none;border:1px solid rgba(var(--gRGB),.28);border-radius:11px;padding:7px 12px;background:rgba(255,255,255,.02);
+ font-size:11px;color:#BEB29A;letter-spacing:.1em;cursor:pointer;white-space:nowrap}
+.case.on{border-color:rgba(var(--gRGB),.85);background:rgba(var(--gRGB),.16);color:#F4EAD2}
+.case.done{color:#9DBE86;border-color:rgba(143,191,122,.5)}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:12px 13px;margin-top:11px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:9px;color:var(--dim);letter-spacing:.1em;font-family:ui-monospace,monospace}
+.brief{font-size:12px;line-height:1.9;color:#D5C9B2}
+.brief b{font-weight:400;color:#EFE1C3}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.kv div{border:1px solid rgba(var(--gRGB),.16);border-radius:9px;padding:6px 8px;background:rgba(255,255,255,.015)}
+.kv em{display:block;font-style:normal;font-size:8.5px;letter-spacing:.12em;color:#8C8168}
+.kv b{font-weight:400;font-size:11px;color:#E2D5B8}
+.ev{border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.ev:last-child{border-bottom:0}
+.ev-h{display:flex;gap:8px;align-items:baseline;padding:9px 0;cursor:pointer}
+.ev-h .tm{flex:none;font:400 9.5px/1.4 ui-monospace,monospace;color:#A98F7C;width:64px}
+.ev-h .tt{flex:1;font-size:11.5px;color:#E2D7BE}
+.ev-h .ar{flex:none;color:#8C8168;font-size:10px;transition:transform .18s}
+.ev.open .ar{transform:rotate(90deg)}
+.ev-b{display:none;font-size:11px;line-height:1.85;color:#A99E88;padding:0 0 10px 72px}
+.ev.open .ev-b{display:block}
+.ev-b i{font-style:normal;color:#D6C7A6}
+.ev-b code{font-family:ui-monospace,monospace;color:#C7B48D;background:rgba(255,255,255,.04);padding:1px 4px;border-radius:4px;font-size:10px}
+.pickm{margin-top:4px}
+.pickm .pt{font-size:9.5px;letter-spacing:.14em;color:#8C8168;margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgba(var(--gRGB),.26);background:rgba(255,255,255,.02);color:#B6AA92;border-radius:9px;
+ padding:7px 10px;font-size:10.5px;line-height:1.45;cursor:pointer;text-align:left}
+.chip.on{border-color:rgba(var(--gRGB),.85);background:rgba(var(--gRGB),.18);color:#F4EAD2}
+.chip.right{border-color:rgba(143,191,122,.8);background:rgba(143,191,122,.14);color:#CBE0B9}
+.chip.wrong{border-color:rgba(201,124,106,.8);background:rgba(201,124,106,.12);color:#E0B0A0}
+.verdict{margin-top:11px;font-size:11.5px;line-height:1.85;border-radius:10px;padding:10px 11px;display:none}
+.verdict.on{display:block}
+.verdict.ok{border:1px solid rgba(143,191,122,.5);background:rgba(143,191,122,.09);color:#D3E4C4}
+.verdict.no{border:1px solid rgba(201,124,106,.5);background:rgba(201,124,106,.08);color:#E3BDAF}
+.report{display:none;margin-top:10px;border-top:1px dashed rgba(var(--gRGB),.26);padding-top:10px;
+ font-size:11.5px;line-height:1.9;color:#BFB299}
+.report.on{display:block}
+.report b{font-weight:400;color:#EFE0BE}
+.report .rt{font-family:Georgia,"Songti SC",serif;font-size:11px;letter-spacing:.2em;color:#C9A96A;margin-bottom:6px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 13px calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(10,9,7,.35),rgba(8,8,6,.97) 42%);border-top:1px solid rgba(var(--gRGB),.2);
+ display:flex;gap:7px;max-width:520px;margin:0 auto}
+.btn{border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:10px;padding:11px 8px;font-size:11.5px;letter-spacing:.04em;font-family:inherit;cursor:pointer;flex:1;
+ white-space:nowrap}
+.btn.main{flex:1.5;background:linear-gradient(160deg,rgba(var(--gRGB),.42),rgba(var(--gRGB),.12));border-color:rgba(var(--gRGB),.8)}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.26);color:#BFB29A;flex:1}
+.btn:disabled{opacity:.35}
+.case-note{margin:7px 2px 0;font-size:10px;color:#8A8069;letter-spacing:.1em}
+.diffbar{display:flex;align-items:center;gap:6px;margin:12px 2px 2px;flex-wrap:wrap}
+.diffbar .dl{font-size:9.5px;letter-spacing:.18em;color:#8A8069}
+.dchip{border:1px solid rgba(var(--gRGB),.28);background:rgba(255,255,255,.02);color:#BFB29A;border-radius:11px;
+ padding:4px 10px;font-size:10.5px;font-family:inherit;letter-spacing:.06em;cursor:pointer}
+.dchip.on{border-color:rgba(var(--gRGB),.7);color:#F3E9D2;background:linear-gradient(160deg,rgba(var(--gRGB),.22),rgba(var(--gRGB),.06))}
+.diffbar em{flex:0 0 100%;font-style:normal;font-size:9.5px;color:#6F6553;letter-spacing:.06em;margin-top:2px}
+.rep-btn{margin-top:10px;border:1px solid rgba(var(--gRGB),.36);background:rgba(255,255,255,.03);color:#D8CBAD;
+ border-radius:9px;padding:8px 12px;font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer}
+.foot{margin-top:13px;font-size:9px;color:#655F52;letter-spacing:.12em;text-align:center;line-height:1.8}
+.tlbar{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.tlbtn{width:auto;margin:0;padding:7px 12px;flex:none}
+.tlstep{font:400 10px/1.4 ui-monospace,monospace;color:#A98F7C}
+.ev.on{border-color:rgba(201,169,106,.5);background:rgba(201,169,106,.05)}
+.ev.on .ev-b{display:block}
+.cap-scene{border:1px solid rgba(201,169,106,.18);border-radius:12px;padding:10px 12px;margin-bottom:9px;background:rgba(255,255,255,.02)}
+.cap-q{font-size:11px;color:#C9B58B;margin-top:8px;letter-spacing:.04em}
+.cap-src{font-size:10px;color:#8B8069}
+.chip.wrong{border-color:rgba(180,85,63,.5);color:#C08A78}
+</style>
+<script src="crash_pool.js"></script>
+</head>
+<body>
+<script src="journal.js"></script>
+<a class="wex" href="index.html">← 返回小站</a>
+<h1>空难调查</h1>
+<div class="sub">读 证 据 · 排 时 间 线 · 找 致 命 环 节</div>
+<div class="rule"></div>
+
+<div class="diffbar" id="diffBar">
+  <span class="dl">难 度</span>
+  <button class="dchip on" type="button" data-d="easy">标准</button>
+  <button class="dchip" type="button" data-d="hard">硬核</button>
+  <button class="dchip" type="button" data-d="pro">专家</button>
+  <em id="diffNote">三次机会 · 出错给方向提示</em>
+</div>
+<div class="cases" id="caseRow"></div>
+<div class="case-note" id="batchNote"></div>
+
+<section id="caseBody"></section>
+
+<div class="dock">
+  <button class="btn main" id="bSubmit">提 交 结 论</button>
+  <button class="btn" id="bShuffle">换 一 批</button>
+  <button class="btn ghost" id="bReveal">看 答 案</button>
+</div>
+
+<div class="foot">本页机型、航班、公司与事件均为虚构创作，仅用于推理练习<br>真实事故请以官方调查报告为准</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wing.crash.v1';
+
+var CASES=[
+{
+ id:'frost', n:'霜降', code:'INV-SR-114',
+ brief:'一架双发涡桨支线客机在雪夜进近时失速，坠毁于跑道外 900 米的林带。机上 41 人，幸存 6 人。',
+ kv:[['机型','YN-9 双发涡桨（虚构）'],['航段','临川 → 白桦岭'],['天气','小雪，气温 −8℃，跑道积雪'],['伤亡','35 遇难 · 6 伤']],
+ ev:[
+  {tm:'−38 分', t:'机组进近简令', b:'机组讨论目的地天气：“报告小雪，能见度 3 公里，跑道摩擦系数 0.35。” 机长说了一句：“<i>翼上有点薄冰，落地前记得放慢点</i>。” 简令中未提及除冰。'},
+  {tm:'−22 分', t:'地面除冰记录', b:'除冰车只在机身上喷洒了 <code>Type I</code> 液，<i>未处理机翼上下表面</i>；工单备注栏写着“时间紧，翼面由机组目视确认”。'},
+  {tm:'−11 分', t:'FDR：进近参数', b:'襟翼 <code>30</code>，起落架放下；速度由 190 kt 递减至 <code>132 kt</code>，下降率 700 ft/min；<i>未触发抖杆前的任何告警</i>。'},
+  {tm:'−6 分', t:'CVR：驾驶舱语音', b:'副驾驶：“速度有点掉。” 机长：“再压一点。” 随后出现 <code>STALL</code> 警告，持续 4 秒；机组推杆修正，但坡度增至 28°，机头下沉。'},
+  {tm:'−4 分', t:'FDR：失速前后', b:'迎角由 6° 升至 <code>14.5°</code>，左翼先失速；失速警告与抖杆同时出现，<i>推杆后迎角未立即恢复</i>；高度 1200 ft 处进入右滚转。'},
+  {tm:'−2 分', t:'现场勘验', b:'左机翼前缘上表面有 <i>约 2 mm 的透明冰层</i>，分布不均匀；机翼防冰阀门处于“关”位，驾驶舱未见相关告警。'},
+  {tm:'事后', t:'维修记录', b:'机翼防冰引气阀在上一次 A 检中被标注“轻微渗漏，<code>延后至下次 C 检处理</code>”；此后 47 天该阀未动作过，也未做过功能测试。'},
+  {tm:'事后', t:'同型机普查', b:'同公司另 3 架同型机中，2 架存在同类阀门卡滞；维修部门将该件列为“非关键件”，未纳入必检清单。'}
+ ],
+ links:[
+  {id:'ice', n:'机翼表面残冰导致失速'},
+  {id:'stall', n:'机组失速改出动作错误'},
+  {id:'valve', n:'防冰引气阀卡滞'},
+  {id:'wx', n:'跑道积雪导致偏出'},
+  {id:'wgt', n:'载重超限'},
+  {id:'eng', n:'发动机失效'}
+ ],
+ roots:[
+  {id:'maint', n:'维修管理：非关键件延后处理'},
+  {id:'crew', n:'机组操作：训练不足'},
+  {id:'design', n:'设计缺陷：告警逻辑'},
+  {id:'wx', n:'天气：超出运行标准'},
+  {id:'reg', n:'监管：除冰标准缺失'}
+ ],
+ ansLink:'ice', ansRoot:'maint',
+ hintLink:'失速的直接诱因在机翼表面 —— 谁让那层冰留在了那里？',
+ hintRoot:'注意“非关键件”“延后至下次 C 检”这类措辞背后是谁在定标准。',
+ report:'<b>事故链</b>：防冰引气阀渗漏被列为非关键件延后处理 → 47 天内无功能测试，阀门卡滞在关位 → 地面除冰只做机身、未处理翼面，机组凭目视放行 → 进近中机翼上表面残冰使临界迎角下降 → 132 kt 时左翼先失速，失速改出失败 → 坠毁于跑道外。<br><br><b>结论</b>：直接原因是机翼残冰引起的失速；根本原因是维修体系把“看起来不致命”的部件排除在必检清单之外，叠加除冰流程缺口。'
+},
+{
+ id:'echo', n:'回声', code:'INV-SR-207',
+ brief:'一架中型双发客机起飞后 8 分钟左侧发动机起火，返场落地时偏出跑道，机身断裂。机上 132 人，9 人重伤。',
+ kv:[['机型','YJ-32 双发窄体（虚构）'],['航段','南屿 → 长汀'],['天气','晴，能见度 10 公里'],['伤亡','无死亡 · 9 重伤']],
+ ev:[
+  {tm:'起飞 +2 分', t:'CVR：异常声响', b:'起飞后约 110 秒，客舱与驾驶舱同时听到 <code>“砰”</code> 的一声闷响，随后左发 N1 抖动，滑油压力下降。'},
+  {tm:'+3 分', t:'FDR：发动机参数', b:'左发 N1 由 92% 掉至 <code>61%</code>，EGT 短时冲至 940℃；火警环路 A、B 在 12 秒内先后触发。'},
+  {tm:'+4 分', t:'机组处置', b:'机组执行记忆项目：收油门、关车、拉灭火手柄，<b>第一次喷射后火警消失 40 秒</b>，随后复现。机长决定返场。'},
+  {tm:'+7 分', t:'进近与落地', b:'单发进近，落地速度 148 kt，接地后 <code>3 秒</code> 左侧主起落架轮胎爆裂，飞机右偏 12 米冲出跑道，前起落架折断。'},
+  {tm:'事后', t:'发动机分解', b:'高压压气机第 7 级一片叶片断裂，断口呈<i>疲劳扩展</i>特征，裂纹源位于叶根；该叶片累计循环 <code>14,820</code> 次，而手册限值 12,000 次。'},
+  {tm:'事后', t:'维修外包记录', b:'该发动机上一次内窥检查由第三方 <i>信远维修</i> 执行；工卡显示“第 5–8 级抽检”，<b>但照片仅覆盖第 5、6 级</b>；放行签署人当日同时负责 6 台发动机。'},
+  {tm:'事后', t:'运行记录', b:'机组当日值勤第 11 小时 40 分，接近公司 12 小时上限；机长此前 30 天飞行 96 小时。'},
+  {tm:'事后', t:'跑道检查', b:'接地区有长约 180 米的轮胎划痕；跑道摩擦系数 0.42，符合标准，<i>排水沟盖板缺失 2 块</i>，位于偏出方向。'}
+ ],
+ links:[
+  {id:'blade', n:'压气机叶片疲劳断裂'},
+  {id:'tire', n:'主起落架轮胎爆裂'},
+  {id:'runway', n:'跑道排水沟盖板缺失'},
+  {id:'crew', n:'机组疲劳导致操作失误'},
+  {id:'fire', n:'灭火系统失效'},
+  {id:'fuel', n:'燃油污染'}
+ ],
+ roots:[
+  {id:'maint', n:'维修管理：外包检查流于形式'},
+  {id:'crew', n:'机组资源管理'},
+  {id:'design', n:'设计：叶片寿命给得过高'},
+  {id:'infra', n:'机场设施维护'},
+  {id:'reg', n:'监管：外包维修审核不足'}
+ ],
+ ansLink:'blade', ansRoot:'maint',
+ hintLink:'先着火，才爆胎 —— 哪个环节是起点，哪个只是结果？',
+ hintRoot:'工卡写“抽检 5–8 级”，照片只有 5、6 级，签署人同时管 6 台。这指向哪一层？',
+ report:'<b>事故链</b>：叶片已超手册循环限值 2,800 次仍在使用 → 外包内窥检查漏检第 7 级，工卡与照片不符即放行 → 叶片疲劳断裂打穿机匣，引发火警 → 机组关车灭火后返场，单发落地爆胎 → 偏出跑道时撞上缺失盖板的排水沟，结构断裂。<br><br><b>结论</b>：直接原因是高压压气机叶片疲劳断裂；根本原因是外包维修的检查与放行流程失真，超寿命件被当作合格件装机。'
+},
+{
+ id:'silence', n:'静默', code:'INV-SR-331',
+ brief:'一架货机在巡航中货舱火警，机组宣布紧急下降，11 分钟后与管制失去联系，残骸散落于山区。2 名机组遇难。',
+ kv:[['机型','YH-6F 货机（虚构）'],['航段','东港 → 迦南'],['天气','晴，高空急流'],['伤亡','2 遇难']],
+ ev:[
+  {tm:'+0 分', t:'货单摘要', b:'舱单共 34 项，其中第 12 项申报为 <code>“电子配件 480 kg”</code>，实际开箱为 <i>散装锂离子电芯</i>，未做危险品申报，也无 UN 编号。'},
+  {tm:'+52 分', t:'火警触发', b:'主货舱烟雾探测器 3、4 号先后报警，<code>30 秒</code>后火警铃响；FDR 记录该舱温度在 90 秒内由 21℃ 升至 74℃。'},
+  {tm:'+53 分', t:'CVR：机组反应', b:'机长：“货舱火警，执行检查单。” 副驾驶：“灭火瓶一，释放。” 随后出现 <code>“瓶压不足”</code> 提示。'},
+  {tm:'+55 分', t:'灭火系统状态', b:'该机 2 个灭火瓶中的 1 号瓶压力低于下限，<i>上一班记录为“指示故障，待件”</i>；实际可用剂量仅为设计值的 55%。'},
+  {tm:'+58 分', t:'紧急下降', b:'机组宣布 MAYDAY，从 FL350 下降至 FL180，下降率 4,500 ft/min；此时 <b>客舱（货舱）门密封处冒烟</b>，机组戴氧气面罩。'},
+  {tm:'+63 分', t:'最后通话', b:'“座舱有烟，看不清仪表……” 之后 40 秒无通话；雷达显示航向缓慢右偏并持续下降。'},
+  {tm:'事后', t:'残骸分析', b:'货舱后段烧蚀最重，检出 <i>多枚 18650 电芯壳体</i>；铝制地板局部熔穿，说明燃烧温度超过 1,000℃。'},
+  {tm:'事后', t:'地面收货记录', b:'发货人自行打包，<b>未开箱查验</b>；货站仅核对重量与件数，X 光机当日故障停用 4 小时，本批货物未过检。'}
+ ],
+ links:[
+  {id:'batt', n:'未申报锂电池热失控'},
+  {id:'bottle', n:'灭火瓶压力不足'},
+  {id:'smoke', n:'机组未及时下降'},
+  {id:'cargo', n:'货物装载重心超限'},
+  {id:'elec', n:'货舱线路短路'},
+  {id:'door', n:'舱门密封失效'}
+ ],
+ roots:[
+  {id:'cargo', n:'货运管理：收运与查验失守'},
+  {id:'maint', n:'维修管理：保留故障放行'},
+  {id:'crew', n:'机组应急程序'},
+  {id:'design', n:'设计：货舱灭火能力'},
+  {id:'reg', n:'监管：危险品申报'}
+ ],
+ ansLink:'batt', ansRoot:'cargo',
+ hintLink:'铝地板被熔穿 —— 什么货物能烧到这个温度？它又是怎么上飞机的？',
+ hintRoot:'“自行打包、未开箱、X 光机停用”说明缺口在哪一环？',
+ report:'<b>事故链</b>：发货人把锂电芯申报成普通电子配件，货站未开箱、X 光停用期间直接收运 → 电芯在货舱内热失控，温度迅速超过 1,000℃ → 1 号灭火瓶压力不足，实际剂量仅 55%，压制失败 → 火焰烧穿地板进入操纵系统区域，机组在烟雾中失去对飞机的控制。<br><br><b>结论</b>：直接原因是未申报锂电池热失控起火；根本原因是货运收运环节的申报与查验体系形同虚设，叠加灭火瓶保留故障长期未修复。'
+},
+{
+ id:'zero', n:'零点', code:'INV-SR-402',
+ brief:'一架短程客机在复飞后 6 分钟双发熄火，迫降于农田，机身起火。机上 68 人，4 人遇难。',
+ kv:[['机型','YJ-19 双发支线（虚构）'],['航段','河湾 → 石城'],['天气','阴，轻雾'],['伤亡','4 遇难 · 17 伤']],
+ ev:[
+  {tm:'−45 分', t:'加油单', b:'签派生成的加油单为 <code>3,200 kg</code>；机组在驾驶舱收到的是“<b>已加 3,200，总油量 4,100</b>”的手写便条，未核对油量表。'},
+  {tm:'−40 分', t:'油量表状态', b:'该机左油量表在上一班落地后报“<code>指示跳动</code>”，按最低设备清单可保留放行，工卡注明“<i>按计划油量加注并人工核算</i>”。'},
+  {tm:'−5 分', t:'起飞重量', b:'实际起飞总重 21.4 t，手册限值 21.5 t；<b>但配平表使用的是假设油量 4,100 kg</b>，实际机载燃油约 2,650 kg。'},
+  {tm:'+38 分', t:'第一次进近', b:'石城能见度短时降至 1,200 米，低于机组标准；机组执行复飞，爬升至 3,000 ft 等待。'},
+  {tm:'+44 分', t:'CVR：等待中', b:'副驾驶：“我们油量……好像不太对。” 机长：“再等一圈，雾散一点就落。” <i>未宣布最低燃油</i>。'},
+  {tm:'+50 分', t:'第二次进近', b:'进近中左发先熄火，<code>18 秒</code>后右发熄火；FDR 显示最后 40 秒两台发动机均为零推力。'},
+  {tm:'事后', t:'残骸油量', b:'主油箱残油合计 <code>不足 15 kg</code>；无泄漏痕迹，油路完整。'},
+  {tm:'事后', t:'流程复盘', b:'加油单由签派系统生成、由油车司机手写回填、由机组口头确认，<b>三个环节均未与油量表交叉核对</b>；该站当日另有 2 班出现加油量与单据不符。'}
+ ],
+ links:[
+  {id:'fuel', n:'机载燃油不足'},
+  {id:'gauge', n:'左油量表指示故障'},
+  {id:'wx', n:'低能见度导致复飞'},
+  {id:'wait', n:'机组等待决策过久'},
+  {id:'wgt', n:'起飞超重'},
+  {id:'pump', n:'燃油泵失效'}
+ ],
+ roots:[
+  {id:'ground', n:'地面保障：加油与单据流程'},
+  {id:'crew', n:'机组决策：未监控油量'},
+  {id:'maint', n:'维修：保留故障放行'},
+  {id:'wx', n:'天气：低于标准'},
+  {id:'reg', n:'监管：最低油量规定'}
+ ],
+ ansLink:'fuel', ansRoot:'ground',
+ hintLink:'两台发动机先后熄火、残油不足 15 kg —— 飞机是“没油了”，还是“油送不到”？',
+ hintRoot:'手写便条 + 口头确认 + 油量表故障，缺口在飞机上还是在地面？',
+ report:'<b>事故链</b>：加油单为 3,200 kg，实际加注约 1,750 kg，手写便条却写“总油量 4,100” → 油量表指示故障按保留放行，机组未人工核算 → 配平与性能计算都基于虚高的油量 → 目的地低于标准被迫复飞等待，机组未宣布最低燃油 → 第二次进近时燃油耗尽，双发先后熄火，迫降农田。<br><br><b>结论</b>：直接原因是机载燃油耗尽；根本原因是加油—回填—确认三个环节都没有与油量表交叉核对，把一次“数字错误”放大成了不可返航的燃油状态。'
+},
+{
+ id:'wall', n:'雷墙', code:'INV-SR-518',
+ brief:'一架窄体客机在雷雨进近中遭遇强下沉气流，接地过重后冲出跑道端，前起落架折断。机上 156 人，11 人受伤。',
+ kv:[['机型','YJ-32 双发窄体（虚构）'],['航段','恒川 → 南浦'],['天气','雷暴，阵风 35 kt'],['伤亡','无死亡 · 11 伤']],
+ ev:[
+  {tm:'−12 分', t:'通播与风切变告警', b:'机场通播报“<code>雷暴正在过境，跑道 06 有风切变告警</code>”；同一时段另一架飞机复飞并报告“<i>进近中段掉高度</i>”。'},
+  {tm:'−9 分', t:'CVR：机组决定', b:'副驾驶：“前面那架复飞了。” 机长：“油量还行，试一把，看着不对就复飞。” <b>未做风切变专项简令</b>。'},
+  {tm:'−5 分', t:'FDR：进近剖面', b:'500 ft 处表速由 <code>148 kt</code> 掉到 126 kt，垂直速度由 −700 ft/min 突增至 <code>−1,900 ft/min</code>；俯仰短时上仰 9°。'},
+  {tm:'−3 分', t:'FDR：接地', b:'接地点在跑道入口后 <code>420 m</code>，垂直加速度峰值 <code>3.1 g</code>；接地后 4 秒扰流板才升起。'},
+  {tm:'−2 分', t:'冲出跑道', b:'剩余跑道 780 m 内未能停住，以约 42 kt 冲出跑道端 90 m，前起落架折断，左侧发动机擦地起火。'},
+  {tm:'事后', t:'气象记录', b:'该时段机场自动观测 2 分钟平均风 24 kt、阵风 35 kt；<i>低空风切变告警系统在事发前 6 分钟已触发</i>，但告警仅显示在塔台席位上。'},
+  {tm:'事后', t:'训练记录', b:'该机长上次风切变模拟机训练在 <code>14 个月前</code>，公司规定 12 个月复训一次；副驾驶未受过该机型风切变改出训练。'},
+  {tm:'事后', t:'跑道条件', b:'跑道接地带摩擦系数 0.38（湿），跑道端 EMAS 未安装；冲出方向为软土，起落架折断主要发生在土坡处。'}
+ ],
+ links:[
+  {id:'windshear', n:'未识别风切变仍继续进近'},
+  {id:'brake', n:'接地后扰流板与刹车延迟'},
+  {id:'emas', n:'跑道端缺少拦阻设施'},
+  {id:'wx', n:'雷暴天气本身'},
+  {id:'oil', n:'发动机滑油泄漏'},
+  {id:'atc', n:'管制未传递风切变告警'}
+ ],
+ roots:[
+  {id:'crew', n:'机组训练与决断'},
+  {id:'atc', n:'管制信息传递'},
+  {id:'infra', n:'机场设施标准'},
+  {id:'wx', n:'天气超出运行标准'},
+  {id:'maint', n:'维修：扰流板作动筒'}
+ ],
+ ansLink:'windshear', ansRoot:'crew',
+ hintLink:'另一架已经复飞并报告掉高度，本机却继续下去 —— 差别在决断。',
+ hintRoot:'复训间隔 14 个月、副驾驶没受过该机型训练，指向哪一层？',
+ report:'<b>事故链</b>：机场已发布风切变告警，前一架飞机复飞并报告掉高度 → 机组未做风切变简令，以“油量还行”为由继续进近 → 500 ft 遭遇强下沉气流，速度掉 22 kt、下降率骤增至 −1,900 ft/min，未执行风切变改出 → 重着陆 3.1 g，扰流板延迟 4 秒升起，刹车效率下降 → 剩余跑道不足，冲出跑道端撞上土坡，前起落架折断。<br><br><b>结论</b>：直接原因是未识别并改出风切变；根本原因是机组风切变复训超期、副驾驶缺乏该机型训练，公司把“敢不敢落”交给了个人经验。'
+},
+{
+ id:'tail', n:'擦尾', code:'INV-SR-563',
+ brief:'一架客机起飞抬轮时擦伤机尾，机组未察觉继续飞行；三小时后同一架飞机在下一段航程中失压，紧急下降。机上 178 人，4 人轻伤。',
+ kv:[['机型','YJ-40 双发宽体（虚构）'],['航段','启阳 → 洛川'],['天气','晴，微风'],['伤亡','4 轻伤']],
+ ev:[
+  {tm:'起飞前', t:'载重与平衡', b:'配平表填写 <code>无油重量 118.6 t</code>，实际过磅为 121.9 t；重心位置算在 <code>32.1% MAC</code>（限值 31.5%），<b>但用了错误的空机重量</b>。'},
+  {tm:'起飞 +3 秒', t:'CVR：擦尾声响', b:'抬轮瞬间客舱后部传来 <code>“咚”</code> 的一声，乘务长电话询问，机组回答“可能是行李滑动”。'},
+  {tm:'+6 秒', t:'FDR：俯仰与擦尾', b:'抬轮俯仰率达 <code>4.8°/s</code>，机身俯仰角 11.2° 时机尾最小离地间隙归零；<i>FDR 记录到 1.4 秒的擦尾振动</i>。'},
+  {tm:'+4 分', t:'爬升中', b:'增压系统工作正常，机组按程序继续飞往目的地，<b>未报告擦尾，也未申请返场检查</b>。'},
+  {tm:'+3 小时', t:'下一段失压', b:'同一架飞机执行下一段，爬升至 FL310 时客舱高度告警，<code>8 秒</code>内客舱高度由 7,000 ft 升至 12,400 ft，机组戴氧气面罩紧急下降。'},
+  {tm:'事后', t:'结构检查', b:'机尾下半部蒙皮有 <code>1.9 m</code> 长擦痕，一处铆钉排断裂，后增压隔框出现 40 mm 裂纹；裂纹自擦伤处起始扩展。'},
+  {tm:'事后', t:'维修记录', b:'上一段落地后仅做了“外部绕机检查”，检查单未包含机尾下表面区域；值班机务签字栏为空。'},
+  {tm:'事后', t:'重量数据链', b:'配平系统仍在用 3 年前的空机重量基准，<i>上次称重后未更新</i>；同公司另有 2 架存在同样偏差。'}
+ ],
+ links:[
+  {id:'strike', n:'起飞擦尾损伤未发现'},
+  {id:'cg', n:'载重平衡数据错误致重心偏后'},
+  {id:'crack', n:'增压隔框疲劳裂纹'},
+  {id:'pitch', n:'机组抬轮速率过大'},
+  {id:'maint', n:'绕机检查遗漏'},
+  {id:'door', n:'货舱门密封失效'}
+ ],
+ roots:[
+  {id:'load', n:'载重与平衡流程'},
+  {id:'maint', n:'维修检查与签署'},
+  {id:'crew', n:'机组操作与报告'},
+  {id:'design', n:'结构损伤容限'},
+  {id:'reg', n:'监管：重量数据更新'}
+ ],
+ ansLink:'cg', ansRoot:'load',
+ hintLink:'抬轮过猛只是表现，为什么这架飞机在 11.2° 就擦到了地面？',
+ hintRoot:'配平表用的空机重量是错的，而系统三年没更新 —— 问题出在哪张表上？',
+ report:'<b>事故链</b>：配平系统沿用 3 年前的空机重量，重心被算在 32.1% MAC（实际更靠后）→ 机组按偏后的重心起飞，抬轮速率 4.8°/s、俯仰 11.2° 时机尾擦地 → 擦伤造成蒙皮与铆钉排断裂，裂纹从擦痕起始 → 机组误判为行李滑动，未报告；落地绕机检查未覆盖机尾下表面，签署栏空白 → 下一段增压载荷把裂纹撕开，后增压隔框失效，客舱失压。<br><br><b>结论</b>：直接原因是重心超限导致擦尾；根本原因是载重与平衡数据链长期失真，加上绕机检查与签署形同虚设，把一次可修的结构损伤放飞成了失压事件。'
+},
+{
+ id:'night', n:'夜航', code:'INV-SR-611',
+ brief:'一架涡桨支线在夜间进近时撞上山脊，机上 24 人全部遇难。飞行记录显示飞机始终略偏在进近航道左侧。',
+ kv:[['机型','YN-9 双发涡桨（虚构）'],['航段','白石 → 云岭'],['天气','夜，能见度 8 km，云底 900 ft'],['伤亡','24 遇难']],
+ ev:[
+  {tm:'−26 分', t:'进近许可', b:'管制：“<code>许可 RNAV 21 进近，跑道 21</code>，注意西侧地形。” 机组复诵正确。'},
+  {tm:'−18 分', t:'航图版本', b:'机上电子航图数据库版本为 <code>AIRAC 2403</code>，该机场 RNAV 21 程序在 <code>2405</code> 版中已修订：<i>中段航路点西移 1.2 km</i>，公司通告下发但机组未更新。'},
+  {tm:'−9 分', t:'FDR：航迹偏差', b:'飞机横向偏离航道 <code>0.9–1.4 km</code> 偏左，持续 6 分钟；未触发航道偏离告警（该机型无此功能）。'},
+  {tm:'−6 分', t:'CVR：GPWS', b:'出现 <code>“TERRAIN AHEAD”</code> 三次，间隔 4 秒；随后 CVR 记录到开关动作声，地形告警被<b>抑制</b>。'},
+  {tm:'−4 分', t:'CVR：机组对话', b:'机长：“这个告警老误报，先关掉，看到了再说。” 副驾驶：“外面什么都看不到。”'},
+  {tm:'−1 分', t:'撞地', b:'雷达最后记录高度 3,100 ft，山脊标高 2,940 ft；撞点在航道左侧 1.3 km，与旧航图航路点对齐。'},
+  {tm:'事后', t:'公司通告', b:'航图修订通告以 <code>PDF 附件</code> 形式发在运行群，<b>无签收确认</b>；该机组 3 人中 2 人未打开。'},
+  {tm:'事后', t:'训练与程序', b:'公司 SOP 未禁止在进近阶段抑制地形告警；近两年 4 起“误报告警”投诉后，<i>部分机组形成了关告警的习惯</i>。'}
+ ],
+ links:[
+  {id:'chart', n:'航图未更新导致偏航'},
+  {id:'suppress', n:'地形告警被抑制'},
+  {id:'terrain', n:'山脊地形本身'},
+  {id:'atc', n:'管制未监控偏离'},
+  {id:'nav', n:'导航数据库损坏'},
+  {id:'wx', n:'云底过低'}
+ ],
+ roots:[
+  {id:'doc', n:'航图与通告管理'},
+  {id:'crew', n:'机组程序与习惯'},
+  {id:'design', n:'告警系统设计'},
+  {id:'atc', n:'管制监控'},
+  {id:'reg', n:'监管：告警抑制规定'}
+ ],
+ ansLink:'chart', ansRoot:'doc',
+ hintLink:'撞点正好落在旧航路点上，说明飞机“按图飞”，图错了。',
+ hintRoot:'修订以 PDF 发在群里、没有签收确认 —— 这是哪一类管理的缺口？',
+ report:'<b>事故链</b>：机场 RNAV 21 程序在 2405 版修订，中段航路点西移 1.2 km，公司把修订以 PDF 形式发在运行群且无签收 → 机组仍用 2403 版数据库，飞机沿旧航路点偏左 1.3 km 飞行 → 夜间无目视参考，机组未察觉持续偏离 → 地形告警连续三次响起，被当作“误报”抑制 → 飞机在 3,100 ft 撞上 2,940 ft 的山脊。<br><br><b>结论</b>：直接原因是航图未更新导致偏航；根本原因是航行资料与通告的管理没有闭环（无签收、无核对），再叠加“告警老误报就关掉”的机组习惯。'
+},
+{
+ id:'cross', n:'交叉', code:'INV-SR-655',
+ brief:'一架客机在起飞滑跑中与一辆穿越跑道的场务车相撞，机腹与起落架受损，飞机中断起飞并起火。车上 2 人、机上 3 人受伤。',
+ kv:[['机型','YJ-19 双发支线（虚构）'],['航段','西岭 → 津口'],['天气','夜，轻雾，跑道视程 1,200 m'],['伤亡','5 伤']],
+ ev:[
+  {tm:'−8 分', t:'场务作业申请', b:'场务车申请进入 <code>跑道 27 东端</code> 检查灯具，管制回复：“<code>稍等，有起飞</code>。” 场务回答“收到，等着”。'},
+  {tm:'−6 分', t:'通话重叠', b:'同一频率上同时出现起飞许可与另一架飞机的读话，<code>“可以进跑道”</code> 与 <code>“稍等”</code> 在 CVR 中被记录为重叠语音，场务把后者听成了前者。'},
+  {tm:'−5 分', t:'车辆移动', b:'场务车越过 <code>27 号跑道等待线</code> 进入跑道，未开警示灯，也未再呼叫管制确认。'},
+  {tm:'−3 分', t:'起飞滑跑', b:'客机开始起飞滑跑，速度 <code>85 kt</code>；管制在雷达上看到车辆回波，呼叫“<code>车辆立即退出跑道</code>”。'},
+  {tm:'−2 分', t:'相撞', b:'机长在 118 kt 时看到车灯，拉杆中断起飞；机腹与车辆尾部擦撞，左侧主起落架轮胎爆裂。'},
+  {tm:'事后', t:'中断起飞', b:'剩余跑道 620 m，飞机以 38 kt 冲出跑道端 30 m，右侧发动机起火，消防 2 分钟内到场。'},
+  {tm:'事后', t:'场面监视', b:'该机场 <code>没有场面监视雷达</code>，夜间仅靠塔台目视与通话；事发时塔台窗户结露，能见度受限。'},
+  {tm:'事后', t:'通话记录', b:'事发前 3 分钟该频率共有 <code>14 次</code> 通话，其中 4 次重叠；场务车电台为手持机，功率低，<i>多次被盖台</i>。'}
+ ],
+ links:[
+  {id:'incursion', n:'车辆未经许可进入跑道'},
+  {id:'overlap', n:'无线电通话重叠致误解'},
+  {id:'abort', n:'机组中断起飞过晚'},
+  {id:'fog', n:'轻雾影响目视'},
+  {id:'brake', n:'刹车系统故障'},
+  {id:'light', n:'车辆未开警示灯'}
+ ],
+ roots:[
+  {id:'atc', n:'管制运行程序与频率管理'},
+  {id:'ground', n:'场务作业规程'},
+  {id:'crew', n:'机组决断'},
+  {id:'infra', n:'机场场面监视设施'},
+  {id:'reg', n:'监管：跑道侵入防控'}
+ ],
+ ansLink:'incursion', ansRoot:'atc',
+ hintLink:'“稍等”被听成“可以进”—— 车是进了跑道，但谁让这句话变得可听错？',
+ hintRoot:'14 次通话、4 次重叠、手持机被盖台，问题在车还是在频道？',
+ report:'<b>事故链</b>：场务申请进入跑道，管制回复“稍等，有起飞” → 同一频率 3 分钟内 14 次通话、4 次重叠，场务手持机被盖台，把“稍等”听成“可以进跑道” → 车辆越过等待线进入跑道且未开警示灯、未复诵 → 客机起飞滑跑至 118 kt 才发现车辆，中断起飞 → 剩余跑道不足冲出跑道端，发动机起火，5 人受伤。<br><br><b>结论</b>：直接原因是车辆未经许可进入跑道；根本原因是管制频率管理与运行程序失守（无场面监视、通话重叠无控制、穿越许可无强制复诵），把一次常规作业变成了跑道侵入。'
+}
+];
+
+if(window.__CRASHPOOL){ CASES=CASES.concat(window.__CRASHPOOL.build()); }
+
+var done={}, cur=CASES[0], pickL='', pickR='', tries=0, solved=false;
+var DIFF='easy', MAXT=3, DIFFKEY='wing.crash.diff.v1';
+function diffLimit(){ return DIFF==='easy'?3:(DIFF==='hard'?2:1); }
+function diffNote(){
+  return DIFF==='easy'?'三次机会 · 出错给方向提示':
+         (DIFF==='hard'?'两次机会 · 不再给具体提示':'一次机会 · 选错即按最可能假设结案');
+}
+var PER=8, batch=0, order=[];
+
+function byId(id){ for(var i=0;i<CASES.length;i++){ if(CASES[i].id===id) return CASES[i]; } return null; }
+function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function makeOrder(){
+  order=[];
+  var base=Math.min(PER,CASES.length);
+  for(var i=0;i<base;i++) order.push(i);
+  var rest=[]; for(var k=base;k<CASES.length;k++) rest.push(k);
+  shuffleArr(rest);
+  order=order.concat(rest);
+}
+function batchIdx(){ return order.slice(batch*PER, batch*PER+PER); }
+function batchTotal(){ return Math.max(1,Math.ceil(CASES.length/PER)); }
+
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({done:done})); }catch(e){} }
+function load(){ try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.done) done=j.done; }catch(e){} }
+
+function esc(t){ return t; }
+
+function renderCases(){
+  document.getElementById('caseRow').innerHTML=batchIdx().map(function(i){
+    var c=CASES[i];
+    return '<div class="case'+(c.id===cur.id?' on':'')+(done[c.id]?' done':'')+'" data-c="'+c.id+'">'+
+      (done[c.id]?'✓ ':'')+c.n+'</div>';
+  }).join('');
+  var n=document.getElementById('batchNote');
+  if(n) n.textContent='第 '+(batch+1)+' / '+batchTotal()+' 批 · 案件库共 '+CASES.length+' 起';
+}
+
+/* ---------- 时间轴复盘 + 你是机长 ---------- */
+var tlIdx=-1, tlTimer=null;
+function stripTags(h){ return String(h).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(); }
+function tlGo(i){
+  var evs=[].slice.call(document.querySelectorAll('#caseBody .ev'));
+  if(!evs.length) return;
+  tlIdx=Math.max(-1,Math.min(evs.length-1,i));
+  evs.forEach(function(el,k){
+    el.style.display = (tlIdx<0 || k<=tlIdx) ? '' : 'none';
+    el.classList.toggle('on', k===tlIdx);
+  });
+  var st=document.getElementById('tlStep');
+  if(st) st.textContent = tlIdx<0 ? '共 '+evs.length+' 条证据' : (tlIdx+1)+' / '+evs.length+' · '+evs[tlIdx].querySelector('.tm').textContent;
+}
+function bindTl(){
+  var b=document.getElementById('tlRun');
+  if(!b) return;
+  b.onclick=function(){
+    if(tlTimer){ clearInterval(tlTimer); tlTimer=null; }
+    tlGo(-1);
+    b.textContent='暂停复盘';
+    var evs=document.querySelectorAll('#caseBody .ev').length;
+    tlTimer=setInterval(function(){
+      if(tlIdx>=evs-1){ clearInterval(tlTimer); tlTimer=null; b.textContent='从头再放一次'; return; }
+      tlGo(tlIdx+1);
+    },1400);
+    tlGo(0);
+  };
+}
+function bindCaptain(c){
+  var scene=document.getElementById('capScene'), chips=document.getElementById('capChips');
+  if(!scene||!chips) return;
+  var evs=c.ev||[];
+  var pick=evs[Math.max(0,Math.min(evs.length-1,Math.floor(evs.length*0.42)))];
+  scene.innerHTML='<div class="ev-h"><span class="tm">'+pick.tm+'</span><span class="tt">'+pick.t+'</span></div>'+
+    '<div class="ev-b">'+pick.b+'</div><div class="cap-q">此刻你坐在左座。手上只有这些信息，你要先怀疑哪一环？</div>';
+  var opts=(c.roots||[]).slice();
+  opts.sort(function(a,b){ return a.id<b.id?-1:1; });
+  chips.innerHTML=opts.map(function(o){ return '<div class="chip" data-cap="'+o.id+'">'+o.n+'</div>'; }).join('');
+  var done=false;
+  [].forEach.call(chips.children,function(el){
+    el.onclick=function(){
+      if(done) return;
+      var ok=el.getAttribute('data-cap')===c.ansRoot;
+      var v=document.getElementById('capVerdict');
+      v.className='verdict on '+(ok?'ok':'no');
+      if(ok){
+        done=true; el.classList.add('right');
+        v.innerHTML='<b>你盯住了关键。</b>调查结论里，根本原因正是这一环——'+stripTags((c.roots.filter(function(o){return o.id===c.ansRoot;})[0]||{}).n||'')+'。'+
+          '<br><span class="cap-src">调查摘录：'+stripTags(c.report).slice(0,150)+'…</span>';
+        try{
+          var st=JSON.parse(localStorage.getItem('wing.crash.v1')||'{}');
+          st.cap=(st.cap||0)+1; localStorage.setItem('wing.crash.v1',JSON.stringify(st));
+        }catch(e){}
+      } else {
+        el.classList.add('wrong');
+        v.innerHTML='这一环不是根本原因。再看一眼检修与运行记录：真正的根子在于 <b>'+
+          stripTags((c.roots.filter(function(o){return o.id===c.ansRoot;})[0]||{}).n||'')+'</b>。';
+      }
+    };
+  });
+}
+function renderCase(){
+  var c=cur;
+  var html=''+
+  '<div class="card"><div class="card-h"><h2>'+c.n+' · '+c.code+'</h2><span class="card-n">已结案 '+
+     CASES.filter(function(x){return done[x.id];}).length+' / '+CASES.length+' · 第 '+(batch+1)+'/'+batchTotal()+' 批</span></div>'+
+   '<div class="brief">'+c.brief+'</div>'+
+   '<div class="kv">'+c.kv.map(function(k){ return '<div><em>'+k[0]+'</em><b>'+k[1]+'</b></div>'; }).join('')+'</div></div>'+
+
+  '<div class="card"><div class="card-h"><h2>证 据 与 时 间 线</h2><span class="card-n" id="tlHint">点 击 展 开</span></div>'+
+   '<div class="tlbar"><button class="rep-btn tlbtn" type="button" id="tlRun">按 时 间 轴 复 盘</button>'+
+     '<span class="tlstep" id="tlStep"></span></div>'+
+   c.ev.map(function(e,i){
+     return '<div class="ev" data-e="'+i+'"><div class="ev-h"><span class="tm">'+e.tm+'</span>'+
+       '<span class="tt">'+e.t+'</span><span class="ar">›</span></div>'+
+       '<div class="ev-b">'+e.b+'</div></div>';
+   }).join('')+'</div>'+
+
+  '<div class="card" id="capCard"><div class="card-h"><h2>你 是 机 长</h2><span class="card-n">那 一 刻</span></div>'+
+     '<div class="cap-scene" id="capScene"></div>'+
+     '<div class="chips" id="capChips"></div>'+
+     '<div class="verdict" id="capVerdict"></div></div>'+
+  '<div class="card pickm"><div class="card-h"><h2>你 的 结 论</h2><span class="card-n">各 选 一 项</span></div>'+
+   '<div class="pt">① 致命环节</div><div class="chips" id="chipL">'+
+     c.links.map(function(o){ return '<div class="chip" data-l="'+o.id+'">'+o.n+'</div>'; }).join('')+'</div>'+
+   '<div class="pt">② 根本原因</div><div class="chips" id="chipR">'+
+     c.roots.map(function(o){ return '<div class="chip" data-r="'+o.id+'">'+o.n+'</div>'; }).join('')+'</div>'+
+   '<div class="verdict" id="verdict"></div>'+
+   '<div class="report" id="report"><div class="rt">结 案 报 告</div>'+c.report+
+     '<button class="rep-btn" type="button" id="bRep">复制结案报告</button></div>'+
+  '</div>';
+
+  document.getElementById('caseBody').innerHTML=html;
+  tlIdx=-1; if(tlTimer){ clearInterval(tlTimer); tlTimer=null; }
+  bindTl(); bindCaptain(c);
+
+  pickL=''; pickR=''; tries=0; solved=!!done[c.id];
+  if(solved){
+    document.getElementById('report').classList.add('on');
+    document.getElementById('bSubmit').disabled=true;
+    document.getElementById('bReveal').disabled=true;
+    document.getElementById('verdict').className='verdict on ok';
+    document.getElementById('verdict').textContent='本案已结案。可切换其他案件，或重看事故链。';
+    markChips(c.ansLink,c.ansRoot);
+  } else {
+    document.getElementById('bSubmit').disabled=false;
+    document.getElementById('bReveal').disabled=false;
+  }
+}
+function markChips(l,r){
+  var cl=document.getElementById('chipL');
+  if(cl) [].forEach.call(cl.children,function(el){ if(el.getAttribute('data-l')===l) el.classList.add('right'); });
+  var cr=document.getElementById('chipR');
+  if(cr) [].forEach.call(cr.children,function(el){ if(el.getAttribute('data-r')===r) el.classList.add('right'); });
+}
+
+function showVerdict(kind,text){
+  var v=document.getElementById('verdict');
+  v.className='verdict on '+kind;
+  v.innerHTML=text;
+}
+
+function submit(){
+  if(solved) return;
+  if(!pickL||!pickR){
+    showVerdict('no','两个判断都选上再提交。');
+    return;
+  }
+  tries++;
+  var c=cur;
+  var okL=pickL===c.ansLink, okR=pickR===c.ansRoot;
+  if(okL&&okR){
+    solved=true; done[c.id]=1; save();
+    showVerdict('ok','<b>结案。</b>致命环节与根本原因都对上了，事故链闭合。');
+    document.getElementById('report').classList.add('on');
+    markChips(c.ansLink,c.ansRoot);
+    document.getElementById('bSubmit').disabled=true;
+    document.getElementById('bReveal').disabled=true;
+    renderCases();
+    return;
+  }
+  var msg=[];
+  if(DIFF==='easy'){
+    if(!okL) msg.push('致命环节判断偏了 —— '+c.hintLink);
+    if(!okR) msg.push('根本原因还没挖到底 —— '+c.hintRoot);
+  } else {
+    msg.push(!okL&&!okR?'两处判断都不对。':'有一处判断不对。');
+  }
+  msg.push('（第 '+tries+' / '+diffLimit()+' 次·'+({easy:'标准',hard:'硬核',pro:'专家'})[DIFF]+'）');
+  showVerdict('no',msg.join('<br>'));
+  // 标记错误选中
+  [].forEach.call(document.querySelectorAll('.chip.on'),function(el){ el.classList.remove('on'); el.classList.add('wrong'); });
+  if(tries>=diffLimit()){
+    showVerdict('no',msg.join('<br>')+'<br><br>调查时限到了，报告被迫按最可能假设提交 —— 点“看答案”揭晓。');
+  }
+}
+
+document.getElementById('caseRow').addEventListener('click',function(e){
+  var el=e.target.closest('.case'); if(!el) return;
+  var c0=byId(el.getAttribute('data-c')); if(!c0) return;
+  cur=c0;
+  renderCases(); renderCase();
+});
+document.getElementById('caseBody').addEventListener('click',function(e){
+  var ev=e.target.closest('.ev');
+  if(ev){ ev.classList.toggle('open'); return; }
+  var l=e.target.closest('[data-l]');
+  if(l){
+    if(solved) return;
+    pickL=l.getAttribute('data-l');
+    [].forEach.call(document.getElementById('chipL').children,function(x){ x.classList.remove('on','wrong'); });
+    l.classList.add('on');
+    return;
+  }
+  var r=e.target.closest('[data-r]');
+  if(r){
+    if(solved) return;
+    pickR=r.getAttribute('data-r');
+    [].forEach.call(document.getElementById('chipR').children,function(x){ x.classList.remove('on','wrong'); });
+    r.classList.add('on');
+  }
+});
+document.getElementById('bShuffle').onclick=function(){
+  batch++;
+  if(batch*PER>=order.length){ makeOrder(); batch=0; }
+  var list=batchIdx().map(function(i){return CASES[i];});
+  var pool=list.filter(function(c){ return !done[c.id]; });
+  cur=pool.length?pool[0]:(list[0]||CASES[0]);
+  renderCases(); renderCase();
+  try{ window.scrollTo(0,0); }catch(e){}
+  var left=CASES.filter(function(c){return !done[c.id];}).length;
+  if(left===0){
+    showVerdict('ok','全部 '+CASES.length+' 起案件都已结案。可以重看任何一案的事故链，或点“换一批”回看旧案。');
+  }else{
+    showVerdict('ok','换了一批（第 '+(batch+1)+' / '+batchTotal()+' 批）。这一案：<b>'+cur.n+'</b> —— '+cur.brief+'<br>尚未结案 '+left+' 起。');
+  }
+};
+document.getElementById('bSubmit').onclick=submit;
+document.getElementById('bReveal').onclick=function(){
+  var c=cur;
+  if(!solved){
+    showVerdict('no','<b>答案</b>：致命环节 = '+c.links.filter(function(x){return x.id===c.ansLink;})[0].n+
+      '；根本原因 = '+c.roots.filter(function(x){return x.id===c.ansRoot;})[0].n+'。');
+    document.getElementById('report').classList.add('on');
+    markChips(c.ansLink,c.ansRoot);
+    done[c.id]=1; save(); renderCases();
+    solved=true;
+    document.getElementById('bSubmit').disabled=true;
+  }
+};
+
+try{ var dv=localStorage.getItem(DIFFKEY); if(dv==='hard'||dv==='pro'||dv==='easy') DIFF=dv; }catch(e){}
+function paintDiff(){
+  [].forEach.call(document.querySelectorAll('#diffBar .dchip'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-d')===DIFF);
+  });
+  var n=document.getElementById('diffNote'); if(n) n.textContent=diffNote();
+}
+[].forEach.call(document.querySelectorAll('#diffBar .dchip'),function(b){
+  b.onclick=function(){
+    DIFF=b.getAttribute('data-d'); try{ localStorage.setItem(DIFFKEY,DIFF); }catch(e){}
+    paintDiff(); showVerdict('ok','难度已切到「'+({easy:'标准',hard:'硬核',pro:'专家'})[DIFF]+'」：'+diffNote()+'。');
+  };
+});
+paintDiff();
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('#bRep')) return;
+  var c=cur, txt='【结案报告】'+c.n+' · '+c.code+'\n'+c.brief+'\n\n结论：致命环节 '+
+    (c.links.filter(function(x){return x.id===c.ansLink;})[0]||{}).n+'；根本原因 '+
+    (c.roots.filter(function(x){return x.id===c.ansRoot;})[0]||{}).n+'\n\n'+c.report.replace(/<[^>]+>/g,'');
+  var done2=function(){ showVerdict('ok','结案报告已复制，可直接粘贴。'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done2,fb);
+  else fb();
+  function fb(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done2(); }catch(x){ showVerdict('no','复制失败，可长按报告选中。'); }
+    ta.remove();
+  }
+});
+load(); makeOrder(); batch=0; cur=CASES[order[0]]; renderCases(); renderCase();
+})();
+</script>
+</body>
+</html>
