@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-acct="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 教程</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wex:active{background:rgba(var(--gRGB),.2)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px;color:var(--text)}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px 13px 12px;margin-top:12px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 100% 0,rgba(var(--gRGB),.07),transparent);pointer-events:none}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;font-weight:400;margin:0;color:var(--text)}
+.tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
+.who{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-top:8px}
+.who b{color:var(--gold);font-weight:400;font-family:ui-monospace,monospace}
+.tabs{display:flex;gap:6px;margin:12px 0 4px}
+.tabs button{flex:1;padding:8px 4px;border:1px solid rgba(var(--gRGB),.24);border-radius:9px;background:rgba(0,0,0,.2);
+ color:#CFC3A8;font-size:11px;letter-spacing:.08em;font-family:inherit;cursor:pointer}
+.tabs button.on{background:rgba(var(--gRGB),.16);border-color:rgba(var(--gRGB),.62);color:#F2E7CB}
+.vlist{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.v{border:1px solid rgba(var(--gRGB),.2);border-radius:12px;background:rgba(0,0,0,.24);overflow:hidden}
+.v video{display:block;width:100%;max-height:220px;background:#000}
+.v .vb{padding:9px 11px 10px}
+.v .vt{font-size:12.5px;line-height:1.5;color:#EDE3CB;letter-spacing:.03em}
+.v .vm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;font-size:9.5px;color:var(--dim);letter-spacing:.06em}
+.v .vm em{font-style:normal;color:#B9A87F;font-family:ui-monospace,monospace}
+.pill{display:inline-block;font-size:9px;letter-spacing:.16em;border-radius:999px;padding:2px 8px;border:1px solid rgba(var(--gRGB),.4);color:#D8CBA8}
+.pill.wait{border-color:rgba(224,164,92,.5);color:#E0A45C}
+.pill.no{border-color:rgba(224,120,110,.45);color:#E0786E}
+.lab{display:block;font-size:10px;letter-spacing:.14em;color:var(--dim);margin:10px 0 5px}
+.in{width:100%;padding:10px 11px;border-radius:9px;border:1px solid rgba(var(--gRGB),.26);background:rgba(0,0,0,.3);
+ color:var(--text);font:inherit;font-size:12.5px;outline:none}
+.in:focus{border-color:rgba(var(--gRGB),.6)}
+.file{display:flex;flex-direction:column;gap:6px}
+.file label{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:1px dashed rgba(var(--gRGB),.45);
+ border-radius:10px;color:#D8CBA8;font-size:11.5px;letter-spacing:.1em;background:rgba(var(--gRGB),.05);cursor:pointer}
+.file input{display:none}
+.file .fn{font-size:10px;color:var(--dim);letter-spacing:.03em}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:#CFC3A8}
+.chk input{width:16px;height:16px;accent-color:#C9A96A}
+.btn{width:100%;margin-top:12px;padding:11px;border-radius:10px;border:1px solid rgba(var(--gRGB),.6);
+ background:linear-gradient(180deg,rgba(var(--gRGB),.22),rgba(var(--gRGB),.1));color:#F4E9CE;font:inherit;font-size:12px;letter-spacing:.12em;cursor:pointer}
+.btn:active{background:rgba(var(--gRGB),.28)}
+.btn.ghost{background:transparent;border-color:rgba(var(--gRGB),.3);color:#CFC3A8}
+.mini{border:1px solid rgba(var(--gRGB),.45);border-radius:999px;background:rgba(var(--gRGB),.12);color:#EADFC8;
+ padding:5px 11px;font-size:10px;font-family:inherit;cursor:pointer}
+.mini.no{border-color:rgba(224,120,110,.4);background:rgba(224,120,110,.1);color:#E8B0A8}
+.empty{font-size:10.5px;color:var(--dim);line-height:1.8;padding:8px 0}
+.rev{margin-top:12px;border-top:1px dashed rgba(var(--gRGB),.16);padding-top:10px}
+.rev .rh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--dim)}
+.foot{text-align:center;font-size:9.5px;color:#6E6757;letter-spacing:.12em;line-height:2;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99;padding:9px 16px;border-radius:999px;
+ background:rgba(20,18,14,.95);border:1px solid rgba(var(--gRGB),.5);color:#EADFC8;font-size:11.5px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;max-width:520px;margin:0 auto;
+ background:rgba(12,11,9,.94);backdrop-filter:blur(8px);border-top:1px solid rgba(var(--gRGB),.24);
+ padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav a{flex:1;text-align:center;text-decoration:none;color:#8C8168;font-size:10px;letter-spacing:.14em;padding:5px 0 3px}
+.nav a i{display:block;font-size:15px;font-style:normal;line-height:1.2;margin-bottom:1px;opacity:.72}
+.nav a.on{color:var(--gold)}
+.nav a.on i{opacity:1}
+</style>
+<link rel="icon" type="image/png" href="icons/tutorial.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>教 程</h1>
+<div class="sub">PLAYER TUTORIALS · 玩家自己录的</div>
+<div class="rule"></div>
+<div class="who" id="who">正在读取账号…</div>
+
+<div class="tabs" id="tabs">
+  <button type="button" data-t="pub" class="on">已 发 布</button>
+  <button type="button" data-t="wait">待 审 核</button>
+  <button type="button" data-t="mine">我 的</button>
+</div>
+
+<div class="card" id="upCard">
+  <h2>上 传 一 段 教 程</h2><div class="tag">UPLOAD · 需 审 核</div>
+  <div class="file">
+    <label for="vFile">＋ 选择视频文件（MP4 / WebM / MOV）</label>
+    <input type="file" id="vFile" accept="video/*">
+    <div class="fn" id="vFn">还没有选文件 · 建议 60 秒以内、30MB 以内</div>
+  </div>
+  <label class="lab" for="vTitle">视频标题（必填，最多 30 字）</label>
+  <input class="in" id="vTitle" maxlength="30" placeholder="例如：塔台指挥怎么读进近指令">
+  <div class="chk"><input type="checkbox" id="vAnon"><label for="vAnon">匿名发布（不显示账号名称）</label></div>
+  <button class="btn" id="vGo" type="button">提 交 审 核</button>
+  <div class="empty" id="upNote" style="margin-top:8px">视频只存在这台设备里，不会上传到任何服务器；提交后进入「待审核」，审核员通过后才会出现在「已发布」里。</div>
+</div>
+
+<div class="card">
+  <h2 id="listH">已 发 布</h2><div class="tag" id="listT">PUBLISHED</div>
+  <div class="vlist" id="vList"></div>
+</div>
+
+<div class="card rev">
+  <div class="rh"><span>审核员入口 · 只审本机提交的视频</span><button class="mini" id="revBtn" type="button">登 录</button></div>
+  <div id="revBox"></div>
+</div>
+
+<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v1.1.18</div>
+
+<div class="toast" id="toast"></div>
+<nav class="nav">
+  <a href="index.html"><i>▦</i>应 用</a>
+  <a href="tutorial.html" class="on"><i>▶</i>教 程</a>
+  <a href="my.html"><i>☰</i>我 的</a>
+</nav>
+
+<script src="acct.js" defer></script>
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+'use strict';
+var META='wing.tut.meta.v1', REV='wing.tut.rev.v1';
+var meta=[]; try{ meta=JSON.parse(localStorage.getItem(META)||'[]'); if(!Array.isArray(meta)) meta=[]; }catch(e){ meta=[]; }
+var tab='pub', db=null, urls={}, chosen=null, reviewing=false;
+
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t==null?'':t).replace(/[<>&"]/g,function(c){ return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]; }); }
+function saveMeta(){ try{ localStorage.setItem(META, JSON.stringify(meta.slice(-60))); }catch(e){} }
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1900); }
+function me(){ try{ return window.WingAcct && window.WingAcct.me ? window.WingAcct.me() : null; }catch(e){ return null; } }
+function acctName(){ var m=me(); if(m&&m.nick) return m.nick; try{ var d=localStorage.getItem('wing.device'); if(d) return '游客·'+d; }catch(e){} var p=navigator.userAgent||''; return '游客·'+(/Android/i.test(p)?'安卓':/Windows/i.test(p)?'Windows':'本机'); }
+function fmt(ts){ try{ var d=new Date(ts); return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }catch(e){ return ''; } }
+function sizeTxt(n){ if(!n) return ''; return n>1048576? (n/1048576).toFixed(1)+'MB' : Math.round(n/1024)+'KB'; }
+
+/* ---------- IndexedDB：视频本体 ---------- */
+function openDB(){
+  return new Promise(function(res,rej){
+    if(db) return res(db);
+    var r; try{ r=indexedDB.open('wingtut',1); }catch(e){ return rej(e); }
+    r.onupgradeneeded=function(){ try{ r.result.createObjectStore('videos'); }catch(e){} };
+    r.onsuccess=function(){ db=r.result; res(db); };
+    r.onerror=function(){ rej(r.error); };
+  });
+}
+function putBlob(id,blob){
+  return openDB().then(function(d){ return new Promise(function(res,rej){
+    var tx=d.transaction('videos','readwrite'); tx.objectStore('videos').put(blob,id);
+    tx.oncomplete=function(){ res(true); }; tx.onerror=function(){ rej(tx.error); };
+  });});
+}
+function getBlob(id){
+  return openDB().then(function(d){ return new Promise(function(res,rej){
+    var tx=d.transaction('videos','readonly'), rq=tx.objectStore('videos').get(id);
+    rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ rej(rq.error); };
+  });});
+}
+function delBlob(id){
+  return openDB().then(function(d){ return new Promise(function(res){
+    var tx=d.transaction('videos','readwrite'); try{ tx.objectStore('videos').delete(id); }catch(e){}
+    tx.oncomplete=function(){ res(true); }; tx.onerror=function(){ res(false); };
+  });}).catch(function(){});
+}
+
+/* ---------- 渲染 ---------- */
+function paintWho(){
+  var m=me();
+  $('who').innerHTML = m && m.nick
+    ? '当前账号 <b>'+esc(m.nick)+'</b> · 上传的视频默认署这个名字'
+    : '未登录账号，视频会署名 <b>'+esc(acctName())+'</b> · 想署名自己的昵称就先去「我的」登录';
+}
+function itemsFor(t){
+  if(t==='pub') return meta.filter(function(x){ return x.st==='ok'; });
+  if(t==='wait') return meta.filter(function(x){ return x.st==='wait'; });
+  return meta.filter(function(x){ return x.by===acctName() || (me()&&x.by===me().nick); });
+}
+function paintList(){
+  var t=tab, arr=itemsFor(t).slice().reverse();
+  $('listH').textContent = t==='pub'?'已 发 布':(t==='wait'?'待 审 核':'我 的 上 传');
+  $('listT').textContent = t==='pub'?'PUBLISHED · '+arr.length+' 条':(t==='wait'?'PENDING REVIEW · '+arr.length+' 条':'MY UPLOADS · '+arr.length+' 条');
+  var box=$('vList');
+  if(!arr.length){
+    box.innerHTML='<div class="empty">'+(t==='pub'?'还没有通过审核的教程。可以自己先录一段传上来，再点下面的审核员入口自己过一下。':(t==='wait'?'没有待审核的视频。':'你还没上传过视频。'))+'</div>';
+    return;
+  }
+  box.innerHTML = arr.map(function(v){ return cardHtml(v,t); }).join('');
+  arr.forEach(function(v){
+    var el=box.querySelector('[data-vid="'+v.id+'"] video');
+    if(!el) return;
+    if(urls[v.id]){ el.src=urls[v.id]; return; }
+    getBlob(v.id).then(function(blob){
+      if(!blob){ el.removeAttribute('src'); return; }
+      var u=URL.createObjectURL(blob); urls[v.id]=u; el.src=u;
+    }).catch(function(){});
+  });
+}
+function cardHtml(v,t){
+  var st = v.st==='ok' ? '<span class="pill">已通过</span>' : v.st==='wait' ? '<span class="pill wait">待审核</span>' : '<span class="pill no">已驳回</span>';
+  var acts='';
+  if(t==='wait' && reviewing){
+    acts='<div style="display:flex;gap:8px;margin-top:8px"><button class="mini" data-ok="'+v.id+'">通 过</button><button class="mini no" data-no="'+v.id+'">驳 回</button></div>';
+  } else if(t==='mine'){
+    acts='<div style="display:flex;gap:8px;margin-top:8px"><button class="mini no" data-del="'+v.id+'">删 除</button>'+(v.st==='pub'?'':'<button class="mini" data-reset="'+v.id+'">重新提交</button>')+'</div>';
+  }
+  return '<div class="v" data-vid="'+v.id+'"><video controls preload="metadata" playsinline></video>'+
+    '<div class="vb"><div class="vt">'+esc(v.title)+' '+st+'</div>'+
+    '<div class="vm"><span>'+esc(v.anon?'匿名玩家':v.by)+' · '+fmt(v.ts)+'</span><em>'+sizeTxt(v.size)+(v.note? ' · '+esc(v.note):'')+'</em></div>'+
+    acts+'</div></div>';
+}
+
+/* ---------- 上传 ---------- */
+$('vFile').addEventListener('change', function(){
+  var f=this.files&&this.files[0]; chosen=f||null;
+  $('vFn').textContent = f ? (f.name+' · '+sizeTxt(f.size)) : '还没有选文件';
+  if(f && !$('vTitle').value.trim()) $('vTitle').value = f.name.replace(/\.[^.]+$/,'').slice(0,30);
+});
+$('vGo').addEventListener('click', function(){
+  var title=$('vTitle').value.trim();
+  if(!chosen){ toast('先选一个视频文件'); return; }
+  if(!title){ toast('给视频起个标题'); return; }
+  if(chosen.size > 60*1024*1024){ toast('文件超过 60MB，压一下再传'); return; }
+  var id='v'+(Date.now().toString(36))+(Math.random().toString(36).slice(2,6));
+  var m=me();
+  var rec={ id:id, title:title, anon:!!$('vAnon').checked, by:(m&&m.nick)?m.nick:acctName(), ts:Date.now(), st:'wait', size:chosen.size, type:chosen.type||'video/mp4', note:'' };
+  $('vGo').disabled=true; $('vGo').textContent='正在写入本机…';
+  putBlob(id, chosen).then(function(){
+    meta.push(rec); saveMeta();
+    chosen=null; $('vFile').value=''; $('vFn').textContent='还没有选文件'; $('vTitle').value=''; $('vAnon').checked=false;
+    $('vGo').disabled=false; $('vGo').textContent='提 交 审 核';
+    tab='wait'; paintTabs(); paintList();
+    toast('已提交 · 等审核员通过后就会出现在「已发布」');
+  }, function(e){
+    $('vGo').disabled=false; $('vGo').textContent='提 交 审 核';
+    toast('写入失败，可能空间不足');
+  });
+});
+
+/* ---------- 审核 ---------- */
+function revPass(){ try{ return localStorage.getItem(REV)||''; }catch(e){ return ''; } }
+$('revBtn').addEventListener('click', function(){
+  if(reviewing){ reviewing=false; $('revBox').innerHTML=''; $('revBtn').textContent='登 录'; paintList(); return; }
+  var set=revPass();
+  var box=$('revBox');
+  if(!set){
+    box.innerHTML='<div class="empty">这台设备还没有审核员口令，先设一个（只存在本机，用于防止随手点通过）。</div>'+
+      '<input class="in" id="revNew" type="text" maxlength="16" placeholder="设置审核员口令（至少 4 位）">'+
+      '<button class="btn" id="revSet" type="button">设 置 并 进 入</button>';
+    $('revSet').onclick=function(){
+      var v=$('revNew').value.trim();
+      if(v.length<4){ toast('至少 4 位'); return; }
+      try{ localStorage.setItem(REV, v); }catch(e){}
+      enterReview();
+    };
+    return;
+  }
+  box.innerHTML='<input class="in" id="revIn" type="password" placeholder="输入审核员口令">'+
+    '<button class="btn" id="revGo" type="button">进 入 审 核 台</button>'+
+    '<div class="empty" style="margin-top:6px">忘记口令可以清掉站点数据重设（会一起清存档，慎用）。</div>';
+  $('revGo').onclick=function(){
+    if($('revIn').value!==revPass()){ toast('口令不对'); return; }
+    enterReview();
+  };
+});
+function enterReview(){
+  reviewing=true; $('revBox').innerHTML=''; $('revBtn').textContent='退 出 审 核';
+  tab='wait'; paintTabs(); paintList();
+  toast('审核台已打开：待审核里会出现「通过 / 驳回」');
+}
+
+/* ---------- 列表交互 ---------- */
+$('vList').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  function find(id){ return meta.filter(function(x){ return x.id===id; })[0]; }
+  var id=b.getAttribute('data-ok')||b.getAttribute('data-no')||b.getAttribute('data-del')||b.getAttribute('data-reset');
+  if(!id) return;
+  var it=find(id); if(!it) return;
+  if(b.hasAttribute('data-ok')){ it.st='ok'; it.note=''; saveMeta(); paintList(); toast('已通过'); }
+  else if(b.hasAttribute('data-no')){ it.st='no'; it.note='审核未通过'; saveMeta(); paintList(); toast('已驳回'); }
+  else if(b.hasAttribute('data-del')){ meta=meta.filter(function(x){ return x.id!==id; }); saveMeta(); delBlob(id); paintList(); toast('已删除'); }
+  else if(b.hasAttribute('data-reset')){ it.st='wait'; it.note=''; saveMeta(); paintList(); toast('已重新提交'); }
+});
+
+/* ---------- tabs ---------- */
+function paintTabs(){
+  Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-t')===tab); });
+}
+Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function(b){
+  b.onclick=function(){ tab=b.getAttribute('data-t'); paintTabs(); paintList(); };
+});
+
+/* ---------- 启动 ---------- */
+paintWho(); paintTabs(); paintList();
+setInterval(paintWho, 3000);
+})();
+</script>
+</body>
+</html>
