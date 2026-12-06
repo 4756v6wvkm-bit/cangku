@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 余烬十五日</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.st{border:1px solid rgba(var(--gRGB),.2);border-radius:9px;padding:6px 3px;text-align:center;background:rgba(255,255,255,.02)}
+.st em{display:block;font-style:normal;font-size:9px;color:var(--dim);letter-spacing:.1em}
+.st b{font-size:13px;font-family:Georgia,"Songti SC",serif;color:#EADFC5}
+.st.warn b{color:#C6553F}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.brief{font-size:11.5px;line-height:1.9;color:#C9BFAB;margin-top:9px}
+.act{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(var(--gRGB),.16);cursor:pointer}
+.act:last-child{border-bottom:0}
+.act .ic{width:32px;height:32px;flex:0 0 32px;border-radius:8px;border:1px solid rgba(var(--gRGB),.3);display:grid;place-items:center;
+ font-family:Georgia,"Songti SC",serif;color:var(--gold);font-size:13px;background:rgba(var(--gRGB),.07)}
+.act .tx{flex:1}
+.act .tx b{font-size:12px;color:#EADFC5;font-weight:400}
+.act .tx p{margin:2px 0 0;font-size:10.5px;color:#948A78;line-height:1.6}
+.act:hover .ic{border-color:rgba(var(--gRGB),.7)}
+.log{font-size:10.5px;color:#948A78;line-height:1.9;max-height:150px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(var(--gRGB),.12)}
+.log b{color:var(--gold);font-weight:400}
+.btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
+ color:#F3E9D2;border-radius:10px;padding:11px 12px;font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer;width:100%;margin-top:12px}
+.end{border:1px solid rgba(var(--gRGB),.55);border-radius:12px;padding:14px;margin-top:12px;
+ background:linear-gradient(165deg,rgba(201,169,106,.15),rgba(201,169,106,.02));font-size:11.5px;line-height:1.95}
+.end b{color:var(--gold);font-weight:400;letter-spacing:.12em;font-family:Georgia,"Songti SC",serif}
+.base{border:1px solid rgba(var(--gRGB),.22);border-radius:10px;padding:9px 10px;margin-top:8px;cursor:pointer;
+ background:rgba(0,0,0,.18);display:flex;align-items:baseline;gap:9px}
+.base.on{border-color:rgba(var(--gRGB),.7);background:rgba(var(--gRGB),.09)}
+.base b{font-size:11.5px;color:#EADFC5;font-weight:400;letter-spacing:.05em;white-space:nowrap}
+.base em{font-style:normal;font-size:10px;color:#948A78;flex:1;line-height:1.5}
+.base .s{font-size:9.5px;color:var(--gold);white-space:nowrap}
+.locnow{border:1px solid rgba(var(--gRGB),.35);border-radius:10px;padding:10px;margin-top:8px;background:rgba(var(--gRGB),.06)}
+.locnow b{font-size:11.5px;color:#EADFC5;font-weight:400}
+.locnow p{margin:4px 0 0;font-size:10px;color:#948A78;line-height:1.6}
+.locnow .bonus{font-size:10px;color:var(--gold);margin-top:5px;letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.94);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>余烬十五日</h1>
+<div class="sub" id="sub">SURVIVAL · 第 1 天 · 距救援 14 天</div>
+<div class="rule"></div>
+
+<div class="stats">
+  <div class="st"><em>体力</em><b id="sHp">100</b></div>
+  <div class="st"><em>口粮</em><b id="sFood">8</b></div>
+  <div class="st"><em>饮水</em><b id="sWat">8</b></div>
+  <div class="st"><em>精神</em><b id="sSan">70</b></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>落 脚 点</h2><span class="card-n" id="locN">选择初始地点</span></div>
+  <div id="locBox"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>今 天 做 什 么</h2><span class="card-n" id="phase">白天</span></div>
+  <div id="acts"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>日 志</h2><span class="card-n">最近 12 条</span></div>
+  <div class="log" id="log"></div>
+</div>
+
+<div id="endBox"></div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+  'use strict';
+  var KEY='wing.survival.v1';
+  var TOTAL=15;
+  var LOCS=[
+    {k:'shop',n:'便利店废墟',d:'货架倒了一半，糖和罐头还散在地上。',b:{food:3,water:2,san:2},m:'search',mt:'口粮 +1'},
+    {k:'metro',n:'地铁检修井',d:'井口能接雨水，但下面很黑，走到尽头要摸着墙。',b:{water:5,hp:-5,san:-6},m:'water',mt:'净水 +1'},
+    {k:'hospital',n:'医院药房',d:'药柜里还剩纱布和葡萄糖，走廊里有股消毒水味。',b:{hp:10,food:1,water:1},m:'rest',mt:'休息体力 +4'},
+    {k:'lib',n:'图书馆',d:'纸页发霉，但还有几本没烧完，窗边能晒到一点光。',b:{san:16,food:-1,water:-1},m:'fort',mt:'加固精神 +4'},
+    {k:'farm',n:'郊外农场',d:'大棚塌了，谷仓的罐子里还剩些粮，地里有水。',b:{food:6,water:2,hp:-4},m:'search',mt:'口粮 +2'},
+    {k:'pump',n:'河堤泵站',d:'泵房里管道还通着，水是浑的，但能一遍遍滤。',b:{water:7,food:-1,hp:-3},m:'water',mt:'净水 +2'}
+  ];
+  function locOf(k){ for(var i=0;i<LOCS.length;i++) if(LOCS[i].k===k) return LOCS[i]; return null; }
+  function def(){ return { day:1, hp:100, food:8, water:8, san:70, over:0, win:0, log:[], once:{}, loc:'' }; }
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&typeof o.day==='number'){ ['hp','food','water','san'].forEach(function(k){ if(typeof o[k]!=='number') o[k]=def()[k]; });
+      if(!Array.isArray(o.log)) o.log=[]; if(!o.once) o.once={}; if(typeof o.loc!=='string') o.loc=''; return o; } }catch(e){}
+    return def(); }
+  function wr(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  var S=rd();
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n,why){ try{ localStorage.setItem('wing.coins.v1',String(coins()+n));
+      var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1',JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why); }
+  var ACTS=[
+    {k:'search',n:'外出搜寻',d:'体力 -8，可能带回口粮与饮水',p:'风把灰吹成墙，能见度不到二十米。'},
+    {k:'water', n:'净水与生火',d:'饮水 +4、体力 +4，消耗 1 份口粮',p:'滤芯里都是黑的，烧开之后才敢喝。'},
+    {k:'rest',  n:'回庇护所休息',d:'体力 +12、精神 +8，消耗 1 口粮 1 饮水',p:'把门闩上，听着外面一层层落灰。'},
+    {k:'fort',  n:'加固庇护所',d:'精神 +10，体力 -3，消耗 1 份口粮',p:'多钉一层板，夜里风就钻不进来。'}
+  ];
+  function add(t){ S.log.unshift('第 '+S.day+' 天 · '+t); S.log=S.log.slice(0,12); }
+  function drain(){
+    S.food=Math.max(0,S.food-1); S.water=Math.max(0,S.water-1);
+    if(S.food===0){ S.hp-=12; S.san-=8; add('没有口粮，靠硬扛，体力 -12'); }
+    if(S.water===0){ S.hp-=10; S.san-=6; add('断水，嗓子像砂纸，体力 -10'); }
+    S.san=Math.max(0,Math.min(100,S.san));
+  }
+  function event(){
+    if(Math.random()<0.34){
+      var e=Math.random();
+      if(e<0.25){ S.food+=3; add('找到一间没塌的储物间，口粮 +3'); }
+      else if(e<0.45){ S.water+=3; add('屋顶接了半桶雨水，饮水 +3'); }
+      else if(e<0.62){ S.hp-=6; add('踩空扭到脚，体力 -6'); }
+      else if(e<0.8){ S.san-=8; add('夜里听见有人在敲门，开门没有人，精神 -8'); }
+      else { S.san+=10; add('收音机里响了两声杂音，像有人还活着，精神 +10'); }
+    }
+  }
+  function paint(){
+    document.getElementById('sHp').textContent=Math.max(0,Math.round(S.hp));
+    document.getElementById('sFood').textContent=S.food;
+    document.getElementById('sWat').textContent=S.water;
+    document.getElementById('sSan').textContent=Math.round(S.san);
+    document.getElementById('sub').textContent='SURVIVAL · 第 '+S.day+' 天 · 距救援 '+Math.max(0,TOTAL-S.day)+' 天';
+    document.getElementById('sHp').parentNode.className='st'+(S.hp<=30?' warn':'');
+    document.getElementById('sFood').parentNode.className='st'+(S.food<=1?' warn':'');
+    document.getElementById('sWat').parentNode.className='st'+(S.water<=1?' warn':'');
+    paintLoc();
+    var dead=S.hp<=0||S.san<=0, won=S.win||S.day>TOTAL&&S.over;
+    if(dead||S.over){
+      document.getElementById('acts').innerHTML='';
+      document.getElementById('phase').textContent=dead?'结束':'结束';
+      var txt=S.win?'撑到了第 '+TOTAL+' 天，救援队的灯从灰里穿过来。你活下来了。'
+        :'第 '+S.day+' 天，你没能再站起来。余烬里只剩一台还在走的表。';
+      document.getElementById('endBox').innerHTML='<div class="end"><b>'+(S.win?'获 救':'倒 下')+'</b><br>'+txt+
+        '<br>口粮 '+S.food+' · 饮水 '+S.water+' · 精神 '+Math.round(S.san)+'</div>'+
+        '<button class="btn" id="again" type="button">重 开 一 局</button>';
+      document.getElementById('again').onclick=function(){ S=def(); wr(); paint(); toast('新的一局'); };
+      return;
+    }
+    document.getElementById('phase').textContent='白天';
+    document.getElementById('acts').innerHTML=ACTS.map(function(a){
+      return '<div class="act" data-a="'+a.k+'"><div class="ic">'+a.n.charAt(0)+'</div><div class="tx"><b>'+a.n+'</b><p>'+a.d+' · '+a.p+'</p></div></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-a]'),function(el){
+      el.onclick=function(){ doAct(el.getAttribute('data-a')); };
+    });
+    document.getElementById('log').innerHTML=S.log.map(function(x){ return '<div>'+x+'</div>'; }).join('') || '<div>第 1 天 · 你在废墟里醒来，窗外全是灰。</div>';
+  }
+  function paintLoc(){
+    var cur=locOf(S.loc);
+    document.getElementById('locN').textContent=cur?'已落脚 · 第 '+S.day+' 天':'选择初始地点';
+    if(cur){
+      document.getElementById('locBox').innerHTML='<div class="locnow"><b>'+cur.n+'</b><p>'+cur.d+
+        '</p><div class="bonus">本地加成 · '+(cur.m==='search'?'搜寻':cur.m==='water'?'净水':cur.m==='rest'?'休息':'加固')+
+        '：'+cur.mt+'</div></div>';
+    } else {
+      document.getElementById('locBox').innerHTML='<div class="empty" style="padding:2px 0 0">开局在哪儿醒来，决定你手头有什么。选一个就定下来，本局不能改。</div>'+
+        LOCS.map(function(l){
+          var b=[]; ['food','water','hp','san'].forEach(function(k){
+            if(l.b[k]) b.push((k==='food'?'口粮':k==='water'?'饮水':k==='hp'?'体力':'精神')+(l.b[k]>0?' +':' ')+l.b[k]);
+          });
+          return '<div class="base" data-l="'+l.k+'"><b>'+l.n+'</b><em>'+l.d+'</em><span class="s">'+b.join(' · ')+'</span></div>';
+        }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-l]'),function(el){
+        el.onclick=function(){ pickLoc(el.getAttribute('data-l')); };
+      });
+    }
+  }
+  function pickLoc(k){
+    if(S.loc) return;
+    var l=locOf(k); if(!l) return;
+    S.loc=k;
+    ['food','water','hp','san'].forEach(function(x){ if(l.b[x]) S[x]+=l.b[x]; });
+    S.hp=Math.min(100,Math.max(1,S.hp)); S.san=Math.min(100,Math.max(1,S.san));
+    S.food=Math.max(0,S.food); S.water=Math.max(0,S.water);
+    add('在'+l.n+'落脚');
+    toast('落脚 '+l.n+' · 本地加成 '+l.mt);
+    wr(); paint();
+  }
+  function doAct(k){
+    if(k==='search'){
+      S.hp-=8;
+      var f=Math.floor(Math.random()*3), w=Math.floor(Math.random()*3);
+      var L=locOf(S.loc);
+      if(L&&L.m==='search') f+=L.mt==='口粮 +2'?2:1;
+      S.food+=f; S.water+=w;
+      if(f||w) add('带回口粮 '+f+' · 饮水 '+w); else add('翻了半天，只带回一鞋灰');
+    } else if(k==='water'){
+      var Lw=locOf(S.loc), addw=(Lw&&Lw.m==='water')?(Lw.mt==='净水 +2'?2:1):0;
+      S.water+=4+addw; S.hp=Math.min(100,S.hp+4); S.food=Math.max(0,S.food-1);
+      add('净水 +4，体力 +4');
+    } else if(k==='rest'){
+      var Lr=locOf(S.loc), addh=(Lr&&Lr.m==='rest')?4:0;
+      S.hp=Math.min(100,S.hp+12+addh); S.san=Math.min(100,S.san+8);
+      S.food=Math.max(0,S.food-1); S.water=Math.max(0,S.water-1);
+      add('睡了一觉，体力 +12，精神 +8');
+    } else if(k==='fort'){
+      var Lf=locOf(S.loc), adds=(Lf&&Lf.m==='fort')?4:0;
+      S.hp-=3; S.san=Math.min(100,S.san+10+adds); S.food=Math.max(0,S.food-1);
+      add('加固完外墙，精神 +10');
+    }
+    drain(); event();
+    S.day++;
+    if(S.day>TOTAL && S.hp>0){
+      S.win=1; S.over=1;
+      reward(40,'撑到救援');
+      add('救援信号出现在灰幕里');
+    }
+    if(S.hp<=0||S.san<=0){ S.hp=Math.max(0,S.hp); S.over=1; S.win=0; }
+    wr(); paint();
+  }
+  paint();
+})();
+</script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
