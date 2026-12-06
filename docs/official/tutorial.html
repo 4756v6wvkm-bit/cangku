@@ -31,7 +31,18 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
 .tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
 .who{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-top:8px}
 .who b{color:var(--gold);font-weight:400;font-family:ui-monospace,monospace}
-.tabs{display:flex;gap:6px;margin:12px 0 4px}
+.search{position:relative;margin:12px 0 2px}
+.search input{width:100%;padding:11px 40px 11px 13px;border-radius:11px;border:1px solid rgba(var(--gRGB),.3);
+ background:rgba(0,0,0,.34);color:var(--text);font:inherit;font-size:12.5px;outline:none;letter-spacing:.04em}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.search input:focus{border-color:rgba(var(--gRGB),.62)}
+.search .si{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#8C8168;font-size:13px;pointer-events:none}
+.search .sx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:50%;
+ background:rgba(var(--gRGB),.14);color:#CFC3A8;font-size:13px;line-height:1;display:none;cursor:pointer}
+.search.has .sx{display:block}
+.search.has .si{display:none}
+.sres{font-size:9.5px;letter-spacing:.1em;color:#8C8168;margin:6px 2px 0}
+.tabs{display:flex;gap:6px;margin:10px 0 4px}
 .tabs button{flex:1;padding:8px 4px;border:1px solid rgba(var(--gRGB),.24);border-radius:9px;background:rgba(0,0,0,.2);
  color:#CFC3A8;font-size:11px;letter-spacing:.08em;font-family:inherit;cursor:pointer}
 .tabs button.on{background:rgba(var(--gRGB),.16);border-color:rgba(var(--gRGB),.62);color:#F2E7CB}
@@ -87,6 +98,13 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
 <div class="rule"></div>
 <div class="who" id="who">正在读取账号…</div>
 
+<div class="search" id="sBox">
+  <input id="sIn" type="search" placeholder="搜标题或上传者，例如「塔台」「航线」" autocomplete="off">
+  <span class="si">🔍</span>
+  <button class="sx" id="sClr" type="button">✕</button>
+</div>
+<div class="sres" id="sRes"></div>
+
 <div class="tabs" id="tabs">
   <button type="button" data-t="pub" class="on">已 发 布</button>
   <button type="button" data-t="wait">待 审 核</button>
@@ -117,7 +135,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="revBox"></div>
 </div>
 
-<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v1.1.18</div>
+<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.01</div>
 
 <div class="toast" id="toast"></div>
 <nav class="nav">
@@ -180,17 +198,28 @@ function paintWho(){
     ? '当前账号 <b>'+esc(m.nick)+'</b> · 上传的视频默认署这个名字'
     : '未登录账号，视频会署名 <b>'+esc(acctName())+'</b> · 想署名自己的昵称就先去「我的」登录';
 }
+function kw(){ var el=$('sIn'); return (el && el.value || '').trim().toLowerCase(); }
+function match(x){
+  var k=kw(); if(!k) return true;
+  var hay=[x.title||'', x.by||'', x.anon?'匿名':''].join(' ').toLowerCase();
+  return hay.indexOf(k)>=0;
+}
 function itemsFor(t){
-  if(t==='pub') return meta.filter(function(x){ return x.st==='ok'; });
-  if(t==='wait') return meta.filter(function(x){ return x.st==='wait'; });
-  return meta.filter(function(x){ return x.by===acctName() || (me()&&x.by===me().nick); });
+  var base;
+  if(t==='pub') base = meta.filter(function(x){ return x.st==='ok'; });
+  else if(t==='wait') base = meta.filter(function(x){ return x.st==='wait'; });
+  else base = meta.filter(function(x){ return x.by===acctName() || (me()&&x.by===me().nick); });
+  return base.filter(match);
 }
 function paintList(){
   var t=tab, arr=itemsFor(t).slice().reverse();
   $('listH').textContent = t==='pub'?'已 发 布':(t==='wait'?'待 审 核':'我 的 上 传');
   $('listT').textContent = t==='pub'?'PUBLISHED · '+arr.length+' 条':(t==='wait'?'PENDING REVIEW · '+arr.length+' 条':'MY UPLOADS · '+arr.length+' 条');
   var box=$('vList');
+  var k=kw();
+  if($('sRes')) $('sRes').textContent = k ? ('搜索「'+k+'」· 命中 '+arr.length+' 条') : '';
   if(!arr.length){
+    if(k){ box.innerHTML='<div class="empty">没有匹配「'+k.replace(/</g,'&lt;')+'」的视频。换个词，或者点右上角的 ✕ 清掉搜索。</div>'; return; }
     box.innerHTML='<div class="empty">'+(t==='pub'?'还没有通过审核的教程。可以自己先录一段传上来，再点下面的审核员入口自己过一下。':(t==='wait'?'没有待审核的视频。':'你还没上传过视频。'))+'</div>';
     return;
   }
@@ -301,6 +330,14 @@ Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function(b){
 
 /* ---------- 启动 ---------- */
 paintWho(); paintTabs(); paintList();
+(function(){
+  var inp=$('sIn'), box=$('sBox');
+  if(!inp) return;
+  function sync(){ box.classList.toggle('has', !!inp.value.trim()); paintList(); }
+  inp.addEventListener('input', sync);
+  inp.addEventListener('search', sync);
+  $('sClr').addEventListener('click', function(){ inp.value=''; sync(); inp.focus(); });
+})();
 setInterval(paintWho, 3000);
 })();
 </script>
