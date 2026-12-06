@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 机库值班</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.st{border:1px solid rgba(var(--gRGB),.2);border-radius:9px;padding:7px 3px;text-align:center;background:rgba(255,255,255,.02)}
+.st em{display:block;font-style:normal;font-size:9px;color:var(--dim);letter-spacing:.1em}
+.st b{font-size:13px;font-family:Georgia,"Songti SC",serif;color:#EADFC5}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.q{width:100%;margin-top:9px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),.3);border-radius:9px;
+ color:#EADFC5;padding:9px 11px;font-size:11.5px;font-family:inherit;letter-spacing:.04em;outline:none}
+.q::placeholder{color:#7C7361}
+.q:focus{border-color:rgba(var(--gRGB),.7)}
+#baseList{max-height:238px;overflow:auto;margin-top:2px}
+.base{border:1px solid rgba(var(--gRGB),.22);border-radius:10px;padding:9px 10px;margin-top:7px;cursor:pointer;
+ background:rgba(0,0,0,.18);display:flex;align-items:baseline;gap:9px}
+.base.on{border-color:rgba(var(--gRGB),.7);background:rgba(var(--gRGB),.09)}
+.base b .i4{color:#8E8471;font-size:10px;letter-spacing:.02em;margin-right:2px}
+.base b{font-size:11.5px;color:#EADFC5;font-weight:400;letter-spacing:.02em;white-space:nowrap}
+.base em{font-style:normal;font-size:9.5px;color:var(--dim);flex:1;line-height:1.5}
+.base .s{font-size:9.5px;color:var(--gold);white-space:nowrap}
+.job{border:1px solid rgba(var(--gRGB),.2);border-radius:11px;padding:11px;margin-top:10px;background:rgba(255,255,255,.018)}
+.job-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.job-h b{font-size:12px;color:#EADFC5;font-family:Georgia,"Songti SC",serif;letter-spacing:.06em}
+.job-h em{font-style:normal;font-size:9.5px;color:var(--gold);text-align:right}
+.tag{display:inline-block;border:1px solid rgba(var(--gRGB),.38);border-radius:6px;padding:1px 5px;font-size:9px;
+ color:var(--gold);margin-right:5px;letter-spacing:.1em}
+.tag.rt{border-color:rgba(160,190,150,.42);color:#AFC49C}
+.job p{margin:6px 0 0;font-size:10.5px;color:#948A78;line-height:1.7}
+.gate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:9px;padding-top:8px;
+ border-top:1px dashed rgba(var(--gRGB),.16);font-size:10px;color:#9C927E;letter-spacing:.04em}
+.gate b{color:var(--gold);font-weight:400}
+.walk{width:100%;margin-top:8px;border:1px dashed rgba(var(--gRGB),.5);background:rgba(var(--gRGB),.06);
+ color:#E6D6AE;border-radius:9px;padding:9px;font-size:10.5px;letter-spacing:.08em;font-family:inherit;cursor:pointer}
+.walk b{color:var(--gold);font-weight:400}
+.opt{display:flex;align-items:center;gap:9px;padding:9px 10px;margin-top:7px;border:1px solid rgba(var(--gRGB),.22);
+ border-radius:9px;cursor:pointer;background:rgba(0,0,0,.2)}
+.opt:hover{border-color:rgba(var(--gRGB),.65)}
+.opt .t{flex:1;font-size:11px;line-height:1.6}
+.opt .c{font-size:9.5px;color:var(--dim);white-space:nowrap}
+.job .out{font-size:10.5px;line-height:1.75;margin-top:8px;color:#C9A96A}
+.empty{font-size:11px;color:var(--dim);line-height:1.9;padding:6px 0}
+.btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
+ color:#F3E9D2;border-radius:10px;padding:11px 12px;font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer;width:100%;margin-top:12px}
+.log{font-size:10.5px;color:#948A78;line-height:1.9;max-height:130px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(var(--gRGB),.12)}
+.log b{color:var(--gold);font-weight:400}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.94);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>机库值班</h1>
+<div class="sub" id="sub">MAINTENANCE · 第 1 个工作日</div>
+<div class="rule"></div>
+
+<div class="stats">
+  <div class="st"><em>账面</em><b id="sMoney">0</b></div>
+  <div class="st"><em>信誉</em><b id="sRep">60</b></div>
+  <div class="st"><em>已修</em><b id="sDone">0</b></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>驻 场 机 场</h2><span class="card-n" id="baseN">未选择</span></div>
+  <input class="q" id="baseQ" type="search" placeholder="搜机场：三字码 CKG / 四字码 ZUCK / 城市">
+  <div id="baseList"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>待 修 工 单</h2><span class="card-n" id="qN">3 架</span></div>
+  <div id="jobs"></div>
+  <button class="btn" id="nextDay" type="button">收 工 · 下 个 工 作 日</button>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>值 班 记 录</h2><span class="card-n">最近 12 条</span></div>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+  'use strict';
+  var KEY='wing.maint.v1';
+  var MODELS=['A319','A320','A320neo','A321neo','A330-300','A350-900','B737-700','B737-800','B737 MAX 8',
+    'B777-300ER','B787-8','B787-9','B757-200F','B767-300F','B777F','A330-200F','C919','ARJ21-700','E190','CRJ900','MA60'];
+  // 机场：三字码 / 城市 / 航站楼 / 指廊字母 / 说明 / 步行偏移（大枢纽更远）
+  var BASES=[
+    {k:'CKG',icao:'ZUCK',n:'重庆江北',terms:['T3'],L:['A','B','C'],note:'T3 长指廊，走起来不算远',w:0},
+    {k:'PKX',icao:'ZBAD',n:'北京大兴',terms:['T1'],L:['A','B','C','D'],note:'五指廊放射，机位排得开',w:.3},
+    {k:'PEK',icao:'ZBAA',n:'北京首都',terms:['T2','T3'],L:['A','B','C'],note:'T3 巨大，跨楼要坐摆渡',w:.5},
+    {k:'SHA',icao:'ZSSS',n:'上海虹桥',terms:['T1','T2'],L:['A','B','C'],note:'两楼相邻，T2 指廊密集',w:.2},
+    {k:'PVG',icao:'ZSPD',n:'上海浦东',terms:['T1','T2'],L:['A','B','C','D'],note:'双航站楼，还有卫星厅',w:.6},
+    {k:'CAN',icao:'ZGGG',n:'广州白云',terms:['T1','T2'],L:['A','B','C'],note:'T2 单楼，指廊很长',w:.4},
+    {k:'SZX',icao:'ZGSZ',n:'深圳宝安',terms:['T3'],L:['A','B','C'],note:'T3 一条长指廊拉到底',w:.3},
+    {k:'CTU',icao:'ZUUU',n:'成都双流',terms:['T1','T2'],L:['A','B'],note:'双楼分流，老机场布局紧',w:.1},
+    {k:'TFU',icao:'ZUTF',n:'成都天府',terms:['T1','T2'],L:['A','B'],note:'两楼并排，中间隔着长通道',w:.4},
+    {k:'KMG',icao:'ZPPP',n:'昆明长水',terms:['T1'],L:['A','B','C'],note:'单楼高原机场，登机口偏长',w:.25},
+    {k:'XIY',icao:'ZLXY',n:'西安咸阳',terms:['T3'],L:['A','B','C'],note:'T3 主楼，指廊中等',w:.15},
+    {k:'HGH',icao:'ZSHC',n:'杭州萧山',terms:['T3','T4'],L:['A','B'],note:'T4 新楼，走道又长又亮',w:.3},
+    {k:'NKG',icao:'ZSNJ',n:'南京禄口',terms:['T2'],L:['A','B','C'],note:'T2 单楼，中转方便',w:.1},
+    {k:'WUH',icao:'ZHHH',n:'武汉天河',terms:['T3'],L:['A','B'],note:'T3 单楼，机位集中',w:.1},
+    {k:'CSX',icao:'ZGHA',n:'长沙黄花',terms:['T2'],L:['A','B'],note:'T2 单楼，指廊短',w:.05},
+    {k:'CGO',icao:'ZHCC',n:'郑州新郑',terms:['T2'],L:['A','B'],note:'T2 方正，走起来快',w:0},
+    {k:'TAO',icao:'ZSQD',n:'青岛胶东',terms:['T1'],L:['A','B','C'],note:'海星形航站楼，指廊向四周散',w:.35},
+    {k:'XMN',icao:'ZSAM',n:'厦门高崎',terms:['T3','T4'],L:['A','B'],note:'老机场，两楼之间要绕',w:.2},
+    {k:'FOC',icao:'ZSFZ',n:'福州长乐',terms:['T1'],L:['A','B'],note:'单楼，海风大',w:.1},
+    {k:'HAK',icao:'ZJHK',n:'海口美兰',terms:['T1','T2'],L:['A','B'],note:'双楼，T2 新',w:.15},
+    {k:'SYX',icao:'ZJSY',n:'三亚凤凰',terms:['T1'],L:['A','B'],note:'单楼，旺季机位紧张',w:.05},
+    {k:'URC',icao:'ZWWW',n:'乌鲁木齐地窝堡',terms:['T3'],L:['A','B'],note:'西北枢纽，风沙天多',w:.2},
+    {k:'HRB',icao:'ZYHB',n:'哈尔滨太平',terms:['T2'],L:['A','B'],note:'冬季除冰作业多',w:.1},
+    {k:'SHE',icao:'ZYTX',n:'沈阳桃仙',terms:['T3'],L:['A','B'],note:'T3 单楼，冬季长',w:.1},
+    {k:'DLC',icao:'ZYTL',n:'大连周水子',terms:['T1'],L:['A','B'],note:'市区老机场，机位紧',w:0},
+    {k:'TSN',icao:'ZBTJ',n:'天津滨海',terms:['T2'],L:['A','B'],note:'T2 单楼，货机多',w:.1},
+    {k:'KWE',icao:'ZUGY',n:'贵阳龙洞堡',terms:['T2'],L:['A','B'],note:'山谷机场，雾多',w:.15},
+    {k:'NNG',icao:'ZGNN',n:'南宁吴圩',terms:['T2'],L:['A','B'],note:'单楼，湿气重',w:.05},
+    {k:'LHW',icao:'ZLLL',n:'兰州中川',terms:['T2'],L:['A','B'],note:'离城很远，风大',w:.1},
+    {k:'LXA',icao:'ZULS',n:'拉萨贡嘎',terms:['T3'],L:['A','B'],note:'高高原，氧气瓶检查格外严',w:.2},
+    {k:'XNN',icao:'ZLXN',n:'西宁曹家堡',terms:['T2'],L:['A','B'],note:'高原，早晚温差大',w:.05},
+    {k:'INC',icao:'ZLIC',n:'银川河东',terms:['T3'],L:['A','B'],note:'单楼，沙尘季',w:.05},
+    {k:'HET',icao:'ZBHH',n:'呼和浩特白塔',terms:['T2'],L:['A','B'],note:'冬季低温，液压油偏稠',w:.05},
+    {k:'TYN',icao:'ZBYN',n:'太原武宿',terms:['T2'],L:['A','B'],note:'单楼，跑道靠山',w:.05},
+    {k:'TNA',icao:'ZSJN',n:'济南遥墙',terms:['T1'],L:['A','B'],note:'单楼，扩建中',w:.05},
+    {k:'HFE',icao:'ZSOF',n:'合肥新桥',terms:['T1'],L:['A','B'],note:'单楼，布局开阔',w:.05},
+    {k:'KHN',icao:'ZSCN',n:'南昌昌北',terms:['T2'],L:['A','B'],note:'单楼，雨季长',w:.05},
+    {k:'ZUH',icao:'ZGSD',n:'珠海金湾',terms:['T1'],L:['A','B'],note:'海边机场，盐雾腐蚀重',w:.1},
+    {k:'KWL',icao:'ZGKL',n:'桂林两江',terms:['T2'],L:['A','B'],note:'山谷，湿气重',w:.05},
+    {k:'LJG',icao:'ZPLJ',n:'丽江三义',terms:['T1'],L:['A','B'],note:'高高原，风切变多',w:.1},
+    {k:'JHG',icao:'ZPJH',n:'西双版纳嘎洒',terms:['T1'],L:['A'],note:'单指廊，热带多雨',w:0},
+    {k:'KHG',icao:'ZWSH',n:'喀什徕宁',terms:['T1'],L:['A'],note:'最西端，沙尘频繁',w:.05},
+    {k:'DNH',icao:'ZLDH',n:'敦煌莫高',terms:['T1'],L:['A'],note:'戈壁小机场，风沙能见度低',w:0}
+  ];
+  var FAULTS=[
+    {f:'前起落架收放迟滞', hint:'收放作动筒压力偏低，地面测试时舱内能听见闷响。',
+     opts:[{t:'更换前起落架作动筒密封件', cost:900, ok:1, r:'更换密封件后压力恢复，收放正常'},
+           {t:'给作动筒补加液压油', cost:200, ok:0, r:'只补油没换密封，第二天又迟滞，返工赔了工时'},
+           {t:'先放飞，回来再说', cost:0, ok:0, r:'放行后机组报告收起缓慢，航班延误'}]},
+    {f:'客舱增压缓慢', hint:'爬升到 8000 英尺后客舱高度上升偏快，门封有轻微漏气声。',
+     opts:[{t:'更换后舱门密封条', cost:600, ok:1, r:'更换密封条，增压测试通过'},
+           {t:'重置增压控制器', cost:100, ok:0, r:'重置只压住了告警，漏气点还在'},
+           {t:'调高引气流量凑合', cost:150, ok:0, r:'参数被掩盖，落地后被质控查到'}]},
+    {f:'发动机振动值偏高', hint:'2 号发动机 N2 振动超限，巡航段持续偏高。',
+     opts:[{t:'做风扇配平并检查叶片', cost:1200, ok:1, r:'配平后振动回到正常包线'},
+           {t:'更换振动传感器', cost:400, ok:0, r:'传感器是好的，真正的问题没动'},
+           {t:'限推力继续飞', cost:0, ok:0, r:'带故障运行，被记了一次严重事件'}]},
+    {f:'刹车温度异常', hint:'落地后 3 号轮刹车温度比其他三个高 60℃。',
+     opts:[{t:'检查刹车作动与回油管路', cost:700, ok:1, r:'回油管有堵塞，清理后温度正常'},
+           {t:'换一套新刹车片', cost:1500, ok:0, r:'刹车片没问题，白换一套'},
+           {t:'延长冷却时间再放行', cost:0, ok:0, r:'下一次落地温度更高，旅客闻到异味'}]},
+    {f:'氧气面罩测试失败', hint:'驾驶舱氧气面罩自动下落测试，左侧供氧压力不足。',
+     opts:[{t:'更换左侧氧气软管组件', cost:500, ok:1, r:'软管接头老化，更换后压力达标'},
+           {t:'补充氧气瓶压力', cost:250, ok:0, r:'压力够，是管路漏，补了也白补'},
+           {t:'手动放行，机组自备', cost:0, ok:0, r:'不符合放行标准，被开整改单'}]},
+    {f:'自动驾驶断开告警', hint:'接通自动驾驶后间歇性断开，仪表无明确故障码。',
+     opts:[{t:'读取飞行数据并校准惯导', cost:800, ok:1, r:'惯导漂移导致断开，校准后稳定'},
+           {t:'更换自动驾驶面板', cost:2000, ok:0, r:'面板正常，换完故障照旧'},
+           {t:'让机组手动飞一段', cost:0, ok:0, r:'长航线手动飞行，机组疲劳投诉'}]},
+    {f:'轮胎磨损超标', hint:'主起落架 2 号轮花纹深度低于放行标准，胎壁有一道浅划痕。',
+     opts:[{t:'更换该轮胎并做胎压记录', cost:650, ok:1, r:'换胎后胎压与磨损都在限内'},
+           {t:'翻面继续用一轮', cost:100, ok:0, r:'翻面后划痕扩大，落地被查出'},
+           {t:'先飞一个短航段', cost:0, ok:0, r:'短航段也超标，被开了一张严重事件单'}]},
+    {f:'APU 启动失败', hint:'地面接通电瓶启动 APU，三次都自动关断，EGT 并未超温。',
+     opts:[{t:'检查燃油关断活门与点火激励器', cost:750, ok:1, r:'点火激励器老化，更换后一次启动成功'},
+           {t:'换整个 APU', cost:3800, ok:0, r:'APU 本体完好，白拆一台'},
+           {t:'改用地面电源车', cost:120, ok:0, r:'航班能走，但 APU 故障挂着没处理'}]},
+    {f:'皮托管加温失效', hint:'右侧空速管在地面通电测试时加温电流为零。',
+     opts:[{t:'测量加温电阻并更换加热元件', cost:800, ok:1, r:'加热元件断路，更换后电流正常'},
+           {t:'打磨探头外表', cost:60, ok:0, r:'外观不是原因，加温依旧为零'},
+           {t:'标注"仅限目视飞行"', cost:0, ok:0, r:'限制了运行条件，被运行部门退回'}]},
+    {f:'机翼前缘缝翼卡阻', hint:'缝翼放出到 20 度时右侧有异响，位置指示不一致。',
+     opts:[{t:'检查扭力管与位置传感器', cost:1100, ok:1, r:'扭力管连接松动，紧固并校准后一致'},
+           {t:'反复收放几次冲开', cost:0, ok:0, r:'冲不开，反而把传感器撞偏'},
+           {t:'限 15 度使用', cost:0, ok:0, r:'性能包线被压缩，起飞重量受限'}]}
+  ];
+  // 常规检修：按工卡老实做就稳，耍小聪明会留隐患
+  var ROUTINES=[
+    {f:'航前 A 检', hint:'早班飞机，工卡上共 24 项，机组已经在登机口等着。',
+     opts:[{t:'按工卡逐项检查并签署', cost:0, ok:1, r:'24 项全过，放行正常，航班准点'},
+           {t:'绕机一圈目视，其余照上一班记录签', cost:0, ok:0, r:'漏查轮胎磨损项，落地被质控抽查到'},
+           {t:'交给航线放行员代签', cost:0, ok:0, r:'代签被记违规，责任还是算在你头上'}]},
+    {f:'航后检查', hint:'飞机刚落地，要在 90 分钟内做完航后工卡并交接夜班。',
+     opts:[{t:'按工卡做完，补上油滤与胎压记录', cost:0, ok:1, r:'记录完整，夜班接着干很顺'},
+           {t:'只查外观，记录先空着', cost:0, ok:0, r:'夜班发现缺记录，返工补做两个小时'},
+           {t:'让勤务先做，你只签字', cost:0, ok:0, r:'勤务不做技术项，签字等于空签'}]},
+    {f:'周检 · 液压取样', hint:'本周轮到液压系统取样，油样要送实验室。',
+     opts:[{t:'按程序取样、封样、送检并登记', cost:120, ok:1, r:'油样清洁度合格，趋势也进了档案'},
+           {t:'只取一瓶看着清的', cost:60, ok:0, r:'样本不具代表性，实验室退回重取'},
+           {t:'上周刚检过，这周跳过', cost:0, ok:0, r:'周期表不允许跳，被记一次未执行'}]},
+    {f:'客舱深度清洁与座椅检查', hint:'过站 4 小时，客舱要深度清洁，座椅和安全带一起查。',
+     opts:[{t:'清洁同时逐排检查座椅与安全带卡扣', cost:80, ok:1, r:'查出两处卡扣失效一并换掉，客舱评分回升'},
+           {t:'只做表面清洁', cost:0, ok:0, r:'下一班旅客投诉安全带扣不上'},
+           {t:'把座椅检查推给下一班', cost:0, ok:0, r:'交接不清，责任被追溯'}]},
+    {f:'冬季除冰与防冰液检查', hint:'预报有冻雨，除冰液储量要盘，喷口也要试。',
+     opts:[{t:'盘库、试喷、按保持时间表记录', cost:150, ok:1, r:'保持时间算准，等半小时才放行，但合规'},
+           {t:'只盘库不试喷', cost:0, ok:0, r:'一个喷口堵了，除冰不匀，机组拒绝起飞'},
+           {t:'省点防冰液，稀释后喷', cost:40, ok:0, r:'稀释后保持时间不够，被查到记录不符'}]},
+    {f:'灭火瓶与氧气瓶压力检查', hint:'客舱灭火瓶和机组氧气瓶到期检查，压力表都指在绿区边缘。',
+     opts:[{t:'逐个称重测压并更换到期瓶', cost:300, ok:1, r:'称重发现两只低于限值，换掉后全部合规'},
+           {t:'只看压力表指针在绿区', cost:0, ok:0, r:'指针绿但重量不足，检查被判定无效'},
+           {t:'到期再说，先挂着', cost:0, ok:0, r:'超期使用，被开整改单'}]},
+    {f:'发动机孔探复查', hint:'上一轮孔探记录里有一处压痕，这轮要复查是否扩展。',
+     opts:[{t:'按手册孔探并对比上次照片', cost:400, ok:1, r:'压痕无扩展，记录归档，飞机继续用'},
+           {t:'只看这次的，不对比历史', cost:200, ok:0, r:'判不出趋势，复查等于白做'},
+           {t:'凭上次记录直接签"无变化"', cost:0, ok:0, r:'没做实物检查就签字，性质很重'}]},
+    {f:'起落架润滑与勤务', hint:'起落架各润滑点到期，前起落架有两个点位置很别扭。',
+     opts:[{t:'按润滑图逐点加注并记录', cost:90, ok:1, r:'全部润滑点到上位，收放顺畅'},
+           {t:'只加好够得着的几个点', cost:40, ok:0, r:'漏掉的点干磨，几天后出现异响'},
+           {t:'下个周期一起做', cost:0, ok:0, r:'超期未勤务，被记一次'}]}
+  ];
+  function baseOf(k){ for(var i=0;i<BASES.length;i++) if(BASES[i].k===k) return BASES[i]; return null; }
+  function newGate(bk){
+    var b=baseOf(bk)||BASES[0];
+    var ti=Math.floor(Math.random()*b.terms.length);
+    var li=Math.floor(Math.random()*b.L.length);
+    var num=1+Math.floor(Math.random()*48);
+    var s=1+(ti*0.6+li*0.45+num/48*0.85)+(b.w||0);
+    s=Math.min(3,Math.max(1,s)); s=Math.round(s*10)/10;
+    return {t:b.terms[ti],g:b.L[li]+num,s:s,w:0};
+  }
+  function def(){ return {day:1, money:0, rep:60, done:0, base:'', queue:[], log:[], solved:{}}; }
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&typeof o.day==='number'){ if(!Array.isArray(o.queue)) o.queue=[]; if(!Array.isArray(o.log)) o.log=[];
+      if(!o.solved) o.solved={}; if(typeof o.base!=='string') o.base='';
+      ['money','rep','done'].forEach(function(k){ if(typeof o[k]!=='number') o[k]=def()[k]; });
+      o.queue.forEach(function(j){ if(typeof j.w!=='number') j.w=0; if(!j.gate) j.gate=newGate(o.base||'CKG'); });
+      return o; } }catch(e){}
+    return def(); }
+  function wr(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  var S=rd();
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
+    document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
+    setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1500); }
+  function coins(){ var n=Number(localStorage.getItem('wing.coins.v1')||'0'); return isFinite(n)?n:0; }
+  function reward(n,why){ try{ localStorage.setItem('wing.coins.v1',String(coins()+n));
+      var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+      l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1',JSON.stringify(l.slice(0,60))); }catch(e){}
+    toast('+'+n+' 小站金币 · '+why); }
+  function add(t){ S.log.unshift('第 '+S.day+' 天 · '+t); S.log=S.log.slice(0,12); }
+  function makeJob(pool){
+    var rt=Math.random()<0.4;
+    var src=rt?ROUTINES:(pool&&pool.length?pool:FAULTS);
+    var tpl=src[Math.floor(Math.random()*src.length)];
+    var fee=rt?Math.round(600+Math.random()*500):Math.round((1400+Math.random()*1400)*(0.85+S.rep/200));
+    var opts=tpl.opts.map(function(o,i){ return {t:o.t,cost:o.cost,ok:o.ok,r:o.r,i:i}; });
+    for(var i=opts.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tm=opts[i]; opts[i]=opts[j]; opts[j]=tm; }
+    return {id:'j'+Date.now()+Math.random().toString(36).slice(2,6), model:MODELS[Math.floor(Math.random()*MODELS.length)],
+      f:tpl.f, hint:tpl.hint, fee:fee, opts:opts, out:'', done:0, rt:rt?1:0, gate:newGate(S.base||'CKG')};
+  }
+  function fill(){
+    while(S.queue.length<3){
+      var used=S.queue.map(function(j){ return j.f; });
+      var pool=FAULTS.filter(function(t){ return used.indexOf(t.f)<0; });
+      var j=makeJob(pool.length?pool:FAULTS);
+      if(used.indexOf(j.f)>=0){
+        var alt=FAULTS.filter(function(t){ return used.indexOf(t.f)<0; });
+        if(alt.length){ j.f=alt[0].f; j.hint=alt[0].hint; j.rt=0; }
+      }
+      S.queue.push(j);
+    }
+  }
+  function paintBase(){
+    var cur=baseOf(S.base);
+    document.getElementById('baseN').textContent=cur?('已驻场 '+cur.k+'/'+cur.icao):('共 '+BASES.length+' 个可选');
+    var q=(document.getElementById('baseQ').value||'').trim().toLowerCase();
+    var list=BASES.filter(function(b){
+      if(!q) return true;
+      return (b.k+' '+b.icao+' '+b.n+' '+b.note+' '+b.terms.join('/')).toLowerCase().indexOf(q)>=0;
+    });
+    document.getElementById('baseList').innerHTML=list.length?list.map(function(b){
+      return '<div class="base'+(b.k===S.base?' on':'')+'" data-b="'+b.k+'"><b>'+b.k+'<span class="i4">/'+b.icao+'</span> '+b.n+'</b><em>'+b.note+
+        '</em><span class="s">'+b.terms.join('/')+'</span></div>';
+    }).join(''):'<div class="empty">没有匹配的机场，换三字码、四字码或城市名再试。</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-b]'),function(el){
+      el.onclick=function(){ pickBase(el.getAttribute('data-b')); };
+    });
+  }
+  function pickBase(k){
+    if(S.base===k) return;
+    S.base=k; var b=baseOf(k);
+    S.queue.forEach(function(j){ if(!j.done){ j.gate=newGate(k); } });
+    if(b){ add('把工具箱搬到了 '+b.k+' '+b.n); toast('驻场改为 '+b.k+' '+b.n); }
+    wr(); paint();
+  }
+  function paint(){
+    document.getElementById('sMoney').textContent=S.money;
+    document.getElementById('sRep').textContent=S.rep;
+    document.getElementById('sDone').textContent=S.done;
+    document.getElementById('sub').textContent='MAINTENANCE · 第 '+S.day+' 个工作日';
+    document.getElementById('qN').textContent=S.queue.length+' 架';
+    paintBase();
+    if(!S.queue.length){
+      document.getElementById('jobs').innerHTML='<div class="empty">工单清完了。可以收工，明天早上机库门口还会排新的一队。</div>';
+    } else {
+      document.getElementById('jobs').innerHTML=S.queue.map(function(j){
+        var g=j.gate||newGate(S.base||'CKG');
+        var gateRow='<div class="gate"><span>机位 <b>'+g.t+' · '+g.g+'</b></span><span>步行 '+(g.w?'已到位':g.s.toFixed(1)+'s')+'</span></div>';
+        var tag='<span class="tag'+(j.rt?' rt':'')+'">'+(j.rt?'常规':'排故')+'</span>';
+        var body;
+        if(j.done){ body='<div class="out">'+j.out+'</div>'; }
+        else if(!g.w){
+          body='<button class="walk" data-w="'+j.id+'" type="button">穿过航站楼 · 前往 <b>'+g.t+' · '+g.g+
+               '</b> · 约 '+g.s.toFixed(1)+'s</button>';
+        } else {
+          body=j.opts.map(function(o,k){
+            return '<div class="opt" data-j="'+j.id+'" data-k="'+k+'"><div class="t">'+o.t+'</div><div class="c">材料 '+o.cost+'</div></div>';
+          }).join('');
+        }
+        return '<div class="job"><div class="job-h"><b>'+j.model+'</b><em>'+tag+'工单 '+j.id.slice(-4)+' · 报价 '+j.fee+'</em></div>'+
+          '<p>'+j.f+' —— '+j.hint+'</p>'+gateRow+body+'</div>';
+      }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-j]'),function(el){
+        el.onclick=function(){ fix(el.getAttribute('data-j'), +el.getAttribute('data-k')); };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-w]'),function(el){
+        el.onclick=function(){ walk(el.getAttribute('data-w')); };
+      });
+    }
+    document.getElementById('log').innerHTML=S.log.map(function(x){ return '<div>'+x+'</div>'; }).join('') || '<div>第 1 天 · 早班交接，机库里停着三架等修的飞机。</div>';
+  }
+  function walk(id){
+    var j=S.queue.filter(function(x){ return x.id===id; })[0]; if(!j) return;
+    var g=j.gate; if(!g||g.w) return;
+    var btn=document.querySelector('[data-w="'+id+'"]'); if(!btn||btn.dataset.busy) return;
+    btn.dataset.busy='1';
+    var total=Math.round(g.s*1000), t0=Date.now();
+    btn.innerHTML='穿过航站楼 · 前往 <b>'+g.t+' · '+g.g+'</b> · <i>'+g.s.toFixed(1)+'s</i>';
+    var iv=setInterval(function(){
+      var left=total-(Date.now()-t0);
+      if(left<=0){ clearInterval(iv); g.w=1; wr(); toast('已到 '+g.t+' · '+g.g); paint(); return; }
+      btn.innerHTML='穿过航站楼 · 前往 <b>'+g.t+' · '+g.g+'</b> · <i>'+(left/1000).toFixed(1)+'s</i>';
+    },80);
+  }
+  function fix(id,k){
+    var j=S.queue.filter(function(x){ return x.id===id; })[0]; if(!j||j.done) return;
+    if(!j.gate||!j.gate.w){ toast('先走到机位'); return; }
+    var o=j.opts[k];
+    S.money-=o.cost;
+    if(o.ok){
+      S.money+=j.fee; S.rep+=(j.rt?1:2); S.done++; S.solved[j.f]=1;
+      j.out='处理正确 · '+o.r+' · +'+(j.fee-o.cost);
+      add(j.model+' '+j.f+'：处理正确，进账 '+(j.fee-o.cost));
+      reward(j.rt?2:3,j.rt?'工卡做对':'正确排故');
+    } else {
+      S.rep=Math.max(0,S.rep-(j.rt?2:3)); j.out='处理有误 · '+o.r+' · 维修费没收还赔了材料';
+      add(j.model+' '+j.f+'：处理有误，信誉 -'+(j.rt?2:3));
+    }
+    j.done=1;
+    if(S.done>=15 && !S.m15){ S.m15=1; reward(50,'修满 15 架'); }
+    wr(); paint();
+  }
+  document.getElementById('nextDay').onclick=function(){
+    if(S.queue.some(function(j){ return !j.done; })){ toast('还有工单没处理完'); return; }
+    S.queue=[]; fill(); S.day++;
+    S.money+=Math.round(S.rep*6);
+    add('收工，信誉折现 '+Math.round(S.rep*6)+'，新工单已排上');
+    wr(); paint(); toast('新的一天，3 张工单');
+  };
+  document.getElementById('baseQ').addEventListener('input',function(){ paintBase(); });
+  if(!S.base) S.base='CKG';
+  fill(); paint();
+})();
+</script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
