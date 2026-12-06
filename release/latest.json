@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.14",
- "code": 116,
+ "v": "1.1.15",
+ "code": 117,
  "at": "2026-12-06",
- "tagline": "修漏洞 + 收藏筛选 / 上下翻 / 随机开",
- "notes": "这轮主要修《机型图鉴》的漏洞，顺带补功能。修掉的：左上角「退出」按钮点了会报错（这个页面没定义退出函数，现在补上了）；两架对比里首飞年份被写成「1,903 年」（千分位不该出现在年份上）；对比栏弹出时会盖住列表最后一行（现在自动给页面留出底部空间）；手机横竖屏切换后示意图像素错位不重绘（现在会重绘）；另外把收藏从「只能收藏不能看」补全了——列表里的星标可以直接点，分类行多了「★ 收藏 N」，只显示收藏过的机型，取消收藏会自动回到全部。新功能：详情页加了「‹ 上一架 / 下一架」，按当前筛选结果连续翻，不用退出再点；首页「查机型」下面加了随机开一架。版本号 1.1.14，覆盖安装不丢存档。",
+ "tagline": "修漏洞 + 收藏筛选 / 上下翻 / 桨叶重绘",
+ "notes": "继续修《机型图鉴》的漏洞并补功能：退出按钮不再报错、对比页首飞年份不再写成「1,903 年」、对比栏弹出时不再遮住列表末行、横竖屏切换后示意图会重绘、收藏补成可用的筛选（列表星标可直接点，分类行多了「★ 收藏 N」）；详情页加了「‹ 上一架 / 下一架」按当前筛选连续翻，首页加了随机开一架。另外把螺旋桨示意图改细了——之前三片桨叶画成交叉线，小尺寸下像划掉的叉，现在翼下是桨盘加两片细桨叶，机头单发也是淡桨盘，不再有那两道粗叉。版本号 1.1.15，覆盖安装不丢存档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.14.apk",
+   "f": "game-station-v1.1.15.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 2435672,
-   "url": "release/v1.1.14/game-station-v1.1.14.apk"
+   "url": "release/v1.1.15/game-station-v1.1.15.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.14-windows-setup.exe",
+   "f": "game-station-v1.1.15-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2088173,
-   "url": "release/v1.1.14/game-station-v1.1.14-windows-setup.exe"
+   "size": 2088108,
+   "url": "release/v1.1.15/game-station-v1.1.15-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.14-windows-portable.zip",
+   "f": "game-station-v1.1.15-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2294687,
-   "url": "release/v1.1.14/game-station-v1.1.14-windows-portable.zip"
+   "size": 2294716,
+   "url": "release/v1.1.15/game-station-v1.1.15-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.14-web.zip",
+   "f": "game-station-v1.1.15-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2294055,
-   "url": "release/v1.1.14/game-station-v1.1.14-web.zip"
+   "size": 2294084,
+   "url": "release/v1.1.15/game-station-v1.1.15-web.zip"
   }
  ]
 }
