@@ -390,6 +390,7 @@ html.offline [data-cloud][data-offline="1"]{opacity:1}
 .splash.out{opacity:0;pointer-events:none;transition:opacity .55s ease}
 .sp-in{width:100%;max-width:360px;text-align:center;transform:translateY(6px);transition:transform .6s ease}
 .splash.on .sp-in{transform:translateY(0)}
+.sp-logo{width:74px;height:74px;border-radius:22%;display:block;margin:0 auto 18px;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 1px rgba(201,169,106,.22)}
 .sp-t{font-family:Georgia,"Songti SC",serif;font-size:21px;letter-spacing:.42em;color:#EDE6D4;text-indent:.42em}
 .sp-line{width:132px;height:1px;margin:14px auto 20px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.85),transparent)}
 .sp-body p{margin:0 0 13px;font-size:13px;line-height:2.05;letter-spacing:.08em;color:#D8D2C4}
@@ -417,11 +418,14 @@ body.sp-lock{overflow:hidden}
 .bnav a.on i{opacity:1}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </style>
-<link rel="icon" type="image/png" href="icons/overview.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/app.png">
+<link rel="apple-touch-icon" href="icons/app192.png">
+<meta name="theme-color" content="#0B4A9E">
 </head>
 <body>
 <div class="splash" id="splash" role="dialog" aria-label="健康游戏忠告">
   <div class="sp-in">
+    <img class="sp-logo" src="icons/app192.png" alt="">
     <div class="sp-t">健康游戏忠告</div>
     <div class="sp-line"></div>
     <div class="sp-body">
@@ -698,7 +702,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         '<button class="sc-b" id="scManage" style="margin-top:8px">应用管理 <em>删除 / 恢复 / 昵称</em></button>' +
         '<div class="sc-r"><span>开发者模式<em>统一控制台 · 全站存档 / 资源 / 航空参数</em></span><button class="sc-t" id="scDev">进入</button></div>' +
         '<button class="sc-b" id="scReload" style="margin-top:8px">刷新页面</button>' +
-        '<div class="sc-f">游戏小站 v2.0.02 · 点图标进入，进度自动保存</div>' +
+        '<div class="sc-f">游戏小站 v2.0.03 · 点图标进入，进度自动保存</div>' +
         '</div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('on'); });
