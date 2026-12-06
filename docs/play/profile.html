@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 我的档案</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wex:active{background:rgba(var(--gRGB),.2)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px;color:var(--text)}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px 13px 12px;margin-top:12px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 100% 0,rgba(var(--gRGB),.07),transparent);pointer-events:none}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;font-weight:400;margin:0;color:var(--text)}
+.tag{font-size:9px;letter-spacing:.2em;color:var(--dim);margin:3px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{border:1px solid rgba(var(--gRGB),.18);border-radius:10px;background:rgba(0,0,0,.22);padding:9px 8px;text-align:center}
+.kpi b{display:block;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--gold);letter-spacing:.02em}
+.kpi span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);font-size:11.5px}
+.row:last-child{border-bottom:0}
+.row em{font-style:normal;color:var(--gold);font-family:ui-monospace,monospace;font-size:11px;white-space:nowrap}
+.empty{font-size:10.5px;color:var(--dim);padding:6px 0}
+.badge{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.13)}
+.badge .g{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;font-size:12px;
+ border:1px solid rgba(var(--gRGB),.32);background:rgba(0,0,0,.24);color:var(--gold)}
+.badge.off .g{opacity:.34;color:var(--dim)}
+.badge .m{flex:1;min-width:0}
+.badge b{display:block;font-size:11.5px;font-weight:400;letter-spacing:.06em}
+.badge span{display:block;font-size:9.5px;color:var(--dim);line-height:1.45}
+.badge .rw{flex:0 0 auto;font-size:9.5px;color:var(--dim);font-family:ui-monospace,monospace}
+.badge button{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.5);background:rgba(var(--gRGB),.13);color:#EADFC8;border-radius:999px;
+ padding:5px 11px;font-size:10px;font-family:inherit;cursor:pointer}
+.badge button:disabled{opacity:.4}
+.pbar{height:5px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(var(--gRGB),.16);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--gRGB),.42),var(--gold))}
+.gcard{border:1px solid rgba(var(--gRGB),.18);border-radius:11px;background:rgba(0,0,0,.2);padding:10px 11px;margin-top:8px}
+.gcard .gh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gcard .gh b{font-size:11.5px;font-weight:400;letter-spacing:.1em}
+.gcard .gh em{font-style:normal;font-size:9.5px;color:var(--dim)}
+.gcard .gv{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.gcard .gv span{font-size:10px;color:#CFC3A8;background:rgba(var(--gRGB),.07);border:1px solid rgba(var(--gRGB),.16);border-radius:6px;padding:3px 7px}
+.gcard .gv span b{color:var(--gold);font-family:ui-monospace,monospace;font-weight:400}
+.timeline .tl{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(var(--gRGB),.13);font-size:11px}
+.timeline .tl img{width:24px;height:24px;border-radius:6px;border:1px solid rgba(var(--gRGB),.24);object-fit:cover}
+.timeline .tl i{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;border:1px solid rgba(var(--gRGB),.24);color:var(--gold);font-style:normal;font-size:11px}
+.timeline .tl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timeline .tl em{font-style:normal;color:var(--dim);font-size:9.5px}
+.chip{display:inline-block;font-size:10px;border:1px solid rgba(var(--gRGB),.3);border-radius:999px;padding:2px 9px;margin:3px 4px 0 0;color:#D9CDB4}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{flex:1;border:1px solid var(--line);background:rgba(var(--gRGB),.1);color:var(--text);border-radius:9px;padding:9px 0;font-size:11px;font-family:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:12vh;transform:translate(-50%,10px);background:rgba(20,18,14,.94);border:1px solid rgba(var(--gRGB),.4);
+ color:#EADFC8;padding:9px 16px;border-radius:999px;font-size:11.5px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:9.5px;color:var(--dim);letter-spacing:.14em;margin-top:18px;line-height:2}
+</style>
+<link rel="icon" type="image/png" href="icons/tarot.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>我 的 档 案</h1>
+<div class="sub">PROFILE · EIGHT WORLDS IN ONE FILE</div>
+<div class="rule"></div>
+
+<div class="card">
+  <h2>总 览</h2><div class="tag">OVERVIEW</div>
+  <div class="grid" id="kpi"></div>
+  <div class="pbar"><i id="achBar" style="width:0%"></i></div>
+  <div style="font-size:9.5px;color:var(--dim);margin-top:6px" id="achTip">成就进度</div>
+</div>
+
+<div class="card">
+  <h2>八 世 界 数 据</h2><div class="tag">WORLD BY WORLD</div>
+  <div id="worlds"></div>
+</div>
+
+<div class="card">
+  <h2>小 站 工 具</h2><div class="tag">TOOLS · 四件零碎小物</div>
+  <div id="toolBox"></div>
+</div>
+
+<div class="card">
+  <h2>成 就 墙</h2><div class="tag">ACHIEVEMENTS · 达成即可领金币</div>
+  <div class="tools"><button class="mini" id="claimAll" type="button">一键领取可领成就</button></div>
+  <div id="achList" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>最 近 游 玩</h2><div class="tag">RECENT</div>
+  <div class="timeline" id="recent"></div>
+</div>
+
+<div class="card">
+  <h2>收 藏 与 称 号</h2><div class="tag">STARRED · TITLES</div>
+  <div id="favTitles"></div>
+</div>
+
+<div class="foot">数据来自本机存档 · 换设备用存档中心导出<br>游戏小站 v1.1.16</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+  'use strict';
+  var K={
+    coins:'wing.coins.v1', log:'wing.coins.log.v1', shop:'wing.shop.v1', checkin:'wing.checkin.v1',
+    link:'wing.link.v1', recent:'wing.recent', fav:'wing.fav.v1', achv:'wing.ach.v1',
+    life:'life-sim-meta-v2', lifeOld:'life-sim-meta-v1', uc:'wodi.ach.v1',
+    air:'airline.tycoon.fusion.v1', mf:'air.tycoon.v1', sys:'sys.era.v1', uni:'uni.v1',
+    run:'star.prog.v1', best:'starrunner_best_v1', saves:'polycode.v1.saves.v1', pal:'wing.palette',
+    calc:'wing.tarot.v1', pass:'wing.pass.v1', tool:'wing.toolbox.v1', oracle:'wing.oracle.v1'
+  };
+  function raw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function js(k,d){ try{ var v=raw(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+  function num(v,d){ var n=Number(v); return isFinite(n)?n:(d||0); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmt(n){ return String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+  function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el);
+    setTimeout(function(){ el.classList.add('on'); },20); setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },400); },1700); }
+  function coins(){ return num(raw(K.coins),0); }
+  function addCoins(n,why){
+    try{ localStorage.setItem(K.coins,String(Math.max(0,Math.round(coins()+n)))); }catch(e){}
+    try{ var lg=js(K.log,[]); lg.unshift({t:why,v:n,at:Date.now()}); if(lg.length>60) lg.length=60; localStorage.setItem(K.log,JSON.stringify(lg)); }catch(e){}
+  }
+
+  /* ---------- 配色跟随小站 ---------- */
+  var PAL={ gold:{c:'#C9A96A'}, cyan:{c:'#2DBECD'}, verm:{c:'#D7654A'}, violet:{c:'#9669DC'}, mono:{c:'#A9A494'}, light:{c:'#8A6E2F'} };
+  (function(){
+    var p=raw(K.pal)||'gold'; if(!PAL[p]) p='gold';
+    var root=document.documentElement, c=PAL[p].c;
+    root.style.setProperty('--gold',c);
+    var rgb=c.replace('#',''); var r=parseInt(rgb.substr(0,2),16), g=parseInt(rgb.substr(2,2),16), b=parseInt(rgb.substr(4,2),16);
+    root.style.setProperty('--gRGB',r+','+g+','+b);
+    if(p==='light'){
+      root.style.setProperty('--g1','#F6F1E3'); root.style.setProperty('--g2','#FBF7EC'); root.style.setProperty('--g3','#FDFBF4');
+      root.style.setProperty('--text','#2C2A20'); root.style.setProperty('--dim','#7A7260');
+      document.body.style.background='linear-gradient(180deg,#FDFBF4,#F6F1E3)';
+    }
+  })();
+
+  /* ---------- 读各世界数据 ---------- */
+  function ctx(){
+    var life=js(K.life,null)||js(K.lifeOld,null)||{};
+    var uc=js(K.uc,null)||{};
+    var air=js(K.air,null)||{};
+    var mf=js(K.mf,null)||{};
+    var sys=js(K.sys,null)||{};
+    var uni=js(K.uni,null)||{};
+    var run=js(K.run,null)||{};
+    var saves=js(K.saves,[]); if(!Array.isArray(saves)) saves=[];
+    var shop=js(K.shop,{});
+    var link=js(K.link,null)||{};
+    var ck=js(K.checkin,{});
+    var calc=js(K.calc,{})||{}, pass=js(K.pass,{})||{}, tool=js(K.tool,{})||{}, ora=js(K.oracle,{})||{};
+    var fav=js(K.fav,{});
+    var hist=life.history||[];
+    var endings=life.endings||{};
+    var ucst=uc.stats||{};
+    return {
+      lifeRuns: hist.length || num(life.runs,0),
+      lifeEnds: Object.keys(endings).length,
+      soul: num(life.soul,0),
+      ucGames: num(ucst.games,0)||num(uc.games,0),
+      ucWins: num(ucst.wins,0)||num(uc.wins,0),
+      ucAch: (uc.unlocked||[]).length,
+      routes: (air.routes||[]).length,
+      fleet: (air.fleet||[]).length,
+      airYear: num(air.year,0),
+      models: (mf.models||[]).length,
+      mfYear: num(mf.year,0),
+      sysYear: num(sys.year,0),
+      sysUsers: num(sys.users,0),
+      sysAch: (sys.ach||[]).length,
+      uniRockets: (uni.rockets||[]).length,
+      uniOrders: (uni.orders||[]).length,
+      runLv: num(run.lv,0),
+      runBest: num(raw(K.best),0),
+      saves: saves.length,
+      coins: coins(),
+      ckDays: num(ck.days,0),
+      linkLv: num(link.lv,0),
+      linkTotal: num(link.total,0),
+      titles: (link.titles||[]).length + (js(K.shop,{}).title?1:0),
+      favN: Object.keys(fav).length,
+      shopTitle: (js(K.shop,{}).title||''),
+      worlds: [life.history && life.history.length, ucst.games||uc.games, (air.routes||[]).length, (mf.models||[]).length, sys.year, (uni.rockets||[]).length, run.lv, saves.length].filter(function(x){ return !!x; }).length
+    };
+  }
+
+  /* ---------- 成就 ---------- */
+  function ACH(c){
+    return [
+      {id:'life1',  n:'初世',     d:'完成第一世人生',            ok:c.lifeRuns>=1,  r:200},
+      {id:'life3',  n:'三世为人', d:'累计走完三世',                ok:c.lifeRuns>=3,  r:400},
+      {id:'life10', n:'十世轮回', d:'累计走完十世',                ok:c.lifeRuns>=10, r:800},
+      {id:'end6',   n:'结局收藏家', d:'收集 6 个结局',             ok:c.lifeEnds>=6,  r:500},
+      {id:'end12',  n:'全结局',   d:'收集 12 个结局',              ok:c.lifeEnds>=12, r:1200},
+      {id:'uc1',    n:'开局一桌', d:'卧底对局 1 场',                ok:c.ucGames>=1,   r:200},
+      {id:'uc20',   n:'老桌长',   d:'卧底对局 20 场',               ok:c.ucGames>=20,  r:600},
+      {id:'ucrate', n:'半数胜率', d:'卧底胜率 ≥ 50%（满 10 局）',   ok:c.ucGames>=10 && c.ucWins/c.ucGames>=.5, r:500},
+      {id:'route1', n:'首航',     d:'开通第一条航线',               ok:c.routes>=1,    r:200},
+      {id:'route10',n:'航线网络', d:'在营航线 10 条',               ok:c.routes>=10,   r:700},
+      {id:'fleet10',n:'机队十架', d:'机队规模 10 架',               ok:c.fleet>=10,    r:500},
+      {id:'model1', n:'造机者',   d:'造出第一款机型',               ok:c.models>=1,    r:300},
+      {id:'model5', n:'型号家族', d:'机型库 5 款',                  ok:c.models>=5,    r:800},
+      {id:'sys5',   n:'系统元年', d:'系统纪元走过 5 年',             ok:c.sysYear>=5,   r:300},
+      {id:'sys1e8', n:'生态成型', d:'系统用户 1 亿',                ok:c.sysUsers>=1e8, r:1000},
+      {id:'rocket1',n:'第一枚火箭', d:'造出一枚火箭',               ok:c.uniRockets>=1, r:300},
+      {id:'rocket10',n:'火箭家族', d:'火箭库 10 枚',                ok:c.uniRockets>=10, r:700},
+      {id:'run10',  n:'星轨初成', d:'跑酷到第 10 关',               ok:c.runLv>=10,    r:300},
+      {id:'run50',  n:'半程星光', d:'跑酷到第 50 关',               ok:c.runLv>=50,    r:800},
+      {id:'run100', n:'百关通关', d:'跑酷 100 关全通',              ok:c.runLv>=100,   r:2000},
+      {id:'code1',  n:'第一份代码', d:'代码工坊存下 1 份存档',      ok:c.saves>=1,     r:150},
+      {id:'code10', n:'代码收藏家', d:'代码工坊存档 10 份',        ok:c.saves>=10,    r:400},
+      {id:'coin5k', n:'五千星尘', d:'小站金币累计持有 5,000',        ok:c.coins>=5000,  r:300},
+      {id:'coin20k',n:'两万星尘', d:'小站金币累计持有 20,000',       ok:c.coins>=20000, r:900},
+      {id:'ck7',    n:'七日不辍', d:'连续签到 7 天',                ok:c.ckDays>=7,    r:400},
+      {id:'link3',  n:'联动三级', d:'联动中枢到 Lv.3',              ok:c.linkLv>=3,    r:300},
+      {id:'title3', n:'三枚称号', d:'集齐 3 枚称号',                ok:c.titles>=3,    r:500},
+      {id:'fav3',   n:'收藏家',   d:'收藏 3 个应用',                ok:c.favN>=3,      r:200},
+      {id:'all8',   n:'八界通行', d:'八个世界都留下过存档',          ok:c.worlds>=8,    r:1500},
+    ];
+  }
+
+  var C=ctx(), list=ACH(C);
+  var got=list.filter(function(a){ return a.ok; }).length;
+  var claimed=js(K.achv,{})||{};
+
+  document.getElementById('kpi').innerHTML =
+    '<div class="kpi"><b>'+got+' / '+list.length+'</b><span>成就</span></div>' +
+    '<div class="kpi"><b>'+fmt(C.coins)+'</b><span>小站金币</span></div>' +
+    '<div class="kpi"><b>'+fmt(C.linkTotal)+'</b><span>联动声望</span></div>' +
+    '<div class="kpi"><b>Lv.'+(C.linkLv||1)+'</b><span>联动等级</span></div>' +
+    '<div class="kpi"><b>'+C.titles+'</b><span>称号</span></div>' +
+    '<div class="kpi"><b>'+C.ckDays+'</b><span>连续签到</span></div>';
+  document.getElementById('achBar').style.width = Math.round(got/list.length*100)+'%';
+  document.getElementById('achTip').textContent = '成就进度 '+Math.round(got/list.length*100)+'% · 已领取 '+Object.keys(claimed).length+' 项奖励';
+
+  /* ---------- 八世界卡片 ---------- */
+  function gv(arr){ return arr.map(function(x){ return '<span>'+x+'</span>'; }).join(''); }
+  var W=[
+    {n:'人生模拟器', e:'LIFE', v:['累计人生 <b>'+fmt(C.lifeRuns)+'</b> 世','结局 <b>'+C.lifeEnds+'</b> 个','灵魂点 <b>'+fmt(C.soul)+'</b>']},
+    {n:'航空纪元', e:'AVIATION', v:['年份 <b>'+(C.airYear||'—')+'</b>','在营航线 <b>'+C.routes+'</b> 条','机队 <b>'+C.fleet+'</b> 架']},
+    {n:'云翼制造', e:'MAKER', v:['年份 <b>'+(C.mfYear||'—')+'</b>','机型 <b>'+C.models+'</b> 款']},
+    {n:'谁是卧底', e:'UNDERCOVER', v:['对局 <b>'+C.ucGames+'</b> 场','胜率 <b>'+(C.ucGames?Math.round(C.ucWins/C.ucGames*100):0)+'%</b>','成就 <b>'+C.ucAch+'</b> 项']},
+    {n:'系统纪元', e:'SYSTEM', v:['第 <b>'+C.sysYear+'</b> 年','用户 <b>'+fmt(C.sysUsers)+'</b>','成就 <b>'+C.sysAch+'</b> 项']},
+    {n:'宇宙纪元', e:'UNIVERSE', v:['火箭 <b>'+C.uniRockets+'</b> 枚','发射单 <b>'+C.uniOrders+'</b> 个']},
+    {n:'星空跑酷', e:'RUNNER', v:['关卡 <b>'+C.runLv+'</b> / 100','最高分 <b>'+fmt(C.runBest)+'</b>']},
+    {n:'代码工坊', e:'CODE', v:['代码存档 <b>'+C.saves+'</b> 份']}
+  ];
+  document.getElementById('worlds').innerHTML = W.map(function(w){
+    var has = w.v.some(function(t){ return !/>0</.test(t) && !/>—</.test(t) && !/—/.test(t); });
+    return '<div class="gcard"><div class="gh"><b>'+w.n+'</b><em>'+w.e+'</em></div><div class="gv">'+gv(w.v)+'</div></div>';
+  }).join('');
+
+  /* ---------- 成就列表 ---------- */
+  function paintAch(){
+    document.getElementById('achList').innerHTML = list.map(function(a){
+      var got = claimed[a.id];
+      var btn = a.ok ? (got? '<span class="rw">已领</span>' : '<button type="button" data-id="'+a.id+'">领 '+a.r+'</button>')
+                     : '<span class="rw">'+a.r+' 金币</span>';
+      return '<div class="badge'+(a.ok?'':' off')+'"><div class="g">'+(a.ok?'✦':'○')+'</div>'+
+        '<div class="m"><b>'+a.n+'</b><span>'+a.d+'</span></div>'+btn+'</div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#achList button'),function(b){
+      b.onclick=function(){ claim(b.getAttribute('data-id')); };
+    });
+  }
+  function claim(id){
+    var a=list.filter(function(x){ return x.id===id; })[0];
+    if(!a || !a.ok) return;
+    var cl=js(K.achv,{})||{};
+    if(cl[id]){ toast('这项奖励已经领过了'); return; }
+    cl[id]=Date.now();
+    try{ localStorage.setItem(K.achv,JSON.stringify(cl)); }catch(e){}
+    addCoins(a.r,'成就 · '+a.n);
+    claimed=cl;
+    document.getElementById('achTip').textContent = '成就进度 '+Math.round(got/list.length*100)+'% · 已领取 '+Object.keys(claimed).length+' 项奖励';
+    document.getElementById('kpi').innerHTML = document.getElementById('kpi').innerHTML.replace(/<b>([\d,]+)<\/b><span>小站金币/,'<b>'+fmt(coins())+'</b><span>小站金币');
+    paintAch();
+    toast('成就「'+a.n+'」+'+a.r+' 金币');
+  }
+  document.getElementById('claimAll').onclick=function(){
+    var cl=js(K.achv,{})||{}, sum=0, cnt=0;
+    list.forEach(function(a){ if(a.ok && !cl[a.id]){ cl[a.id]=Date.now(); sum+=a.r; cnt++; } });
+    if(!cnt){ toast('没有可领取的成就'); return; }
+    try{ localStorage.setItem(K.achv,JSON.stringify(cl)); }catch(e){}
+    addCoins(sum,'成就一键领取 '+cnt+' 项');
+    claimed=cl; paintAch();
+    document.getElementById('kpi').innerHTML = document.getElementById('kpi').innerHTML.replace(/<b>([\d,]+)<\/b><span>小站金币/,'<b>'+fmt(coins())+'</b><span>小站金币');
+    document.getElementById('achTip').textContent = '成就进度 '+Math.round(got/list.length*100)+'% · 已领取 '+Object.keys(claimed).length+' 项奖励';
+    toast('领取 '+cnt+' 项成就 · +'+fmt(sum)+' 金币');
+  };
+  paintAch();
+
+  /* ---------- 最近游玩 ---------- */
+  var rec=js(K.recent,[])||[];
+  document.getElementById('recent').innerHTML = rec.length ? rec.slice(0,8).map(function(x){
+    var ic = x.c ? '<img src="'+esc(x.c)+'" alt="">' : '<i>'+esc((x.t||'?').slice(0,1))+'</i>';
+    var d=x.at?new Date(x.at):null; function p(n){return n<10?'0'+n:''+n;}
+    var when = d? (p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())) : '';
+    return '<div class="tl">'+ic+'<span class="n">'+esc(x.t)+'</span><em>'+when+'</em></div>';
+  }).join('') : '<div class="empty">还没有游玩记录，去首页点一个游戏。</div>';
+
+  /* ---------- 收藏 / 称号 ---------- */
+  var fav=js(K.fav,{})||{};
+  var favList=Object.keys(fav);
+  var shop=js(K.shop,{})||{};
+  var titles=(js(K.link,{}).titles||[]).slice();
+  if(shop.title && titles.indexOf(shop.title)<0) titles.unshift(shop.title);
+  document.getElementById('favTitles').innerHTML =
+    '<div class="row"><span>收藏的应用</span><em>'+favList.length+' 个</em></div>' +
+    (favList.length? '<div style="margin-top:4px">'+favList.map(function(f){ return '<span class="chip">'+esc(f.replace(/^c:/,'').replace(/\.html/,''))+'</span>'; }).join('')+'</div>' : '') +
+    '<div class="row" style="margin-top:8px"><span>称号</span><em>'+titles.length+' 枚</em></div>' +
+    (titles.length? '<div style="margin-top:4px">'+titles.map(function(t){ return '<span class="chip">'+esc(t)+'</span>'; }).join('')+'</div>' : '<div class="empty">还没有称号，去金币商店或联动中枢拿一个。</div>');
+})();
+</script>
+<script src="acct.js" defer></script>
+
+
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
