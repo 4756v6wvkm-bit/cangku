@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "1.1.11",
- "code": 113,
+ "v": "1.1.12",
+ "code": 114,
  "at": "2026-12-06",
- "tagline": "三款新应用 · 航海 / 城市 / 汽车",
- "notes": "修一个很关键的入口问题：安卓包里启动页一直是旧的 home.html（固定写着 21 个应用），所以 v1.1.10 里新加的《航海纪元》《城市规划局》《汽车纪元》在 APK 里根本看不到。现在 home.html 改成极简入口，启动后立即跳转到真正的主页 index.html，以后所有新应用都会和网页版一致地出现在主页上。\\n\\nWindows 版、网页版、单文件版的主页本来就是 index.html，这次一并统一，五端应用清单完全对齐（24 个）。版本号 1.1.11，覆盖安装不丢存档。",
+ "tagline": "新增《机型图鉴》· 43 型历史飞机",
+ "notes": "新增第 25 个应用《机型图鉴》：收录 43 型真实历史飞机，从 1903 年的莱特飞行者一号、DC-3、B-17、协和、747、A380，一直排到安-225、C919 和三款滑翔机。每架都能看到翼展、机长、最大起飞重量、最大载客、最大载货、最大油量、滑翔比、速度、航程、实用升限和动力，配一张按真实翼展等比缩放的俯视示意图。支持按客机 / 货机 / 军机 / 通用 / 滑翔机 / 早期分类、四个年代段、五种排序筛选，关键词搜机名或国家，可收藏，也可以挑两架直接并排对比（更大的那一项会标成金色）。数据全部取自公开资料，标注为近似值，不改写历史。版本号 1.1.12，覆盖安装不丢存档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v1.1.11.apk",
+   "f": "game-station-v1.1.12.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2390472,
-   "url": "release/v1.1.11/game-station-v1.1.11.apk"
+   "size": 2435672,
+   "url": "release/v1.1.12/game-station-v1.1.12.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v1.1.11-windows-setup.exe",
+   "f": "game-station-v1.1.12-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2047651,
-   "url": "release/v1.1.11/game-station-v1.1.11-windows-setup.exe"
+   "size": 2087078,
+   "url": "release/v1.1.12/game-station-v1.1.12-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v1.1.11-windows-portable.zip",
+   "f": "game-station-v1.1.12-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2247945,
-   "url": "release/v1.1.11/game-station-v1.1.11-windows-portable.zip"
+   "size": 2293204,
+   "url": "release/v1.1.12/game-station-v1.1.12-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v1.1.11-web.zip",
+   "f": "game-station-v1.1.12-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2247313,
-   "url": "release/v1.1.11/game-station-v1.1.11-web.zip"
+   "size": 2292572,
+   "url": "release/v1.1.12/game-station-v1.1.12-web.zip"
   }
  ]
 }
