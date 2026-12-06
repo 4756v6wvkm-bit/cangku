@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 机型图鉴</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.24);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#171A1A 0%,#111312 42%,#0A0B0B 72%,#080808 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.q{width:100%;margin-top:8px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),.3);border-radius:9px;
+ color:#EADFC5;padding:9px 11px;font-size:11.5px;font-family:inherit;letter-spacing:.04em;outline:none}
+.q::placeholder{color:#7C7361}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px}
+.ch{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.24);border-radius:8px;background:rgba(0,0,0,.2);color:#CFC2A8;
+ font-size:10.5px;padding:6px 10px;font-family:inherit;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.ch.on{border-color:rgba(var(--gRGB),.8);color:#F1E1BA;background:rgba(var(--gRGB),.12)}
+.it{border:1px solid rgba(var(--gRGB),.18);border-radius:11px;padding:10px 11px;margin-top:8px;background:rgba(0,0,0,.18);cursor:pointer}
+.it:active{border-color:rgba(var(--gRGB),.6)}
+.it .top{display:flex;align-items:baseline;gap:7px}
+.it .nm{flex:1;font-size:12.5px;color:#EFE3C6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .yr{font:400 9.5px/1.4 ui-monospace,monospace;color:var(--gold)}
+.it .en{font-size:9.5px;color:#8B8270;letter-spacing:.03em;margin-top:1px}
+.it .kv{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:10px;color:#B3A88F}
+.it .kv b{color:#E4D6B4;font-weight:400;font-family:Georgia,serif}
+.it .fav{color:var(--gold);font-size:11px}
+.empty{text-align:center;font-size:11px;color:#8B8069;padding:22px 0}
+.mask{position:fixed;inset:0;background:rgba(4,6,5,.72);display:flex;align-items:flex-end;z-index:80;opacity:0;transition:.2s}
+.mask.on{opacity:1}
+.sheet{width:100%;max-width:560px;margin:0 auto;max-height:90vh;overflow:auto;background:#101312;
+ border:1px solid rgba(var(--gRGB),.3);border-radius:16px 16px 0 0;padding:16px 15px calc(20px + env(safe-area-inset-bottom))}
+.sh-h{display:flex;justify-content:space-between;align-items:center}
+.sh-h b{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.14em;font-weight:400;color:#F2E7CD}
+.sh-x{border:1px solid rgba(var(--gRGB),.3);background:transparent;color:#C8BCA4;border-radius:10px;width:28px;height:28px;font-size:13px;cursor:pointer}
+canvas{width:100%;display:block;border-radius:10px;background:#070A0B;border:1px solid rgba(var(--gRGB),.16);margin-top:10px}
+.fig{font-size:9.5px;color:#7E7565;text-align:center;margin-top:4px;letter-spacing:.04em}
+.tb{margin-top:10px;border-top:1px solid rgba(var(--gRGB),.14)}
+.tr{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(var(--gRGB),.1);font-size:11.5px}
+.tr em{font-style:normal;color:#968C77}
+.tr b{font-family:Georgia,serif;color:#EADFC5;font-weight:400;text-align:right}
+.note{font-size:10.5px;color:#9A917C;line-height:1.8;margin-top:9px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:9px;padding:9px 10px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.24);color:#C8BCA4}
+.cmpbar{position:fixed;left:0;right:0;bottom:0;z-index:70;padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+ background:rgba(10,12,11,.96);border-top:1px solid rgba(var(--gRGB),.3);display:none;gap:8px;align-items:center;max-width:560px;margin:0 auto}
+.cmpbar.on{display:flex}
+.cmpbar .t{font-size:10.5px;color:#BDB19A;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmpbar button{border:1px solid rgba(var(--gRGB),.45);background:rgba(var(--gRGB),.1);color:#EDE0C4;border-radius:8px;padding:7px 11px;font-size:10.5px;font-family:inherit;cursor:pointer}
+.cmpbar button.dim{background:transparent;color:#8B8270;border-color:rgba(var(--gRGB),.2)}
+.better{color:#E8C97C !important}
+.toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>机 型 图 鉴</h1>
+<div class="sub">AIRCRAFT · 翼展 · 滑翔比 · 油量 · 载量</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="card-h"><h2>查 机 型</h2><span class="card-n" id="cnt">—</span></div>
+  <div class="chips"><button class="ch" id="rnd" type="button">🎲 随机开一架</button><span class="card-n" style="align-self:center">43 型 · 点开看数据</span></div>
+  <input class="q" id="q" placeholder="搜机型 / 国家 / 年份，如 747、DC-3、滑翔">
+  <div class="chips" id="catChips"></div>
+  <div class="chips" id="eraChips"></div>
+  <div class="chips" id="sortChips"></div>
+</div>
+
+<div class="card" style="padding-bottom:6px">
+  <div class="card-h"><h2>机 型 列 表</h2><span class="card-n">点 一 架 看 全 部 数 据</span></div>
+  <div id="list"></div>
+</div>
+
+<div class="cmpbar" id="cmpbar">
+  <span class="t" id="cmpTxt">对比：—</span>
+  <button type="button" id="cmpGo">开始对比</button>
+  <button type="button" class="dim" id="cmpClear">清空</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 机型数据 ============
+   数值取自公开资料（百科 / 厂商公开手册 / 博物馆展板），四舍五入为近似值。
+   滑翔比仅对无动力滑翔机有意义，其余记作「—」。 */
+var PLANES=[
+{n:'莱特飞行者一号',en:'Wright Flyer',y:1903,c:'美国',cat:'early',span:12.3,len:6.4,mtow:340,pax:1,pay:0,fuel:0,spd:48,rng:0.26,ceil:9,eng:'1×12 马力活塞',note:'人类第一次有动力、可操纵的重于空气飞行器。当年 12 秒飞了 36 米。'},
+{n:'布莱里奥 XI',en:'Blériot XI',y:1909,c:'法国',cat:'early',span:7.8,len:7.6,mtow:300,pax:1,pay:20,fuel:17,spd:75,rng:430,ceil:1000,eng:'1×25 马力 REP',note:'1909 年首次飞越英吉利海峡，一战初期还当过侦察机。'},
+{n:'容克 F.13',en:'Junkers F.13',y:1919,c:'德国',cat:'airliner',span:14.8,len:9.6,mtow:1800,pax:4,pay:400,fuel:270,spd:145,rng:600,ceil:4500,eng:'1×活塞',note:'全金属悬臂下单翼客机的开山之作，客舱第一次有了像样的座椅。'},
+{n:'福克 F.VII',en:'Fokker F.VII',y:1924,c:'荷兰',cat:'airliner',span:21.7,len:14.6,mtow:4800,pax:10,pay:900,fuel:900,spd:170,rng:1100,ceil:4200,eng:'3×活塞',note:'三发远程客机，1926 年首次飞抵北极点，也跑过洲际邮航线。'},
+{n:'福特三发',en:'Ford Trimotor',y:1926,c:'美国',cat:'airliner',span:22.6,len:15.3,mtow:4800,pax:11,pay:1000,fuel:870,spd:200,rng:900,ceil:5000,eng:'3×活塞',note:'波纹铝蒙皮，被叫「铁皮鹅」，是早期航司真正赚到钱的机型。'},
+{n:'Ju 52/3m',en:'Junkers Ju 52',y:1932,c:'德国',cat:'airliner',span:29.2,len:18.9,mtow:10500,pax:17,pay:1700,fuel:2460,spd:265,rng:1300,ceil:5900,eng:'3×活塞',note:'客货两用，战后欧洲多条航线靠它复飞。'},
+{n:'DC-3',en:'Douglas DC-3',y:1936,c:'美国',cat:'airliner',span:28.96,len:19.7,mtow:11400,pax:28,pay:2700,fuel:3060,spd:330,rng:2400,ceil:7100,eng:'2×1200 马力',note:'第一型真正让航司不靠补贴就盈利的客机，军版就是 C-47。'},
+{n:'B-17G 空中堡垒',en:'Boeing B-17G',y:1943,c:'美国',cat:'military',span:31.62,len:22.66,mtow:29700,pax:0,pay:3600,fuel:6435,spd:462,rng:3200,ceil:10850,eng:'4×1200 马力',note:'载弹量与自卫火力在那个年代都算顶尖，机腹球形炮塔是标志。'},
+{n:'喷火 Mk IX',en:'Supermarine Spitfire',y:1942,c:'英国',cat:'military',span:11.23,len:9.47,mtow:4300,pax:0,pay:0,fuel:386,spd:650,rng:750,ceil:13100,eng:'1×1565 马力',note:'椭圆机翼带来极好的高空盘旋性能，不列颠空战的主角之一。'},
+{n:'Me 262',en:'Messerschmitt Me 262',y:1944,c:'德国',cat:'military',span:12.6,len:10.6,mtow:7100,pax:0,pay:500,fuel:2560,spd:870,rng:1050,ceil:11450,eng:'2×喷气',note:'世界上第一种实战的喷气战斗机，速度比对手快 150 km/h 以上。'},
+{n:'B-29 超级堡垒',en:'Boeing B-29',y:1944,c:'美国',cat:'military',span:43.05,len:30.18,mtow:60560,pax:0,pay:9000,fuel:35000,spd:575,rng:5200,ceil:9700,eng:'4×2200 马力',note:'增压舱 + 遥控炮塔，是当时最贵的飞机项目之一（比原子弹还贵）。'},
+{n:'彗星 4',en:'de Havilland Comet 4',y:1958,c:'英国',cat:'airliner',span:35.05,len:33.99,mtow:73500,pax:81,pay:6000,fuel:32500,spd:850,rng:5000,ceil:12500,eng:'4×喷气',note:'世界第一款喷气客机；早期方形舷窗的金属疲劳事故改写了整个适航体系。'},
+{n:'波音 707-320B',en:'Boeing 707',y:1962,c:'美国',cat:'airliner',span:44.42,len:46.61,mtow:151000,pax:189,pay:20000,fuel:90300,spd:895,rng:9200,ceil:12000,eng:'4×涡扇',note:'让跨大西洋喷气航线变成日常的那一型。'},
+{n:'波音 727-200',en:'Boeing 727',y:1967,c:'美国',cat:'airliner',span:32.92,len:46.69,mtow:95260,pax:155,pay:15000,fuel:30620,spd:870,rng:4000,ceil:12500,eng:'3×涡扇',note:'T 型尾翼 + 三发，能在短跑道起降，一度是产量最大的客机。'},
+{n:'波音 737-800',en:'Boeing 737-800',y:1997,c:'美国',cat:'airliner',span:35.79,len:39.47,mtow:79015,pax:189,pay:20000,fuel:26020,spd:840,rng:5400,ceil:12500,eng:'2×涡扇',note:'史上产量最大的客机家族里最能打的一员，窄体干线主力。'},
+{n:'波音 747-400',en:'Boeing 747-400',y:1988,c:'美国',cat:'airliner',span:64.44,len:70.66,mtow:396890,pax:416,pay:70000,fuel:216000,spd:917,rng:13450,ceil:13700,eng:'4×涡扇',note:'双层客舱的「空中女王」，机头可掀开装货的货机版同样经典。'},
+{n:'波音 757-200',en:'Boeing 757',y:1982,c:'美国',cat:'airliner',span:38.05,len:47.32,mtow:115680,pax:200,pay:22000,fuel:43400,spd:850,rng:7200,ceil:12800,eng:'2×涡扇',note:'窄体里航程最长的一批，高原与短跑道性能出名地好。'},
+{n:'波音 767-300ER',en:'Boeing 767',y:1986,c:'美国',cat:'airliner',span:47.57,len:54.94,mtow:186880,pax:269,pay:35000,fuel:91380,spd:850,rng:11000,ceil:13000,eng:'2×涡扇',note:'双发跨洋的开路者，ETOPS 规则就是围着这类飞机写出来的。'},
+{n:'波音 777-300ER',en:'Boeing 777',y:2003,c:'美国',cat:'airliner',span:64.8,len:73.86,mtow:351534,pax:396,pay:60000,fuel:181280,spd:905,rng:13650,ceil:13100,eng:'2×GE90',note:'双发宽体里推力最猛的一档，单台 GE90 推力就超过 50 吨。'},
+{n:'波音 787-9',en:'Boeing 787',y:2013,c:'美国',cat:'airliner',span:60.12,len:62.81,mtow:254011,pax:296,pay:45000,fuel:126900,spd:903,rng:14140,ceil:13100,eng:'2×涡扇',note:'复合材料机身 + 低压客舱，舷窗取消遮光板改用调光。'},
+{n:'空客 A320-200',en:'Airbus A320',y:1987,c:'欧洲',cat:'airliner',span:34.1,len:37.57,mtow:78000,pax:180,pay:18000,fuel:24210,spd:840,rng:6100,ceil:12000,eng:'2×涡扇',note:'第一型用电传操纵的民航客机，侧杆取代了中间的驾驶盘。'},
+{n:'空客 A330-300',en:'Airbus A330',y:1992,c:'欧洲',cat:'airliner',span:60.3,len:63.69,mtow:242000,pax:277,pay:45000,fuel:139100,spd:871,rng:11750,ceil:12500,eng:'2×涡扇',note:'A300/A310 的放大双发版，中长途航线上的常客。'},
+{n:'空客 A350-900',en:'Airbus A350',y:2013,c:'欧洲',cat:'airliner',span:64.75,len:66.8,mtow:280000,pax:325,pay:53000,fuel:141000,spd:903,rng:15000,ceil:13100,eng:'2×涡扇',note:'超过一半结构用复合材料，客舱宽度是同级里较宽的一档。'},
+{n:'空客 A380-800',en:'Airbus A380',y:2005,c:'欧洲',cat:'airliner',span:79.75,len:72.72,mtow:575000,pax:555,pay:90000,fuel:320000,spd:903,rng:15200,ceil:13100,eng:'4×涡扇',note:'人类造过的最大客机，全双层；2021 年停产。'},
+{n:'协和',en:'Concorde',y:1969,c:'英法',cat:'airliner',span:25.6,len:61.66,mtow:186880,pax:100,pay:11000,fuel:119500,spd:2179,rng:7250,ceil:18300,eng:'4×加力涡喷',note:'唯一长期商业运营的超音速客机，伦敦—纽约约 3.5 小时。'},
+{n:'安-225 梦想',en:'Antonov An-225',y:1988,c:'乌克兰',cat:'freighter',span:88.4,len:84,mtow:640000,pax:0,pay:250000,fuel:300000,spd:800,rng:15400,ceil:11000,eng:'6×涡扇',note:'翼展与最大起飞重量都是纪录保持者；2022 年在基辅近郊被毁。'},
+{n:'安-124 鲁斯兰',en:'Antonov An-124',y:1982,c:'乌克兰',cat:'freighter',span:73.3,len:69.1,mtow:392000,pax:88,pay:150000,fuel:210000,spd:800,rng:5400,ceil:11600,eng:'4×涡扇',note:'机头可整体上掀，超限货物运输的主力。'},
+{n:'C-130H 大力神',en:'Lockheed C-130',y:1964,c:'美国',cat:'freighter',span:40.41,len:29.79,mtow:70300,pax:92,pay:20000,fuel:25000,spd:540,rng:3800,ceil:10000,eng:'4×涡桨',note:'战术运输的常青树，改型从炮艇机到雪地起落架都有。'},
+{n:'C-17 环球霸王 III',en:'Boeing C-17',y:1991,c:'美国',cat:'freighter',span:51.75,len:53.04,mtow:265350,pax:188,pay:77500,fuel:135000,spd:830,rng:4480,ceil:13700,eng:'4×涡扇',note:'能落短土跑道再倒车出来的战略运输机。'},
+{n:'SR-71A 黑鸟',en:'Lockheed SR-71',y:1964,c:'美国',cat:'military',span:16.94,len:32.74,mtow:78000,pax:0,pay:0,fuel:46000,spd:3540,rng:5400,ceil:25900,eng:'2×冲压/涡喷',note:'双三（3 马赫、3 万米）侦察机，飞得快到需要专门研制燃油。'},
+{n:'U-2S',en:'Lockheed U-2',y:1967,c:'美国',cat:'military',span:31.4,len:19.2,mtow:18700,pax:0,pay:0,fuel:4500,spd:700,rng:10000,ceil:21300,eng:'1×涡喷',note:'滑翔机式的超长机翼，靠高度而不是速度活着。'},
+{n:'塞斯纳 172S',en:'Cessna 172S',y:1998,c:'美国',cat:'general',span:11,len:8.28,mtow:1157,pax:4,pay:400,fuel:212,spd:226,rng:1180,ceil:4300,eng:'1×180 马力',note:'产量最大的通用飞机，飞行学校几乎人手一架。'},
+{n:'派珀 J-3 幼兽',en:'Piper J-3 Cub',y:1938,c:'美国',cat:'general',span:10.74,len:6.83,mtow:550,pax:2,pay:200,fuel:45,spd:140,rng:300,ceil:3500,eng:'1×65 马力',note:'黄颜色、无襟翼、后三点，教练机的祖师爷。'},
+{n:'ASK-21 滑翔机',en:'Schleicher ASK-21',y:1979,c:'德国',cat:'glider',span:17,len:8.35,mtow:600,pax:2,pay:0,fuel:0,spd:130,rng:0,ceil:6000,glide:34,eng:'无动力（可加装）',note:'双座教练滑翔机的标准答案，滑翔比 34:1——下降 1 米能前飞 34 米。'},
+{n:'Duo Discus',en:'Schempp-Hirth Duo Discus',y:1993,c:'德国',cat:'glider',span:20,len:8.73,mtow:700,pax:2,pay:0,fuel:0,spd:160,rng:0,ceil:7000,glide:46,eng:'无动力',note:'20 米翼展的双座竞速滑翔机，越野竞速的常见面孔。'},
+{n:'ASW 28',en:'Schleicher ASW 28',y:2000,c:'德国',cat:'glider',span:15,len:6.6,mtow:525,pax:1,pay:0,fuel:0,spd:150,rng:0,ceil:7500,glide:44,eng:'无动力',note:'15 米级单座滑翔机，滑翔比 44:1，比赛里的标准级主力。'},
+{n:'C919',en:'COMAC C919',y:2017,c:'中国',cat:'airliner',span:35.8,len:38.9,mtow:72500,pax:158,pay:18000,fuel:24900,spd:834,rng:5555,ceil:12100,eng:'2×涡扇',note:'中国自主研制的窄体干线客机，2023 年投入商业运营。'},
+{n:'ARJ21-700',en:'COMAC ARJ21',y:2008,c:'中国',cat:'airliner',span:27.29,len:33.46,mtow:40500,pax:90,pay:9000,fuel:12800,spd:828,rng:3700,ceil:11900,eng:'2×涡扇',note:'国产支线喷气客机，尾吊双发、T 型尾翼。'},
+{n:'运-20',en:'Xi\'an Y-20',y:2013,c:'中国',cat:'freighter',span:50,len:47,mtow:220000,pax:0,pay:66000,fuel:100000,spd:780,rng:4500,ceil:13000,eng:'4×涡扇',note:'国产大型军用运输机，货舱按超限装备设计。'},
+{n:'新舟 60',en:'MA60',y:2000,c:'中国',cat:'airliner',span:29.2,len:24.7,mtow:21800,pax:60,pay:5500,fuel:4200,spd:514,rng:1600,ceil:7600,eng:'2×涡桨',note:'国产涡桨支线机，短跑道与支线机场适应性好。'},
+{n:'运-5',en:'Nanchang Y-5',y:1965,c:'中国',cat:'general',span:18.18,len:12.7,mtow:5250,pax:12,pay:1500,fuel:740,spd:180,rng:845,ceil:4500,eng:'1×1000 马力',note:'双翼多用途机，跳伞、撒药、短途运输都干过。'},
+{n:'DC-10-30',en:'McDonnell Douglas DC-10',y:1971,c:'美国',cat:'airliner',span:50.4,len:55.5,mtow:259000,pax:380,pay:46000,fuel:138700,spd:908,rng:9600,ceil:12800,eng:'3×涡扇',note:'三发宽体，二号发动机穿过垂尾是它最好认的特征。'},
+{n:'MD-11',en:'McDonnell Douglas MD-11',y:1990,c:'美国',cat:'freighter',span:51.66,len:61.6,mtow:286000,pax:410,pay:90000,fuel:146200,spd:890,rng:12600,ceil:12800,eng:'3×涡扇',note:'DC-10 的加长升级版，后来大量改成货机继续飞。'}
+];
+
+var CATS=[['all','全部'],['airliner','客机'],['freighter','货机'],['military','军机'],['general','通用/教练'],['glider','滑翔机'],['early','早期']];
+var CATN={airliner:'客机',freighter:'货机',military:'军机',general:'通用',glider:'滑翔机',early:'早期'};
+var ERAS=[['all','全部年代'],['a','1903–1939'],['b','1940–1969'],['c','1970–1999'],['d','2000 至今']];
+var SORTS=[['y','按年代'],['span','按翼展'],['pax','按载客'],['pay','按载货'],['rng','按航程']];
+var U={cat:'all',era:'all',sort:'y',q:'',fav:[],onlyFav:false}, CMP=[];
+var KEY='wing.planedex.v1';
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+function G(id){return document.getElementById(id);}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.fav)U.fav=o.fav;}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:U.fav}));}catch(e){}}
+function toast(t){var el=G('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on');},1600);}
+function n0(v){return (v||0).toLocaleString('en-US');}
+function era(y){return y<1940?'a':y<1970?'b':y<2000?'c':'d';}
+function match(p){
+  if(U.onlyFav&&U.fav.indexOf(p.en)<0)return false;
+  if(U.cat!=='all'&&p.cat!==U.cat)return false;
+  if(U.era!=='all'&&era(p.y)!==U.era)return false;
+  var q=U.q.trim().toLowerCase();
+  if(!q)return true;
+  return (p.n+' '+p.en+' '+p.c+' '+p.y+' '+CATN[p.cat]).toLowerCase().indexOf(q)>=0;
+}
+function view(){
+  var a=PLANES.filter(match);
+  var s=U.sort;
+  a.sort(function(x,y){
+    if(s==='y')return x.y-y.y;
+    if(s==='span')return y.span-x.span;
+    if(s==='pax')return (y.pax||0)-(x.pax||0);
+    if(s==='pay')return (y.pay||0)-(x.pay||0);
+    return (y.rng||0)-(x.rng||0);
+  });
+  return a;
+}
+function paintChips(){
+  var favChip='<button class="ch'+(U.onlyFav?' on':'')+'" data-favonly="1" type="button">★ 收藏 '+U.fav.length+'</button>';
+  G('catChips').innerHTML=favChip+CATS.map(function(c){return '<button class="ch'+(U.cat===c[0]&&!U.onlyFav?' on':'')+'" data-cat="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
+  G('eraChips').innerHTML=ERAS.map(function(c){return '<button class="ch'+(U.era===c[0]?' on':'')+'" data-era="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
+  G('sortChips').innerHTML=SORTS.map(function(c){return '<button class="ch'+(U.sort===c[0]?' on':'')+'" data-sort="'+c[0]+'" type="button">'+c[1]+'</button>';}).join('');
+}
+function paintList(){
+  var a=view();
+  G('cnt').textContent=a.length+' 型 / 共 '+PLANES.length+' 型';
+  G('list').innerHTML=a.length?a.map(function(p,i){
+    var f=U.fav.indexOf(p.en)>=0?'★':'☆';
+    var pax=p.pax?('载客 <b>'+p.pax+'</b> 人'):'无载客';
+    var pay=p.pay?('载货 <b>'+n0(p.pay)+'</b> kg'):'';
+    return '<div class="it" data-i="'+PLANES.indexOf(p)+'">'+
+      '<div class="top"><span class="nm">'+p.n+'</span><span class="yr">'+p.y+'</span><span class="fav" data-fav="1" style="padding:0 2px">'+f+'</span></div>'+
+      '<div class="en">'+p.en+' · '+p.c+' · '+CATN[p.cat]+'</div>'+
+      '<div class="kv"><span>翼展 <b>'+p.span+'</b> m</span>'+ (p.glide?('<span>滑翔比 <b>'+p.glide+':1</b></span>'):'') +'<span>'+pax+'</span>'+(pay?'<span>'+pay+'</span>':'')+'</div>'+
+    '</div>';
+  }).join(''):'<div class="empty">没有符合条件的结果，把搜索词去掉试试。</div>';
+  [].forEach.call(G('list').querySelectorAll('.it'),function(el){
+    el.onclick=function(ev){
+      var pp=PLANES[+el.getAttribute('data-i')];
+      if(ev.target&&ev.target.hasAttribute&&ev.target.hasAttribute('data-fav')){ toggleFav(pp); return; }
+      open(pp);
+    };
+  });
+}
+function row(k,v){return v?('<div class="tr"><em>'+k+'</em><b>'+v+'</b></div>'):'';}
+function plan(cv,p){
+  if(!cv)return;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var W=cv.clientWidth||320, H=Math.round(W*0.58);
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  var x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  var pad=16, availW=W-pad*2, availH=H-pad*2;
+  var sc=Math.min(availW/p.span, availH/p.len);
+  var spanPx=p.span*sc, lenPx=p.len*sc;
+  var cx=W/2, cy=H/2;
+  // 网格
+  x.strokeStyle='rgba(201,169,106,.07)'; x.lineWidth=1;
+  for(var gx=0;gx<W;gx+=24){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke();}
+  for(var gy=0;gy<H;gy+=24){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();}
+  var gold='rgba(214,178,110,.9)', fill='rgba(201,169,106,.10)';
+  x.strokeStyle=gold; x.lineWidth=1.2;
+  // 机身
+  var fw=Math.max(4, lenPx*0.10);
+  x.beginPath();
+  x.moveTo(cx, cy-lenPx/2);
+  x.quadraticCurveTo(cx+fw, cy-lenPx*0.34, cx+fw*0.8, cy+lenPx*0.36);
+  x.quadraticCurveTo(cx+fw*0.5, cy+lenPx/2, cx, cy+lenPx/2);
+  x.quadraticCurveTo(cx-fw*0.5, cy+lenPx/2, cx-fw*0.8, cy+lenPx*0.36);
+  x.quadraticCurveTo(cx-fw, cy-lenPx*0.34, cx, cy-lenPx/2);
+  x.closePath(); x.fillStyle=fill; x.fill(); x.stroke();
+  // 主翼
+  var wy=cy-lenPx*0.06, chord=lenPx*(p.cat==='glider'?0.055:0.17), thin=p.cat==='glider'?0.5:1;
+  var sweep=p.y>=1945?lenPx*0.05:0;
+  var tipChord=chord*(p.cat==='glider'?0.42:0.6);
+  x.beginPath();
+  x.moveTo(cx, wy-chord/2);
+  x.lineTo(cx+spanPx/2, wy-chord/2+sweep+tipChord*0.15);
+  x.lineTo(cx+spanPx/2, wy+tipChord*thin+sweep);
+  x.lineTo(cx, wy+chord/2);
+  x.lineTo(cx-spanPx/2, wy+tipChord*thin+sweep);
+  x.lineTo(cx-spanPx/2, wy-chord/2+sweep+tipChord*0.15);
+  x.closePath(); x.fillStyle=fill; x.fill(); x.stroke();
+  // 尾翼
+  var ts=spanPx*0.30, ty=cy+lenPx*0.40, tc=Math.max(3,lenPx*0.10);
+  x.beginPath();
+  x.moveTo(cx-ts/2, ty); x.lineTo(cx+ts/2, ty);
+  x.lineTo(cx+ts/2, ty+tc); x.lineTo(cx, ty+tc*0.6); x.lineTo(cx-ts/2, ty+tc);
+  x.closePath(); x.fillStyle=fill; x.fill(); x.stroke();
+  // ---- 发动机布局：按真实构型画（翼吊 / 尾吊 / 机头 / 埋入翼根 / 垂尾根部）----
+  function engineCfg(pp){
+    var str=pp.eng||'';
+    var mm=str.match(/(\d)\s*[×x]/);
+    var n=mm?parseInt(mm[1],10):1;
+    var prop=/马力|活塞|涡桨|星型/.test(str);
+    var o={t:prop?'prop':'jet',n:n,x:[],nose:0,tail:0,rear:0,root:0,push:0,hidden:0};
+    if(pp.cat==='glider'){o.n=0;return o;}
+    if(pp.en==='Wright Flyer'){o.x=[0.17,-0.17];o.push=1;return o;}
+    if(pp.en==='Lockheed U-2'){o.hidden=1;return o;}          /* 发动机埋在机身里，翼下没有吊舱 */
+    if(pp.en==='Lockheed SR-71'){o.x=[0.19,-0.19];o.root=1;return o;}
+    if(pp.en==='COMAC ARJ21'){o.rear=1;return o;}             /* 尾吊双发 */
+    if(n===1){
+      if(prop){o.nose=1;} else {o.hidden=1;}                  /* 单发喷气：机身内进气道 */
+      return o;
+    }
+    if(n===3){
+      if(prop){o.x=[0.45,-0.45];o.nose=1;}                    /* Ju 52 / 三发福特：机头一台 */
+      else {o.x=[0.35,-0.35];o.tail=1;}                       /* 727 / DC-10 / MD-11：中间那台在垂尾根部 */
+      return o;
+    }
+    if(n===2){o.x=[0.32,-0.32];return o;}
+    if(n===4){o.x=[0.33,-0.33,0.55,-0.55];return o;}
+    o.x=[0.33,-0.33,0.45,-0.45,0.57,-0.57];return o;          /* 六发 */
+  }
+  (function(){
+    var E=engineCfg(p);
+    if(!E.n||E.hidden)return;
+    var jet=E.t==='jet';
+    var nacW=Math.max(2.0, chord*(jet?0.20:0.14));            /* 吊舱半宽 */
+    var nacH=Math.max(4.5, chord*(jet?0.64:0.45));              /* 吊舱半长 */
+    function nacelle(ex,ey,w,h,alpha){
+      x.beginPath(); x.ellipse(ex,ey,w,h,0,0,6.283);
+      x.fillStyle='rgba(201,169,106,'+(alpha||0.16)+')'; x.fill(); x.stroke();
+      x.beginPath(); x.ellipse(ex,ey-h*0.78,w*0.5,h*0.3,0,0,6.283); x.stroke();  /* 进气口 */
+    }
+    /* 翼吊 */
+    E.x.forEach(function(t){
+      var ex=cx+spanPx/2*t, ey=wy+(E.push?chord*0.45:chord*0.08);
+      if(jet){
+        if(E.root){ nacelle(ex,ey,nacW*1.15,nacH*1.35,0.22); }   /* 翼根半埋 */
+        else { nacelle(ex,ey,nacW,nacH,0.18); }
+      }else{
+        /* 螺旋桨：在机翼前缘画桨盘 + 三片桨叶 */
+        var r=Math.max(2.2,chord*(E.n>=6?0.24:E.n===4?0.32:0.44)), py=wy-chord*(E.push?-0.30:0.05);
+        x.beginPath(); x.arc(ex,py,r,0,6.283); x.strokeStyle='rgba(214,178,110,.34)'; x.stroke();  /* 桨盘 */
+        x.beginPath();                                                                             /* 两片细桨叶 */
+        for(var b=0;b<2;b++){
+          var a=0.5+b*Math.PI;
+          x.moveTo(ex-Math.cos(a)*r*0.86,py-Math.sin(a)*r*0.86); x.lineTo(ex+Math.cos(a)*r*0.86,py+Math.sin(a)*r*0.86);
+        }
+        x.strokeStyle='rgba(214,178,110,.30)'; x.stroke();
+        x.beginPath(); x.arc(ex,py,Math.max(1.4,r*0.16),0,6.283); x.fillStyle='rgba(214,178,110,.55)'; x.fill();
+        x.strokeStyle=gold;
+      }
+    });
+    /* 机头单发螺旋桨 */
+    if(E.nose){
+      var nr=Math.max(3.0,fw*1.15), ny=cy-lenPx/2+lenPx*0.03;
+      x.beginPath(); x.arc(cx,ny,nr,0,6.283); x.strokeStyle='rgba(214,178,110,.28)'; x.stroke();
+      x.beginPath();
+      for(var b2=0;b2<3;b2++){
+        var a2=0.5+b2*Math.PI/3;
+        x.moveTo(cx-Math.cos(a2)*nr*0.88,ny-Math.sin(a2)*nr*0.88); x.lineTo(cx+Math.cos(a2)*nr*0.88,ny+Math.sin(a2)*nr*0.88);
+      }
+      x.strokeStyle='rgba(214,178,110,.34)'; x.stroke();
+      x.beginPath(); x.arc(cx,ny,Math.max(1.6,nr*0.2),0,6.283); x.fillStyle='rgba(214,178,110,.6)'; x.fill();
+      x.strokeStyle=gold;
+    }
+    /* 垂尾根部那台（三发宽体 / 727） */
+    if(E.tail){
+      var ty=cy+lenPx*0.21;
+      x.beginPath();                                            /* 垂尾根部那台的进气口 */
+      x.ellipse(cx,ty,fw*1.25,nacH*0.5,0,0,6.283);
+      x.fillStyle='rgba(201,169,106,.18)'; x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(cx,ty-nacH*0.55); x.lineTo(cx,ty-nacH*1.25); x.stroke();
+    }
+    /* 尾吊双发（ARJ21 一类） */
+    if(E.rear){
+      var ry=cy+lenPx*0.26;
+      [-1,1].forEach(function(sg){
+        nacelle(cx+sg*fw*1.05,ry,nacW*1.05,nacH*1.25,0.20);
+      });
+    }
+  })();
+  // 翼展标注
+  x.strokeStyle='rgba(201,169,106,.45)'; x.lineWidth=1;
+  var by=cy+lenPx/2+10;
+  x.beginPath(); x.moveTo(cx-spanPx/2,by); x.lineTo(cx+spanPx/2,by); x.stroke();
+  x.beginPath(); x.moveTo(cx-spanPx/2,by-3); x.lineTo(cx-spanPx/2,by+3);
+  x.moveTo(cx+spanPx/2,by-3); x.lineTo(cx+spanPx/2,by+3); x.stroke();
+  x.fillStyle='rgba(201,169,106,.8)'; x.font='9px ui-monospace,monospace'; x.textAlign='center';
+  x.fillText('翼展 '+p.span+' m', cx, by+12);
+}
+function open(p){
+  var m=document.createElement('div'); m.className='mask'; m.id='mask';
+  var spec=row('首飞',p.y+' 年')+row('国别',p.c)+row('类别',CATN[p.cat])+
+    row('翼展',p.span+' m')+row('机长',p.len+' m')+
+    row('最大起飞重量',n0(p.mtow)+' kg')+
+    row('最大载客',p.pax?(p.pax+' 人'):'—')+
+    row('最大载货',p.pay?(n0(p.pay)+' kg'):'—')+
+    row('最大油量',p.fuel?(n0(p.fuel)+' L'):(p.cat==='glider'?'无燃油（无动力）':'—'))+
+    row('滑翔比',p.glide?(p.glide+':1'):'—')+
+    row('速度',p.spd?(n0(p.spd)+' km/h'):'—')+
+    row('航程',p.rng?(n0(p.rng)+' km'):(p.cat==='glider'?'取决于热气流':'—'))+
+    row('实用升限',p.ceil?(n0(p.ceil)+' m'):'—')+
+    row('动力',p.eng);
+  m.innerHTML='<div class="sheet"><div class="sh-h"><b>'+p.n+'</b><button class="sh-x" type="button">✕</button></div>'+
+    '<div class="sub" style="margin-top:2px">'+p.en+' · '+p.y+'</div>'+
+    '<canvas id="cCv"></canvas><div class="fig">示意图 · 按真实翼展与机长等比缩放</div>'+
+    '<div class="tb">'+spec+'</div>'+
+    '<div class="note">'+p.note+'</div>'+
+    '<div class="note" style="color:#7E7565">数据为公开资料近似值（百科、厂商公开手册、博物馆展板），不同改型/构型会有差异。</div>'+
+    '<div class="acts"><button class="btn" id="bFav" type="button">'+(U.fav.indexOf(p.en)>=0?'★ 已收藏':'☆ 收藏这架')+'</button>'+
+    '<button class="btn ghost" id="bCmp" type="button">加入对比</button></div>'+
+    '<div class="acts"><button class="btn" id="bFly" type="button">✈ 飞 一 架（伪 3D）</button></div>'+
+    '<div class="acts"><button class="btn ghost" id="bPrev" type="button">‹ 上一架</button>'+
+    '<button class="btn ghost" id="bNext" type="button">下一架 ›</button></div></div>';
+  document.body.appendChild(m);
+  requestAnimationFrame(function(){m.classList.add('on');});
+  curP=p; plan(G('cCv'),p);
+  m.addEventListener('click',function(e){ if(e.target===m) close(m); });
+  m.querySelector('.sh-x').onclick=function(){ close(m); };
+  G('bFav').onclick=function(){
+    toggleFav(p);
+    this.textContent = U.fav.indexOf(p.en)>=0?'★ 已收藏':'☆ 收藏这架';
+    paintChips();
+  };
+  G('bFly').onclick=function(){
+    if(!window.__wingFly){ toast('飞行模块还没加载好，稍后再点'); return; }
+    close(m); setTimeout(function(){ window.__wingFly(p); },220);
+  };
+  G('bPrev').onclick=function(){ step(-1,p,m); };
+  G('bNext').onclick=function(){ step(1,p,m); };
+  G('bCmp').onclick=function(){
+    if(CMP.length>=2){ toast('最多同时对比两架，先清空'); return; }
+    if(CMP.indexOf(p)>=0){ toast('已经在对比里了'); return; }
+    CMP.push(p); syncCmp(); close(m);
+  };
+}
+function toggleFav(p){
+  var i=U.fav.indexOf(p.en);
+  if(i>=0){ U.fav.splice(i,1); toast('已取消收藏'); }
+  else { U.fav.push(p.en); toast('已收藏'); }
+  save(); paintChips(); paintList();
+}
+function step(dir,cur,mask){
+  var arr=view(); if(!arr.length)return;
+  var i=arr.indexOf(cur);
+  i=(i<0?0:i+dir+arr.length)%arr.length;
+  close(mask);
+  setTimeout(function(){ open(arr[i]); },240);
+}
+function close(m){ if(m&&m.id==='mask')curP=null; m.classList.remove('on'); setTimeout(function(){ if(m.parentNode)m.parentNode.removeChild(m); },220); }
+function syncCmp(){
+  var bar=G('cmpbar');
+  bar.classList.toggle('on',CMP.length>0);
+  document.body.style.paddingBottom = CMP.length? 'calc(86px + env(safe-area-inset-bottom))' : '';
+  G('cmpTxt').textContent = CMP.length? ('对比：'+CMP.map(function(p){return p.n;}).join('  vs  ')) : '对比：—';
+}
+function compare(){
+  if(CMP.length<2){ toast('再选一架才能对比'); return; }
+  var a=CMP[0], b=CMP[1];
+  function cell(k,va,vb,num,unit){
+    var A=va==null?'—':(num?n0(va)+(unit||''):va+(unit||''));
+    var B=vb==null?'—':(num?n0(vb)+(unit||''):vb+(unit||''));
+    var ca='', cb='';
+    if(num&&va!=null&&vb!=null&&va!==vb){ if(va>vb) ca=' better'; else cb=' better'; }
+    return '<div class="tr"><em>'+k+'</em><b style="flex:1;text-align:right"><span class="'+ca+'">'+A+'</span></b>'+
+      '<b style="flex:1;text-align:right"><span class="'+cb+'">'+B+'</span></b></div>';
+  }
+  var m=document.createElement('div'); m.className='mask'; m.id='mask';
+  m.innerHTML='<div class="sheet"><div class="sh-h"><b>两 架 对 比</b><button class="sh-x" type="button">✕</button></div>'+
+    '<div class="tr" style="border-bottom:1px solid rgba(201,169,106,.3);margin-top:8px"><em>项目</em>'+
+      '<b style="flex:1;text-align:right;color:#E8C97C">'+a.n+'</b><b style="flex:1;text-align:right;color:#E8C97C">'+b.n+'</b></div>'+
+    cell('首飞',a.y,b.y,0,' 年')+
+    cell('翼展',a.span,b.span,1,' m')+
+    cell('机长',a.len,b.len,1,' m')+
+    cell('最大起飞重量',a.mtow,b.mtow,1,' kg')+
+    cell('最大载客',a.pax||null,b.pax||null,1,' 人')+
+    cell('最大载货',a.pay||null,b.pay||null,1,' kg')+
+    cell('最大油量',a.fuel||null,b.fuel||null,1,' L')+
+    cell('滑翔比',a.glide||null,b.glide||null,0,':1')+
+    cell('速度',a.spd,b.spd,1,' km/h')+
+    cell('航程',a.rng,b.rng,1,' km')+
+    cell('升限',a.ceil,b.ceil,1,' m')+
+    '<div class="note">金色数字表示这一项更大。翼展大不等于更好开——滑翔机要的是大翼展低翼载，战斗机要的是小翼展高翼载。</div>'+
+    '<div class="acts"><button class="btn ghost" id="cmpClose" type="button">关闭</button></div></div>';
+  document.body.appendChild(m);
+  requestAnimationFrame(function(){m.classList.add('on');});
+  m.addEventListener('click',function(e){ if(e.target===m) close(m); });
+  m.querySelector('.sh-x').onclick=function(){ close(m); };
+  G('cmpClose').onclick=function(){ close(m); };
+}
+/* ---- 事件 ---- */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.hasAttribute&&t.hasAttribute('data-favonly')){U.onlyFav=!U.onlyFav;paintChips();paintList();}
+  if(t.hasAttribute&&t.hasAttribute('data-cat')){U.cat=t.getAttribute('data-cat');U.onlyFav=false;paintChips();paintList();}
+  if(t.hasAttribute&&t.hasAttribute('data-era')){U.era=t.getAttribute('data-era');paintChips();paintList();}
+  if(t.hasAttribute&&t.hasAttribute('data-sort')){U.sort=t.getAttribute('data-sort');paintChips();paintList();}
+});
+G('q').addEventListener('input',function(){U.q=this.value;paintList();});
+G('rnd').onclick=function(){ open(PLANES[Math.floor(Math.random()*PLANES.length)]); };
+G('cmpGo').onclick=compare;
+G('cmpClear').onclick=function(){CMP=[];syncCmp();toast('已清空对比');};
+var curP=null;
+window.addEventListener('resize',function(){ if(curP&&G('cCv')) plan(G('cCv'),curP); });
+load(); paintChips(); paintList(); syncCmp();
+</script>
+<style>
+.fly{position:fixed;inset:0;z-index:300;background:#05070A;overflow:hidden;touch-action:none}
+.fly canvas{width:100%;height:100%;display:block}
+.fly .hud{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+ display:flex;justify-content:space-between;gap:8px;pointer-events:none;
+ font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:#E7D6AC;text-shadow:0 1px 4px #000}
+.fly .hud b{font-family:Georgia,serif;font-size:15px;color:#F5E7C4;font-weight:400}
+.fly .hud .k{font-size:8.5px;color:#9A8C6E;letter-spacing:.14em}
+.fly .ctl{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(14px + env(safe-area-inset-bottom));
+ display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.fly .stick{width:106px;height:106px;border-radius:50%;border:1px solid rgba(201,169,106,.4);position:relative;flex:0 0 auto;
+ background:radial-gradient(circle at 50% 50%,rgba(201,169,106,.13),rgba(0,0,0,.55) 70%)}
+.fly .stick:after{content:'摇 杆';position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:8.5px;color:#8B8069;letter-spacing:.2em}
+.fly .stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+ border:1px solid rgba(232,200,122,.8);background:radial-gradient(circle at 38% 32%,rgba(238,210,150,.6),rgba(110,84,40,.55));
+ box-shadow:0 0 14px rgba(201,169,106,.28)}
+.fly .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.fly .fb{border:1px solid rgba(201,169,106,.45);background:rgba(10,11,10,.72);color:#E8D9B6;border-radius:10px;
+ padding:9px 12px;font:11px/1.2 -apple-system,"PingFang SC",system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.fly .fb.on{background:rgba(201,169,106,.24);border-color:rgba(240,214,156,.9);color:#FFF1CE}
+.fly .fb.warn{border-color:rgba(190,96,74,.6);color:#E8A997}
+.fly .thr{display:flex;align-items:center;gap:7px;font-size:9.5px;color:#B6A88B;letter-spacing:.1em}
+.fly input[type=range]{width:132px;accent-color:#C9A96A;height:18px}
+.fly .end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,5,4,.84);padding:18px}
+.fly .endcard{width:100%;max-width:330px;border:1px solid rgba(201,169,106,.4);border-radius:14px;background:#101312;padding:18px 16px;text-align:center}
+.fly .endcard b{display:block;font-family:Georgia,"Songti SC",serif;font-size:18px;letter-spacing:.16em;color:#F3E6C8;font-weight:400}
+.fly .endcard .g{font-family:Georgia,serif;font-size:34px;color:#E8C97C;margin:6px 0 2px}
+.fly .endcard .r{font-size:11px;color:#AEA189;line-height:1.9;margin-top:8px}
+.fly .endcard .row{display:flex;gap:8px;margin-top:14px}
+.fly .endcard button{flex:1;border:1px solid rgba(201,169,106,.5);background:rgba(201,169,106,.14);color:#F2E5C6;
+ border-radius:9px;padding:10px;font-size:11px;letter-spacing:.1em;font-family:inherit}
+.fly .endcard button.ghost{background:transparent;border-color:rgba(201,169,106,.26);color:#C4B79E}
+</style>
+<script>
+(function(){
+'use strict';
+var KEY='wing.plane.flight.v1';
+function rec(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+function put(k,v){ var o=rec(); o[k]=v; try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+
+window.__wingFly=function(pl){
+  if(document.getElementById('fly')) return;
+  var root=document.createElement('div'); root.className='fly'; root.id='fly';
+  root.innerHTML=
+   '<canvas id="fCv"></canvas>'+
+   '<div class="hud">'+
+     '<div><span class="k" id="fName">'+pl.n+'</span><div><b id="fSpd">0</b> km/h</div><div class="k" id="fThrT">油门 45%</div></div>'+
+     '<div style="text-align:center"><span class="k">离地高度</span><div><b id="fAlt">0</b> m</div><div class="k" id="fVs">0.0 m/s</div></div>'+
+     '<div style="text-align:right"><span class="k">距跑道入口</span><div><b id="fDist">0</b> m</div><div class="k" id="fGs">起落架 收上</div></div>'+
+   '</div>'+
+   '<div class="ctl">'+
+     '<div class="stick" id="fStick"><i id="fKnob"></i></div>'+
+     '<div class="mid">'+
+       '<div class="thr">油门<input type="range" id="fThrIn" min="0" max="100" value="45"></div>'+
+       '<button class="fb" id="fGear" type="button">起落架 · 收上</button>'+
+     '</div>'+
+     '<button class="fb warn" id="fQuit" type="button">结束</button>'+
+   '</div>';
+  document.body.appendChild(root);
+
+  var cv=document.getElementById('fCv'), ctx=cv.getContext('2d');
+  var Vmax = pl.spd? pl.spd/3.6 : 220;            /* m/s，机体上限 */
+  var isGlider = pl.cat==='glider';
+  var st={alt:300, spd:Math.round(Vmax*0.50), dist:3400, lat:0, pitch:0, roll:0,
+          inP:0, inR:0, gear:0, thr:0.45, vs:0, over:false, t:0, landT:0, touch:0, decel:0};
+
+  var W=0,H=0,dpr=1;
+  function size(){
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    W=cv.clientWidth||window.innerWidth; H=cv.clientHeight||window.innerHeight;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size();
+
+  /* ---- 画 ---- */
+  function draw(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    var hz=H*0.42 + st.pitch*H*1.5;
+    var F=W*2.1;   /* 长焦式取景：真实尺度下 1 公里外的跑道只有十几个像素，看着不像跑道 */
+    ctx.save();
+    ctx.translate(W/2,H/2); ctx.rotate(-st.roll*0.9); ctx.translate(-W/2,-H/2);
+    /* 天空 */
+    var sky=ctx.createLinearGradient(0,hz-H*0.7,0,hz);
+    sky.addColorStop(0,'#070C12'); sky.addColorStop(0.55,'#122029'); sky.addColorStop(1,'#2A2C22');
+    ctx.fillStyle=sky; ctx.fillRect(-W,-H,W*3,hz+H);
+    /* 地平线辉光 */
+    var gl=ctx.createLinearGradient(0,hz-26,0,hz+6);
+    gl.addColorStop(0,'rgba(201,169,106,0)'); gl.addColorStop(1,'rgba(201,169,106,.20)');
+    ctx.fillStyle=gl; ctx.fillRect(-W,hz-26,W*3,32);
+    /* 地面 */
+    var gnd=ctx.createLinearGradient(0,hz,0,H+H*0.4);
+    gnd.addColorStop(0,'#161A12'); gnd.addColorStop(0.5,'#0E120C'); gnd.addColorStop(1,'#070907');
+    ctx.fillStyle=gnd; ctx.fillRect(-W,hz,W*3,H*2);
+    /* 远山剪影 */
+    ctx.beginPath(); ctx.moveTo(-W,hz);
+    for(var hx=-W; hx<=W*2; hx+=90){
+      var hh=(Math.sin(hx*0.0047)*0.5+Math.sin(hx*0.013)*0.5)*16+12;
+      ctx.lineTo(hx, hz-hh);
+    }
+    ctx.lineTo(W*2,hz); ctx.closePath(); ctx.fillStyle='rgba(20,26,20,.9)'; ctx.fill();
+
+    function prj(x,z){
+      if(z<3) z=3;
+      var s=F/z;
+      return {x:W/2+(x-st.lat)*s, y:hz+st.alt*s, s:s};
+    }
+    /* 地面网格（给速度感） */
+    ctx.strokeStyle='rgba(201,169,106,.12)'; ctx.lineWidth=1;
+    for(var z=120; z<5200; z*=1.62){
+      var a=prj(-3000,z), b=prj(3000,z);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+    for(var gx=-1500; gx<=1500; gx+=300){
+      var p1=prj(gx,60), p2=prj(gx,6000);
+      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    }
+    /* 跑道 */
+    var z0=Math.max(st.dist,3), z1=st.dist+3000;
+    if(z1>6){
+      var q=[prj(-22.5,z0),prj(22.5,z0),prj(22.5,z1),prj(-22.5,z1)];
+      ctx.beginPath(); ctx.moveTo(q[0].x,q[0].y); ctx.lineTo(q[1].x,q[1].y);
+      ctx.lineTo(q[2].x,q[2].y); ctx.lineTo(q[3].x,q[3].y); ctx.closePath();
+      ctx.fillStyle='rgba(84,82,72,.97)'; ctx.fill();
+      ctx.strokeStyle='rgba(232,200,122,.55)'; ctx.lineWidth=Math.max(1,2*Math.min(1,400/Math.max(z0,40))); ctx.stroke();
+      /* 中心线 */
+      ctx.fillStyle='rgba(236,224,190,.85)';
+      for(var d=z0+60; d<z1-40; d+=90){
+        var a2=prj(-0.9,d), b2=prj(0.9,d+45);
+        ctx.fillRect(a2.x, b2.y, Math.max(1,(b2.x-a2.x)), Math.max(1,(a2.y-b2.y)));
+      }
+      /* 入口横排标记 */
+      if(st.dist>40){
+        for(var k=-3;k<=3;k++){
+          if(!k) continue;
+          var t1=prj(k*6-2.2,z0+6), t2=prj(k*6+2.2,z0+34);
+          ctx.fillRect(t1.x,t2.y,Math.max(1,t2.x-t1.x),Math.max(1,t1.y-t2.y));
+        }
+      }
+      /* 边灯 */
+      for(var lz=z0; lz<z1; lz+=120){
+        [-23.5,23.5].forEach(function(lx){
+          var pt=prj(lx,lz);
+          ctx.beginPath(); ctx.arc(pt.x,pt.y, Math.max(1, Math.min(4, 90/Math.max(lz,30))),0,6.283);
+          ctx.fillStyle='rgba(240,214,150,.75)'; ctx.fill();
+        });
+      }
+    }
+    /* PAPI：入口左侧四盏灯，全白偏高、全红偏低 */
+    if(st.dist>60){
+      var dev=(st.alt - st.dist*0.052);
+      var whites = dev>40?0 : dev>12?1 : dev>-12?2 : dev>-40?3 : 4;
+      var pp=prj(-30, Math.max(st.dist,3)+20);
+      for(var pi=0;pi<4;pi++){
+        var lx=pp.x-pi*Math.max(2,Math.min(7,900/Math.max(st.dist,60)));
+        ctx.beginPath(); ctx.arc(lx,pp.y,Math.max(1.1,Math.min(3.4,260/Math.max(st.dist,60))),0,6.283);
+        ctx.fillStyle=(pi<whites)?'rgba(242,240,232,.92)':'rgba(226,96,80,.92)'; ctx.fill();
+      }
+    }
+    /* 进近灯：入口前 900 米 */
+    if(st.dist>120){
+      for(var az=Math.max(0,st.dist-900); az<st.dist-20; az+=60){
+        var ap=prj(0,az);
+        ctx.beginPath(); ctx.arc(ap.x,ap.y,Math.max(1,Math.min(3,60/Math.max(az,40))),0,6.283);
+        ctx.fillStyle='rgba(150,200,160,.6)'; ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    /* 抬头指示（固定准星） */
+    ctx.strokeStyle='rgba(232,200,122,.75)'; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(W/2-26,H*0.5); ctx.lineTo(W/2-8,H*0.5);
+    ctx.moveTo(W/2+8,H*0.5); ctx.lineTo(W/2+26,H*0.5);
+    ctx.moveTo(W/2,H*0.5-5); ctx.lineTo(W/2,H*0.5+5);
+    ctx.stroke();
+  }
+
+  /* ---- 物理 ---- */
+  var last=0;
+  function step(ts){
+    if(!last) last=ts;
+    var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+    if(!st.over){
+      st.t+=dt;
+      /* 姿态：摇杆输入平滑趋近 */
+      var tp=(isGlider?0:st.inP*0.085), tr=st.inR*0.42;
+      st.pitch += (tp-st.pitch)*Math.min(1,dt*2.4);
+      st.roll  += (tr-st.roll )*Math.min(1,dt*3.2);
+      /* 速度：油门决定目标速度 */
+      var tgt = isGlider? Vmax*0.85 : Vmax*(0.30+0.62*st.thr);
+      st.spd += (tgt-st.spd)*Math.min(1,dt*0.55);
+      if(st.spd<0) st.spd=0;
+      /* 垂直速度 */
+      if(isGlider){
+        st.vs = -st.spd/(pl.glide||30)*3.6 + st.pitch*st.spd*0.9;
+      }else{
+        st.vs = st.spd*Math.sin(st.pitch)*1.6 - (st.gear? 2.0:1.2);
+        if(st.spd < Vmax*0.26){ st.vs -= (Vmax*0.26-st.spd)*0.55; }   /* 失速掉高度 */
+      }
+      if(st.alt<0.4 && st.vs<-0.4) st.vs*=0.2;
+      st.alt += st.vs*dt;
+      st.dist -= st.spd*Math.cos(st.pitch)*dt;
+      st.lat  += Math.sin(st.roll)*st.spd*dt*0.55;
+      /* 触地 */
+      if(st.alt<=0.6){
+        st.alt=0;
+        if(st.dist>60){ /* 还没到跑道 */
+          if(st.touch===0){ st.touch=1; finish('crash','提前接地','跑道入口还在 '+Math.round(st.dist)+' 米外，你先落在了草地上。'); }
+        }else if(st.dist>-3200){
+          if(st.touch===0){
+            st.touch=1;
+            if(!st.gear){ finish('crash','机腹擦地','起落架没收放就直接接地，机腹在跑道上划出一道火花。'); return; }
+            var off=Math.abs(st.lat), sink=-st.vs;
+            if(off>22){ finish('crash','冲出跑道','横向偏离 '+Math.round(off)+' 米，已经出了跑道边线。'); return; }
+            if(sink>4.5){ finish('hard','重着陆','下沉率 '+sink.toFixed(1)+' m/s，起落架吃了个狠的。'); return; }
+            var score=Math.round(100 - off*1.8 - Math.max(0,sink-0.8)*5 + (sink<2?6:0));
+            score=Math.max(0,Math.min(100,score));
+            finish('ok','着陆成功','接地偏差 '+off.toFixed(1)+' 米 · 下沉率 '+sink.toFixed(2)+' m/s',score);
+            return;
+          }
+        }else{
+          finish('crash','冲出跑道末端','速度还很快，跑道已经到头了。');
+          return;
+        }
+      }
+    }
+    draw(); hud();
+    requestAnimationFrame(step);
+  }
+
+  var hEl={spd:document.getElementById('fSpd'),alt:document.getElementById('fAlt'),vs:document.getElementById('fVs'),
+           dist:document.getElementById('fDist'),gs:document.getElementById('fGs'),thr:document.getElementById('fThrT')};
+  function hud(){
+    if(!hEl.spd) return;
+    hEl.spd.textContent=Math.round(st.spd*3.6);
+    hEl.alt.textContent=Math.max(0,Math.round(st.alt));
+    hEl.vs.textContent=(st.vs>=0?'+':'')+st.vs.toFixed(1)+' m/s';
+    hEl.dist.textContent=st.dist>0?Math.round(st.dist):'过 头';
+    hEl.gs.textContent=st.gear?'起落架 放下':'起落架 收上';
+    hEl.thr.textContent='油门 '+Math.round(st.thr*100)+'%';
+    hEl.gs.style.color=(!st.gear&&st.dist<1500)?'#E8A997':'#9A8C6E';
+  }
+
+  /* ---- 控制 ---- */
+  var stick=document.getElementById('fStick'), knob=document.getElementById('fKnob');
+  function stickMove(e){
+    var r=stick.getBoundingClientRect();
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dx=(e.clientX-cx)/(r.width/2), dy=(e.clientY-cy)/(r.height/2);
+    dx=Math.max(-1,Math.min(1,dx)); dy=Math.max(-1,Math.min(1,dy));
+    st.inR=dx; st.inP=-dy;
+    knob.style.transform='translate('+(dx*r.width*0.30)+'px,'+(dy*r.height*0.30)+'px)';
+  }
+  function stickEnd(){ st.inR=0; st.inP=0; knob.style.transform=''; }
+  stick.addEventListener('pointerdown',function(e){ e.preventDefault(); stick.setPointerCapture(e.pointerId); stickMove(e); });
+  stick.addEventListener('pointermove',function(e){ if(e.buttons||e.pointerType==='touch') stickMove(e); });
+  stick.addEventListener('pointerup',stickEnd);
+  stick.addEventListener('pointercancel',stickEnd);
+
+  var gearBtn=document.getElementById('fGear');
+  gearBtn.onclick=function(){
+    if(st.over) return;
+    st.gear=st.gear?0:1;
+    gearBtn.textContent=st.gear?'起落架 · 放下':'起落架 · 收上';
+    gearBtn.classList.toggle('on',!!st.gear);
+  };
+  var thrIn=document.getElementById('fThrIn');
+  thrIn.oninput=function(){ st.thr=+this.value/100; };
+
+  var ended=false;
+  function finish(kind,title,detail,score){
+    if(ended) return; ended=true; st.over=true;
+    var g=kind==='ok'?(score>=92?'A+':score>=84?'A':score>=72?'B':'C'):(kind==='hard'?'D':'—');
+    var best=rec()[pl.en]||0;
+    if(kind==='ok'&&score>best){ put(pl.en,score); best=score; }
+    var box=document.createElement('div'); box.className='end';
+    box.innerHTML='<div class="endcard"><b>'+title+'</b>'+
+      '<div class="g">'+g+'</div>'+
+      '<div class="r">'+detail+'<br>'+
+        (kind==='ok'?('得分 <b style="color:#E8C97C">'+score+'</b> · 本机最好 '+best+' 分'):('再试一次，注意下滑道与起落架'))+
+      '</div>'+
+      '<div class="row"><button type="button" class="ghost" id="fBack">看数据</button>'+
+      '<button type="button" id="fAgain">再飞一次</button></div></div>';
+    root.appendChild(box);
+    box.querySelector('#fBack').onclick=function(){ closeFly(); };
+    box.querySelector('#fAgain').onclick=function(){ closeFly(); setTimeout(function(){ window.__wingFly(pl); },120); };
+  }
+
+  window.__flyState=st;
+  window.addEventListener('resize',size);
+  window.__wingFlyClose=closeFly;
+  function closeFly(){
+    var el=document.getElementById('fly');
+    if(el&&el.parentNode) el.parentNode.removeChild(el);
+    window.removeEventListener('resize',size);
+    st.over=true; ended=true;
+  }
+  document.getElementById('fQuit').onclick=function(){
+    if(!ended) finish('crash','本次进近中止','你关掉了驾驶舱——数据留在仪表上。');
+    else closeFly();
+  };
+  requestAnimationFrame(step);
+};
+})();
+</script>
+
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
