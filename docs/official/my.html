@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-acct="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 我的</title>
+<style>
+:root{
+  --gold:#C9A96A; --g1:#121110; --g2:#0A0A08; --g3:#080807;
+  --text:#E7DECB; --dim:#9A917C; --line:rgba(201,169,106,.26); --gRGB:201,169,106;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% -10%, #1A1712 0%, var(--g1) 42%, var(--g2) 72%, var(--g3) 100%);
+  color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  padding:14px 14px calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.02em;
+}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.acct{border:1px solid var(--line);border-radius:16px;background:
+ radial-gradient(90% 80% at 100% 0,rgba(var(--gRGB),.12),transparent),
+ linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.01));padding:15px 15px 14px;margin-top:12px;position:relative}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:22px;
+ color:#EFE3C6;border:1px solid rgba(var(--gRGB),.5);background:radial-gradient(circle at 30% 25%,rgba(var(--gRGB),.34),rgba(0,0,0,.6))}
+.au{display:flex;align-items:center;gap:12px}
+.an{font-family:Georgia,"Songti SC",serif;font-size:17px;letter-spacing:.1em;color:#F0E4C8}
+.am{font-size:9.5px;letter-spacing:.14em;color:var(--dim);margin-top:3px}
+.am b{color:#C9A96A;font-weight:400;font-family:ui-monospace,monospace}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;padding:9px 6px;border-radius:9px;border:1px solid rgba(var(--gRGB),.35);background:rgba(0,0,0,.22);
+ color:#D8CBAA;font-size:10.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.acts button.on{background:rgba(var(--gRGB),.18);border-color:rgba(var(--gRGB),.62);color:#F3E8CD}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kpi{border:1px solid rgba(var(--gRGB),.16);border-radius:10px;background:rgba(0,0,0,.22);padding:9px 6px;text-align:center}
+.kpi b{display:block;font-family:ui-monospace,monospace;font-size:15px;color:var(--gold)}
+.kpi span{display:block;font-size:9px;letter-spacing:.1em;color:var(--dim);margin-top:2px}
+.list{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.16)}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;color:inherit;border-bottom:1px solid rgba(var(--gRGB),.12)}
+.row:last-child{border-bottom:0}
+.row:active{background:rgba(var(--gRGB),.07)}
+.row .ic{width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:grid;place-items:center;border:1px solid rgba(var(--gRGB),.3);
+ background:rgba(0,0,0,.3);color:var(--gold);font-size:14px;font-family:Georgia,serif}
+.row .tx{flex:1;min-width:0}
+.row b{display:block;font-size:12.5px;font-weight:400;letter-spacing:.06em;color:#EADFC8}
+.row span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px;letter-spacing:.05em}
+.row i{font-style:normal;color:#6E6757;font-size:14px}
+.note{font-size:9.5px;line-height:1.9;color:#7C7460;margin-top:12px;letter-spacing:.04em}
+.foot{text-align:center;font-size:9.5px;color:#6E6757;letter-spacing:.12em;line-height:2;margin-top:16px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;max-width:520px;margin:0 auto;
+ background:rgba(12,11,9,.94);backdrop-filter:blur(8px);border-top:1px solid rgba(var(--gRGB),.24);
+ padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav a{flex:1;text-align:center;text-decoration:none;color:#8C8168;font-size:10px;letter-spacing:.14em;padding:5px 0 3px}
+.nav a i{display:block;font-size:15px;font-style:normal;line-height:1.2;margin-bottom:1px;opacity:.72}
+.nav a.on{color:var(--gold)}
+.nav a.on i{opacity:1}
+</style>
+<link rel="icon" type="image/png" href="icons/mine.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>我 的</h1>
+<div class="sub">ACCOUNT · 账 号 与 档 案</div>
+<div class="rule"></div>
+
+<div class="acct">
+  <div class="au">
+    <div class="av" id="av">游</div>
+    <div style="flex:1;min-width:0">
+      <div class="an" id="an">游客</div>
+      <div class="am" id="am">未登录 · 存档只在这台设备上</div>
+    </div>
+  </div>
+  <div class="acts" id="acts">
+    <button type="button" id="bLogin" class="on">登 录 / 注 册</button>
+    <button type="button" id="bSync">立 即 同 步</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="kCoin">0</b><span>金 币</span></div>
+    <div class="kpi"><b id="kAch">0</b><span>成 就</span></div>
+    <div class="kpi"><b id="kApp">0</b><span>玩 过</span></div>
+  </div>
+</div>
+
+<div class="list">
+  <a class="row" href="profile.html"><div class="ic">档</div><div class="tx"><b>我的档案</b><span>统计、成就、最近游玩</span></div><i>›</i></a>
+  <a class="row" href="overview.html"><div class="ic">览</div><div class="tx"><b>总览</b><span>五个世界的档案与设置</span></div><i>›</i></a>
+  <a class="row" href="tutorial.html"><div class="ic">▶</div><div class="tx"><b>教程</b><span>玩家上传的视频教程</span></div><i>›</i></a>
+  <a class="row" href="memory.html"><div class="ic">忆</div><div class="tx"><b>回忆录</b><span>这一年你打开过哪些世界</span></div><i>›</i></a>
+</div>
+
+<div class="note" id="note"></div>
+<div class="foot">账号用于把存档同步到私有仓库 · 换设备用同一昵称和密码取回<br>游戏小站 v1.1.18</div>
+
+<nav class="nav">
+  <a href="index.html"><i>▦</i>应 用</a>
+  <a href="tutorial.html"><i>▶</i>教 程</a>
+  <a href="my.html" class="on"><i>☰</i>我 的</a>
+</nav>
+
+<script src="acct.js" defer></script>
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function num(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:(parseInt(v,10)||0); }catch(e){ return d; } }
+function me(){ try{ return window.WingAcct&&window.WingAcct.me?window.WingAcct.me():null; }catch(e){ return null; } }
+
+function paint(){
+  var m=me();
+  var nick = m&&m.nick ? m.nick : '游客';
+  $('an').textContent = nick;
+  $('av').textContent = nick.slice(0,1);
+  if(m&&m.nick){
+    $('am').innerHTML = '已登录 · 最后同步 <b>'+(m.at? new Date(m.at).toLocaleString('zh-CN',{hour12:false}) : '未知')+'</b>';
+    $('bLogin').textContent='账 户 设 置';
+    $('note').innerHTML='存档加密后存在你自己的仓库里，换设备用同一昵称和密码就能取回。上传教程时会自动署这个昵称。';
+  } else {
+    $('am').textContent='未登录 · 存档只在这台设备上';
+    $('bLogin').textContent='登 录 / 注 册';
+    $('note').innerHTML='不登录也能玩，只是换手机带不走存档；登录后每 45 秒自动同步一次，也能手动拉回云端的进度。';
+  }
+  $('kCoin').textContent = num('wing.coins.v1',0).toLocaleString();
+  try{
+    var a=JSON.parse(localStorage.getItem('wing.ach.v1')||'{}');
+    var n=0; Object.keys(a||{}).forEach(function(k){ if(a[k]) n++; }); $('kAch').textContent=n;
+  }catch(e){}
+  try{
+    var r=JSON.parse(localStorage.getItem('wing.recent')||'[]');
+    $('kApp').textContent = Array.isArray(r)? r.length : 0;
+  }catch(e){}
+}
+$('bLogin').onclick=function(){ if(window.WingAcct) window.WingAcct.me()? window.WingAcct.panel() : window.WingAcct.open(); };
+$('bSync').onclick=function(){
+  if(!window.WingAcct||!me()){ if(window.WingAcct) window.WingAcct.open(); return; }
+  this.textContent='同步中…';
+  var b=this;
+  window.WingAcct.push(false).then(function(ok){ b.textContent= ok?'已 同 步':'同 步 失 败'; setTimeout(function(){ b.textContent='立 即 同 步'; }, 1600); });
+};
+paint();
+setInterval(paint, 4000);
+})();
+</script>
+</body>
+</html>
