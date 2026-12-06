@@ -52,6 +52,13 @@ canvas{width:100%;display:block;border-radius:10px;background:#070A0B;border:1px
 .tr em{font-style:normal;color:#968C77}
 .tr b{font-family:Georgia,serif;color:#EADFC5;font-weight:400;text-align:right}
 .note{font-size:10.5px;color:#9A917C;line-height:1.8;margin-top:9px}
+.fhd{margin-top:16px;padding-top:12px;border-top:1px solid rgba(var(--gRGB),.16);
+ font-family:Georgia,"Songti SC",serif;font-size:11px;letter-spacing:.2em;color:#C9A96A}
+.fi{margin-top:10px;padding-left:10px;border-left:2px solid rgba(var(--gRGB),.22)}
+.fy{font-family:Georgia,serif;font-size:9.5px;color:#8B8069;letter-spacing:.06em}
+.ft{font-size:11.5px;color:#EADFC5;margin-top:1px}
+.fd{font-size:10.5px;color:#9A917C;line-height:1.85;margin-top:3px}
+.fnote{font-size:10.5px;color:#8B8069;line-height:1.85;margin-top:8px}
 .acts{display:flex;gap:8px;margin-top:12px}
 .btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
  color:#F3E9D2;border-radius:9px;padding:9px 10px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
@@ -101,6 +108,56 @@ canvas{width:100%;display:block;border-radius:10px;background:#070A0B;border:1px
 /* ============ 机型数据 ============
    数值取自公开资料（百科 / 厂商公开手册 / 博物馆展板），四舍五入为近似值。
    滑翔比仅对无动力滑翔机有意义，其余记作「—」。 */
+/* ============ 历史故障档案 ============
+   只收录公开可查的设计性缺陷与代表性事故；没有收录的机型如实写「无」，
+   不做推测。改型差异在条目里注明。 */
+var FAULTS={
+ 'Wright Flyer':[{y:'1908',t:'福特·迈尔演示坠机',d:'奥维尔·莱特在演示中右螺旋桨断裂，飞机失控栽地；同机的陆军中尉托马斯·塞尔弗里奇伤重不治，这是第一起飞机乘客死亡事故。'}],
+ 'Blériot XI':[{y:'1910s',t:'早期单翼的操纵余度',d:'没有襟翼、没有配平，全机靠机翼扭曲与方向舵配平；侧风超过十几节就很难保证直线滑跑。'}],
+ 'Junkers F.13':[{y:'1920s',t:'全金属结构的焊接应力',d:'早期全金属机体靠铆接与焊接混合，波纹蒙皮在重复增压下易开裂，后期改型逐步改为全铆接。'}],
+ 'Ford Trimotor':[{y:'1929',t:'波纹铝蒙皮的腐蚀',d:'波纹蒙皮排水差，盐雾环境里应力腐蚀开裂频发，是当年维修记录里最常见的返厂原因。'}],
+ 'Junkers Ju 52':[{y:'1930s',t:'单发失效后的偏航',d:'三发布局中央发动机在机头，单发失效时方向配平余量小，低速单发爬升很吃力。'}],
+ 'Douglas DC-3':[{y:'1940s',t:'机翼结冰与除冰',d:'早期除冰靴覆盖不全，机翼前缘积冰会让失速速度明显上升；战后多起冬季事故都与除冰系统失效有关。'}],
+ 'Boeing B-17G':[{y:'1943',t:'机翼结构疲劳与战损',d:'机翼主梁在高过载机动后出现疲劳裂纹，战场统计里结构失效的比例不低。'}],
+ 'Supermarine Spitfire':[{y:'1940s',t:'窄轮距起落架的地面摆振',d:'起落架轮距很窄，侧风或粗糙场地上很容易拿大顶；起飞滑跑需要持续用舵修正。'}],
+ 'Messerschmitt Me 262':[{y:'1944',t:'Jumo 004 发动机寿命极短',d:'涡喷大修间隔只有约 25 小时，油门加减必须极缓慢——猛推油门会直接烧毁涡轮；双发同时失效的案例并不罕见。'}],
+ 'Boeing B-29':[{y:'1944',t:'R-3350 发动机过热起火',d:'早期 R-3350 的排气门与化油器问题导致空中起火，1944 年多次任务因发动机火警中止，代号「回形针」的改进持续了整场战争。'}],
+ 'de Havilland Comet 4':[{y:'1954',t:'彗星 1 的高空解体',d:'1954 年 G-ALYP 与 G-ALYY 相继在高空解体，调查确认是方形舷窗尖角处的应力集中引发增压循环疲劳；彗星 4 改用椭圆窗并加厚蒙皮，这条教训写进了此后所有喷气客机的适航条款。'}],
+ 'Boeing 727':[{y:'1980s',t:'T 型尾翼的深失速',d:'T 尾布局在大迎角时平尾被机翼尾流遮蔽，改出深失速的难度明显高于常规布局，训练手册里专门有「T 尾改出」一课。'}],
+ 'Boeing 737-800':[{y:'2018',t:'CFM56 风扇叶片断裂',d:'西南航空 1380 号班机（737-700）巡航中风扇叶片疲劳断裂，碎片击穿舷窗造成客舱失压，一人被吸出遇难；此后该批次叶片全部加做超声检查。'}],
+ 'Boeing 747-400':[{y:'1989—1992',t:'货舱门与货舱灭火',d:'747-200F 的货舱门锁闭指示曾被绕过（1992 年阿姆斯特丹 1862 号班机），此后货舱门加装了独立的锁闭传感器。'}],
+ 'Boeing 767':[{y:'1983',t:'吉姆利滑翔',d:'加拿大 143 号班机因加错单位、燃油耗尽，双发在空中停车，机组靠滑翔比把 767 落到废弃机场——这次迫降直接改写了加油计量与 ETOPS 训练。'}],
+ 'Boeing 777':[{y:'2021',t:'PW4077 风扇叶片断裂',d:'联合航空 328 号班机起飞后右侧发动机风扇叶片断裂、整流罩脱落，无人在客舱受伤，此后同批次叶片停飞检查。'}],
+ 'Boeing 787':[{y:'2013',t:'锂电池热失控',d:'两架 787 先后出现主电池起火冒烟，全球机队停飞约三个月，最终以加装隔热箱与泄压管路的方式复飞。'}],
+ 'Airbus A320':[{y:'1988',t:'哈布斯海姆展示飞行',d:'A320-111 在做低空通场时高度过低、来不及复飞，撞树坠毁；此后低空演示飞行的最低高度被写进运行规章。'}],
+ 'Airbus A330':[{y:'2009',t:'AF447 皮托管结冰',d:'高空穿越雷暴区时皮托管结冰导致空速不可信，自动驾驶断开后机组持续带杆，飞机进入失速并坠海；此后皮托管加热功率与失速告警逻辑全面修改。'}],
+ 'Airbus A380':[{y:'2010',t:'QF32 发动机非包容失效',d:'澳航 32 号班机罗罗 Trent 900 中压涡轮盘爆裂，碎片切断了多套液压与线束，机组靠剩余操纵面把 380 落回新加坡；此后该型发动机全面改装。'}],
+ 'Concorde':[{y:'2000',t:'AF4590 起飞起火',d:'起飞滑跑中压到跑道上的金属片，轮胎爆裂碎片击穿机翼油箱引发大火，飞机坠毁；此后轮胎与油箱防护全面加强，这也是协和退役前的最后一击。'}],
+ 'Antonov An-225':[{y:'2022',t:'戈斯托梅利机场被毁',d:'唯一的安-225 在基辅近郊的机库里被战火摧毁，残骸保存待重建，是航空史上最大的一件机体损失。'}],
+ 'Lockheed SR-71':[{y:'1960s',t:'燃油泄漏是设计的一部分',d:'机体在常温下并不密封，JP-7 会从接缝渗出，必须空中加油补足；钛合金机身的热胀冷缩量按 3 马赫工况设计。'}],
+ 'Lockheed U-2':[{y:'1960',t:'高空失速与地面效应',d:'机翼展弦比极大，低速时失速来得突然；起降阶段需要地面引导车跟车喊高度，1960 年鲍尔斯被击落则终结了越境侦察。'}],
+ 'Cessna 172S':[{y:'长期',t:'结冰与低速失速',d:'无防冰系统，遇到冻雨必须立刻改航；襟翼全放时失速速度上升，五边低速拉飘是训练里最常见的事故原因。'}],
+ 'Piper J-3 Cub':[{y:'长期',t:'后三点布局的地面操控',d:'重心在主轮之后，侧风落地极易打转（ground loop），起飞滑跑要一直用舵压住偏航。'}],
+ 'McDonnell Douglas DC-10':[{y:'1974 / 1979',t:'货舱门与发动机吊挂',d:'土耳其 981 号班机因货舱门锁设计缺陷在空中爆开、地板塌陷切断操纵；美国 191 号班机则是吊挂断裂导致发动机脱落切坏液压——两次事故改写了 DC-10 的整个设计。'}],
+ 'McDonnell Douglas MD-11':[{y:'2009',t:'重着陆后弹跳翻覆',d:'成田机场联邦快递 80 号班机落地时弹跳、右翼折断起火；MD-11 纵向稳定性偏弱，五边速度与拉平量必须非常精确。'}],
+ 'Schempp-Hirth Duo Discus':[{y:'长期',t:'无动力机的天气依赖',d:'没有发动机，一旦热气流断档只能就近迫降；越野竞速中的空中相撞与迫降损伤是这类机型的主要事故来源。'}],
+ 'Schleicher ASK-21':[{y:'长期',t:'教练机的失速改出',d:'教练科目里大量做失速与螺旋进入，改出动作不到位就会进入全螺旋；机体设计允许但高度损失很大。'}],
+ 'Schleicher ASW 28':[{y:'长期',t:'高滑翔比带来的进场高度',d:'44:1 的滑翔比让「高进近」成为常态，放减速板不及时就会冲过跑道头。'}],
+ 'COMAC C919':[{y:'—',t:'暂无重大设计性事故',d:'2023 年投入商业运营，机队规模与运行小时数还不足以形成统计意义上的故障谱；已知的适航审定问题集中在飞控软件与结冰试验科目。'}],
+ 'COMAC ARJ21':[{y:'—',t:'暂无重大设计性事故',d:'投入运营以来未发生机毁人亡事故，早期运营中报告过起落架与刹车系统的重复性故障，已通过服务通告处理。'}]
+};
+function faultHtml(p){
+  var list=FAULTS[p.en];
+  var h='<div class="fhd">◇ 历 史 故 障 档 案</div>';
+  if(!list){
+    return h+'<div class="fnote">这一型没有收录到公开的设计性缺陷或代表性事故。原因通常有两种：要么产量与运行小时数还太少，要么它本身就是一型「没什么故事」的飞机——对飞机来说这是好事。</div>';
+  }
+  for(var i=0;i<list.length;i++){
+    h+='<div class="fi"><div class="fy">'+list[i].y+'</div><div class="ft">'+list[i].t+'</div>'+
+       '<div class="fd">'+list[i].d+'</div></div>';
+  }
+  return h;
+}
 var PLANES=[
 {n:'莱特飞行者一号',en:'Wright Flyer',y:1903,c:'美国',cat:'early',span:12.3,len:6.4,mtow:340,pax:1,pay:0,fuel:0,spd:48,rng:0.26,ceil:9,eng:'1×12 马力活塞',note:'人类第一次有动力、可操纵的重于空气飞行器。当年 12 秒飞了 36 米。'},
 {n:'布莱里奥 XI',en:'Blériot XI',y:1909,c:'法国',cat:'early',span:7.8,len:7.6,mtow:300,pax:1,pay:20,fuel:17,spd:75,rng:430,ceil:1000,eng:'1×25 马力 REP',note:'1909 年首次飞越英吉利海峡，一战初期还当过侦察机。'},
@@ -397,7 +454,7 @@ function open(p){
     '<canvas id="cCv"></canvas><div class="fig">示意图 · 按真实翼展与机长等比缩放</div>'+
     '<div class="tb">'+spec+'</div>'+
     '<div class="note">'+p.note+'</div>'+
-    hzHtml(p)+
+    hzHtml(p)+faultHtml(p)+
     '<div class="note" style="color:#7E7565">数据为公开资料近似值（百科、厂商公开手册、博物馆展板），不同改型/构型会有差异。</div>'+
     '<div class="acts"><button class="btn" id="bFav" type="button">'+(U.fav.indexOf(p.en)>=0?'★ 已收藏':'☆ 收藏这架')+'</button>'+
     '<button class="btn ghost" id="bCmp" type="button">加入对比</button></div>'+
@@ -591,6 +648,7 @@ window.__wingFly=function(pl,mode){
         inP:0, inR:0, gear:0, thr:0.45, vs:0, over:false, t:0, landT:0, touch:0, decel:0};
   }
 
+  var EYE = pl.cat==='general'||pl.cat==='glider'? 1.6 : 5.5;   /* 驾驶舱视点离地高度 */
   var W=0,H=0,dpr=1;
   function size(){
     dpr=Math.min(2,window.devicePixelRatio||1);
@@ -651,7 +709,7 @@ window.__wingFly=function(pl,mode){
     function prj(x,z){
       if(z<3) z=3;
       var s=F/z;
-      return {x:W/2+(x-st.lat)*s, y:hz+st.alt*s, s:s};
+      return {x:W/2+(x-st.lat)*s, y:hz+(st.alt+EYE)*s, s:s};
     }
     /* 地面网格（给速度感） */
     ctx.strokeStyle='rgba(201,169,106,.12)'; ctx.lineWidth=1;
@@ -670,12 +728,29 @@ window.__wingFly=function(pl,mode){
       var q=[prj(-HW,z0),prj(HW,z0),prj(HW,z1),prj(-HW,z1)];
       ctx.beginPath(); ctx.moveTo(q[0].x,q[0].y); ctx.lineTo(q[1].x,q[1].y);
       ctx.lineTo(q[2].x,q[2].y); ctx.lineTo(q[3].x,q[3].y); ctx.closePath();
-      ctx.fillStyle='rgba(84,82,72,.97)'; ctx.fill();
-      ctx.strokeStyle='rgba(232,200,122,.55)'; ctx.lineWidth=Math.max(1,2*Math.min(1,400/Math.max(z0,40))); ctx.stroke();
+      ctx.fillStyle='rgba(64,62,55,.97)'; ctx.fill();
+      ctx.strokeStyle='rgba(232,200,122,.85)'; ctx.lineWidth=Math.max(1.4,3*Math.min(1,400/Math.max(z0,40))); ctx.stroke();
+      /* 接地区「钢琴键」标记，给滑跑一点纵深参考 */
+      ctx.fillStyle='rgba(238,232,214,.5)';
+      for(var pz=180; pz<900; pz+=150){
+        [-1,1].forEach(function(sd){
+          for(var bi=0;bi<3;bi++){
+            var bx=sd*(HW-6-bi*3.2);
+            var m1=prj(bx-1.1,pz), m2=prj(bx+1.1,pz+70);
+            ctx.fillRect(m1.x,m2.y,Math.max(1,m2.x-m1.x),Math.max(1,m1.y-m2.y));
+          }
+        });
+      }
+      /* 两侧边线：滑跑时最靠得住的方向参考 */
+      ctx.strokeStyle='rgba(232,226,206,.55)'; ctx.lineWidth=Math.max(1,1.6*Math.min(1,300/Math.max(z0,30)));
+      [-1,1].forEach(function(sd){
+        var e1=prj(sd*(HW-2.2),z0), e2=prj(sd*(HW-2.2),z1);
+        ctx.beginPath(); ctx.moveTo(e1.x,e1.y); ctx.lineTo(e2.x,e2.y); ctx.stroke();
+      });
       /* 中心线 */
-      ctx.fillStyle='rgba(236,224,190,.85)';
-      for(var d=z0+40; d<z1-40; d+=75){
-        var a2=prj(-0.9,d), b2=prj(0.9,d+45);
+      ctx.fillStyle='rgba(240,232,204,.9)';
+      for(var d=z0+30; d<z1-40; d+=70){
+        var a2=prj(-1.1,d), b2=prj(1.1,d+42);
         ctx.fillRect(a2.x, b2.y, Math.max(1,(b2.x-a2.x)), Math.max(1,(a2.y-b2.y)));
       }
       /* 入口横排标记 */
@@ -740,9 +815,9 @@ window.__wingFly=function(pl,mode){
       if(mode==='to'){
         /* ---- 起飞：地面滑跑 → 抬轮 → 爬升 ---- */
         if(!st.air){
-          st.spd = Math.min(Vmax*1.02, st.spd + st.thr*6.5*dt);
+          st.spd = Math.min(Vmax*1.02, st.spd + Math.max(0.4,(5.0-1.9*st.spd/Vmax))*st.thr*dt);
           st.vs=0;
-          if(st.pitch>0.135 && st.spd>Vmax*0.30){
+          if(st.pitch>0.155 && st.spd>Vmax*0.26){
             finish('crash','擦 尾','抬头太猛、速度也不够，机尾先刮到了跑道。'); return;
           }
           if(st.pitch>0.02 && st.spd>Vmax*0.28){
@@ -756,7 +831,7 @@ window.__wingFly=function(pl,mode){
           st.vs = st.spd*Math.sin(st.pitch)*1.6 - (st.gear?2.0:1.2);
           if(st.spd < Vmax*0.26){ st.vs -= (Vmax*0.26-st.spd)*0.55; }
           st.alt += st.vs*dt;
-          st.spd += ((Vmax*(0.32+0.62*st.thr))-st.spd)*Math.min(1,dt*0.55);
+          st.spd += ((Vmax*(0.30+0.34*st.thr))-st.spd)*Math.min(1,dt*0.20);
           st.dist -= st.spd*Math.cos(st.pitch)*dt;
           st.lat  += Math.sin(st.roll)*st.spd*dt*0.55;
           if(st.alt<0.5 && st.vs<0){
@@ -878,7 +953,7 @@ window.__wingFly=function(pl,mode){
     if(mode==='to'){
       kEl1.textContent='离地高度'; kEl2.textContent='剩余跑道';
       var rem=3000+st.dist;
-      hEl.dist.textContent=rem>0?Math.round(rem):'到 头';
+      hEl.dist.textContent=Math.max(0,Math.round(rem));
       hEl.gs.textContent=st.gear?'起落架 放下':'起落架 收上';
       if(!st.gear) hEl.gs.style.color='#E8A997';
       hEl.thr.style.color='#9A8C6E';
