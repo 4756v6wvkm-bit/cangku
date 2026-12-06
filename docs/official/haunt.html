@@ -61,8 +61,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   font-size:11px;letter-spacing:.08em;color:#B9AE99}
 
 /* ---------- 开场 ---------- */
-#intro{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;
-  padding:calc(70px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+#intro{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(60px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom))}
 .badge749{font-size:10px;letter-spacing:.42em;color:#7C6A4C}
 .t1{font-size:32px;letter-spacing:.34em;color:#E8DCC2;margin-top:8px;text-indent:.34em;
   text-shadow:0 0 26px rgba(0,0,0,.9)}
@@ -71,6 +71,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   background:linear-gradient(90deg, rgba(var(--gRGB),0), rgba(var(--gRGB),.5), rgba(var(--gRGB),0))}
 .pick{font-size:10px;letter-spacing:.2em;color:#7E7466;margin-bottom:9px}
 .regions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rg .fl{font-size:13px;margin-right:4px}
+.rg u{display:block;text-decoration:none;font-size:9px;letter-spacing:.12em;color:#8A7C64;margin-top:3px}
 .rg{border:1px solid rgba(var(--gRGB),.22);border-radius:10px;background:rgba(0,0,0,.4);
   padding:9px 10px;text-align:left}
 .rg b{display:block;font-weight:400;font-size:12.5px;color:#E3D6BB;letter-spacing:.06em}
@@ -190,14 +192,14 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <h1 class="t1">灵异调查</h1>
     <div class="sub">你是 749 局里辈分最低的灵异调查员。夜里有人报案，你就得去。城市里的东西，比档案上写的多。</div>
     <div class="sep"></div>
-    <div class="pick">选 择 初 始 调 查 区 域</div>
+    <div class="pick">选 择 调 查 国 家 · 按平均等级与报案量分档</div>
     <div class="regions" id="regions"></div>
     <div class="acts">
       <button class="btn red" id="bStart" type="button">开 始 调 查</button>
       <button class="btn ghost" id="bCont" type="button">继 续 上 一 份 档 案</button>
       <button class="btn ghost" id="bWipe" type="button">销 毁 档 案 重 开</button>
     </div>
-    <div class="tiny">区域越危险，报案里的东西越凶，鬼器和经验也越厚。<br>死一次就结束，存档只留到最后一口气之前。</div>
+    <div class="tiny">国家越凶，报案里的东西等级越高，鬼器和经验也越厚。<br>档上写着「极高风险」的地方，别拿命去试。</div>
   </div>
 </section>
 
@@ -346,14 +348,40 @@ var ITEM_NAMES={
  神:['天鬼眼','轮回盘','阴司印','无常簿']
 };
 
-/* 区域：数量与平均等级 */
-var REGIONS=[
- {n:'平静 · 老城区',  d:'报案多是灰、白',   lv:0.6, num:5},
- {n:'低风险 · 城南',  d:'白、黑出没',       lv:1.4, num:6},
- {n:'中风险 · 纺织厂',d:'黑与白衣混杂',     lv:2.2, num:6},
- {n:'高风险 · 无灯巷',d:'白衣厉鬼常见',     lv:3.1, num:6},
- {n:'极高风险 · 第七病栋', d:'红衣也有传闻',lv:4.0, num:7}
+/* 国家：诡异平均等级 / 报案数量 / 本地传说 */
+var COUNTRIES=[
+ {n:'中国', f:'🇨🇳', d:'纺织厂 · 无灯巷 · 老城隍庙', lv:2.4, num:6,
+  g:['红衣新娘','第七病栋','城隍庙的名册','纸扎铺的红轿','祠堂里的供桌']},
+ {n:'日本', f:'🇯🇵', d:'裂口女 · 隧道 · 无人车站',  lv:3.3, num:6,
+  g:['裂口女','八尺様','隧道电话亭','无头地藏','废弃校舍的广播']},
+ {n:'韩国', f:'🇰🇷', d:'公寓 404 · 废校 · 长发',     lv:2.0, num:6,
+  g:['公寓 404','废弃女高的镜子','走廊里的长发','地下练歌房']},
+ {n:'泰国', f:'🇹🇭', d:'娜娜 · 古曼童 · 雨林神龛',    lv:3.0, num:6,
+  g:['娜娜','古曼童','雨林神龛','降头师的坛','河边的白衣']},
+ {n:'印度', f:'🇮🇳', d:'无脚新娘 · 阶梯井 · 苦行僧',  lv:2.6, num:6,
+  g:['无脚新娘','阶梯井底','庙里的诵经声','苦行僧的影子']},
+ {n:'美国', f:'🇺🇸', d:'瘦长鬼影 · 66 号公路 · 弃教堂',lv:2.8, num:7,
+  g:['瘦长鬼影','血腥玛丽','66 号公路','弃置教堂','地下室录像带']},
+ {n:'英国', f:'🇬🇧', d:'灰女士 · 黑犬 · 地铁末班',    lv:3.5, num:6,
+  g:['灰女士','黑犬','地铁末班车','古堡画像','旧医院的走廊']},
+ {n:'法国', f:'🇫🇷', d:'地下墓穴 · 歌剧院包厢',       lv:2.2, num:6,
+  g:['地下墓穴','歌剧院的包厢','白衣夫人','旧医院的地下二层']},
+ {n:'埃及', f:'🇪🇬', d:'木乃伊 · 亡者之书 · 沙下墓室', lv:3.6, num:6,
+  g:['木乃伊','亡者之书','沙下的墓室','阿努比斯像','神庙的守夜人']},
+ {n:'俄罗斯', f:'🇷🇺', d:'雪原脚印 · 废弃疗养院',      lv:2.9, num:6,
+  g:['雪原里的脚印','废弃疗养院','白桦林','旧矿井的风']},
+ {n:'墨西哥', f:'🇲🇽', d:'哭泣女 · 亡灵节 · 老矿道',   lv:3.2, num:6,
+  g:['哭泣女','亡灵节的烛台','老矿道','纸糊的骷髅']},
+ {n:'巴西', f:'🇧🇷', d:'林中老妇 · 雨林祭坛',          lv:2.5, num:6,
+  g:['林中的老妇','雨林祭坛','废弃教堂','河里的手']}
 ];
+function riskOf(lv){
+  if(lv<1.2) return '平静';
+  if(lv<2.1) return '低风险';
+  if(lv<2.9) return '中风险';
+  if(lv<3.4) return '高风险';
+  return '极高风险';
+}
 
 var SHOP=[
  {k:'fu',  n:'黄纸灵符',  d:'攻击 +1（可反复买）',      p:30},
@@ -412,8 +440,12 @@ function chanceOf(tier){
 /* ---------------- 开场 ---------------- */
 function paintRegions(){
   var h='';
-  for(var i=0;i<REGIONS.length;i++){
-    h+='<button class="rg'+(i===0?' on':'')+'" data-r="'+i+'" type="button"><b>'+esc(REGIONS[i].n)+'</b><span>'+esc(REGIONS[i].d)+'</span></button>';
+  for(var i=0;i<COUNTRIES.length;i++){
+    var c=COUNTRIES[i];
+    h+='<button class="rg'+(i===0?' on':'')+'" data-r="'+i+'" type="button">'+
+       '<b><span class="fl">'+c.f+'</span>'+esc(c.n)+'</b>'+
+       '<span>'+esc(c.d)+'</span>'+
+       '<u>'+riskOf(c.lv)+' · 均级 '+c.lv.toFixed(1)+' · '+c.num+' 起/夜</u></button>';
   }
   $('regions').innerHTML=h;
   $('regions').onclick=function(e){
@@ -431,7 +463,7 @@ function startNew(){
   S=fresh(chosenRegion());
   S.maxHp=maxHp();
   save(true); enterGame();
-  log('报到第一天。分配区域：'+REGIONS[S.region].n);
+  log('报到第一天。外派国家：'+COUNTRIES[S.region].n);
 }
 function enterGame(){
   $('intro').style.display='none';
@@ -443,7 +475,7 @@ function enterGame(){
 /* ---------------- 任务 ---------------- */
 var tasks=[];
 function newTasks(){
-  var rg=REGIONS[S.region], n=rg.num, h=[];
+  var rg=COUNTRIES[S.region], n=rg.num, h=[];
   var top=Math.min(9, Math.floor(rg.lv+1.6)), used={};
   for(var i=0;i<n;i++){
     var t=Math.max(0, Math.min(top, Math.round(rnd(rg.lv-1.2, rg.lv+1.3))));
@@ -473,6 +505,8 @@ function mkTask(tier, q){
     9:['鬼皇 · 无字碑','万鬼朝','第七夜','不存在的那条街','天黑之后的路牌']
   };
   var tset=titles[tier]||titles[3];
+  var cg=COUNTRIES[S.region].g;
+  if(tier>=3 && Math.random()<0.62) tset=cg;
   return {
     id:Math.random().toString(36).slice(2,8),
     tier:tier, q:!!q || tier>=S.rank+3,
@@ -586,7 +620,7 @@ function ending(k){
   $('eTag').textContent=e.tag;
   $('eTitle').textContent=e.t;
   $('eBody').textContent=e.b;
-  $('eFin').textContent='区域 '+REGIONS[S.region].n+' · '+RANKS[S.rank]+' · 击杀 '+S.kills+' 起 · 鬼器 '+S.items.length+' 件';
+  $('eFin').textContent='外派 '+COUNTRIES[S.region].n+' · '+RANKS[S.rank]+' · 击杀 '+S.kills+' 起 · 鬼器 '+S.items.length+' 件';
   $('endBox').classList.add('on');
   try{ localStorage.removeItem(KEY); }catch(err){}
 }
@@ -707,7 +741,7 @@ function paint(){
   var nd=need(S.rank);
   $('gExp').style.width=(S.rank>=10?100:Math.min(100,S.exp/nd*100))+'%';
   $('gExpTxt').textContent=(S.rank>=10?'已到顶':(S.exp+' / '+nd))+' · 经验';
-  $('gPlace').textContent=REGIONS[S.region].n;
+  $('gPlace').textContent=COUNTRIES[S.region].n;
   $('gCoin').textContent=S.coin;
   $('gHp').style.width=Math.max(0,S.hp/S.maxHp*100)+'%';
   $('gHpTxt').textContent=Math.max(0,S.hp)+' / '+S.maxHp;
