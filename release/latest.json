@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.07",
+ "v": "2.0.08",
  "code": 204,
  "at": "2026-12-06",
- "tagline": "灵异调查 · 前期立案更稳 · 属性点",
- "notes": "2.0.07：红衣厉鬼以下的案子整体好打了。灰、白、黑、白衣厉鬼的基础击杀率各 +20 个百分点——灰从 71%、白 39%、黑 27%、白衣厉鬼 19% 起（已含等级与属性加成），前期不会一接案就送命。\n红衣厉鬼及以上（红衣、超级厉鬼、血煞、鬼王、鬼帝、鬼皇）不变，仍旧靠级别和属性一点点抬上去。",
+ "tagline": "审核员口令认证 · 教程审核更严",
+ "notes": "2.0.08：教程页想当审核员，现在必须过口令。点底部的审核员入口只出现一个输入框，输对了站长预置的口令才会进审核台，本页不再提供自助设置口令。\n认过一次之后这台设备会记住身份，下次点登录直接进，想换人可以在里面退出审核员身份。连错 3 次锁 60 秒。口令只在本机比对，不联网、不上传。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.07.apk",
+   "f": "game-station-v2.0.08.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 3042450,
-   "url": "release/v2.0.07/game-station-v2.0.07.apk"
+   "url": "release/v2.0.08/game-station-v2.0.08.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.07-windows-setup.exe",
+   "f": "game-station-v2.0.08-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2593232,
-   "url": "release/v2.0.07/game-station-v2.0.07-windows-setup.exe"
+   "size": 2593431,
+   "url": "release/v2.0.08/game-station-v2.0.08-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.07-windows-portable.zip",
+   "f": "game-station-v2.0.08-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2726954,
-   "url": "release/v2.0.07/game-station-v2.0.07-windows-portable.zip"
+   "size": 2727273,
+   "url": "release/v2.0.08/game-station-v2.0.08-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.07-web.zip",
+   "f": "game-station-v2.0.08-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2726322,
-   "url": "release/v2.0.07/game-station-v2.0.07-web.zip"
+   "size": 2726641,
+   "url": "release/v2.0.08/game-station-v2.0.08-web.zip"
   }
  ]
 }
