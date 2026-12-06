@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.02",
+ "v": "2.0.03",
  "code": 118,
  "at": "2026-12-06",
  "tagline": "伪 3D 飞行 · 城市扩地 · 官网入口修正",
- "notes": "2.0.02：教程页自带一份「新手入门」官方教程，第一次打开就在最上面，不用等谁上传。里面先讲 7 件事——首页怎么挑应用、存档怎么自动存、换设备怎么不丢档、底下三个导航各是什么、别人的教程在哪看、自己怎么传一段、版本更新怎么提示；后面接一张全站速览，25 个应用各一句说明，点一下就跳到那个应用，找不到想玩的先看这张表。搜索框现在也能搜到这份官方教程和站内应用名，输入「塔台」「病毒」这类词会直接高亮对应那一格。",
+ "notes": "2.0.03：换图标。桌面图标、APK 图标、开机启动页、浏览器标签图标统一换成新的蓝底镏金标志——金字压深蓝，圆角方块里金色笔画更清楚。自适应图标的前景抠出金色主体、底色改为统一深蓝 #0B4A9E，各家安卓桌面裁圆裁方都不会切到笔画。其余功能不变，覆盖安装存档照旧。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.02.apk",
+   "f": "game-station-v2.0.03.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 2534260,
-   "url": "release/v2.0.02/game-station-v2.0.02.apk"
+   "size": 3005445,
+   "url": "release/v2.0.03/game-station-v2.0.03.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.02-windows-setup.exe",
+   "f": "game-station-v2.0.03-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 2168099,
-   "url": "release/v2.0.02/game-station-v2.0.02-windows-setup.exe"
+   "size": 2559188,
+   "url": "release/v2.0.03/game-station-v2.0.03-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.02-windows-portable.zip",
+   "f": "game-station-v2.0.03-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 2389607,
-   "url": "release/v2.0.02/game-station-v2.0.02-windows-portable.zip"
+   "size": 2688215,
+   "url": "release/v2.0.03/game-station-v2.0.03-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.02-web.zip",
+   "f": "game-station-v2.0.03-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 2388975,
-   "url": "release/v2.0.02/game-station-v2.0.02-web.zip"
+   "size": 2687583,
+   "url": "release/v2.0.03/game-station-v2.0.03-web.zip"
   }
  ]
 }
