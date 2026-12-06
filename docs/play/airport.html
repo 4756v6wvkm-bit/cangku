@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 机场经营</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.22em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.r{text-align:center;border:1px solid rgba(var(--gRGB),.2);border-radius:9px;padding:7px 2px;background:rgba(255,255,255,.02)}
+.r em{display:block;font-style:normal;font-size:9px;color:var(--dim);letter-spacing:.1em}
+.r b{font-size:13px;font-family:Georgia,"Songti SC",serif;color:#EADFC5}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim);letter-spacing:.06em}
+.ap{padding:11px 0;border-bottom:1px dashed rgba(var(--gRGB),.16)}
+.ap:last-child{border-bottom:0}
+.ap-top{display:flex;align-items:center;gap:9px}
+.code{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:47px;height:38px;padding:0 6px;
+ border:1px solid rgba(var(--gRGB),.4);border-radius:8px;background:rgba(var(--gRGB),.08);font-family:Georgia,serif;line-height:1.15}
+.code i{font-style:normal;font-size:14px;color:#F0E4C8;letter-spacing:.08em}
+.code s{text-decoration:none;font-size:8px;color:var(--dim);letter-spacing:.12em}
+.ap-nm{flex:1;min-width:0}
+.ap-nm b{display:block;font-weight:400;font-size:12.5px;color:#EADFC5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-nm span{font-size:10px;color:#948A78}
+.tier{font-size:9px;padding:2px 6px;border-radius:6px;border:1px solid rgba(var(--gRGB),.45);color:var(--gold);letter-spacing:.08em}
+.ap-num{display:flex;gap:12px;margin-top:7px;font-size:10px;color:#8F8574}
+.ap-num b{font-weight:400;color:#D8C9A8;font-family:Georgia,serif;font-size:11px}
+.pos{color:#8FBF7A}.neg{color:#C97C6A}
+.btn{border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(160deg,rgba(var(--gRGB),.24),rgba(var(--gRGB),.08));
+ color:#F3E9D2;border-radius:10px;padding:9px 12px;font-size:11.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.sm{padding:5px 9px;font-size:10px;letter-spacing:.04em}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.3);color:#C8BCA4}
+.btn:disabled{opacity:.4}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts .btn{flex:1;padding:12px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(10,9,7,.4),rgba(8,8,6,.96) 40%);border-top:1px solid rgba(var(--gRGB),.2);
+ display:flex;gap:8px;max-width:520px;margin:0 auto}
+.dock .btn{flex:1;padding:12px 0;font-size:12px}
+.dock .btn.main{flex:1.4;background:linear-gradient(160deg,rgba(var(--gRGB),.42),rgba(var(--gRGB),.14));border-color:rgba(var(--gRGB),.8)}
+.log{font-size:10.5px;color:#948A78;line-height:1.85;max-height:150px;overflow:auto}
+.log div{border-bottom:1px dashed rgba(var(--gRGB),.12);padding:3px 0}
+.log i{font-style:normal;color:#B9A782}
+.mask{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,6,5,.66);
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:.2s}
+.mask.on{opacity:1}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+ background:linear-gradient(170deg,#221D16,#12100C);border:1px solid rgba(var(--gRGB),.4);border-bottom:0;
+ transform:translateY(16px);transition:.24s}
+.mask.on .sheet{transform:translateY(0)}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sh-h b{font-family:Georgia,"Songti SC",serif;font-weight:400;font-size:15px;letter-spacing:.16em;color:#EADFC5}
+.sh-x{border:0;background:transparent;color:#9A917C;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer}
+.lab{font-size:10px;color:var(--dim);letter-spacing:.14em;margin:14px 0 6px}
+input,select{width:100%;border:1px solid rgba(var(--gRGB),.34);background:rgba(255,255,255,.04);color:#EADFC5;
+ border-radius:9px;padding:10px 11px;font-size:12.5px;font-family:inherit;outline:none}
+input:focus,select:focus{border-color:rgba(var(--gRGB),.7)}
+input::placeholder{color:#6F6858}
+select option{background:#17140F;color:#E7DECB}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1;min-width:0}
+.tiers{display:flex;gap:6px;flex-wrap:wrap}
+.tiers button{flex:1;min-width:62px;border:1px solid rgba(var(--gRGB),.28);background:rgba(255,255,255,.03);color:#C8BCA4;
+ border-radius:9px;padding:8px 0;font-size:11.5px;font-family:Georgia,serif;letter-spacing:.08em;cursor:pointer}
+.tiers button.on{border-color:rgba(var(--gRGB),.85);background:rgba(var(--gRGB),.2);color:#F4EAD2}
+.tip{font-size:10px;color:#857C6B;line-height:1.7;margin-top:6px}
+.tip b{color:#C9A96A;font-weight:400}
+.citybox{max-height:210px;overflow:auto;border:1px solid rgba(var(--gRGB),.22);border-radius:10px;margin-top:8px}
+.city{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(var(--gRGB),.1);cursor:pointer}
+.city:last-child{border-bottom:0}
+.city.on{background:rgba(var(--gRGB),.14)}
+.city b{font-weight:400;font-size:12px;color:#EADFC5;flex:1}
+.city span{font-size:9.5px;color:#948A78}
+.city em{font-style:normal;font-size:9px;color:var(--gold);letter-spacing:.06em}
+.fac{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.fac:last-child{border-bottom:0}
+.fac .fi{width:30px;height:30px;flex:0 0 30px;border:1px solid rgba(var(--gRGB),.3);border-radius:8px;display:grid;place-items:center;
+ font-family:Georgia,"Songti SC",serif;font-size:13px;color:var(--gold);background:rgba(var(--gRGB),.07)}
+.fac .fm{flex:1;min-width:0}
+.fac .fm b{font-weight:400;font-size:12px;color:#EADFC5}
+.fac .fm span{display:block;font-size:10px;color:#948A78;margin-top:2px}
+.lv{font-style:normal;font-size:9px;color:var(--gold);margin-left:5px}
+.plane{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;padding:10px 0;border-bottom:1px dashed rgba(var(--gRGB),.14)}
+.plane:last-child{border-bottom:0}
+.plane .pi{font-family:Georgia,serif;font-size:11px;color:#C9A96A;min-width:64px}
+.plane .pm{flex:1;min-width:0;font-size:10.5px;color:#948A78}
+.plane .pm b{display:block;font-weight:400;font-size:12px;color:#EADFC5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plane select{flex:1 0 100%;max-width:none;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;font-size:11px;color:#857C6B;padding:14px 0;line-height:1.9}
+.sel{padding:4px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--gRGB),.28);color:#DCCFB4;font-size:10.5px;font-family:inherit;max-width:132px}
+.hint{font-size:11px;color:#B9A782;background:rgba(var(--gRGB),.07);border:1px solid rgba(var(--gRGB),.2);
+ border-radius:9px;padding:8px 10px;line-height:1.7;margin-top:10px}
+.airrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:7px}
+.airchip{border:1px solid rgba(201,169,106,.3);border-radius:999px;padding:2px 8px;font-size:9.5px;color:#CFC2A6;letter-spacing:.04em}
+.airchip.dim{color:#7C7460;border-color:rgba(201,169,106,.16)}
+.cg{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed rgba(201,169,106,.16)}
+.cg:last-child{border-bottom:0}
+.cg b{flex:0 0 62px;font-weight:400;font-size:11.5px;color:#E3D7BC}
+.cg span{flex:1;font-size:10px;color:#8E8470;line-height:1.6}
+.cg button{border:1px solid rgba(201,169,106,.4);background:rgba(255,255,255,.03);color:#D8CBAD;border-radius:8px;padding:4px 9px;font-size:10px;font-family:inherit;cursor:pointer}
+.cg button:disabled{opacity:.35}
+</style>
+<link rel="icon" type="image/png" href="icons/airport.png">
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>机场经营</h1>
+<div class="sub">AIRPORT TYCOON · <span id="ymTxt">1950 年 1 月</span> · <span id="eraTxt">喷气时代</span><button type="button" id="bReset" style="border:0;background:none;color:#7E7561;font:inherit;font-size:9.5px;letter-spacing:.1em;margin-left:8px;cursor:pointer">重新开局</button></div>
+<div class="rule"></div>
+
+<div class="res">
+  <div class="r"><em>现金 · 万元</em><b id="rCash">0</b></div>
+  <div class="r"><em>声望</em><b id="rRep">0</b></div>
+  <div class="r"><em>月客流 · 万</em><b id="rPax">0</b></div>
+  <div class="r"><em>月利润</em><b id="rProf">0</b></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>我 的 机 场</h2><span class="card-n" id="apN">0 座</span></div>
+  <div id="apList"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>机 队</h2><span class="card-n" id="fleetN">0 架</span></div>
+  <div id="fleetList"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>航 空 年 表</h2><span class="card-n">最近 24 条</span></div>
+  <div class="log" id="log"></div>
+</div>
+
+<div class="dock">
+  <button class="btn ghost" id="bMonth" type="button">推进 1 月</button>
+  <button class="btn ghost" id="bYear" type="button">推进 1 年</button>
+  <button class="btn main" id="bNew" type="button">新建机场</button>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+(function(){
+'use strict';
+
+/* ============ 常量：等级 ============ */
+var TIERS={
+  '4F':{n:'4F', rw:'3800m', cap:90, term:30, base:1200, build:26000, max:'A380 / B747 级', min:4},
+  '4E':{n:'4E', rw:'3200m', cap:62, term:22, base:750, build:17000, max:'B777 / A330 级', min:3},
+  '4D':{n:'4D', rw:'2800m', cap:36, term:14, base:420, build:10500, max:'B767 / B757 级', min:2},
+  '4C':{n:'4C', rw:'2400m', cap:19, term:9,  base:240, build:6200,  max:'A320 / B737 级', min:1},
+  '3C':{n:'3C', rw:'1600m', cap:8,  term:4,  base:45,  build:3200,  max:'ATR72 / Q400 级', min:1}
+};
+var TIER_ORDER=['4F','4E','4D','4C','3C'];
+
+/* ============ 城市库（真实代码，需求指数 0-100） ============ */
+/* idx=需求, tour=旅游, biz=商务, cargo=货运, cold=冬季成本, lat=纬度 */
+var CITIES=[
+ {c:'北京',   iata:'PEK',icao:'ZBAA',idx:100,tour:.5,biz:1,  cargo:.9,lat:40.1},
+ {c:'上海',   iata:'PVG',icao:'ZSPD',idx:98, tour:.6,biz:1,  cargo:1,  lat:31.1},
+ {c:'广州',   iata:'CAN',icao:'ZGGG',idx:84, tour:.5,biz:.9, cargo:.9,lat:23.4},
+ {c:'深圳',   iata:'SZX',icao:'ZGSZ',idx:82, tour:.4,biz:.95,cargo:.95,lat:22.6},
+ {c:'成都',   iata:'CTU',icao:'ZUUU',idx:72, tour:.7,biz:.7, cargo:.6,lat:30.6},
+ {c:'重庆',   iata:'CKG',icao:'ZUCK',idx:68, tour:.7,biz:.65,cargo:.6,lat:29.7},
+ {c:'杭州',   iata:'HGH',icao:'ZSHC',idx:66, tour:.75,biz:.7,cargo:.7,lat:30.2},
+ {c:'西安',   iata:'XIY',icao:'ZLXY',idx:60, tour:.9,biz:.55,cargo:.5,lat:34.4},
+ {c:'昆明',   iata:'KMG',icao:'ZPPP',idx:56, tour:.85,biz:.5,cargo:.5,lat:25.1},
+ {c:'乌鲁木齐',iata:'URC',icao:'ZWWW',idx:52, tour:.7,biz:.45,cargo:.4,lat:43.9},
+ {c:'武汉',   iata:'WUH',icao:'ZHHH',idx:55, tour:.5,biz:.65,cargo:.55,lat:30.8},
+ {c:'南京',   iata:'NKG',icao:'ZSNJ',idx:54, tour:.55,biz:.65,cargo:.5,lat:31.7},
+ {c:'郑州',   iata:'CGO',icao:'ZHCC',idx:50, tour:.35,biz:.5,cargo:.9,lat:34.5},
+ {c:'青岛',   iata:'TAO',icao:'ZSQD',idx:46, tour:.7,biz:.5,cargo:.5,lat:36.3},
+ {c:'厦门',   iata:'XMN',icao:'ZSAM',idx:44, tour:.75,biz:.5,cargo:.5,lat:24.5},
+ {c:'三亚',   iata:'SYX',icao:'ZJSY',idx:40, tour:1,  biz:.25,cargo:.2,lat:18.3},
+ {c:'拉萨',   iata:'LXA',icao:'ZULS',idx:30, tour:.9,biz:.25,cargo:.15,lat:29.3},
+ {c:'哈尔滨', iata:'HRB',icao:'ZYHB',idx:42, tour:.6,biz:.45,cargo:.35,cold:1,lat:45.6},
+ {c:'大连',   iata:'DLC',icao:'ZYTL',idx:40, tour:.55,biz:.5,cargo:.45,cold:.8,lat:38.9},
+ {c:'香港',   iata:'HKG',icao:'VHHH',idx:70, tour:.6,biz:.9, cargo:1,  lat:22.3},
+ {c:'台北',   iata:'TPE',icao:'RCTP',idx:60, tour:.6,biz:.75,cargo:.8,lat:25.1},
+ {c:'澳门',   iata:'MFM',icao:'VMMC',idx:34, tour:.8,biz:.4, cargo:.3,lat:22.1},
+ {c:'东京',   iata:'HND',icao:'RJTT',idx:76, tour:.7,biz:.85,cargo:.8,lat:35.6},
+ {c:'大阪',   iata:'KIX',icao:'RJBB',idx:56, tour:.8,biz:.55,cargo:.6,lat:34.4},
+ {c:'首尔',   iata:'ICN',icao:'RKSI',idx:66, tour:.65,biz:.75,cargo:.8,lat:37.5},
+ {c:'新加坡', iata:'SIN',icao:'WSSS',idx:64, tour:.75,biz:.75,cargo:.9,lat:1.4},
+ {c:'曼谷',   iata:'BKK',icao:'VTBS',idx:62, tour:.95,biz:.5,cargo:.55,lat:13.7},
+ {c:'迪拜',   iata:'DXB',icao:'OMDB',idx:60, tour:.7,biz:.7,cargo:1,  lat:25.3},
+ {c:'伊斯坦布尔',iata:'IST',icao:'LTFM',idx:58,tour:.75,biz:.6,cargo:.7,lat:41.3},
+ {c:'伦敦',   iata:'LHR',icao:'EGLL',idx:78, tour:.7,biz:.95,cargo:.8,lat:51.5},
+ {c:'巴黎',   iata:'CDG',icao:'LFPG',idx:72, tour:.85,biz:.8,cargo:.7,lat:49.0},
+ {c:'法兰克福',iata:'FRA',icao:'EDDF',idx:68,tour:.55,biz:.85,cargo:.95,lat:50.0},
+ {c:'阿姆斯特丹',iata:'AMS',icao:'EHAM',idx:64,tour:.6,biz:.75,cargo:.9,lat:52.3},
+ {c:'纽约',   iata:'JFK',icao:'KJFK',idx:88, tour:.7,biz:1,  cargo:.85,lat:40.6},
+ {c:'洛杉矶', iata:'LAX',icao:'KLAX',idx:80, tour:.8,biz:.8, cargo:.9,lat:33.9},
+ {c:'芝加哥', iata:'ORD',icao:'KORD',idx:70, tour:.45,biz:.85,cargo:.85,lat:41.9},
+ {c:'亚特兰大',iata:'ATL',icao:'KATL',idx:66,tour:.4,biz:.8, cargo:.8,lat:33.6},
+ {c:'达拉斯', iata:'DFW',icao:'KDFW',idx:62, tour:.4,biz:.8, cargo:.85,lat:32.9},
+ {c:'旧金山', iata:'SFO',icao:'KSFO',idx:58, tour:.7,biz:.8, cargo:.7,lat:37.6},
+ {c:'西雅图', iata:'SEA',icao:'KSEA',idx:52, tour:.6,biz:.7, cargo:.7,lat:47.4},
+ {c:'莫斯科', iata:'SVO',icao:'UUEE',idx:50, tour:.5,biz:.6, cargo:.5,cold:1,lat:55.9},
+ {c:'悉尼',   iata:'SYD',icao:'YSSY',idx:56, tour:.75,biz:.65,cargo:.55,lat:-33.9},
+ {c:'圣保罗', iata:'GRU',icao:'SBGR',idx:52, tour:.5,biz:.7, cargo:.6,lat:-23.4},
+ {c:'约翰内斯堡',iata:'JNB',icao:'FAOR',idx:40,tour:.6,biz:.55,cargo:.5,lat:-26.1},
+ {c:'开罗',   iata:'CAI',icao:'HECA',idx:38, tour:.8,biz:.4, cargo:.35,lat:30.1},
+ {c:'孟买',   iata:'BOM',icao:'VABB',idx:60, tour:.5,biz:.7, cargo:.7,lat:19.1},
+ {c:'新德里', iata:'DEL',icao:'VIDP',idx:62, tour:.55,biz:.65,cargo:.7,lat:28.6},
+ {c:'奥克兰', iata:'AKL',icao:'NZAA',idx:34, tour:.7,biz:.4, cargo:.35,lat:-37.0}
+];
+
+/* ============ 机型（按年代解锁） ============ */
+var TYPES=[
+ {k:'DC3',  n:'DC-3',      yr:1936,seat:21, price:120,  op:3,   tier:1, note:'螺旋桨客机，一切的开端'},
+ {k:'DC6',  n:'DC-6',      yr:1947,seat:60, price:700,  op:12,  tier:1, note:'战后洲际螺旋桨'},
+ {k:'CONV', n:'Convair 880',yr:1960,seat:88,price:1400, op:26,  tier:2, note:'早期喷气，油耗偏高'},
+ {k:'B707', n:'B707-320',  yr:1958,seat:140,price:2600, op:42,  tier:2, note:'喷气时代正式开场'},
+ {k:'B727', n:'B727-200',  yr:1967,seat:145,price:2400, op:38,  tier:2, note:'短跑道也能起降'},
+ {k:'B737', n:'B737-200',  yr:1968,seat:110,price:2300, op:34,  tier:1, note:'窄体主力' },
+ {k:'B747', n:'B747-100',  yr:1970,seat:366,price:9800, op:120, tier:4, note:'空中女王，载客翻倍'},
+ {k:'A300', n:'A300B4',    yr:1974,seat:266,price:6200, op:78,  tier:3, note:'宽体双发先驱'},
+ {k:'B767', n:'B767-300',  yr:1988,seat:269,price:8200, op:88,  tier:3, note:'跨洋窄身段'},
+ {k:'B737C',n:'B737-800',  yr:1998,seat:162,price:6800, op:62,  tier:1, note:'当代窄体标配'},
+ {k:'A320', n:'A320-200',  yr:1988,seat:158,price:6600, op:58,  tier:1, note:'电传操纵新纪元'},
+ {k:'A330', n:'A330-300',  yr:1994,seat:277,price:12800,op:112, tier:3, note:'高效宽体'},
+ {k:'B777', n:'B777-300ER',yr:2004,seat:368,price:19600,op:158, tier:4, note:'远程干线主力'},
+ {k:'B787', n:'B787-9',    yr:2014,seat:290,price:17200,op:128, tier:3, note:'复合材料，省油三成'},
+ {k:'A350', n:'A350-900',  yr:2015,seat:325,price:18600,op:132, tier:4, note:'新一代远程'},
+ {k:'A380', n:'A380-800',  yr:2007,seat:555,price:29000,op:228, tier:4, note:'双层巨无霸，只有 4F 能停'},
+ {k:'C919', n:'C919',      yr:2023,seat:164,price:6400, op:54,  tier:1, note:'国产干线客机'},
+ {k:'ATR',  n:'ATR 72',    yr:1989,seat:70, price:1600, op:20,  tier:1, note:'支线短途'},
+ {k:'Q400', n:'Q400',      yr:2000,seat:78, price:1900, op:24,  tier:1, note:'高速螺旋桨支线'}
+];
+
+/* ============ 设施 ============ */
+var FACS=[
+ {k:'rwy', n:'跑道',   ic:'道', max:4, d:'加长跑道 · 提升放行容量'},
+ {k:'term',n:'航站楼', ic:'楼', max:4, d:'扩大候机楼 · 提升旅客容量'},
+ {k:'shop',n:'商业街', ic:'商', max:3, d:'免税与餐饮 · 非航收入'},
+ {k:'cargo',n:'货运站',ic:'货', max:3, d:'货运收入，机场越大越赚'},
+ {k:'park',n:'停车楼', ic:'停', max:3, d:'自驾旅客，稳定小钱'}
+];
+
+function defFac(){ return {rwy:1,term:1,shop:0,cargo:0,park:0}; }
+function def(){ return {v:1,year:1950,month:1,cash:26000,rep:50,ap:[],fleet:[],log:[],ev:[],stat:{pax:0,profit:0,months:0},done:{}}; }
+
+var KEY='wing.airporttycoon.v1';
+function rd(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&Array.isArray(o.ap)){
+      if(typeof o.year!=='number') o.year=1950;
+      if(typeof o.month!=='number') o.month=1;
+      if(typeof o.cash!=='number') o.cash=26000;
+      if(typeof o.rep!=='number') o.rep=50;
+      if(!Array.isArray(o.fleet)) o.fleet=[];
+      if(!Array.isArray(o.log)) o.log=[];
+      if(!Array.isArray(o.ev)) o.ev=[];
+      if(!o.stat) o.stat={pax:0,profit:0,months:0};
+      if(!o.done) o.done={};
+      o.ap.forEach(function(a){ a.fac=a.fac||defFac(); FACS.forEach(function(f){ if(typeof a.fac[f.k]!=='number') a.fac[f.k]=1; });
+        a.air=Array.isArray(a.air)?a.air:[]; if(typeof a.sat!=='number') a.sat=68; });
+      return o;
+    }
+  }catch(e){}
+  return def();
+}
+var S=rd();
+function wr(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ============ 小工具 ============ */
+function toast(t){
+  var el=document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el);
+  setTimeout(function(){ el.classList.add('on'); },20);
+  setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); },380); },1700);
+}
+function n0(v){ v=Math.round(v); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function money(v){
+  if(Math.abs(v)>=100000) return (v/10000).toFixed(2)+' 亿';
+  return n0(v)+' 万';
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function coins(n,why){
+  try{
+    var c=Number(localStorage.getItem('wing.coins.v1')||'0'); if(!isFinite(c)) c=0;
+    localStorage.setItem('wing.coins.v1',String(c+n));
+    var l=JSON.parse(localStorage.getItem('wing.coins.log.v1')||'[]'); if(!Array.isArray(l)) l=[];
+    l.unshift({n:n,why:why,at:Date.now()}); localStorage.setItem('wing.coins.log.v1',JSON.stringify(l.slice(0,60)));
+  }catch(e){}
+}
+function logAdd(t,cls){
+  S.log.unshift({y:S.year,m:S.month,t:t,c:cls||''});
+  S.log=S.log.slice(0,24);
+}
+
+/* ============ 航司与合作 ============ */
+var CARRIERS=[
+  {k:'CA',n:'国航',cap:26,fee:2600,tier:3},
+  {k:'MU',n:'东航',cap:22,fee:2200,tier:3},
+  {k:'CZ',n:'南航',cap:24,fee:2400,tier:3},
+  {k:'3U',n:'川航',cap:14,fee:1300,tier:2},
+  {k:'HU',n:'海航',cap:16,fee:1500,tier:2},
+  {k:'9C',n:'春秋',cap:12,fee:900,tier:2},
+  {k:'MF',n:'厦航',cap:15,fee:1400,tier:2},
+  {k:'LH',n:'汉莎',cap:10,fee:1800,tier:4},
+  {k:'UA',n:'美联航',cap:11,fee:1900,tier:4},
+  {k:'EK',n:'阿联酋',cap:9,fee:2100,tier:4}
+];
+function carrierOf(k){ for(var i=0;i<CARRIERS.length;i++) if(CARRIERS[i].k===k) return CARRIERS[i]; return null; }
+/* 游戏内的三家联盟（虚构席位，不与现实航司联盟挂钩）：同联盟航司够多才有联程加成 */
+var ALLIANCES=[
+  {k:'A',n:'天穹联盟',mem:['CA','LH','UA'],bonus:0.06},
+  {k:'B',n:'星桥联盟',mem:['MU','CZ','9C'],bonus:0.05},
+  {k:'C',n:'寰宇航空联盟',mem:['HU','MF','EK'],bonus:0.07}
+];
+function alliOf(k){ for(var i=0;i<ALLIANCES.length;i++) if(ALLIANCES[i].k===k) return ALLIANCES[i]; return null; }
+function alliScore(a){
+  var al=alliOf(a.alli); if(!al) return {n:0,bonus:0};
+  var n=(a.air||[]).filter(function(x){ return al.mem.indexOf(x)>=0; }).length;
+  return {n:n, bonus:n>=2?al.bonus*(1+Math.min(0.5,(n-2)*0.25)):0, label:al.n};
+}
+function airSupply(a){
+  var sum=0; (a.air||[]).forEach(function(k){
+    var c=carrierOf(k); if(!c) return;
+    var t=TIERS[a.tier];
+    sum += c.cap * (t.cap/60) * (0.8+0.4*((a.fac.rwy||1)-1)/2);
+  });
+  return sum;
+}
+function carrierOk(a,c){
+  var t=TIERS[a.tier];
+  if(c.tier===4 && !(t.cap>=80)) return '四星以上机场才谈得下来';
+  return '';
+}
+/* 满意度：容量/需求、设施、航司网络 */
+function satOf(a,m){
+  var base=62;
+  var crowd=m.cap>0?m.demand/m.cap:2;
+  if(crowd>1.15) base-=Math.min(26,(crowd-1.15)*40);
+  else base+=Math.min(8,(1.15-crowd)*10);
+  base+=(a.fac.term||1)*3+(a.fac.shop||1)*2.2+(a.fac.park||1)*1.6;
+  base+=(a.air||[]).length*1.4;
+  if(m.supply<m.demand*0.85) base-=8;
+  return Math.max(18,Math.min(99,Math.round(base)));
+}
+
+/* ============ 经济模型 ============ */
+var ERA=[
+  {y:1910,mul:0.02,yield:90, name:'航空萌芽'},
+  {y:1930,mul:0.05,yield:110, name:'邮政航线'},
+  {y:1950,mul:0.14,yield:130,name:'活塞与喷气交界'},
+  {y:1960,mul:0.24,yield:150,name:'喷气时代'},
+  {y:1970,mul:0.38,yield:170,name:'宽体崛起'},
+  {y:1980,mul:0.53,yield:195,name:'放松管制'},
+  {y:1990,mul:0.68,yield:215,name:'枢纽竞争'},
+  {y:2000,mul:0.84,yield:240,name:'全球化'},
+  {y:2010,mul:1.00,yield:260,name:'低成本浪潮'},
+  {y:2020,mul:1.08,yield:270,name:'疫情与复苏'}
+];
+function eraNow(){
+  var e=ERA[0], i;
+  for(i=0;i<ERA.length;i++){ if(S.year>=ERA[i].y) e=ERA[i]; }
+  return e;
+}
+function seasonMul(m){
+  var t=[0.88,0.86,0.94,0.98,1.02,1.10,1.18,1.20,1.02,1.00,0.94,1.02];
+  return t[(m-1)%12];
+}
+function ageFacilityCost(a,f){
+  var lv=a.fac[f.k]||0, t=TIERS[a.tier];
+  var base = f.k==='rwy'? t.build*0.30 : f.k==='term'? t.build*0.22 : t.build*0.07;
+  return Math.round(base*Math.pow(1.55,lv-1)/100)*100;
+}
+function facilityEffect(a){
+  var t=TIERS[a.tier];
+  var capR=t.cap*(1+0.42*((a.fac.rwy||1)-1));
+  var capT=t.term*(0.55+0.45*(a.fac.term||1));
+  return {cap:Math.min(capR,capT), capR:capR, capT:capT};
+}
+function fleetCap(a){
+  var sum=0;
+  S.fleet.forEach(function(f){ if(f.ap===a.id){ var ty=typeOf(f.k); sum+=ty.seat*ty.flights/10000; } });
+  return sum; // 万人次/月
+}
+function typeOf(k){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].k===k) return TYPES[i]; return TYPES[0]; }
+TYPES.forEach(function(t){ t.flights = t.seat>300?80: t.seat>150?120: 140; });
+
+function cityOf(code){
+  for(var i=0;i<CITIES.length;i++) if(CITIES[i].iata===code) return CITIES[i];
+  return CITIES[0];
+}
+function apModel(a){
+  var c=a.city?cityOf(a.city):CITIES[0];
+  var e=eraNow();
+  var demBase=c.idx*0.55*e.mul*(0.72+S.rep/180)*seasonMul(S.month);
+  var tour = 1+(c.tour||0)*0.22*((S.month>=6&&S.month<=8)||S.month===1?0.55:0);
+  demBase*=tour;
+  // 同城第二座机场分流
+  var same=S.ap.filter(function(x){ return x.city===a.city && x.id!==a.id; }).length;
+  demBase*= Math.pow(0.62,same);
+  // 事件
+  S.ev.forEach(function(v){ if(v.k==='boom'&&v.until>S.year) demBase*=1.2; if(v.k==='crisis'&&v.until>S.year) demBase*=0.55; });
+  var fe=facilityEffect(a);
+  var supply=fleetCap(a)+airSupply(a);
+  var pax=Math.min(demBase, fe.cap, supply);
+  var yieldPax=e.yield*(1+(c.biz||0)*0.18);
+  var aero=pax*yieldPax;
+  var nonAero=pax*yieldPax*(0.06+0.05*(a.fac.shop||0));
+  var cargo=(a.fac.cargo||0)*yieldPax*(0.35+0.55*(c.cargo||0))*(0.5+c.idx/100);
+  var parking=(a.fac.park||0)*yieldPax*0.10*(1+(c.tour||0)*0.4);
+  var rev=aero+nonAero+cargo+parking;
+  var t=TIERS[a.tier];
+  var cost=t.base*(1+0.12*((a.fac.rwy||1)-1)+0.10*((a.fac.term||1)-1)
+    +0.06*(a.fac.shop||0)+0.06*(a.fac.cargo||0)+0.03*(a.fac.park||0));
+  cost+=pax*yieldPax*0.45;
+  if(c.cold) cost*= 1+0.06*c.cold*(S.month<=2||S.month===12?1.6:0.5);
+  var ops=0;
+  S.fleet.forEach(function(f){ if(f.ap===a.id) ops+=typeOf(f.k).op*0.6; });
+  var oil=1; S.ev.forEach(function(v){ if(v.k==='oil') oil=1.15; });
+  ops*=oil; cost*=oil;
+  /* 航司网络带来中转客流，满意度再反哺一点需求 */
+  var airN=(a.air||[]).length;
+  if(airN) rev*=1+Math.min(0.12,airN*0.022);
+  /* 联盟席位：同联盟两家以上航司入驻，中转联程才转得起来 */
+  var asb=alliScore(a); if(asb.bonus) rev*=1+asb.bonus;
+  /* 枢纽：全站只能有一座，中转客流加成 */
+  var isHub=(S.hub===a.id);
+  if(isHub){ demBase*=1.12; rev*=1.06; }
+  var profit=rev-cost-ops;
+  var sat=satOf(a,{demand:demBase,cap:fe.cap,supply:supply});
+  a.sat=sat;
+  if(sat>=85) demBase*=1.03; else if(sat<55) demBase*=0.94;
+  return {demand:demBase, cap:fe.cap, capR:fe.capR, capT:fe.capT, supply:supply, pax:pax, sat:sat,
+    rev:rev, cost:cost+ops, profit:profit, yieldPax:yieldPax, lost:Math.max(0,demBase-fe.cap)};
+}
+
+/* ============ 渲染 ============ */
+function paint(){
+  var tot=0, tpax=0, tprof=0;
+  S.ap.forEach(function(a){ var m=apModel(a); tpax+=m.pax; tprof+=m.profit; });
+  document.getElementById('ymTxt').textContent=S.year+' 年 '+S.month+' 月';
+  document.getElementById('eraTxt').textContent=eraNow().name;
+  document.getElementById('rCash').textContent=money(S.cash);
+  document.getElementById('rRep').textContent=Math.round(S.rep);
+  document.getElementById('rPax').textContent=n0(tpax);
+  var pe=document.getElementById('rProf');
+  pe.textContent=(tprof>=0?'+':'')+money(tprof);
+  pe.className=''; pe.style.color=tprof>=0?'#8FBF7A':'#C97C6A';
+
+  document.getElementById('apN').textContent=S.ap.length+' 座';
+  var html=S.ap.map(function(a){
+    var m=apModel(a), c=cityOf(a.city);
+    var flag=m.lost>1?('需求 '+n0(m.demand)+' 万 > 容量 '+n0(m.cap)+' 万 · 该扩建了'):(m.supply<m.demand*0.92?'机队运力不足 · 需要买飞机':(m.pax<0.5?'几乎没有航班 · 先派驻飞机':''));
+    return '<div class="ap">'+
+      '<div class="ap-top">'+
+        '<div class="code"><i>'+esc(a.iata)+'</i><s>'+esc(a.icao)+'</s></div>'+
+        '<div class="ap-nm"><b>'+esc(a.name)+'</b><span>'+esc(c.c)+' · '+esc(a.tier)+' · 跑道 '+(a.fac.rwy)+' 级</span></div>'+
+        '<span class="tier">'+a.tier+'</span>'+
+      '</div>'+
+      '<div class="ap-num">'+
+        '<span>月客流 <b>'+n0(m.pax)+'</b> 万</span>'+
+        '<span>容量 <b>'+n0(m.cap)+'</b> 万</span>'+
+        '<span>月利润 <b class="'+(m.profit>=0?'pos':'neg')+'">'+(m.profit>=0?'+':'')+n0(m.profit)+'</b> 万</span>'+
+      '</div>'+
+      '<div class="ap-num">'+
+        '<span>满意度 <b style="color:'+(m.sat>=80?'#8FBF7A':m.sat>=60?'#D8CBAD':'#C97C6A')+'">'+m.sat+'</b></span>'+
+        '<span>航司 <b>'+((a.air||[]).length||0)+'</b> 家</span>'+
+      '</div>'+
+      '<div class="airrow">'+(((a.air||[]).length)?a.air.map(function(k){
+        var c=carrierOf(k); return '<span class="airchip">'+esc(c?c.n:k)+'</span>';
+      }).join(''):'<span class="airchip dim">还没有航司入驻</span>')+
+        '<button class="btn sm ghost" data-air="'+a.id+'" type="button">签约航司</button></div>'+
+      '<div class="ap-num" style="margin-top:5px">'+
+        (flag?'<span style="color:#A08F6E">'+esc(flag)+'</span>':'')+
+      '</div>'+
+      '<div style="display:flex;gap:7px;margin-top:8px">'+
+        '<button class="btn sm ghost" data-detail="'+a.id+'" type="button">扩建与详情</button>'+
+        '<button class="btn sm ghost" data-addplane="'+a.id+'" type="button">引进飞机</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('apList').innerHTML = html || '<div class="empty">还没有机场。<br>点右下「新建机场」，选一座城市，给它三字码和四字码。</div>';
+
+  document.getElementById('fleetN').textContent=S.fleet.length+' 架';
+  var fh=S.fleet.map(function(f){
+    var t=typeOf(f.k), ap=null;
+    S.ap.forEach(function(a){ if(a.id===f.ap) ap=a; });
+    var opts=S.ap.map(function(a){ return '<option value="'+a.id+'"'+(a.id===f.ap?' selected':'')+'>'+esc(a.iata)+'</option>'; }).join('');
+    return '<div class="plane"><span class="pi">'+t.n+'</span><div class="pm"><b>'+(ap?esc(ap.iata)+' · '+esc(ap.name.slice(0,10)):'未派驻')+'</b>'+
+      t.seat+' 座 · 月供 '+t.op+' 万</div>'+
+      (S.ap.length?'<select class="sel" data-move="'+f.id+'">'+opts+'</select>':'')+'</div>';
+  }).join('');
+  document.getElementById('fleetList').innerHTML = fh || '<div class="empty">机队空空。<br>买一架飞机派到机场，才有运力承运旅客。</div>';
+
+  document.getElementById('log').innerHTML = S.log.map(function(x){
+    return '<div><i>'+x.y+' 年 '+x.m+' 月</i> · '+esc(x.t)+'</div>';
+  }).join('') || '<div>还没有记录。推进一个月，机场就开始运转。</div>';
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-detail]'),function(b){
+    b.onclick=function(){ openDetail(b.getAttribute('data-detail')); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-addplane]'),function(b){
+    b.onclick=function(){ openBuy(b.getAttribute('data-addplane')); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-air]'),function(b){
+    b.onclick=function(){ openCarriers(b.getAttribute('data-air')); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-move]'),function(sel){
+    sel.onchange=function(){
+      var f=S.fleet.filter(function(x){ return x.id===sel.getAttribute('data-move'); })[0];
+      if(!f) return;
+      f.ap=sel.value; wr(); paint();
+      toast('已派驻到 '+sel.value.toUpperCase());
+    };
+  });
+}
+
+/* ============ 弹层 ============ */
+function openCarriers(id){
+  var a=null; S.ap.forEach(function(x){ if(x.id===id) a=x; });
+  if(!a) return;
+  a.air=a.air||[];
+  var t=TIERS[a.tier];
+  var body=CARRIERS.map(function(c){
+    var signed=a.air.indexOf(c.k)>=0;
+    var fee=Math.round(c.fee*(t.cap/60));
+    var block=carrierOk(a,c);
+    return '<div class="cg"><b>'+esc(c.n)+'</b><span>运力 +'+Math.round(c.cap*(t.cap/60))+' 万/月'+
+      (block?'<br><span style="color:#C97C6A">'+block+'</span>':'')+'</span>'+
+      '<button type="button" data-sign="'+c.k+'"'+(signed||block?' disabled':'')+'>'+(signed?'已签约':'签约 '+n0(fee)+' 万')+'</button></div>';
+  }).join('');
+  var m=sheet('签 约 航 司 · '+esc(a.iata), body+
+    '<div class="tip" style="font-size:10.5px;color:#8E8470;line-height:1.8;margin-top:10px">签约后这家航司的航班会带来稳定客流与中转量，机场满意度也会随网络变密而上升。四星级机场（4F/4E）才谈得下洲际航司。</div>');
+  m.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-sign]'); if(!b) return;
+    var k=b.getAttribute('data-sign'), c=carrierOf(k); if(!c) return;
+    if(a.air.indexOf(k)>=0) return;
+    var fee=Math.round(c.fee*(t.cap/60));
+    if(S.cash<fee){ toast('现金不够，签约需要 '+n0(fee)+' 万'); return; }
+    S.cash-=fee; a.air.push(k);
+    logAdd(a.iata+' 与'+c.n+'签约，运力 +'+Math.round(c.cap*(t.cap/60))+' 万/月','ok');
+    wr(); paint(); closeSheet(); toast(c.n+' 已入驻 '+a.iata);
+  });
+}
+
+function sheet(title, bodyHTML){
+  closeSheet();
+  var mask=document.createElement('div'); mask.className='mask'; mask.id='sheetMask';
+  mask.innerHTML='<div class="sheet"><div class="sh-h"><b>'+title+'</b><button class="sh-x" type="button">✕</button></div><div id="sheetBody"></div></div>';
+  document.body.appendChild(mask);
+  document.getElementById('sheetBody').innerHTML=bodyHTML;
+  mask.querySelector('.sh-x').onclick=closeSheet;
+  mask.addEventListener('click',function(e){ if(e.target===mask) closeSheet(); });
+  requestAnimationFrame(function(){ mask.classList.add('on'); });
+  return mask;
+}
+function closeSheet(){
+  var m=document.getElementById('sheetMask');
+  if(!m) return;
+  m.classList.remove('on');
+  setTimeout(function(){ if(m.parentNode) m.parentNode.removeChild(m); },230);
+}
+
+/* ============ 新建机场 ============ */
+var pick={city:0, tier:'4C'};
+function openNew(){
+  pick.city=0; pick.tier='4C';
+  var cityHTML=CITIES.map(function(c,i){
+    return '<div class="city'+(i===0?' on':'')+'" data-ci="'+i+'"><b>'+c.c+'</b><span>需求 '+c.idx+'</span><em>'+c.iata+' / '+c.icao+'</em></div>';
+  }).join('');
+  var tierHTML=TIER_ORDER.map(function(k){
+    var t=TIERS[k];
+    return '<button type="button" data-tier="'+k+'" class="'+(k==='4C'?'on':'')+'">'+k+'</button>';
+  }).join('');
+  var m=sheet('新 建 机 场',
+    '<div class="lab">选 址（城市决定客流上限与收入结构）</div>'+
+    '<input id="cityQ" placeholder="搜索城市 / 代码">'+
+    '<div class="citybox" id="cityBox">'+cityHTML+'</div>'+
+    '<div class="tip" id="cityTip"></div>'+
+    '<div class="lab">机 场 名 称</div>'+
+    '<input id="apName" placeholder="例如：江城国际机场" maxlength="18">'+
+    '<div class="lab">三 字 代 码 · 四 字 代 码</div>'+
+    '<div class="row2"><input id="apIata" placeholder="IATA 如 PEK" maxlength="3" style="text-transform:uppercase">'+
+    '<input id="apIcao" placeholder="ICAO 如 ZBAA" maxlength="4" style="text-transform:uppercase"></div>'+
+    '<div class="lab">机 场 等 级</div>'+
+    '<div class="tiers" id="tierBox">'+tierHTML+'</div>'+
+    '<div class="tip" id="tierTip"></div>'+
+    '<div class="hint" id="costTip"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn ghost" id="cancelNew" style="flex:1" type="button">取消</button>'+
+    '<button class="btn" id="okNew" style="flex:1.6" type="button">开工建造</button></div>');
+
+  function syncCity(){
+    var c=CITIES[pick.city];
+    document.querySelectorAll('.city').forEach(function(el){
+      el.classList.toggle('on', Number(el.getAttribute('data-ci'))===pick.city);
+    });
+    document.getElementById('cityTip').innerHTML='位置影响：<b>'+c.c+'</b> 需求指数 '+c.idx+
+      ' · 旅游 '+Math.round(c.tour*100)+'% · 商务 '+Math.round(c.biz*100)+'% · 货运 '+Math.round(c.cargo*100)+'%'+
+      (c.cold?' · <b>冬季除冰成本高</b>':'');
+    var nm=document.getElementById('apName'), ia=document.getElementById('apIata'), ic=document.getElementById('apIcao');
+    if(!nm.value || nm._auto) { nm.value=c.c+'国际机场'; nm._auto=1; }
+    if(!ia.value || ia._auto) { ia.value=c.iata; ia._auto=1; }
+    if(!ic.value || ic._auto) { ic.value=c.icao; ic._auto=1; }
+  }
+  function syncTier(){
+    document.querySelectorAll('#tierBox button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-tier')===pick.tier);
+    });
+    var t=TIERS[pick.tier];
+    document.getElementById('tierTip').innerHTML='跑道 '+t.rw+' · 可起降 <b>'+t.max+'</b> · 月容量约 '+t.cap+' 万人次';
+    document.getElementById('costTip').innerHTML='建造费用 <b>'+n0(t.build)+' 万元</b>，现有现金 '+n0(Math.round(S.cash))+' 万元。'+
+      (S.cash<t.build?'<br>现金不够，可以先选低等级，或先飞到那年再建。':'');
+  }
+  document.getElementById('cityBox').addEventListener('click',function(e){
+    var el=e.target.closest('.city'); if(!el) return;
+    pick.city=Number(el.getAttribute('data-ci')); syncCity();
+  });
+  document.getElementById('tierBox').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    pick.tier=b.getAttribute('data-tier'); syncTier();
+  });
+  document.getElementById('cityQ').addEventListener('input',function(){
+    var q=this.value.trim().toUpperCase();
+    document.querySelectorAll('.city').forEach(function(el){
+      var c=CITIES[Number(el.getAttribute('data-ci'))];
+      var hit=!q || c.c.indexOf(q)>=0 || c.iata.indexOf(q)>=0 || c.icao.indexOf(q)>=0;
+      el.style.display=hit?'':'none';
+    });
+  });
+  ['apName','apIata','apIcao'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){ this._auto=0; });
+  });
+  syncCity(); syncTier();
+  document.getElementById('cancelNew').onclick=closeSheet;
+  document.getElementById('okNew').onclick=function(){
+    var name=document.getElementById('apName').value.trim();
+    var iata=document.getElementById('apIata').value.trim().toUpperCase();
+    var icao=document.getElementById('apIcao').value.trim().toUpperCase();
+    var t=TIERS[pick.tier];
+    if(name.length<2){ toast('给机场起个名字'); return; }
+    if(!/^[A-Z]{3}$/.test(iata)){ toast('三字码要 3 个字母，例如 CKG'); return; }
+    if(!/^[A-Z]{4}$/.test(icao)){ toast('四字码要 4 个字母，例如 ZUCK'); return; }
+    var dup=S.ap.some(function(a){ return a.iata===iata || a.icao===icao; });
+    if(dup){ toast('这个代码已经用在别的机场上了'); return; }
+    if(S.cash<t.build){ toast('还差 '+n0(t.build-S.cash)+' 万元'); return; }
+    S.cash-=t.build;
+    var id=iata+'-'+Math.random().toString(36).slice(2,6);
+    S.ap.push({id:id,iata:iata,icao:icao,name:name,city:CITIES[pick.city].iata,tier:pick.tier,fac:defFac(),built:S.year});
+    logAdd('在'+CITIES[pick.city].c+'建成 '+name+'（'+pick.tier+'），投入 '+n0(t.build)+' 万元');
+    if(S.ap.length===1) coins(30,'开出第一座机场');
+    if(S.ap.length===3 && !S.done.ap3){ S.done.ap3=1; coins(50,'拥有三座机场'); }
+    closeSheet(); wr(); paint(); toast('机场建成，先买飞机才有客流');
+  };
+}
+
+/* ============ 机场详情 / 扩建 ============ */
+function openDetail(id){
+  var a=S.ap.filter(function(x){ return x.id===id; })[0]; if(!a) return;
+  function body(){
+    var m=apModel(a);
+    var asNow=alliScore(a);
+    var alliHTML=ALLIANCES.map(function(al){
+      var n=(a.air||[]).filter(function(x){ return al.mem.indexOf(x)>=0; }).length;
+      var on=a.alli===al.k;
+      return '<button class="btn sm'+(on?'':' ghost')+'" data-alli="'+al.k+'" type="button" style="margin:0 6px 6px 0">'+
+        al.n+' · 成员 '+n+'/'+al.mem.length+'</button>';
+    }).join('')+
+    '<div class="tip" style="margin:2px 0 8px">同联盟至少 2 家航司入驻才有联程加成（'+
+      (asNow.bonus?('当前 +'+Math.round(asNow.bonus*100)+'%'):'当前无加成')+'）。联盟名称为游戏内虚构席位。</div>';
+    var facHTML=FACS.map(function(f){
+      var lv=a.fac[f.k]||0, c=ageFacilityCost(a,f), can=lv<f.max && S.cash>=c;
+      return '<div class="fac"><div class="fi">'+f.ic+'</div><div class="fm"><b>'+f.n+'<i class="lv">Lv '+lv+'</i></b><span>'+f.d+'</span></div>'+
+        '<button class="btn sm'+(can?'':' ghost')+'" data-up="'+f.k+'" '+(can?'':'disabled')+'>'+(lv>=f.max?'满级':n0(c)+' 万')+'</button></div>';
+    }).join('');
+    return '<div class="ap-num" style="margin-top:2px;flex-wrap:wrap;gap:10px">'+
+        '<span>月客流 <b>'+n0(m.pax)+'</b> 万</span><span>需求 <b>'+n0(m.demand)+'</b> 万</span>'+
+        '<span>容量 <b>'+n0(m.cap)+'</b> 万</span><span>机队运力 <b>'+n0(m.supply)+'</b> 万</span></div>'+
+      '<div class="ap-num" style="margin-top:6px;flex-wrap:wrap;gap:10px"><span>月收入 <b>'+n0(m.rev)+'</b> 万</span>'+
+        '<span>月成本 <b>'+n0(m.cost)+'</b> 万</span><span>月利润 <b class="'+(m.profit>=0?'pos':'neg')+'">'+(m.profit>=0?'+':'')+n0(m.profit)+'</b> 万</span></div>'+
+      (m.lost>1?'<div class="hint">需求比容量高 '+n0(m.lost)+' 万人次，旅客开始流失、准点率下滑。先扩跑道或航站楼。</div>':'')+
+      (m.supply<m.demand*0.9?'<div class="hint">运力不足：机队每月只能承运 '+n0(m.supply)+' 万人次。买飞机并派驻到这里。</div>':'')+
+      '<div class="lab">联 盟 席 位</div>'+alliHTML+
+      '<div class="lab">枢 纽 指 定</div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+        '<button class="btn sm'+(S.hub===a.id?'':' ghost')+'" data-hub="'+a.id+'" type="button">'+(S.hub===a.id?'已是枢纽 · 点击取消':'把这里设为枢纽')+'</button>'+
+        '<span class="tip" style="margin:0">枢纽 +12% 中转需求、+6% 收入，全站仅一座。</span></div>'+
+      '<div class="lab">设 施 扩 建</div>'+facHTML+
+      '<div class="tip">跑道管容量上限，航站楼管旅客吞吐，商业街与停车楼吃非航收入，货运站吃货量。</div>';
+  }
+  function rerender(){
+    document.getElementById('sheetBody').innerHTML=body();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-up]'),function(b){
+      b.onclick=function(){ upgrade(a,b.getAttribute('data-up'),rerender); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-alli]'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-alli');
+        a.alli = (a.alli===k?'':k);
+        wr(); paint(); rerender();
+        toast(a.alli?('已加入 '+alliOf(a.alli).n):'已退出联盟');
+      };
+    });
+    var hb=document.querySelector('[data-hub]');
+    if(hb) hb.onclick=function(){
+      S.hub = (S.hub===a.id?null:a.id);
+      wr(); paint(); rerender();
+      toast(S.hub?('枢纽定为 '+a.iata):'已取消枢纽');
+    };
+  }
+  sheet('机 场 详 情', body());
+  rerender();
+}
+
+function upgrade(a,k,after){
+  var f=FACS.filter(function(x){ return x.k===k; })[0];
+  var lv=a.fac[k]||0;
+  if(lv>=f.max) return;
+  var c=ageFacilityCost(a,f);
+  if(S.cash<c){ toast('现金不足'); return; }
+  S.cash-=c; a.fac[k]=lv+1;
+  logAdd(a.iata+' '+f.n+' 升到 '+a.fac[k]+' 级，花费 '+n0(c)+' 万');
+  wr(); paint(); toast(f.n+' → Lv '+a.fac[k]);
+  if(after) after();
+}
+
+/* ============ 买飞机 ============ */
+function openBuy(apId){
+  var list=TYPES.filter(function(t){ return S.year>=t.yr; });
+  var html=list.map(function(t){
+    var apPick=S.ap.map(function(a){ return '<option value="'+a.id+'"'+(a.id===apId?' selected':'')+'>'+a.iata+'</option>'; }).join('');
+    var can=S.cash>=t.price;
+    return '<div class="fac"><div class="fi" style="font-size:10px">'+t.seat+'</div><div class="fm"><b>'+t.n+'</b>'+
+      '<span>'+t.yr+' 年 · '+t.seat+' 座 · 月运营 '+t.op+' 万 · '+t.note+'</span></div>'+
+      '<button class="btn sm'+(can?'':' ghost')+'" data-buy="'+t.k+'" '+(can?'':'disabled')+'>'+n0(t.price)+'</button></div>';
+  }).join('');
+  sheet('引 进 飞 机 · '+S.year+' 年可购',
+    '<div class="tip">飞机决定运力：座位数 × 月班次 ≈ 每月能运多少人。价格单位万元。</div>'+
+    (list.length? '<div style="max-height:52vh;overflow:auto;margin-top:10px">'+html+'</div>' : '<div class="empty">这一年还没有可买的机型。</div>')+
+    '<div class="hint">同一年代不同机型各有取舍：老机型便宜但油耗高，新机型贵但每座成本低。</div>');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-buy]'),function(b){
+    b.onclick=function(){ buy(b.getAttribute('data-buy'),apId); };
+  });
+}
+
+function buy(k,apId){
+  var t=typeOf(k);
+  if(S.cash<t.price){ toast('现金不足'); return; }
+  S.cash-=t.price;
+  var f={id:'F'+Math.random().toString(36).slice(2,7), k:k, ap:apId||(S.ap[0]&&S.ap[0].id), age:0};
+  S.fleet.push(f);
+  logAdd('引进 '+t.n+'，花费 '+n0(t.price)+' 万');
+  if(S.fleet.length===1) coins(20,'机队第一架飞机');
+  wr(); paint(); toast(t.n+' 已交付');
+  closeSheet();
+}
+
+/* ============ 推进 ============ */
+function tick(months){
+  var i;
+  for(i=0;i<months;i++){
+    var monthProfit=0, monthPax=0;
+    S.ap.forEach(function(a){
+      var m=apModel(a);
+      monthProfit+=m.profit; monthPax+=m.pax;
+      if(m.lost>1) S.rep=Math.max(0,S.rep-0.12);
+      else if(m.pax>1 && m.supply>=m.demand*0.95) S.rep=Math.min(100,S.rep+0.06);
+    });
+    S.cash+=monthProfit; S.stat.pax+=monthPax; S.stat.profit+=monthProfit; S.stat.months++;
+    // 延误连锁：枢纽一旦拥堵，全国各站跟着晚点
+    if(S.hub){
+      var hubAp=null; S.ap.forEach(function(a){ if(a.id===S.hub) hubAp=a; });
+      if(hubAp){
+        var hm=apModel(hubAp);
+        if(hm.sat<55 && Math.random()<0.35){
+          S.rep=Math.max(0,S.rep-0.3);
+          logAdd('枢纽 '+hubAp.iata+' 准点率跌破六成，延误沿中转航线传导到各站。','bad');
+        } else if(hm.sat>=80 && Math.random()<0.12){
+          logAdd('枢纽 '+hubAp.iata+' 中转衔接顺畅，联程旅客回流。','good');
+          S.cash+=Math.round(hm.pax*0.6);
+        }
+      }
+    }
+    // 事件
+    if(Math.random()<0.09) randomEvent();
+    S.month++;
+    if(S.month>12){ S.month=1; S.year++; yearHook(); }
+    // 破产保护
+    if(S.cash<-50000){
+      S.cash=-50000;
+      if(!S.done.broke){ S.done.broke=1; logAdd('资金链断裂，银行给了紧急授信，先挺过去。'); }
+    }
+  }
+  // 成就
+  if(S.cash>=100000 && !S.done.cash1){ S.done.cash1=1; coins(40,'现金破十亿'); }
+  if(S.stat.months>=120 && !S.done.m120){ S.done.m120=1; coins(60,'经营满十年'); }
+  if(S.ap.length>=5 && !S.done.ap5){ S.done.ap5=1; coins(80,'五座机场在手'); }
+  wr(); paint();
+}
+
+function yearHook(){
+  var y=S.year;
+  S.ev=S.ev.filter(function(v){ return (v.until||0)>y; });
+  logAdd('进入 '+y+' 年 · '+eraNow().name);
+  // 新机型
+  TYPES.forEach(function(t){
+    if(t.yr===y) logAdd('新机型可订购：'+t.n+'（'+t.seat+' 座）');
+  });
+  // 老机型退役提醒
+  S.fleet.forEach(function(f){ var t=typeOf(f.k); f.age=(f.age||0)+1; if(f.age>=28 && !f.warned){ f.warned=1; logAdd(t.n+' 机龄 '+f.age+' 年，维护成本上升'); } });
+  if(y>=2026){ /* 停在 2026 */ }
+}
+
+function randomEvent(){
+  var r=Math.random();
+  if(r<0.22){
+    S.ev.push({k:'oil',until:S.year});
+    logAdd('国际油价走高，本年运营成本 +15%','bad');
+  } else if(r<0.42){
+    S.ev.push({k:'boom',until:S.year+1});
+    logAdd('经济繁荣，商务出行旺盛，客流 +20%','good');
+  } else if(r<0.58){
+    S.ev.push({k:'crisis',until:S.year+1});
+    logAdd('经济下行，客流 -45%，先守住现金','bad');
+  } else if(r<0.72){
+    var bonus=Math.round(200+Math.random()*600);
+    S.cash+=bonus; logAdd('政府航线补贴到账，+'+n0(bonus)+' 万','good');
+  } else if(r<0.86 && S.ap.length){
+    var a=S.ap[Math.floor(Math.random()*S.ap.length)];
+    var loss=Math.round(TIERS[a.tier].build*0.02);
+    S.cash-=loss; logAdd(a.iata+' 遭遇雷暴，大面积延误，赔付 '+n0(loss)+' 万','bad');
+  } else {
+    S.rep=Math.min(100,S.rep+2);
+    logAdd('服务评价上升，声望 +2','good');
+  }
+}
+
+/* ============ 启动 ============ */
+/* ============ 开局：选年代 ============ */
+var START=[1910,1930,1950,1970,1990,2010,2026];
+function cashForYear(y){
+  if(y<=1910) return 6000;
+  if(y<=1930) return 9000;
+  if(y<=1950) return 16000;
+  if(y<=1970) return 26000;
+  if(y<=1990) return 42000;
+  if(y<=2010) return 62000;
+  return 78000;
+}
+function openStart(isReset){
+  var pickY = S.year;
+  var chips=START.map(function(y){
+    return '<button type="button" data-y="'+y+'" class="'+(y===pickY?'on':'')+'">'+y+'</button>';
+  }).join('');
+  sheet(isReset?'重 新 开 局':'选 择 年 代',
+    '<div class="tip">开局年代决定票价水平、客流规模与能买到的机型。选定后从那年 1 月开始经营。</div>'+
+    '<div class="lab">年 代</div><div class="tiers" id="yearBox">'+chips+'</div>'+
+    '<div class="hint" id="startTip"></div>'+
+    '<div class="tip">开局现金按年代给，早期少、后期多；机场等级越高造价越贵，4F 停在 2.6 亿量级。</div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn ghost" id="startCancel" style="flex:1" type="button">'+(isReset?'取消':'先看看')+'</button>'+
+    '<button class="btn" id="startGo" style="flex:1.6" type="button">开始经营</button></div>');
+  function sync(){
+    var c=document.getElementById('startTip');
+    var m=1;
+    ERA.forEach(function(e){ if(pickY>=e.y) m=e.mul; });
+    var pool=TYPES.filter(function(t){ return t.yr<=pickY; }).map(function(t){ return t.n; });
+    c.innerHTML='<b>'+pickY+' 年</b> · 客流基数系数 '+m.toFixed(2)+' · 开局现金 <b>'+n0(cashForYear(pickY))+' 万元</b><br>'+
+      (pool.length?'当年可购机型：'+pool.join('、'):'这一年还没有可购机型，先建机场、等新机型问世。');
+    document.querySelectorAll('#yearBox button').forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-y'))===pickY); });
+  }
+  document.getElementById('yearBox').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; pickY=Number(b.getAttribute('data-y')); sync();
+  });
+  sync();
+  document.getElementById('startCancel').onclick=closeSheet;
+  document.getElementById('startGo').onclick=function(){
+    S=def(); S.year=pickY; S.cash=cashForYear(pickY);
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    logAdd('开局：'+pickY+' 年 · '+eraNow().name+'，起步资金 '+n0(S.cash)+' 万元');
+    wr(); paint(); closeSheet();
+    toast(pickY+' 年开局，先建第一座机场');
+  };
+}
+
+document.getElementById('bMonth').onclick=function(){ tick(1); toast(S.year+' 年 '+S.month+' 月起 · 现金 '+money(S.cash)); };
+document.getElementById('bYear').onclick=function(){ tick(12); toast('一年过去 · '+S.year+' 年 · 现金 '+money(S.cash)); };
+document.getElementById('bNew').onclick=openNew;
+document.getElementById('bReset').onclick=function(){ openStart(true); };
+window.__wingAp={ get S(){return S;}, model:apModel, tick:tick, paint:paint, buy:buy, types:TYPES, tiers:TIERS, cities:CITIES };
+paint();
+if(!localStorage.getItem(KEY)) openStart(false);
+})();
+</script>
+
+<script src="bgm.js" defer></script>
+<script src="devmode.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
