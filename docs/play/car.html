@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 汽车纪元</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.24);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#181613 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.24em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.q{width:100%;margin-top:8px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),.3);border-radius:9px;
+ color:#EADFC5;padding:9px 11px;font-size:11.5px;font-family:inherit;outline:none}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.g{border:1px solid rgba(var(--gRGB),.18);border-radius:9px;padding:7px 3px;text-align:center;background:rgba(255,255,255,.018)}
+.g em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.06em}
+.g b{display:block;font-family:Georgia,serif;font-size:12.5px;color:#EADFC5;font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px}
+.ch{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.24);border-radius:8px;background:rgba(0,0,0,.2);color:#CFC2A8;
+ font-size:10.5px;padding:6px 10px;font-family:inherit;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.ch.on{border-color:rgba(var(--gRGB),.82);color:#F1E1BA;background:rgba(var(--gRGB),.13)}
+.ch i{display:block;font-style:normal;font-size:8.5px;color:#8C8270}
+canvas{width:100%;display:block;border-radius:10px;background:#070807;border:1px solid rgba(var(--gRGB),.16);margin-top:10px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:9px;padding:9px 10px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.24);color:#C8BCA4}
+.btn:disabled{opacity:.42}
+.log{max-height:170px;overflow:auto;font-size:11px;line-height:1.85;color:#B9AE97}
+.log b{color:#EFE1BE;font-weight:400}
+.log .bad{color:#D79A85}.log .good{color:#A9C79B}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8E7444,#E3C88E);width:0}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tiny{font-size:9.5px;color:#8B8270;line-height:1.8}
+.mod{border:1px solid rgba(var(--gRGB),.2);border-radius:10px;padding:9px 10px;margin-top:8px;background:rgba(0,0,0,.16)}
+.mod .t{font-family:Georgia,serif;font-size:11.5px;color:#EADFC5;letter-spacing:.04em}
+.mod .s{font-size:9.5px;color:#968C78;margin-top:2px}
+.mod .r{margin-left:auto;font-family:Georgia,serif;font-size:11px;color:var(--gold)}
+.mod-h{display:flex;align-items:baseline;gap:8px}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>汽 车 纪 元</h1>
+<div class="sub">MOTOR · 造车 · 车机 · 年款</div>
+<div class="rule"></div>
+
+<div class="card" id="setup">
+  <div class="card-h"><h2>品 牌</h2><span class="card-n" id="eraNow">1908 年</span></div>
+  <input class="q" id="brandIn" maxlength="10" placeholder="品牌名，比如「鎏金汽车」" autocomplete="off">
+  <div class="chips" id="eraChips"></div>
+  <div class="tiny" style="margin-top:8px" id="eraDesc"></div>
+  <div class="acts"><button class="btn" id="btnStart">挂 牌 造 车</button></div>
+  <div class="acts" id="resumeWrap" style="display:none"><button class="btn ghost" id="btnResume">读取上次存档</button></div>
+</div>
+
+<div id="game" style="display:none">
+  <div class="card">
+    <div class="card-h"><h2 id="gBrand">品 牌</h2><span class="card-n" id="gYear">1908 年</span></div>
+    <div class="grid4">
+      <div class="g"><em>资金</em><b id="gCash">—</b></div>
+      <div class="g"><em>口碑</em><b id="gRep">—</b></div>
+      <div class="g"><em>在产</em><b id="gModels">—</b></div>
+      <div class="g"><em>年销</em><b id="gSales">—</b></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="btnYear">过 一 年</button>
+      <button class="btn ghost" id="btnSave" style="flex:.7">存 档</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>新 车 开 发</h2><span class="card-n" id="liveScore">评分 —</span></div>
+    <canvas id="carCv" height="120"></canvas>
+    <div class="tiny" id="bodyDesc" style="margin-top:6px">—</div>
+    <div class="chips" id="bodyChips"></div>
+    <div class="chips" id="powerChips"></div>
+    <div class="chips" id="screenChips"></div>
+    <div class="chips" id="chipChips"></div>
+    <div class="tiny" style="margin-top:8px">车机功能（点选，影响卖点与故障率）</div>
+    <div class="chips" id="featChips" style="flex-wrap:wrap"></div>
+    <canvas id="huCv" height="150"></canvas>
+    <div class="tiny" id="huNote">车机 —</div>
+    <div class="grid4">
+      <div class="g"><em>成本</em><b id="vCost">—</b></div>
+      <div class="g"><em>建议价</em><b id="vPrice">—</b></div>
+      <div class="g"><em>车机</em><b id="vHU">—</b></div>
+      <div class="g"><em>预计年销</em><b id="vEst">—</b></div>
+    </div>
+    <div class="tiny" style="margin-top:8px">定价（万元，可拖动）</div>
+    <input id="priceR" type="range" min="1" max="120" step="0.5" value="8" style="width:100%;margin-top:4px">
+    <div class="tiny" id="priceTip">—</div>
+    <div class="acts">
+      <button class="btn" id="btnLaunch">投 产 上 市</button>
+      <button class="btn ghost" id="btnOTA" style="flex:.9">推 送 OTA</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>车 库</h2><span class="card-n" id="garageN">—</span></div>
+    <div id="garage"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>经 营 日 志</h2><span class="card-n" id="logN">—</span></div>
+    <div class="log" id="logBox"></div>
+  </div>
+</div>
+
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; try{save();}catch(e){} location.href=u; }
+(function(){
+'use strict';
+var KEY='wing.car.v1';
+
+var ERAS=[
+ {y:1908,n:'手工装配',d:'汽车还是富人的玩具。没有车机，只有一块木仪表板；一台车能不能卖出去，看它会不会在半路抛锚。',base:2600,mult:1},
+ {y:1955,n:'流水线',d:'尾翼、镀铬、V8。流水线把车价打下来，收音机成了第一件「车内的电子设备」。',base:5200,mult:1.3},
+ {y:1980,n:'石油危机',d:'省油就是硬道理。电子点火、卡带机、数字仪表开始上车。',base:6800,mult:1.2},
+ {y:2005,n:'屏幕时代',d:'导航仪、倒车影像、蓝牙。车机第一次成为卖点，也第一次成为投诉来源。',base:8200,mult:1.5},
+ {y:2026,n:'智能电动',d:'大屏、语音、OTA、智驾。车是四个轮子上的电脑——死机一次，口碑要修三年。',base:9600,mult:1.9}
+];
+
+var BODIES=[
+ {id:'mini',n:'微型车',cost:1.6,space:1,price:4,note:'短、便宜、好停，后排勉强坐人。'},
+ {id:'sedan',n:'家用轿车',cost:2.6,space:3,price:8,note:'标准三厢，空间与油耗平衡。'},
+ {id:'suv',n:'SUV',cost:3.4,space:4,price:11,note:'高、宽、能装，油耗也高。'},
+ {id:'sport',n:'跑车',cost:5.2,space:1,price:26,note:'低矮、硬、快，后排是装饰。'},
+ {id:'pickup',n:'皮卡',cost:3.0,space:4,price:10,note:'后斗能拉货，城市里不太好停。'}
+];
+var POWERS=[
+ {id:'ice',n:'燃油',cost:1.0,perf:1.0,eco:1.0,note:'排量与变速箱决定性格。'},
+ {id:'hybrid',n:'混动',cost:1.6,perf:1.05,eco:1.5,note:'省油，但结构复杂。'},
+ {id:'ev',n:'纯电',cost:2.0,perf:1.3,eco:1.9,note:'加速快、安静，冬天续航打折。'},
+ {id:'fcev',n:'氢燃料',cost:2.8,perf:1.15,eco:1.8,note:'加氢三分钟，但加氢站太少。'}
+];
+var SCREENS=[
+ {id:'none',n:'无屏',cost:0,hu:0,note:'一块木饰板，只有指针。'},
+ {id:'s8',n:'8 寸',cost:.25,hu:9,note:'能看导航，字有点小。'},
+ {id:'s12',n:'12.8 寸',cost:.45,hu:18,note:'主流尺寸，反光控制还行。'},
+ {id:'s15',n:'15.6 寸',cost:.7,hu:26,note:'竖屏，像一块平板贴在仪表台上。'},
+ {id:'tri',n:'三联屏',cost:1.1,hu:33,note:'仪表、中控、副驾各一块，吵架专用。'}
+];
+var CHIPS_=[
+ {id:'none',n:'无芯片',cost:0,hu:0,bug:2,note:'车机卡住只能重启。'},
+ {id:'entry',n:'入门',cost:.2,hu:6,bug:5,note:'能听懂「打开空调」四个字。'},
+ {id:'main',n:'主流',cost:.4,hu:12,bug:3,note:'导航不卡，语音能连续对话。'},
+ {id:'flag',n:'旗舰',cost:.8,hu:20,bug:4,note:'算力过剩，代价是发热和成本。'}
+];
+var FEATS=[
+ {id:'nav',n:'导航',hu:4,bug:1,price:.3},
+ {id:'voice',n:'语音',hu:6,bug:2,price:.4},
+ {id:'ota',n:'OTA',hu:5,bug:1,price:.3},
+ {id:'media',n:'影音',hu:3,bug:1,price:.2},
+ {id:'carplay',n:'手机互联',hu:3,bug:1,price:.2},
+ {id:'l2',n:'辅助驾驶 L2',hu:5,bug:3,price:1.2},
+ {id:'l3',n:'智驾 L3',hu:7,bug:6,price:3.2},
+ {id:'hicar',n:'生态互联',hu:3,bug:2,price:.5}
+];
+
+var S=null;
+var U=null;
+function fresh(brand,ei){
+ U={body:'sedan',power:'ice',screen:'none',chip:'none',feats:{},price:8,os:1.0,bug:0};
+ if(ei>=3){ U.screen='s12'; U.chip='main'; U.feats={nav:1,voice:1,media:1,carplay:1}; }
+ if(ei>=4){ U.screen='s15'; U.chip='flag'; U.feats={nav:1,voice:1,ota:1,media:1,l2:1,hicar:1}; }
+ return {brand:brand||'无名汽车',e:ei,y:ERAS[ei].y,cash:ei>=3?60000:9000,rep:50,
+   models:[],log:[],rnd:12345,osV:1.0,bugs:4,lastSales:0};
+}
+function era(){ return ERAS[S.e]; }
+function mod(id,arr){ for(var i=0;i<arr.length;i++) if(arr[i].id===id) return arr[i]; return arr[0]; }
+function n0(v){ return Math.round(v).toLocaleString('en-US'); }
+function rnd(){ S.rnd=(S.rnd*1103515245+12345)&0x7fffffff; return S.rnd/0x7fffffff; }
+function toast(t){ var el=document.getElementById('toast'); if(!el){el=document.createElement('div');el.className='toast';el.id='toast';document.body.appendChild(el);} el.textContent=t; requestAnimationFrame(function(){el.classList.add('on');}); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('on');},1700); }
+function save(){ if(!S) return; try{ localStorage.setItem(KEY,JSON.stringify({S:S,U:U})); }catch(e){} }
+function loadSave(){ try{ var o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.S&&o.S.models) return o; }catch(e){} return null; }
+
+/* ---------- 计算 ---------- */
+function featSum(k){ var s=0; FEATS.forEach(function(f){ if(U.feats[f.id]) s+=f[k]; }); return s; }
+function calcBuild(){
+ var b=mod(U.body,BODIES), p=mod(U.power,POWERS), sc=mod(U.screen,SCREENS), c=mod(U.chip,CHIPS_);
+ var cost=b.cost+p.cost+sc.cost+c.cost;
+ FEATS.forEach(function(f){ if(U.feats[f.id]) cost+=f.price*0.45; });
+ cost=cost*(S.e>=4?1.12:1);
+ // 性能/经济
+ var perf=p.perf*(b.id==='sport'?1.45:b.id==='suv'?0.95:b.id==='pickup'?0.9:1);
+ var eco=p.eco*(b.id==='pickup'?0.85:b.id==='suv'?0.9:1);
+ // 车机评分
+ var hu=sc.hu+c.hu+featSum('hu');
+ var bug=c.bug+featSum('bug')+(sc.id!=='none'&&c.id==='none'?4:0);
+ // 综合卖点
+ var appeal=hu*0.9 + perf*16 + eco*10 + b.space*4 + (S.rep-50)*0.5;
+ var priceMin=Math.max(1.5, cost*1.35), priceMax=priceMin*2.4;
+ var est=estimate(priceMin,{hu:hu,perf:perf,eco:eco,space:b.space,cost:cost});
+ return {cost:cost,perf:perf,eco:eco,hu:hu,bug:bug,appeal:appeal,priceMin:priceMin,priceMax:priceMax,est:est};
+}
+function estimate(price,o){
+ var base=era().base;
+ var priceF=Math.max(.15,Math.min(1.6, (o.cost*1.9)/Math.max(1,price)));
+ var appF=Math.max(.25,Math.min(1.5,(o.hu/34)*0.6+ (o.perf/1.4)*0.5 + (o.eco/1.9)*0.35 + o.space*0.05));
+ var repF=0.6+S.rep/100;
+ var bugF=Math.max(.55,1-S.bugs*0.035);
+ return Math.round(base*priceF*appF*repF*bugF*(0.9+rnd()*0.2));
+}
+
+/* ---------- 绘制 ---------- */
+var carCv=document.getElementById('carCv'), huCv=document.getElementById('huCv');
+function prep(cv,h){ var dpr=Math.min(2,window.devicePixelRatio||1), w=cv.clientWidth||330; cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px'; var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return {c:c,w:w,h:h}; }
+function drawCar(){
+ var o=prep(carCv,120), c=o.c, w=o.w, h=o.h;
+ c.clearRect(0,0,w,h);
+ var b=U.body, cx=w/2, base=h-26, L=Math.min(w*0.8,260), H=L*0.30;
+ var roof=b==='sport'?H*0.55:b==='suv'?H*0.95:b==='pickup'?H*0.8:H*0.75;
+ var top=base-H;
+ // 车身
+ c.beginPath();
+ c.moveTo(cx-L/2, base-4);
+ c.lineTo(cx-L/2+10, top-H*0.05);
+ c.quadraticCurveTo(cx-L*0.22, top-roof*0.72, cx-L*0.06, top-roof);
+ c.lineTo(cx+L*0.16, top-roof);
+ c.quadraticCurveTo(cx+L*0.34, top-roof*0.6, cx+L*0.42, top-H*0.02);
+ c.lineTo(cx+L/2, base-4);
+ c.closePath();
+ c.fillStyle='rgba(201,169,106,.14)'; c.fill();
+ c.strokeStyle='rgba(232,200,122,.82)'; c.lineWidth=1.5; c.stroke();
+ // 窗
+ c.beginPath();
+ c.moveTo(cx-L*0.2, top-roof+5); c.lineTo(cx+L*0.13, top-roof+5);
+ c.lineTo(cx+L*0.24, top-H*0.06); c.lineTo(cx-L*0.19, top-H*0.06); c.closePath();
+ c.fillStyle='rgba(160,200,220,.12)'; c.fill(); c.strokeStyle='rgba(201,169,106,.4)'; c.stroke();
+ // 轮
+ [[-L*0.28], [L*0.28]].forEach(function(x){
+   c.beginPath(); c.arc(cx+x[0], base-2, 13, 0, 6.283); c.fillStyle='#0A0A08'; c.fill();
+   c.strokeStyle='rgba(201,169,106,.75)'; c.lineWidth=2; c.stroke();
+   c.beginPath(); c.arc(cx+x[0], base-2, 5, 0, 6.283); c.strokeStyle='rgba(232,200,122,.6)'; c.lineWidth=1; c.stroke();
+ });
+ // 标签
+ c.fillStyle='rgba(201,169,106,.55)'; c.font='9px ui-monospace,monospace'; c.textAlign='left';
+ c.fillText(mod(U.body,BODIES).n+' · '+mod(U.power,POWERS).n, 8, 14);
+ c.textAlign='right';
+ c.fillText(S.y+'', w-8, 14);
+}
+function drawHU(){
+ var o=prep(huCv,150), c=o.c, w=o.w, h=o.h;
+ c.clearRect(0,0,w,h);
+ if(U.screen==='none'){
+   c.fillStyle='rgba(255,255,255,.03)'; c.fillRect(10,10,w-20,h-20);
+   c.strokeStyle='rgba(201,169,106,.25)'; c.strokeRect(10,10,w-20,h-20);
+   c.fillStyle='rgba(201,169,106,.55)'; c.font='11px sans-serif'; c.textAlign='center';
+   c.fillText('无车机 · 只有机械指针', w/2, h/2);
+   return;
+ }
+ var pad=12, sw=w-pad*2, sh=h-pad*2;
+ c.fillStyle='#0B0C0B'; c.fillRect(pad,pad,sw,sh);
+ c.strokeStyle='rgba(201,169,106,.45)'; c.lineWidth=1.4; c.strokeRect(pad,pad,sw,sh);
+ // 顶栏
+ c.fillStyle='rgba(201,169,106,.10)'; c.fillRect(pad,pad,sw,20);
+ c.fillStyle='rgba(232,200,122,.85)'; c.font='9px ui-monospace,monospace'; c.textAlign='left';
+ c.fillText('WING OS '+(S.osV||1).toFixed(1), pad+7, pad+14);
+ c.textAlign='right';
+ c.fillText((U.bugs!==undefined?U.bugs:S.bugs)+' bugs', pad+sw-7, pad+14);
+ // 磁贴
+ var tiles=[['导航',U.feats.nav],['语音',U.feats.voice],['OTA',U.feats.ota],['影音',U.feats.media],
+            ['互联',U.feats.carplay],['智驾',U.feats.l2||U.feats.l3]];
+ var cols=Math.min(6,tiles.length), tw=sw/cols, th=sh-30;
+ for(var i=0;i<tiles.length;i++){
+   var x=pad+i*tw, y=pad+26;
+   c.fillStyle=tiles[i][1]?'rgba(201,169,106,.16)':'rgba(255,255,255,.03)';
+   c.fillRect(x+3,y+2,tw-6,th-8);
+   c.strokeStyle=tiles[i][1]?'rgba(232,200,122,.5)':'rgba(255,255,255,.08)';
+   c.strokeRect(x+3,y+2,tw-6,th-8);
+   c.fillStyle=tiles[i][1]?'rgba(238,224,190,.92)':'rgba(150,140,120,.5)';
+   c.font='10px sans-serif'; c.textAlign='center';
+   c.fillText(tiles[i][0], x+tw/2, y+th/2+4);
+ }
+ var sc=mod(U.screen,SCREENS);
+ document.getElementById('huNote').textContent='车机：'+sc.n+' · '+mod(U.chip,CHIPS_).n+'芯片 · OS '+(S.osV||1).toFixed(1)+' · 已知问题 '+S.bugs+' 项';
+}
+
+/* ---------- UI ---------- */
+function paintAll(){ paintHead(); paintChips(); paintLive(); paintGarage(); paintLog(); drawCar(); drawHU(); }
+function paintHead(){
+ document.getElementById('gBrand').textContent=S.brand;
+ document.getElementById('gYear').textContent=S.y+' 年 · '+era().n;
+ document.getElementById('gCash').textContent=(S.cash>=10000?(S.cash/10000).toFixed(1)+'亿':n0(S.cash)+'万');
+ document.getElementById('gRep').textContent=S.rep;
+ document.getElementById('gModels').textContent=S.models.length+' 款';
+ document.getElementById('gSales').textContent=n0(S.lastSales||0);
+}
+function chipRow(box,arr,key,extra){
+ document.getElementById(box).innerHTML=arr.map(function(a){
+   return '<button class="ch'+(U[key]===a.id?' on':'')+'" data-'+key+'="'+a.id+'">'+a.n+'<i>'+a.cost+'</i></button>';
+ }).join('');
+ Array.prototype.forEach.call(document.getElementById(box).querySelectorAll('[data-'+key+']'),function(b){
+   b.onclick=function(){ U[key]=b.getAttribute('data-'+key); paintChips(); paintLive(); drawCar(); drawHU(); };
+ });
+}
+function paintChips(){
+ chipRow('bodyChips',BODIES,'body');
+ chipRow('powerChips',POWERS,'power');
+ chipRow('screenChips',SCREENS,'screen');
+ chipRow('chipChips',CHIPS_,'chip');
+ var fb=document.getElementById('featChips');
+ fb.innerHTML=FEATS.map(function(f){
+   return '<button class="ch'+(U.feats[f.id]?' on':'')+'" data-f="'+f.id+'">'+f.n+'<i>+'+f.hu+'</i></button>';
+ }).join('');
+ Array.prototype.forEach.call(fb.querySelectorAll('[data-f]'),function(b){
+   b.onclick=function(){ var id=b.getAttribute('data-f'); U.feats[id]=U.feats[id]?0:1; paintChips(); paintLive(); drawHU(); };
+ });
+ document.getElementById('bodyDesc').textContent=mod(U.body,BODIES).note+' '+mod(U.power,POWERS).note;
+}
+function paintLive(){
+ var c=calcBuild();
+ document.getElementById('vCost').textContent=n0(c.cost)+'万';
+ document.getElementById('vPrice').textContent=c.priceMin.toFixed(1)+'–'+c.priceMax.toFixed(1);
+ document.getElementById('vHU').textContent=c.hu;
+ document.getElementById('liveScore').textContent='评分 '+Math.round(c.appeal);
+ U.price=Math.min(c.priceMax*1.5,Math.max(1,+document.getElementById('priceR').value));
+ var est=estimate(U.price,{hu:c.hu,perf:c.perf,eco:c.eco,space:mod(U.body,BODIES).space,cost:c.cost});
+ document.getElementById('vEst').textContent=n0(est);
+ document.getElementById('priceTip').textContent='定价 '+U.price.toFixed(1)+' 万 · 单车毛利 '+(U.price*0.86-c.cost).toFixed(1)+' 万 · 预计年销 '+n0(est)+' 台';
+ document.getElementById('priceR').min=(Math.max(1,c.cost*1.05)).toFixed(1);
+ document.getElementById('btnLaunch').disabled=S.cash<Math.round(c.cost*520);
+}
+function paintGarage(){
+ var box=document.getElementById('garage');
+ if(!S.models.length){ box.innerHTML='<div class="tiny">还没有在产车型。设计一款，投产后每年都能卖。</div>'; }
+ else {
+   box.innerHTML=S.models.map(function(m){
+     return '<div class="mod"><div class="mod-h"><span class="t">'+m.name+'</span><span class="r">'+m.price.toFixed(1)+' 万</span></div>'+
+       '<div class="s">'+m.body+' · '+m.power+' · 车机 '+m.hu+' 分 · 年销 '+n0(m.sales)+' · 累计 '+n0(m.total)+'</div></div>';
+   }).join('');
+ }
+ document.getElementById('garageN').textContent=S.models.length+' 款 · OS '+(S.osV||1).toFixed(1);
+}
+function paintLog(){
+ document.getElementById('logBox').innerHTML=S.log.map(function(l){ return '<div class="'+l.c+'">'+l.t+'</div>'; }).join('') || '<div class="tiny">还没有记录。</div>';
+ document.getElementById('logN').textContent=S.log.length+' 条';
+}
+function pushLog(t,cls){ S.log.unshift({t:t,c:cls||''}); if(S.log.length>90) S.log.length=90; paintLog(); }
+
+/* ---------- 投产 ---------- */
+function launch(){
+ var c=calcBuild();
+ var price=+document.getElementById('priceR').value;
+ var devCost=Math.round(c.cost*520);
+ if(S.cash<devCost){ toast('研发要 '+n0(devCost)+' 万，资金不够'); return; }
+ S.cash-=devCost;
+ S.bugs=Math.max(0,S.bugs+Math.round(c.bug*0.7));
+ var b=mod(U.body,BODIES),p=mod(U.power,POWERS);
+ var name=S.brand.slice(0,2)+(S.e>=4?' E':'')+((S.models.length+1)*100+Math.floor(rnd()*90));
+ var m={name:name,body:b.n,power:p.n,hu:c.hu,bug:c.bug,price:price,cost:c.cost,sales:0,total:0,year:S.y,
+   base:estimate(price,{hu:c.hu,perf:c.perf,eco:c.eco,space:b.space,cost:c.cost})};
+ m.base=Math.round(m.base);
+ S.models.push(m);
+ pushLog(S.y+' 年 · '+name+' 上市：'+b.n+' / '+p.n+'，车机 '+c.hu+' 分，定价 '+price.toFixed(1)+' 万，研发花 '+n0(devCost)+' 万。','good');
+ // 首次质量事件
+ if(c.bug>=10 && rnd()<0.4){
+   S.rep=Math.max(0,S.rep-6);
+   pushLog('　· 首批车主反馈车机偶发黑屏，论坛上开始有人拍视频。','bad');
+ } else if(c.hu>=45){
+   S.rep=Math.min(100,S.rep+4);
+   pushLog('　· 媒体试驾夸了一句「车机居然不卡」，口碑小幅上扬。','good');
+ }
+ paintAll(); save(); toast('新车上市：'+name);
+}
+
+/* ---------- OTA ---------- */
+function ota(){
+ var cost=Math.round(260+S.models.length*180+(S.e>=4?600:0));
+ if(S.cash<cost){ toast('OTA 团队要 '+n0(cost)+' 万'); return; }
+ S.cash-=cost;
+ var ok=rnd()<Math.max(.25,0.82-S.bugs*0.035);
+ if(ok){
+   S.bugs=Math.max(0,S.bugs-Math.max(1,Math.round(S.bugs*0.55)));
+   S.osV=Math.round((S.osV+0.1)*10)/10;
+   S.models.forEach(function(m){ m.sales=Math.round(m.sales*1.08); });
+   S.rep=Math.min(100,S.rep+2);
+   pushLog(S.y+' 年 · 推送 OS '+(S.osV).toFixed(1)+'：修掉一批问题，老车主开始主动推荐。','good');
+   toast('OTA 成功，OS '+S.osV.toFixed(1));
+ } else {
+   S.bugs+=2;
+   S.rep=Math.max(0,S.rep-4);
+   pushLog(S.y+' 年 · OTA 推到一半回滚，部分车机卡在开机画面，售后电话被打爆。','bad');
+   toast('OTA 失败，回滚');
+ }
+ paintAll(); save();
+}
+
+/* ---------- 过一年 ---------- */
+function nextYear(){
+ S.y+=1;
+ var total=0, profit=0;
+ S.models.forEach(function(m){
+   var age=Math.max(0,S.y-m.year);
+   var decay=Math.max(.25,1-age*0.12);
+   var priceF=Math.max(.2,Math.min(1.5,(m.cost*1.9)/Math.max(1,m.price)));
+   var bugF=Math.max(.5,1-S.bugs*0.03);
+   var comp=0.85+rnd()*0.3;
+   var s=Math.round(m.base*decay*priceF*bugF*comp);
+   m.sales=s; m.total+=s; total+=s;
+   profit+=(m.price*0.86-m.cost)*s;
+ });
+ var fixed=(S.models.length*820 + 900);
+ S.cash+=profit-fixed;
+ S.lastSales=total;
+ S.rep=Math.max(0,Math.min(100,S.rep+ (total>era().base*1.6?2: total<era().base*0.4?-3:0)));
+ pushLog(S.y+' 年 · 全年 '+n0(total)+' 台，毛利 '+n0(profit)+' 万，固定支出 '+n0(fixed)+' 万，账上 '+(S.cash>=0?'':'欠 ')+n0(Math.abs(S.cash))+' 万。', profit-fixed>=0?'':'bad');
+ // 事件
+ var r=rnd();
+ if(S.bugs>=12 && r<0.45){
+   S.cash-=Math.round(total*0.4);
+   S.rep=Math.max(0,S.rep-5);
+   pushLog('　· 车机集体卡死上了热搜，召回升级 + 补偿，赔 '+n0(Math.round(total*0.4))+' 万。','bad');
+ } else if(r<0.18){
+   S.cash-=Math.round(total*0.25);
+   pushLog('　· 一批供应商件出问题，延长质保，支出增加。','bad');
+ } else if(r>0.86){
+   S.cash+=Math.round(total*0.3);
+   S.rep=Math.min(100,S.rep+3);
+   pushLog('　· 一款车被网约车公司批量采购，账上多了一笔。','good');
+ }
+ if(S.cash<0 && rnd()<0.4){
+   pushLog('　· 银行催贷：再亏一年，这个品牌就保不住了。','bad');
+ }
+ paintAll(); save(); toast(S.y+' 年结算：'+n0(total)+' 台');
+}
+
+/* ---------- 启动 ---------- */
+(function(){
+ var sv=loadSave();
+ var eraChips=document.getElementById('eraChips');
+ eraChips.innerHTML=ERAS.map(function(e,i){ return '<button class="ch" data-era="'+i+'">'+e.y+'<i>'+e.n+'</i></button>'; }).join('');
+ var pick=0;
+ Array.prototype.forEach.call(eraChips.querySelectorAll('[data-era]'),function(b){
+   b.onclick=function(){
+     pick=+b.getAttribute('data-era');
+     Array.prototype.forEach.call(eraChips.querySelectorAll('[data-era]'),function(x){ x.classList.remove('on'); });
+     b.classList.add('on');
+     document.getElementById('eraNow').textContent=ERAS[pick].y+' 年';
+     document.getElementById('eraDesc').textContent=ERAS[pick].d;
+   };
+ });
+ eraChips.querySelector('[data-era]').classList.add('on');
+ document.getElementById('eraDesc').textContent=ERAS[0].d;
+
+ function enter(){
+   document.getElementById('setup').style.display='none';
+   document.getElementById('game').style.display='';
+   document.getElementById('priceR').value=U.price;
+   paintAll();
+ }
+ document.getElementById('btnStart').onclick=function(){
+   var brand=(document.getElementById('brandIn').value||'').trim()||'无名汽车';
+   S=fresh(brand,pick);
+   paintAll(); enter(); pushLog(S.y+' 年 · 「'+brand+'」挂牌，第一间装配棚开工。','good'); save();
+ };
+ if(sv){
+   document.getElementById('resumeWrap').style.display='flex';
+   document.getElementById('btnResume').onclick=function(){ S=sv.S; U=sv.U||fresh(S.brand,S.e); paintAll(); enter(); toast('读档：'+S.brand+' · '+S.y+' 年'); };
+ }
+ document.getElementById('priceR').addEventListener('input',paintLive);
+ document.getElementById('btnLaunch').onclick=function(){ if(!S) return; launch(); };
+ document.getElementById('btnOTA').onclick=function(){ if(!S) return; ota(); };
+ document.getElementById('btnYear').onclick=function(){ if(!S) return; nextYear(); };
+ document.getElementById('btnSave').onclick=function(){ save(); toast('已存档'); };
+ window.addEventListener('resize',function(){ if(S){ drawCar(); drawHU(); } });
+})();
+})();
+</script>
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
