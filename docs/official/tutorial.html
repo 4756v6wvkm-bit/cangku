@@ -47,6 +47,22 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
  color:#CFC3A8;font-size:11px;letter-spacing:.08em;font-family:inherit;cursor:pointer}
 .tabs button.on{background:rgba(var(--gRGB),.16);border-color:rgba(var(--gRGB),.62);color:#F2E7CB}
 .vlist{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.sys{border:1px solid rgba(var(--gRGB),.5);border-radius:12px;margin-top:8px;overflow:hidden;
+ background:linear-gradient(165deg,rgba(var(--gRGB),.13),rgba(var(--gRGB),.035) 55%,rgba(0,0,0,.2))}
+.sys .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px 9px;cursor:pointer}
+.sys .stt{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.16em;color:#F1E5C8}
+.sys .stag{font-size:8.5px;letter-spacing:.18em;color:#A99B7C;margin-top:3px}
+.sys .sx2{font-size:9.5px;color:#B9A87F;letter-spacing:.1em;white-space:nowrap}
+.sys .sb{padding:0 12px 12px;display:none}
+.sys.open .sb{display:block}
+.sys .step{position:relative;padding-left:26px;margin-top:11px;font-size:11.5px;line-height:1.75;color:#D9CFB8}
+.sys .step b{display:block;font-weight:400;color:#F0E4C6;font-size:11.5px;letter-spacing:.05em;margin-bottom:1px}
+.sys .step i{position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;border:1px solid rgba(var(--gRGB),.55);
+ color:#E4D3AC;font-style:normal;font-size:9.5px;line-height:16px;text-align:center;font-family:ui-monospace,monospace}
+.sys .go{display:block;text-align:center;margin-top:12px;padding:9px;border-radius:9px;text-decoration:none;
+ border:1px solid rgba(var(--gRGB),.5);background:rgba(var(--gRGB),.12);color:#EFE3C7;font-size:11px;letter-spacing:.14em}
+.sys .egg{font-size:10.5px;line-height:1.7;color:#A99B7C;margin-top:10px;padding:8px 9px;border-radius:8px;background:rgba(0,0,0,.22);
+ border:1px dashed rgba(var(--gRGB),.24)}
 .v{border:1px solid rgba(var(--gRGB),.2);border-radius:12px;background:rgba(0,0,0,.24);overflow:hidden}
 .v video{display:block;width:100%;max-height:220px;background:#000}
 .v .vb{padding:9px 11px 10px}
@@ -111,6 +127,8 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <button type="button" data-t="mine">我 的</button>
 </div>
 
+<div id="intro"></div>
+
 <div class="card" id="upCard">
   <h2>上 传 一 段 教 程</h2><div class="tag">UPLOAD · 需 审 核</div>
   <div class="file">
@@ -135,7 +153,7 @@ h2{font-family:Georgia,"Songti SC",serif;font-size:13.5px;letter-spacing:.22em;f
   <div id="revBox"></div>
 </div>
 
-<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.01</div>
+<div class="foot">视频保存在本机 · 换设备需要用「存档中心」导出<br>游戏小站 v2.0.02</div>
 
 <div class="toast" id="toast"></div>
 <nav class="nav">
@@ -191,6 +209,26 @@ function delBlob(id){
   });}).catch(function(){});
 }
 
+/* ---------- 内置新手教程（系统自带，不占本机上传） ---------- */
+var SYSK='新手 入门 教程 游戏小站 功能 怎么玩 指南 存档 版本 彩蛋 总览';
+function sysMatch(k){ if(!k) return true; return SYSK.indexOf(k)>=0; }
+function sysCardHtml(){
+  return '<div class="sys open" id="sysCard">'+
+    '<div class="sh" id="sysHead"><div><div class="stt">新 手 入 门</div><div class="stag">SYSTEM GUIDE · 官方内置 · 共 7 步</div></div>'+
+    '<span class="sx2" id="sysTog">收 起</span></div>'+
+    '<div class="sb">'+
+    '<div class="step"><i>1</i><b>首页挑应用</b>首页是 27 枚图标，墨黑鎏金那一格就是一个游戏。不知道玩啥就点右下角「随机」；顶部搜索栏输入名字或关键词能直接筛。图标角上的金色小星是收藏。</div>'+
+    '<div class="step"><i>2</i><b>进度自动存档</b>每个应用在自己的页面里自动写本机存档，切出去、杀进程都不丢；首页那一格会标「继续」。</div>'+
+    '<div class="step"><i>3</i><b>换设备不丢档</b>「我的 → 存档中心」能把整套存档导出成一串文字或文件，新设备粘回去就恢复；登录同一昵称会自动同步。</div>'+
+    '<div class="step"><i>4</i><b>看别人怎么玩</b>本页「已发布」里是审核通过的教程视频，上面的搜索框能按标题或上传者找，搜游戏名最快。</div>'+
+    '<div class="step"><i>5</i><b>自己传一段</b>录制 → 选文件 → 填标题 → 提交审核。视频只存本机、不上服务器；本页底部有审核员入口，自己设口令就能通过，之后出现在「已发布」。</div>'+
+    '<div class="step"><i>6</i><b>底部三个键</b>「应用」回首页，「教程」就是这里，「我的」里是账号、金币、成就、档案和总览，还有每日任务。</div>'+
+    '<div class="step"><i>7</i><b>版本与更新</b>联网打开会检查新版本，有更新弹一次提示；覆盖安装不会清掉任何存档。官网「历史版本」能翻每一版的更新说明。</div>'+
+    '<div class="egg">彩蛋 · 第七世界：把每个应用都玩一遍、都留下存档，再回去看看「我的」里那扇门。</div>'+
+    '<a class="go" href="index.html">去 首 页 挑 一 个 应 用 →</a>'+
+    '</div></div>';
+}
+
 /* ---------- 渲染 ---------- */
 function paintWho(){
   var m=me();
@@ -217,6 +255,12 @@ function paintList(){
   $('listT').textContent = t==='pub'?'PUBLISHED · '+arr.length+' 条':(t==='wait'?'PENDING REVIEW · '+arr.length+' 条':'MY UPLOADS · '+arr.length+' 条');
   var box=$('vList');
   var k=kw();
+  var intro=$('intro');
+  if(intro){
+    var showSys=(t==='pub') && sysMatch(k);
+    if(showSys && !intro.firstChild){ intro.innerHTML=sysCardHtml(); bindSys(); }
+    else if(!showSys && intro.firstChild){ intro.innerHTML=''; }
+  }
   if($('sRes')) $('sRes').textContent = k ? ('搜索「'+k+'」· 命中 '+arr.length+' 条') : '';
   if(!arr.length){
     if(k){ box.innerHTML='<div class="empty">没有匹配「'+k.replace(/</g,'&lt;')+'」的视频。换个词，或者点右上角的 ✕ 清掉搜索。</div>'; return; }
@@ -246,6 +290,14 @@ function cardHtml(v,t){
     '<div class="vb"><div class="vt">'+esc(v.title)+' '+st+'</div>'+
     '<div class="vm"><span>'+esc(v.anon?'匿名玩家':v.by)+' · '+fmt(v.ts)+'</span><em>'+sizeTxt(v.size)+(v.note? ' · '+esc(v.note):'')+'</em></div>'+
     acts+'</div></div>';
+}
+
+function bindSys(){
+  var h=$('sysHead'); if(!h) return;
+  h.onclick=function(){
+    var c=$('sysCard'); c.classList.toggle('open');
+    $('sysTog').textContent = c.classList.contains('open') ? '收 起' : '展 开';
+  };
 }
 
 /* ---------- 上传 ---------- */
