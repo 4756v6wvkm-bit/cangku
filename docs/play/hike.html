@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 徒步求生</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -12%,#191612 0%,#121110 42%,#0A0A08 74%,#080807 100%);
+ color:var(--text);font:400 13px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(126px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;text-decoration:none;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:15px 0 3px}
+.sub{font-size:9.5px;letter-spacing:.2em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 2px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+ padding:12px 13px;margin-top:11px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:12.5px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.card-n{font-size:9.5px;color:var(--dim);letter-spacing:.06em}
+.routes{display:flex;flex-direction:column;gap:7px}
+.rt{display:flex;align-items:center;gap:10px;border:1px solid rgba(var(--gRGB),.2);border-radius:11px;padding:9px 10px;
+ background:rgba(255,255,255,.015);cursor:pointer}
+.rt.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.13)}
+.rt .seal{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(var(--gRGB),.4);display:flex;
+ align-items:center;justify-content:center;font-family:Georgia,"Songti SC",serif;font-size:14px;color:#E6D3AC;
+ background:rgba(var(--gRGB),.08)}
+.rt.on .seal{background:rgba(var(--gRGB),.28);color:#FFF1D6}
+.rt .tx{flex:1;min-width:0}
+.rt .tx b{display:block;font-weight:400;font-size:12.5px;color:#EADFC5;letter-spacing:.06em}
+.rt .tx span{font-size:9.5px;color:#8F8574;letter-spacing:.04em}
+.rt .mt{flex:none;text-align:right;font:400 9px/1.6 ui-monospace,monospace;color:#9A8F79}
+.rt .mt i{font-style:normal;color:#C9A96A}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+.bar em{display:flex;justify-content:space-between;font-style:normal;font-size:9.5px;color:var(--dim);letter-spacing:.08em;margin-bottom:3px}
+.bar em b{font-weight:400;color:#D8C9A8;font-family:ui-monospace,monospace;font-size:10px}
+.track{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#8E7444,#D9BC7C);
+ transition:width .28s ease}
+.track.warm i{background:linear-gradient(90deg,#7C5A3A,#C98F5A)}
+.track.low i{background:linear-gradient(90deg,#8A4A3A,#C9846A)}
+.prog{height:7px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:9px;position:relative}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,rgba(201,169,106,.35),#DCC083);transition:width .3s ease}
+.prog b{position:absolute;right:0;top:0;height:100%;width:2px;background:rgba(255,255,255,.5)}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.meta div{text-align:center;border:1px solid rgba(var(--gRGB),.18);border-radius:9px;padding:6px 2px;background:rgba(255,255,255,.02)}
+.meta em{display:block;font-style:normal;font-size:9px;color:var(--dim);letter-spacing:.1em}
+.meta b{font-size:12.5px;font-family:Georgia,"Songti SC",serif;color:#EADFC5;font-weight:400}
+.eq{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.14);cursor:pointer}
+.eq:last-child{border-bottom:0}
+.eq .box{flex:none;width:17px;height:17px;border-radius:5px;border:1px solid rgba(var(--gRGB),.5);
+ background:rgba(255,255,255,.03);position:relative}
+.eq.on .box{background:rgba(var(--gRGB),.85)}
+.eq.on .box:after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:2px solid #1A1610;
+ border-top:0;border-left:0;transform:rotate(42deg)}
+.eq .nm{flex:1;min-width:0}
+.eq .nm b{display:block;font-weight:400;font-size:12px;color:#EADFC5}
+.eq .nm span{font-size:9.5px;color:#8F8574}
+.eq .wt{flex:none;font:400 10.5px/1 ui-monospace,monospace;color:#A99B7E}
+.loadtop{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:#AE9F85;margin-bottom:6px}
+.loadtop b{font-weight:400;font-family:ui-monospace,monospace;color:#E5D6B2;font-size:12px}
+.loadtop b.over{color:#D08872}
+.log{font-size:11px;color:#9C9280;line-height:1.85;max-height:230px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px dashed rgba(var(--gRGB),.1)}
+.log div:last-child{border-bottom:0}
+.log .bad{color:#D09A86}
+.log .good{color:#A8C392}
+.log .hl{color:#E8D3A4}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(10,9,7,.35),rgba(8,8,6,.97) 42%);border-top:1px solid rgba(var(--gRGB),.2);
+ display:flex;gap:7px;max-width:520px;margin:0 auto}
+.btn{border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:10px;padding:11px 8px;font-size:11.5px;letter-spacing:.06em;font-family:inherit;cursor:pointer;flex:1}
+.btn.main{flex:1.5;background:linear-gradient(160deg,rgba(var(--gRGB),.42),rgba(var(--gRGB),.12));border-color:rgba(var(--gRGB),.8)}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.26);color:#C0B49C}
+.btn:disabled{opacity:.35}
+.btn:active{transform:translateY(1px)}
+.foot{margin-top:14px;font-size:9.5px;color:#6E6757;letter-spacing:.14em;text-align:center;line-height:1.9}
+.over{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;
+ background:rgba(6,6,5,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .26s}
+.over.on{opacity:1;pointer-events:auto}
+.ov-in{width:100%;max-width:360px;border:1px solid rgba(var(--gRGB),.45);border-radius:18px;padding:22px 20px;
+ background:linear-gradient(165deg,#1A1712,#100F0C);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.ov-t{font-size:11px;letter-spacing:.34em;color:#A9977A}
+.ov-g{font-family:Georgia,serif;font-size:52px;line-height:1.06;color:#E8CE93;margin:8px 0 2px}
+.ov-s{font-size:10.5px;letter-spacing:.2em;color:#9C9176}
+.ov-reason{font-size:11.5px;line-height:1.8;color:#C6B79B;margin:14px 0 4px;text-align:left;
+ border-top:1px dashed rgba(var(--gRGB),.24);border-bottom:1px dashed rgba(var(--gRGB),.24);padding:11px 0}
+.ov-nums{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 4px}
+.ov-nums div{border:1px solid rgba(var(--gRGB),.2);border-radius:9px;padding:7px 4px}
+.ov-nums em{font-style:normal;display:block;font-size:9px;color:#8C8168;letter-spacing:.1em}
+.ov-nums b{font-weight:400;font-family:Georgia,serif;color:#E7D6B2;font-size:14px}
+.ov-acts{display:flex;gap:8px;margin-top:14px}
+.hint{font-size:10px;color:#8C8168;line-height:1.75}
+</style>
+</head>
+<body>
+<script src="journal.js"></script>
+<a class="wex" href="index.html">← 返回小站</a>
+<h1>徒步求生</h1>
+<div class="sub" id="subLine">五 条 线 路 · 选 一 条 走 出 去</div>
+<div class="rule"></div>
+
+<section id="setup">
+  <div class="card">
+    <div class="card-h"><h2>路 线</h2><span class="card-n" id="rtNote">5 条可选</span></div>
+    <div class="routes" id="routeBox"></div>
+    <div class="hint" id="rtDesc" style="margin-top:9px"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>行 前 打 包</h2><span class="card-n" id="capNote">负重上限 14.0 kg</span></div>
+    <div class="loadtop"><span>已选重量</span><b id="loadN">0.0 kg</b></div>
+    <div class="track" id="loadBar"><i style="width:0%"></i></div>
+    <div id="eqList" style="margin-top:6px"></div>
+    <div class="hint" style="margin-top:10px" id="gearHint">食物与水会随行程消耗，帐篷决定夜里能不能真睡暖。重量超限就走不动 —— 带得越多，走得越慢。</div>
+  </div>
+  <div class="acts" style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn ghost" id="resetGear" style="flex:1">清 空</button>
+    <button class="btn main" id="startBtn" style="flex:1.6">出 发</button>
+  </div>
+</section>
+
+<section id="game" style="display:none">
+  <div class="card">
+    <div class="card-h"><h2 id="gTitle">雪 脊 线</h2><span class="card-n" id="gWeather">晴 · −2℃</span></div>
+    <div class="prog"><i id="gBar" style="width:0%"></i><b></b></div>
+    <div class="bars" style="margin-top:11px">
+      <div class="bar"><em><span>体力</span><b id="vHp">100</b></em><div class="track"><i id="bHp" style="width:100%"></i></div></div>
+      <div class="bar"><em><span id="tpLabel">体温</span><b id="vTp">37.0</b></em><div class="track warm" id="tTp"><i id="bTp" style="width:70%"></i></div></div>
+      <div class="bar"><em><span>饮水</span><b id="vWa">100</b></em><div class="track"><i id="bWa" style="width:100%"></i></div></div>
+      <div class="bar"><em><span>口粮</span><b id="vFo">100</b></em><div class="track"><i id="bFo" style="width:100%"></i></div></div>
+    </div>
+    <div class="meta">
+      <div><em>里程</em><b id="vKm">0 / 56</b></div>
+      <div><em>海拔</em><b id="vAlt">1800 m</b></div>
+      <div><em>第</em><b id="vDay">1 天</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>行 程 手 记</h2><span class="card-n" id="gPhase">清晨</span></div>
+    <div class="log" id="logBox"></div>
+  </div>
+</section>
+
+<div class="dock" id="dock" style="display:none">
+  <button class="btn main" id="bGo">前 进</button>
+  <button class="btn" id="bRest">休 整</button>
+  <button class="btn" id="bCamp">扎 营</button>
+  <button class="btn ghost" id="bSos" style="flex:.9">呼救</button>
+</div>
+<div class="foot">线路为玩法简化模型，海拔与气温只求合理不求精确<br>真实登山与穿越请跟正规队伍、按官方通告执行</div>
+
+<div class="over" id="over">
+  <div class="ov-in">
+    <div class="ov-t">行 程 结 束</div>
+    <div class="ov-g" id="ovG">B</div>
+    <div class="ov-s" id="ovS">生 还</div>
+    <div class="ov-nums">
+      <div><em>里程</em><b id="ovKm">0 km</b></div>
+      <div><em>天数</em><b id="ovDay">0</b></div>
+      <div><em>体力</em><b id="ovHp">0</b></div>
+      <div><em id="ovTpLabel">最低体温</em><b id="ovTp">0</b></div>
+    </div>
+    <div class="ov-reason" id="ovReason"></div>
+    <div class="ov-acts">
+      <button class="btn ghost" id="ovAgain" style="flex:1">再 走 一 次</button>
+      <button class="btn main" id="ovBack" style="flex:1">回 小 站</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wing.hike.v1';
+
+var GEAR=[
+  {id:'tent',  n:'四季帐',        w:2.4, ins:2.2, tag:'tent',  d:'夜间保温，可正常扎营'},
+  {id:'down',  n:'羽绒外套',      w:0.9, ins:1.5, tag:'',      d:'保暖 +1.5'},
+  {id:'fleece',n:'抓绒中层',      w:0.5, ins:0.8, tag:'',      d:'保暖 +0.8'},
+  {id:'shell', n:'冲锋衣裤',      w:0.6, ins:0.9, tag:'shell', d:'保暖 +0.9，雨雪天少掉体力'},
+  {id:'bag20', n:'羽绒睡袋 −20℃', w:1.6, ins:1.1, tag:'bag',   d:'睡袋，需帐篷才生效'},
+  {id:'bag0',  n:'棉睡袋 0℃',     w:0.9, ins:0.3, tag:'bag',   d:'睡袋，轻但夜里偏冷'},
+  {id:'stove', n:'炉头 + 气罐',   w:1.1, ins:0,   tag:'stove', d:'休整烧热水，回体力与体温'},
+  {id:'food4', n:'口粮 4 日',     w:1.8, ins:0,   tag:'food',  d:'约 4 天份'},
+  {id:'food6', n:'口粮 6 日',     w:2.6, ins:0,   tag:'food',  d:'约 6 天份'},
+  {id:'food10',n:'口粮 10 日',    w:4.0, ins:0,   tag:'food',  d:'约 10 天份，长线专用'},
+  {id:'water', n:'饮水 3L',       w:3.0, ins:0,   tag:'water', d:'起步满水，容量 100'},
+  {id:'tank',  n:'水袋 6L',       w:5.2, ins:0,   tag:'tank',  d:'容量提到 160，沙漠必备'},
+  {id:'purify',n:'净水片',        w:0.1, ins:0,   tag:'purify',d:'扎营可取水 +22'},
+  {id:'med',   n:'急救包',        w:0.6, ins:0,   tag:'med',   d:'受伤时能压住伤口'},
+  {id:'sat',   n:'卫星通讯',      w:0.35,ins:0,   tag:'sat',   d:'任何时候都能呼救撤离'},
+  {id:'lamp',  n:'头灯',          w:0.2, ins:0,   tag:'lamp',  d:'夜里赶路不至于瞎走'},
+  {id:'pole',  n:'登山杖',        w:0.5, ins:0,   tag:'pole',  d:'体力消耗 −22%'},
+  {id:'cramp', n:'冰爪',          w:0.8, ins:0,   tag:'cramp', d:'冰雪地形滑坠减半'},
+  {id:'hat',   n:'保暖帽 + 手套', w:0.3, ins:0.5, tag:'',      d:'保暖 +0.5'},
+  {id:'oxy',   n:'氧气瓶',        w:3.2, ins:0,   tag:'oxy',   d:'高海拔缺氧伤害减半'},
+  {id:'net',   n:'蚊帐',          w:0.4, ins:0,   tag:'net',   d:'雨林夜里的蚊虫扛得住'},
+  {id:'dry',   n:'防水袋',        w:0.3, ins:0,   tag:'dry',   d:'涉水与暴雨里装备不湿'},
+  {id:'sun',   n:'宽檐帽 + 防晒', w:0.25,ins:0,   tag:'sun',   d:'正午暴晒下体力消耗减两成'},
+  {id:'machete',n:'开山刀',       w:0.7, ins:0,   tag:'machete',d:'雨林开路，推进更快'},
+  {id:'suit',  n:'连体羽绒服',    w:3.8, ins:3.0, tag:'',      d:'保暖 +3.0，八千米级必需'}
+];
+
+var WSETS={
+  snow:[
+    {id:'clear', n:'晴',    dt: 1.5, mv:1.00, p:[.40,.26,.14,.12,.08]},
+    {id:'cloud', n:'阴',    dt: 0.0, mv:0.98, p:[.20,.32,.20,.18,.10]},
+    {id:'rain',  n:'雨夹雪', dt:-3.0, mv:0.82, p:[.16,.24,.28,.20,.12]},
+    {id:'wind',  n:'大风',  dt:-4.5, mv:0.80, p:[.10,.20,.24,.28,.18]},
+    {id:'snow',  n:'暴雪',  dt:-8.0, mv:0.55, p:[.06,.14,.20,.26,.34]}
+  ],
+  jungle:[
+    {id:'hot',   n:'闷热',  dt: 1.5, mv:1.00, p:[.32,.24,.22,.14,.08]},
+    {id:'cloud', n:'多云',  dt: 0.0, mv:0.98, p:[.24,.30,.24,.14,.08]},
+    {id:'shower',n:'阵雨',  dt:-1.5, mv:0.78, p:[.20,.24,.30,.18,.08]},
+    {id:'storm', n:'暴雨',  dt:-2.5, mv:0.52, p:[.10,.16,.24,.30,.20]},
+    {id:'mist',  n:'林雾',  dt:-0.8, mv:0.88, p:[.14,.24,.24,.24,.14]}
+  ],
+  desert:[
+    {id:'hot',   n:'酷热',  dt: 4.0, mv:0.88, p:[.34,.28,.20,.12,.06]},
+    {id:'clear', n:'晴',    dt: 1.0, mv:1.00, p:[.26,.28,.22,.16,.08]},
+    {id:'sand',  n:'沙暴',  dt:-2.0, mv:0.38, p:[.12,.20,.28,.26,.14]},
+    {id:'wind',  n:'风沙',  dt:-1.0, mv:0.70, p:[.16,.22,.24,.24,.14]},
+    {id:'cloud', n:'阴',    dt:-2.5, mv:0.95, p:[.12,.20,.24,.26,.18]}
+  ]
+};
+
+var ROUTES=[
+{
+ id:'ridge', n:'雪脊线', seal:'脊', sub:'碎石坡 · 垭口 · 暴雪',
+ km:56, step:5.0, cap:15.5, par:6, diff:1.00, heat:false, wset:'snow',
+ water:5.2, food:3.4, note:'1800 → 3767 m',
+ alt:function(k){ if(k<=14) return 1800+(k/14)*1967; if(k<=30) return 3767-((k-14)/16)*420;
+                  if(k<=46) return 3347-((k-30)/16)*700; return 2647-((k-46)/10)*447; },
+ env:function(a,ph,w){ return 18-(a-1500)/60 + w.dt + [-1.4,0,0,-4.2][ph]; },
+ desc:'入门线。坡度平缓、营地多，偶尔能捡到别人留下的补给。装备够厚就过得去，主要考的是别在夜里硬走。',
+ ev:evRidge
+},
+{
+ id:'everest', n:'珠穆朗玛峰', seal:'珠', sub:'大本营 → 顶峰 · 昆布冰川',
+ km:18, step:1.5, cap:24, par:8, diff:1.00, heat:false, wset:'snow',
+ water:4.6, food:2.9, note:'5364 → 8848 m',
+ alt:function(k){ if(k<3) return 5364+(k/3)*1036; return 6400+((Math.min(k,18)-3)/15)*2448; },
+ env:function(a,ph,w){ return 34-a/130 + w.dt + [-2.0,0.5,-1.0,-6.5][ph]; },
+ desc:'从大本营一路爬到顶，每段推进不到一公里，但缺氧、裂隙、突发风雪全是硬的。氧气瓶能把高反压下来一半。',
+ ev:evHigh
+},
+{
+ id:'k2', n:'乔戈里峰', seal:'K', sub:'无补给 · 落石与雪崩',
+ km:14, step:1.3, cap:24, par:8, diff:1.12, heat:false, wset:'snow',
+ water:4.2, food:2.9, note:'5150 → 8611 m',
+ alt:function(k){ return 5150+(k/14)*3461; },
+ env:function(a,ph,w){ return 32-a/120 + w.dt + [-2.4,0.2,-1.4,-7.0][ph]; },
+ desc:'五条线里最难的一条：更陡、风更大，落石与雪崩频繁，沿途没有任何营地补给。',
+ ev:evK2
+},
+{
+ id:'amazon', n:'亚马逊雨林', seal:'雨', sub:'闷热 · 沼泽 · 蚊虫',
+ km:96, step:6.4, cap:16, par:8, diff:1.06, heat:true, wset:'jungle',
+ water:6.4, food:1.9, note:'海拔 80 → 160 m',
+ alt:function(k){ return Math.round(110+45*Math.sin(k/9)); },
+ env:function(a,ph,w){ return 32-a/600 + w.dt + [-1.0,1.5,0.5,-3.2][ph]; },
+ desc:'没有雪，只有湿热。体温不再往下掉，反而会往上顶 —— 中暑和脱水才是主线。蚊帐、防水袋、开山刀值得带。',
+ ev:evJungle
+},
+{
+ id:'sahara', n:'撒哈拉沙漠', seal:'沙', sub:'白昼 43℃ · 夜寒 · 无水',
+ km:120, step:9.0, cap:24, par:9, diff:1.14, heat:true, wset:'desert',
+ water:8.6, food:3.2, note:'海拔 300 → 620 m',
+ alt:function(k){ return Math.round(380+90*Math.sin(k/11)); },
+ env:function(a,ph,w){ return [30,43,36,12][ph] + w.dt - a/900; },
+ desc:'白天热到不能走，夜里冷到要加衣。水是一切的中心：水袋、净水片、夜行，三件事决定你出不出得去。',
+ ev:evDesert
+}
+];
+
+var RMAP={}; ROUTES.forEach(function(r){ RMAP[r.id]=r; });
+var st=null, sel={}, rt=ROUTES[0];
+
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function wOf(set,id){ var arr=WSETS[set]; for(var i=0;i<arr.length;i++) if(arr[i].id===id) return arr[i]; return arr[0]; }
+function phaseName(p){return ['清晨','正午','黄昏','夜里'][p];}
+
+function loadSel(){
+  try{
+    var j=JSON.parse(localStorage.getItem(KEY+'.gear')||'null');
+    if(j&&typeof j==='object'&&!Array.isArray(j)) sel=j; else sel={};
+  }catch(e){ sel={}; }
+}
+function saveSel(){ try{ localStorage.setItem(KEY+'.gear',JSON.stringify(sel)); }catch(e){} }
+function gearOn(id){ return sel[id]===true; }
+function toggleGear(id){ sel[id]=!gearOn(id); saveSel(); }
+function weight(){ var s=0; GEAR.forEach(function(g){ if(gearOn(g.id)) s+=g.w; }); return s; }
+function has(tag){ var r=false; GEAR.forEach(function(g){ if(gearOn(g.id)&&g.tag===tag) r=true; }); return r; }
+function insul(){ var s=0; GEAR.forEach(function(g){ if(gearOn(g.id)) s+=g.ins; }); return s; }
+
+function renderRoutes(){
+  document.getElementById('routeBox').innerHTML=ROUTES.map(function(r){
+    return '<div class="rt'+(r.id===rt.id?' on':'')+'" data-rt="'+r.id+'">'+
+      '<span class="seal">'+r.seal+'</span>'+
+      '<span class="tx"><b>'+r.n+'</b><span>'+r.sub+'</span></span>'+
+      '<span class="mt"><i>'+r.km+' km</i><br>'+r.note+'</span></div>';
+  }).join('');
+  document.getElementById('rtDesc').textContent=rt.desc;
+  document.getElementById('rtNote').textContent='难度 '+stars(rt.diff);
+  document.getElementById('capNote').textContent='负重上限 '+rt.cap.toFixed(1)+' kg';
+  document.getElementById('gearHint').textContent=rt.heat
+    ? '这条线怕的不是冷，是热和渴。水和遮阳比羽绒更重要；体温顶到 39℃ 以上就开始中暑。'
+    : '食物与水会随行程消耗，帐篷决定夜里能不能真睡暖。重量超限就走不动 —— 带得越多，走得越慢。';
+  renderGear();
+}
+function stars(d){
+  var n=Math.round((d-0.9)*10), s='';
+  for(var i=0;i<5;i++) s+= i<n?'★':'☆';
+  return s;
+}
+function renderGear(){
+  document.getElementById('eqList').innerHTML=GEAR.map(function(g){
+    return '<div class="eq'+(gearOn(g.id)?' on':'')+'" data-g="'+g.id+'">'+
+      '<span class="box"></span><span class="nm"><b>'+g.n+'</b><span>'+g.d+'</span></span>'+
+      '<span class="wt">'+g.w.toFixed(2)+'</span></div>';
+  }).join('');
+  var w=weight(), o=w>rt.cap;
+  document.getElementById('loadN').textContent=w.toFixed(1)+' kg';
+  document.getElementById('loadN').className=o?'over':'';
+  document.getElementById('loadBar').querySelector('i').style.width=Math.min(100,w/rt.cap*100)+'%';
+  document.getElementById('startBtn').disabled=o||w<3;
+}
+
+function capWater(){ return has('tank')?160:100; }
+function newRun(){
+  var cap=capWater();
+  var startWater=(has('water')||has('tank'))?cap:Math.round(cap*0.3);
+  var startFood=has('food10')?175:(has('food6')?115:(has('food4')?70:22));
+  var ws=WSETS[rt.wset], pick=ws[Math.floor(Math.random()*ws.length)];
+  st={rt:rt.id, km:0, day:1, ph:0, hp:100, tp:37.0, minTp:37.0, maxTp:37.0,
+      wa:startWater, waCap:cap, fo:startFood, w:pick.id, log:[], over:false, dead:false,
+      reason:'', rng:(Date.now()%99991)|1, events:0};
+  pushLog('抵达'+rt.n+'起点：'+rt.note+'。装备总重 '+weight().toFixed(1)+' kg。','hl');
+  pushLog('气温 '+Math.round(rt.env(rt.alt(0),0,wOf(rt.wset,st.w)))+'℃，'+(rt.heat?'空气又湿又闷。':'风从侧后方过来。'),'');
+  save();
+}
+function rnd(){ st.rng=(st.rng*1103515245+12345)&0x7fffffff; return st.rng/0x7fffffff; }
+function pushLog(t,cls){
+  st.log.unshift({t:t,c:cls||''});
+  if(st.log.length>40) st.log.pop();
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({st:st})); }catch(e){} }
+function load(){
+  try{
+    var j=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(j&&j.st&&!j.st.over&&RMAP[j.st.rt]){ st=j.st; rt=RMAP[st.rt]; return true; }
+  }catch(e){}
+  return false;
+}
+
+function alt(k){ return Math.round(rt.alt(k)); }
+function envTemp(){ return rt.env(alt(st.km), st.ph, wOf(rt.wset, st.w)); }
+function felt(moving){
+  var base=envTemp();
+  if(rt.heat){
+    var f=base+(moving?3.4:0.6)+insul()*1.5;
+    if(has('sun')&&moving&&st.ph===1) f-=2.2;
+    return f;
+  }
+  var c=base+insul()*3.4+(moving?2.2:0);
+  if(st.ph===3&&has('tent')&&!moving) c+=6.0;
+  else if(st.ph===3&&has('tent')) c+=2.6;
+  return c;
+}
+function applyTemp(moving){
+  if(rt.heat){
+    var f=felt(moving);
+    if(st.ph===1&&moving) f+=2.2;          // 正午赶路最容易顶上去
+    if(f>35.5){
+      st.tp=Math.min(41.0, st.tp+(f-35.5)*0.045);
+      st.hp=Math.max(0, st.hp-(f-35.5)*(moving?0.48:0.2));
+    } else {
+      st.tp=st.tp>37.05?Math.max(37.0,st.tp-0.22):37.0;
+    }
+    if(st.tp>st.maxTp) st.maxTp=st.tp;
+  } else {
+    var c=felt(moving);
+    if(c<6){
+      var loss=Math.min(0.95,(6-c)*0.062);
+      if(has('shell')&&(st.w==='rain'||st.w==='snow'||st.w==='wind')) loss*=0.65;
+      st.tp=Math.max(31.5, st.tp-loss);
+    } else if(c>20){ st.tp=Math.min(37.4, st.tp+0.06); }
+    else { st.tp=Math.min(37.2, st.tp+0.12); }
+    if(st.tp<st.minTp) st.minTp=st.tp;
+  }
+}
+function advancePhase(){
+  st.ph++;
+  if(st.ph>3){
+    st.ph=0; st.day++;
+    pushLog('天又亮了。没扎营的一夜几乎没恢复，人明显发虚。','bad');
+    st.hp=Math.max(0,st.hp-4);
+  }
+  if(st.ph===3) pushLog(rt.heat?'天黑了，热气散得快，这个时段赶路反而舒服些。':'天暗下来了，气温往下掉。夜里赶路又慢又费体力，最好扎营。','');
+  var pool=WSETS[rt.wset], r=rnd(), acc=0, nw=st.w;
+  for(var i=0;i<pool.length;i++){ acc+=pool[i].p[st.ph]; if(r<acc){ nw=pool[i].id; break; } }
+  if(nw!==st.w){
+    st.w=nw;
+    var wn=wOf(rt.wset,nw).n;
+    if(nw==='snow'||nw==='storm'||nw==='sand') pushLog('天气翻脸：'+wn+'砸下来，能见度一下没了。','bad');
+    else pushLog('天色变了：'+wn+'。','');
+  }
+}
+
+function evRidge(r,A){
+  if(st.w==='snow'&&r<0.34){ st.hp=Math.max(0,st.hp-8); st.tp=Math.max(31.5,st.tp-0.5); return ' 暴雪把路标埋了，绕了半圈才找回碎石路。'; }
+  if(r<0.30){ var d=has('cramp')?7:16; st.hp=Math.max(0,st.hp-d+(has('med')?4:0)); return ' 一脚踩空滑下三米，膝盖磕在石头上。'; }
+  if(A>3350&&r<0.52){ st.hp=Math.max(0,st.hp-(has('oxy')?4:9)); return ' 头开始胀痛，呼吸比刚才更急 —— 高反上来了。'; }
+  if(r<0.66){ st.wa=Math.min(st.waCap,st.wa+16); st.fo=Math.min(100,st.fo+9); return ' 背风处有个别人留下的营地，捡到半瓶水和两块压缩饼干。'; }
+  if(r<0.80){ st.km=Math.min(rt.km,st.km+0.8); return ' 对面来了一支下撤队伍：前面垭口风大，靠右走有雪桥。'; }
+  st.hp=Math.max(0,st.hp-4); return ' 碎石坡上走了很久，脚踝有点酸。';
+}
+function evHigh(r,A){
+  if(r<0.26){ st.hp=Math.max(0,st.hp-(has('cramp')?5:10)); st.tp=Math.max(31.5,st.tp-0.3); return ' 冰裂缝张开一道口子，靠冰爪横切过去。'; }
+  if(A>7000&&r<0.48){ st.hp=Math.max(0,st.hp-(has('oxy')?5:11)); return ' 空气稀薄得像在吸空管，走十步就得低头喘。'; }
+  if(r<0.62){ st.hp=Math.max(0,st.hp-6); st.wa=Math.max(0,st.wa-4); return ' 风雪把路绳埋了，原地刨了半小时才接上。'; }
+  if(r<0.74){ st.wa=Math.min(st.waCap,st.wa+14); st.fo=Math.min(100,st.fo+8); return ' 海拔营地的补给箱还没清空，捡到水和能量胶。'; }
+  st.hp=Math.max(0,st.hp-5); return ' 碎石与冰面交替，节奏一直提不起来。';
+}
+function evK2(r,A){
+  if(r<0.30){ st.hp=Math.max(0,st.hp-(has('cramp')?7:14)); return ' 上方传来碎石滚动的声音，抱头贴壁，还是被砸中了肩。'; }
+  if(A>6800&&r<0.50){ st.hp=Math.max(0,st.hp-(has('oxy')?6:11)); return ' 缺氧让你开始分不清自己在第几段路绳上。'; }
+  if(r<0.60){ st.km=Math.max(0,st.km-0.6); st.hp=Math.max(0,st.hp-6); return ' 雪檐塌了一块，只能退回上一段重新找路。'; }
+  if(r<0.70){ st.tp=Math.max(31.5,st.tp-0.6); return ' 风把冲锋衣吹得贴在身上，暖意一点点被抽走。'; }
+  st.hp=Math.max(0,st.hp-6); return ' 一路都在硬撑，节奏被打乱。';
+}
+function evJungle(r,A){
+  if(r<0.22){ st.hp=Math.max(0,st.hp-(has('net')?4:11)); return ' 蚊虫像一团雾扑上来，裸露的皮肤立刻起了一片包。'; }
+  if(r<0.40){ st.km=Math.max(0,st.km-1.6); st.hp=Math.max(0,st.hp-5); return ' 踩进一片看不出深浅的沼泽，绕回去多走了两公里。'; }
+  if(st.w==='storm'&&r<0.56){ st.hp=Math.max(0,st.hp-(has('dry')?3:8)); st.wa=Math.min(st.waCap,st.wa+8); return ' 暴雨把路冲成了溪，装备湿了一半。'; }
+  if(r<0.72){ st.fo=Math.min(100,st.fo+12); st.wa=Math.min(st.waCap,st.wa+10); return ' 找到一丛野果和一条清水支流，补了吃的和喝的。'; }
+  if(r<0.82){ st.hp=Math.max(0,st.hp-6); return ' 藤蔓里窜过一只大猫的影子，你握紧开山刀退了两步。'; }
+  st.hp=Math.max(0,st.hp-4); st.wa=Math.max(0,st.wa-3); return ' 湿热压得人喘不上气，汗一直不干。';
+}
+function evDesert(r,A){
+  if(st.w==='sand'&&r<0.36){ st.hp=Math.max(0,st.hp-(has('dry')?5:12)); st.wa=Math.max(0,st.wa-6); return ' 沙暴里走了两个小时，方向全靠指北针，水被吹得只剩半壶。'; }
+  if(r<0.52){ st.wa=Math.max(0,st.wa-8); st.hp=Math.max(0,st.hp-6); return ' 以为前面是水，走过去只有一层发烫的砂砾 —— 海市蜃楼。'; }
+  if(r<0.66){ st.wa=Math.min(st.waCap,st.wa+26); st.fo=Math.min(100,st.fo+8); return ' 碰到一支驼队，换了半袋水，还讨到两块馕。'; }
+  if(st.ph===1&&r<0.80){ st.hp=Math.max(0,st.hp-(has('sun')?8:15)); return ' 正午的太阳把岩面烤得发白，脚下像踩在炉子上。'; }
+  st.hp=Math.max(0,st.hp-5); st.wa=Math.max(0,st.wa-3); return ' 砂砾一踩一滑，走三步退半步。';
+}
+function rollEvent(){
+  if(rnd()>0.42) return '';
+  st.events++;
+  return rt.ev(rnd(), alt(st.km));
+}
+
+function actGo(){
+  if(st.over) return;
+  var pole=has('pole')?0.78:1;
+  var w=wOf(rt.wset,st.w);
+  var base=rt.step*w.mv*(0.82+0.36*rnd());
+  var wpen=1-Math.min(0.22,Math.max(0,(weight()-9)/9*0.22));
+  if(st.ph===3&&!rt.heat) wpen*=0.5;
+  if(rt.id==='amazon'&&has('machete')) wpen*=1.12;
+  st.km=Math.min(rt.km, st.km+Math.max(0.35, base*wpen));
+
+  var cost=(6.6+rnd()*2.8)*(1+(alt(st.km)-1000)/14000)*rt.diff;
+  if(st.ph===3&&!rt.heat) cost*=1.9;
+  if(st.ph===3&&!has('lamp')&&!rt.heat) cost*=1.15;
+  if(st.ph===1&&rt.heat&&!has('sun')) cost*=1.25;
+  if(has('shell')&&(st.w==='rain'||st.w==='snow'||st.w==='wind')) cost*=0.88;
+  if(has('dry')&&(st.w==='storm'||st.w==='shower')) cost*=0.9;
+  st.hp=Math.max(0,st.hp-cost);
+
+  var waCost=rt.water*(st.ph===1?1.28:1)*(rt.heat?1.08:1);
+  if(st.ph===3&&rt.heat) waCost*=0.72;
+  st.wa=Math.max(0,st.wa-waCost);
+  st.fo=Math.max(0,st.fo-rt.food);
+
+  applyTemp(true);
+  var ev=rollEvent();
+
+  if(st.wa<=0){ st.hp=Math.max(0,st.hp-(rt.heat?12:7)); pushLog('水壶空了，喉咙干得发疼。','bad'); }
+  if(st.fo<=0){ st.hp=Math.max(0,st.hp-6); pushLog('口粮见底，腿开始发软。','bad'); }
+  if(!rt.heat&&st.tp<35.2) pushLog('手指有点不听使唤，得想办法回温。','bad');
+  if(rt.heat&&st.tp>39.2) pushLog('耳鸣、眼前发花，是热得过了头。','bad');
+  if(!rt.heat&&st.tp<34) st.hp=Math.max(0,st.hp-8);
+  if(rt.heat&&st.tp>40.2) st.hp=Math.max(0,st.hp-9);
+
+  pushLog('推进到 '+st.km.toFixed(1)+' / '+rt.km+' km，海拔 '+alt(st.km)+' m。'+ev,'');
+  advancePhase();
+  afterStep();
+}
+function actRest(){
+  if(st.over) return;
+  var gain=Math.round(14+8*rt.diff)+(has('stove')?9:0);
+  if(rt.heat&&st.ph===1) gain-=3;
+  st.hp=Math.min(100,st.hp+gain);
+  st.wa=Math.max(0,st.wa-rt.water*0.55); st.fo=Math.max(0,st.fo-2.4);
+  if(has('stove')) st.tp=Math.min(37.2,st.tp+0.3);
+  else applyTemp(false);
+  if(rt.heat&&st.ph!==1) st.tp=Math.max(37.0,st.tp-0.35);   // 找阴凉坐一会儿
+  pushLog('原地休整一段'+(has('stove')?'，烧了壶水':'')+'，把呼吸压平。','');
+  advancePhase(); afterStep();
+}
+function actCamp(){
+  if(st.over) return;
+  if(has('tent')){
+    st.hp=Math.min(100,st.hp+Math.round(32+15*rt.diff)+(has('stove')?4:0)+(st.fo>50?3:0));
+    if(rt.heat) st.tp=Math.max(37.0,st.tp-0.9); else st.tp=Math.min(37.2,st.tp+0.45);
+  } else {
+    st.hp=Math.max(0,st.hp-6); if(!rt.heat) st.tp=Math.max(31.5,st.tp-0.5);
+    pushLog(rt.heat?'没帐篷，只能裹着防潮垫睡在树根间，虫子整夜没停。':'没有帐篷，只能把睡袋铺在石窝里，风从领口灌进来。','bad');
+  }
+  if(has('purify')){
+    var add=rt.heat?26:22;
+    st.wa=Math.min(st.waCap,st.wa+add);
+    pushLog('取了水'+(rt.heat?'':'、化了雪')+'，投净水片，补 '+add+'。','good');
+  }
+  if(has('net')&&rt.heat) pushLog('蚊帐里终于安静了，睡了三小时整觉。','');
+  st.fo=Math.max(0,st.fo-3);
+  st.ph=0;
+  applyTemp(false);
+  if(has('stove')) st.tp=Math.min(37.2,st.tp+0.3);
+  st.day++;
+  st.wa=Math.max(0,st.wa-2);
+  pushLog('第 '+st.day+' 天。'+(rt.heat?'天亮得很快，湿气从地面蒸上来。':'天亮时帐篷内壁结了一层霜。'),'');
+  afterStep();
+}
+function actSos(){
+  if(st.over) return;
+  if(!has('sat')){ pushLog('手机早没信号了，喊了两声，只有回声。','bad'); render(); return; }
+  endRun(false,true);
+}
+
+function afterStep(){
+  if(st.km>=rt.km){ endRun(true,false); return; }
+  if(st.hp<=0){ st.reason=rt.heat?'体力与水分一起见底，倒在滚烫的地面上':'体力耗尽，倒在雪坡上'; endRun(false,false); return; }
+  if(!rt.heat&&st.tp<33.4){ st.reason='低体温症，意识一点点模糊'; endRun(false,false); return; }
+  if(rt.heat&&st.tp>41.0){ st.reason='热射病，皮肤干得发烫，人已经不清醒'; endRun(false,false); return; }
+  save(); render();
+}
+
+function endRun(survive,sos){
+  st.over=true;
+  var g='D';
+  if(survive){
+    var fast=st.day<=rt.par+1;
+    var stress=rt.heat?(40.6-st.maxTp):(st.minTp-33.4);
+    if(st.hp>45&&fast&&(rt.heat?stress>0.4:stress>1.4)) g='S';
+    else if(st.hp>26) g='A';
+    else if(st.hp>8) g='B';
+    else g='C';
+  } else g = st.km>=rt.km*0.75?'C':'D';
+  var reason;
+  if(survive) reason='第 '+st.day+' 天，你走完了'+rt.n+'。'+rt.km+' 公里，'+(rt.heat?'湿热':'风雪')+'都留在身后。';
+  else if(sos) reason='按下卫星通讯的求救键，救援把你接走。线没走完，但活着回去了。';
+  else reason=st.reason||'行程中断。';
+  st.dead=!survive; st.sos=!!sos;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  document.getElementById('ovG').textContent=g;
+  document.getElementById('ovS').textContent=survive?'生 还 · 走 完 全 程':(sos?'撤 离':'失 败');
+  document.getElementById('ovKm').textContent=st.km.toFixed(1)+' km';
+  document.getElementById('ovDay').textContent=st.day+' 天';
+  document.getElementById('ovHp').textContent=Math.round(Math.max(0,st.hp));
+  document.getElementById('ovTpLabel').textContent=rt.heat?'最高体温':'最低体温';
+  document.getElementById('ovTp').textContent=(rt.heat?st.maxTp:st.minTp).toFixed(1)+'℃';
+  document.getElementById('ovReason').textContent=reason;
+  document.getElementById('over').classList.add('on');
+  render();
+}
+
+function render(){
+  if(!st) return;
+  document.getElementById('setup').style.display='none';
+  document.getElementById('game').style.display='';
+  document.getElementById('dock').style.display='flex';
+  document.getElementById('subLine').textContent=rt.n+' · '+rt.km+' 公 里';
+  document.getElementById('gTitle').textContent=rt.n;
+  document.getElementById('vHp').textContent=Math.round(Math.max(0,st.hp));
+  document.getElementById('bHp').style.width=clamp(st.hp,0,100)+'%';
+  document.getElementById('bHp').parentNode.className='track'+(st.hp<34?' low':'');
+  document.getElementById('vTp').textContent=st.tp.toFixed(1);
+  document.getElementById('tpLabel').textContent=rt.heat?'体温 · 中暑':'体温';
+  var tpw=rt.heat?clamp((st.tp-36.4)/4.5*100,4,100):clamp((st.tp-32)/6*100,0,100);
+  document.getElementById('bTp').style.width=tpw+'%';
+  document.getElementById('bTp').parentNode.className='track'+((rt.heat?st.tp>38.6:st.tp<35)?' low':(rt.heat?'':' warm'));
+  document.getElementById('vWa').textContent=Math.round(st.wa);
+  document.getElementById('bWa').style.width=clamp(st.wa/st.waCap*100,0,100)+'%';
+  document.getElementById('bWa').parentNode.className='track'+(st.wa<st.waCap*0.22?' low':'');
+  document.getElementById('vFo').textContent=Math.round(st.fo);
+  document.getElementById('bFo').style.width=clamp(st.fo,0,100)+'%';
+  document.getElementById('bFo').parentNode.className='track'+(st.fo<22?' low':'');
+  document.getElementById('vKm').textContent=st.km.toFixed(1)+' / '+rt.km;
+  document.getElementById('vAlt').textContent=alt(st.km)+' m';
+  document.getElementById('vDay').textContent=st.day+' 天';
+  document.getElementById('gPhase').textContent=phaseName(st.ph);
+  document.getElementById('gBar').style.width=clamp(st.km/rt.km*100,0,100)+'%';
+  var w=wOf(rt.wset,st.w), t=Math.round(envTemp());
+  document.getElementById('gWeather').textContent=w.n+' · '+(t>0?'+':'')+t+'℃';
+  document.getElementById('logBox').innerHTML=st.log.map(function(l){ return '<div class="'+l.c+'">'+l.t+'</div>'; }).join('');
+  ['bGo','bRest','bCamp'].forEach(function(id){ document.getElementById(id).disabled=!!st.over; });
+  document.getElementById('bSos').disabled=!!st.over||!has('sat');
+}
+
+document.getElementById('routeBox').addEventListener('click',function(e){
+  var el=e.target.closest('.rt'); if(!el) return;
+  rt=RMAP[el.getAttribute('data-rt')];
+  renderRoutes();
+});
+document.getElementById('eqList').addEventListener('click',function(e){
+  var el=e.target.closest('.eq'); if(!el) return;
+  toggleGear(el.getAttribute('data-g'));
+  renderGear();
+});
+document.getElementById('resetGear').onclick=function(){ sel={}; saveSel(); renderGear(); };
+document.getElementById('startBtn').onclick=function(){ if(weight()>rt.cap) return; newRun(); render(); };
+document.getElementById('bGo').onclick=actGo;
+document.getElementById('bRest').onclick=actRest;
+document.getElementById('bCamp').onclick=actCamp;
+document.getElementById('bSos').onclick=actSos;
+document.getElementById('ovAgain').onclick=function(){
+  document.getElementById('over').classList.remove('on');
+  document.getElementById('game').style.display='none';
+  document.getElementById('dock').style.display='none';
+  document.getElementById('setup').style.display='';
+  document.getElementById('subLine').textContent='五 条 线 路 · 选 一 条 走 出 去';
+  renderRoutes();
+};
+document.getElementById('ovBack').onclick=function(){ location.href='index.html'; };
+
+loadSel();
+if(load()){ document.getElementById('subLine').textContent=rt.n+' · '+rt.km+' 公 里'; render(); }
+else renderRoutes();
+})();
+</script>
+</body>
+</html>
