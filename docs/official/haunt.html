@@ -438,6 +438,7 @@ function maxHp(){ return 100 + Math.floor(A('def')*2.2); }
 function chanceOf(tier){
   var g=GH[tier], r=S.rank;
   var base=g.base;
+  if(tier<4) base+=20;                        /* 红衣以下 +20% */
   if(g.grow!=null && r>=g.grow){ base += (r-g.grow+1)*(tier>=6?2:1.5); }
   base += r;                                  /* 每升一级 +1% */
   var power=(A('atk')*0.55 + A('agi')*0.45) - tier*14;
