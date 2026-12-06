@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A08">
+<title>游戏小站 · 航图寻路</title>
+<style>
+:root{--gold:#C9A96A;--text:#E7DECB;--dim:#9A917C;--line:rgba(201,169,106,.26);--gRGB:201,169,106}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1A1712 0%,#121110 42%,#0A0A08 72%,#080807 100%);
+ color:var(--text);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
+ padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;letter-spacing:.02em}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.42);background:rgba(12,10,8,.7);color:#DCCFB4;
+ border-radius:14px;padding:5px 11px;font-size:11px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.26em;font-weight:400;margin:16px 0 4px}
+.sub{font-size:9.5px;letter-spacing:.26em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.55),transparent);margin:12px 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.008));padding:13px;margin-top:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:13px;letter-spacing:.2em;font-weight:400;margin:0}
+.card-n{font-size:10px;color:var(--dim)}
+.q{width:100%;margin-top:8px;background:rgba(0,0,0,.28);border:1px solid rgba(var(--gRGB),.3);border-radius:9px;
+ color:#EADFC5;padding:9px 11px;font-size:11.5px;font-family:inherit;letter-spacing:.04em;outline:none}
+.q::placeholder{color:#7C7361}
+.q:focus{border-color:rgba(var(--gRGB),.7)}
+.pick{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pick .f{flex:1;border:1px solid rgba(var(--gRGB),.24);border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.2);cursor:pointer}
+.pick .f.on{border-color:rgba(var(--gRGB),.8);background:rgba(var(--gRGB),.1)}
+.pick .f em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.1em}
+.pick .f b{font-family:Georgia,serif;font-size:14px;color:#EFE3C6;font-weight:400;letter-spacing:.06em}
+.pick .f small{display:block;font-size:9.5px;color:#9C927E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swap{border:1px solid rgba(var(--gRGB),.35);background:rgba(0,0,0,.2);color:#CFC2A8;border-radius:9px;
+ width:38px;height:38px;font-size:14px;font-family:inherit;cursor:pointer;flex:0 0 auto}
+#list{max-height:200px;overflow:auto}
+.opt{display:flex;align-items:baseline;gap:9px;padding:8px 10px;margin-top:6px;border:1px solid rgba(var(--gRGB),.2);
+ border-radius:9px;cursor:pointer;background:rgba(0,0,0,.18)}
+.opt:hover{border-color:rgba(var(--gRGB),.6)}
+.opt .k{font-family:Georgia,serif;font-size:11px;color:var(--gold);min-width:56px;letter-spacing:.06em}
+.opt .n{flex:1;font-size:11px;color:#E4D8BE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .c{font-size:9.5px;color:var(--dim);white-space:nowrap}
+.plane{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px}
+.pl{flex:0 0 auto;border:1px solid rgba(var(--gRGB),.24);border-radius:8px;background:rgba(0,0,0,.2);color:#CFC2A8;
+ font-size:10.5px;padding:6px 9px;font-family:inherit;cursor:pointer;letter-spacing:.04em}
+.pl.on{border-color:rgba(var(--gRGB),.8);color:#F1E1BA;background:rgba(var(--gRGB),.12)}
+canvas{width:100%;display:block;border-radius:10px;background:#080a09;border:1px solid rgba(var(--gRGB),.16);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.g{border:1px solid rgba(var(--gRGB),.18);border-radius:9px;padding:7px 3px;text-align:center;background:rgba(255,255,255,.018)}
+.g em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.06em}
+.g b{display:block;font-family:Georgia,serif;font-size:12.5px;color:#EADFC5;font-weight:400;margin-top:2px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}
+.alt{border:1px solid rgba(var(--gRGB),.16);border-radius:8px;padding:6px;font-size:9.5px;color:#B7AB93;text-align:center;line-height:1.6}
+.alt b{display:block;font-family:Georgia,serif;font-size:11px;color:#E4D8BE;font-weight:400}
+.alt i{font-style:normal;color:#8E8470}
+.wp{font:400 10px/1.9 ui-monospace,Menlo,Consolas,monospace;color:#9FBE94;max-height:150px;overflow:auto;margin-top:8px}
+.wp span{color:#6F8A68}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:1px solid rgba(var(--gRGB),.5);background:linear-gradient(160deg,rgba(var(--gRGB),.2),rgba(var(--gRGB),.06));
+ color:#F3E9D2;border-radius:9px;padding:9px 10px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(var(--gRGB),.24);color:#C8BCA4}
+.sv{display:flex;align-items:center;gap:8px;border-bottom:1px dashed rgba(var(--gRGB),.14);padding:7px 0;font-size:10.5px}
+.sv b{font-family:Georgia,serif;font-weight:400;color:#EADFC5;letter-spacing:.04em}
+.sv em{font-style:normal;color:var(--dim);font-size:9.5px}
+.sv .x,.sv .go{margin-left:auto;border:1px solid rgba(var(--gRGB),.22);border-radius:6px;background:none;color:#B5A88F;
+ font-size:9.5px;padding:1px 7px;font-family:inherit;cursor:pointer}
+.sv .go{margin-left:0}
+.empty{font-size:11px;color:var(--dim);line-height:1.9;padding:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;
+ background:rgba(12,10,8,.96);border:1px solid rgba(var(--gRGB),.45);color:#EADFC5;border-radius:10px;padding:9px 14px;
+ font-size:11.5px;transition:.28s;z-index:120;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>航 图 寻 路</h1>
+<div class="sub">GREAT CIRCLE · 航路 · 备降</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="card-h"><h2>起降机场</h2><span class="card-n" id="tip">点一下机场再搜另一个</span></div>
+  <div class="pick">
+    <div class="f" id="fFrom" data-slot="from"><em>起飞机场</em><b>—</b><small>—</small></div>
+    <button class="swap" id="btnSwap" type="button">⇄</button>
+    <div class="f" id="fTo" data-slot="to"><em>到达机场</em><b>—</b><small>—</small></div>
+  </div>
+  <input class="q" id="q" placeholder="搜 ZUCK / CKG / 重庆 / London" autocomplete="off">
+  <div id="list"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>机型</h2><span class="card-n" id="acInfo">—</span></div>
+  <div class="plane" id="planes"></div>
+  <canvas id="map" height="230"></canvas>
+  <div class="grid">
+    <div class="g"><em>距离</em><b id="dist">—</b></div>
+    <div class="g"><em>初始航向</em><b id="hdg">—</b></div>
+    <div class="g"><em>航时</em><b id="dur">—</b></div>
+    <div class="g"><em>燃油</em><b id="fuel">—</b></div>
+  </div>
+  <div class="grid2" id="alts"></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>时刻 · 时差 · 航程</h2><span class="card-n" id="tzc">—</span></div>
+  <div class="acts" style="align-items:center;gap:10px">
+    <span style="font-size:10px;color:#8A8069;letter-spacing:.1em">起飞时刻（当地）</span>
+    <input id="depT" type="time" value="09:00" style="background:rgba(255,255,255,.04);border:1px solid rgba(201,169,106,.3);border-radius:8px;color:#E7DECB;padding:4px 8px;font:400 12px/1.4 inherit">
+  </div>
+  <div class="grid">
+    <div class="g"><em>到达当地</em><b id="arrLocal">—</b></div>
+    <div class="g"><em>时差</em><b id="tzDiff">—</b></div>
+    <div class="g"><em>机型航程</em><b id="maxR">—</b></div>
+    <div class="g"><em>余量</em><b id="spare">—</b></div>
+  </div>
+  <div class="rw" id="routeNote">—</div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>航线明信片</h2><span class="card-n" id="pcN">—</span></div>
+  <div id="postcard" style="border:1px solid rgba(201,169,106,.34);border-radius:12px;padding:14px 15px;background:linear-gradient(165deg,rgba(201,169,106,.10),rgba(255,255,255,.02));font:400 12px/1.95 Georgia,'Songti SC',serif;color:#E6DAC0;letter-spacing:.04em;white-space:pre-wrap">—</div>
+  <div class="acts">
+    <button class="btn" id="btnPc" type="button">换一句</button>
+    <button class="btn ghost" id="btnPcCopy" type="button">复制明信片</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>航路点</h2><span class="card-n" id="wpN">—</span></div>
+  <div class="wp" id="wps"></div>
+  <div class="acts">
+    <button class="btn" id="btnSave" type="button">保存这条航线</button>
+    <button class="btn ghost" id="btnCopy" type="button">复制航路</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>我的航线</h2><span class="card-n" id="svN">0 条</span></div>
+  <div id="saved"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="airport_geo.js"></script>
+<script src="airport_core.js"></script>
+<script src="airports_data.js"></script>
+<script src="world_land.js"></script>
+<script>
+function wingExit(){ var u=location.pathname.indexOf('/site/')>=0?'home.html':'index.html'; location.href=u; }
+function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1800); }
+(function(){
+'use strict';
+var KEY='wing.nav.v1';
+var AP=window.__WING_AP||[], XY=window.__WING_AXY||{}, CORE=window.__WING_CORE||[], LAND=window.__WING_LAND||[];
+
+/* 机型：巡航速度 km/h，小时油耗 kg/h */
+var ACS=[
+  {n:'C919',   v:830, f:2300, r:5555},
+  {n:'A320neo',v:840, f:2400, r:6300},
+  {n:'B737-800',v:840, f:2500, r:5765},
+  {n:'A321neo',v:830, f:2300, r:7400},
+  {n:'A330-300',v:870, f:5300, r:11750},
+  {n:'B787-9', v:900, f:5400, r:14140},
+  {n:'A350-900',v:900, f:5600, r:15000},
+  {n:'B777-300ER',v:905, f:7500, r:13650},
+  {n:'B747-8F', v:900, f:9000, r:8130},
+  {n:'ARJ21-700',v:780, f:1600, r:3700}
+];
+
+/* 机场表 */
+var ALL=[], GOT={};
+function push(a){
+  if(!a.icao||GOT[a.icao]||GOT[a.iata]) return;
+  GOT[a.icao]=1; GOT[a.iata]=1; ALL.push(a);
+}
+for(var ci=0;ci<CORE.length;ci++){
+  var c=CORE[ci], cg=XY[c.o];
+  if(!cg) continue;
+  push({iata:c.i,icao:c.o,name:c.n,city:c.c,cn:1,lat:cg[0],lon:cg[1],elev:cg[2]});
+}
+for(var i=0;i<AP.length;i++){
+  var a=AP[i], g=XY[a[1]];
+  if(!g) continue;
+  push({iata:a[0],icao:a[1],name:a[2],city:a[3],lat:g[0],lon:g[1],elev:g[2]});
+}
+function find(k){
+  k=(k||'').toUpperCase();
+  for(var i=0;i<ALL.length;i++) if(ALL[i].iata===k||ALL[i].icao===k) return ALL[i];
+  return null;
+}
+
+var S={from:'CKG', to:'LHR', ac:'B787-9', saved:[]};
+try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o) S=Object.assign(S,o); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------- 大圆计算 ---------- */
+var R=6371.0088;
+function rad(d){ return d*Math.PI/180; }
+function deg(r){ return r*180/Math.PI; }
+function gcDist(a,b){
+  var dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon);
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function bearing(a,b){
+  var y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat));
+  var x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));
+  return (deg(Math.atan2(y,x))+360)%360;
+}
+/* 大圆插值（slerp），t:0..1 */
+function interp(a,b,t){
+  var la1=rad(a.lat), lo1=rad(a.lon), la2=rad(b.lat), lo2=rad(b.lon);
+  var d=2*Math.asin(Math.min(1,Math.sqrt(Math.pow(Math.sin((la2-la1)/2),2)+
+      Math.cos(la1)*Math.cos(la2)*Math.pow(Math.sin((lo2-lo1)/2),2))));
+  if(d<1e-9) return {lat:a.lat,lon:a.lon};
+  var A=Math.sin((1-t)*d)/Math.sin(d), B=Math.sin(t*d)/Math.sin(d);
+  var x=A*Math.cos(la1)*Math.cos(lo1)+B*Math.cos(la2)*Math.cos(lo2);
+  var y=A*Math.cos(la1)*Math.sin(lo1)+B*Math.cos(la2)*Math.sin(lo2);
+  var z=A*Math.sin(la1)+B*Math.sin(la2);
+  return {lat:deg(Math.atan2(z,Math.sqrt(x*x+y*y))),lon:deg(Math.atan2(y,x))};
+}
+function fmtLL(p){
+  var ns=p.lat>=0?'N':'S', ew=p.lon>=0?'E':'W';
+  return Math.abs(p.lat).toFixed(2)+ns+' '+Math.abs(p.lon).toFixed(2)+ew;
+}
+
+/* ---------- 地图 ---------- */
+function drawMap(a,b,path,alts){
+  var cv=document.getElementById('map');
+  var w=cv.clientWidth||340, h=230, dpr=window.devicePixelRatio||1;
+  cv.width=w*dpr; cv.height=h*dpr;
+  var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  /* 经度包装：跨日界线时把两个经度拉到一起，其他点就近映射到这条航线附近 */
+  var lon1=a.lon, lon2=b.lon;
+  if(Math.abs(lon1-lon2)>180){ if(lon1<lon2) lon1+=360; else lon2+=360; }
+  var center=(lon1+lon2)/2;
+  function wx(lon){ return lon+360*Math.round((center-lon)/360); }
+  var minLon=Math.min(lon1,lon2), maxLon=Math.max(lon1,lon2);
+  var minLat=Math.min(a.lat,b.lat), maxLat=Math.max(a.lat,b.lat);
+  var padLon=Math.max(6,(maxLon-minLon)*0.22), padLat=Math.max(5,(maxLat-minLat)*0.3);
+  minLon-=padLon; maxLon+=padLon; minLat-=padLat; maxLat+=padLat;
+  if(maxLat-minLat<24){ var mid=(maxLat+minLat)/2; minLat=mid-12; maxLat=mid+12; }
+  if(maxLon-minLon<20){ var mid2=(maxLon+minLon)/2; minLon=mid2-10; maxLon=mid2+10; }
+  var PW=maxLon-minLon, PH=maxLat-minLat;
+  var pad=8;
+  var sc=Math.min((w-pad*2)/PW,(h-pad*2)/PH);
+  var ox=(w-PW*sc)/2, oy=(h-PH*sc)/2;
+  function X(lon){ return ox+(wx(lon)-minLon)*sc; }
+  function Y(lat){ return oy+(maxLat-lat)*sc; }
+
+  /* 海 */
+  ctx.fillStyle='#0a0e0f'; ctx.fillRect(0,0,w,h);
+  /* 陆地：逐点多边形展开经度，跨日界线的长边断开，避免整幅横条 */
+  ctx.fillStyle='rgba(56,56,45,.95)';
+  ctx.strokeStyle='rgba(201,169,106,.26)';
+  ctx.lineWidth=.7;
+  for(var p=0;p<LAND.length;p++){
+    var poly=LAND[p];
+    if(poly.length<3) continue;
+    var xs=[], ys=[], prev=null, minx=1e9, maxx=-1e9;
+    for(var q=0;q<poly.length;q++){
+      var lon=poly[q][0];
+      if(prev!==null){
+        while(lon-prev>180) lon-=360;
+        while(lon-prev<-180) lon+=360;
+      }
+      prev=lon; xs.push(lon); ys.push(poly[q][1]);
+    }
+    var sum=0; for(var t2=0;t2<xs.length;t2++) sum+=xs[t2];
+    var shift=360*Math.round((center-(sum/xs.length))/360);
+    for(var k=0;k<xs.length;k++){ xs[k]+=shift; if(xs[k]<minx)minx=xs[k]; if(xs[k]>maxx)maxx=xs[k]; }
+    if(maxx<minLon-3||minx>maxLon+3) continue;
+    var wide=(maxx-minx)>(maxLon-minLon)*1.05;
+    ctx.beginPath();
+    var px=null;
+    for(var q2=0;q2<poly.length;q2++){
+      var x=ox+(xs[q2]-minLon)*sc, y=Y(ys[q2]);
+      if(px===null||!isFinite(px)||Math.abs(x-px)>w*0.55){ ctx.moveTo(x,y); }
+      else ctx.lineTo(x,y);
+      px=x;
+    }
+    if(!wide){ ctx.closePath(); ctx.fill(); }
+    ctx.stroke();
+  }
+
+  /* 经纬网 */
+  ctx.strokeStyle='rgba(201,169,106,.12)'; ctx.lineWidth=.6;
+  var stepLat=PH>60?30:(PH>25?20:10);
+  for(var la=Math.ceil(minLat/stepLat)*stepLat; la<maxLat; la+=stepLat){
+    ctx.beginPath(); ctx.moveTo(0,Y(la)); ctx.lineTo(w,Y(la)); ctx.stroke();
+  }
+  var stepLon=PW>90?45:(PW>40?20:10);
+  for(var lo=Math.ceil(minLon/stepLon)*stepLon; lo<maxLon; lo+=stepLon){
+    ctx.beginPath(); ctx.moveTo(X(lo),0); ctx.lineTo(X(lo),h); ctx.stroke();
+  }
+
+  /* 备降场 */
+  alts.forEach(function(al){
+    var x=X(al.lon), y=Y(al.lat);
+    if(x<-20||x>w+20||y<-20||y>h+20) return;
+    ctx.beginPath(); ctx.arc(x,y,2.2,0,Math.PI*2);
+    ctx.fillStyle='rgba(140,190,170,.85)'; ctx.fill();
+    ctx.fillStyle='rgba(150,170,150,.7)'; ctx.font='8.5px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText(al.iata,x+4,y+3);
+  });
+
+  /* 航线 */
+  ctx.beginPath();
+  path.forEach(function(pt,i){
+    var x=X(pt.lon), y=Y(pt.lat);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.strokeStyle='rgba(240,215,155,.9)'; ctx.lineWidth=1.6; ctx.stroke();
+  /* 航线点 */
+  path.forEach(function(pt,i){
+    if(i%Math.max(1,Math.round(path.length/8))!==0 && i!==path.length-1) return;
+    ctx.beginPath(); ctx.arc(X(pt.lon),Y(pt.lat),1.6,0,Math.PI*2);
+    ctx.fillStyle='rgba(240,215,155,.75)'; ctx.fill();
+  });
+
+  /* 起降点 */
+  function mark(ap,label){
+    var x=X(ap.lon), y=Y(ap.lat);
+    ctx.beginPath(); ctx.arc(x,y,3.6,0,Math.PI*2); ctx.fillStyle='#E9D9B4'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.strokeStyle='rgba(201,169,106,.55)'; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle='#EFE3C6'; ctx.font='10px Georgia,serif'; ctx.textAlign='center';
+    ctx.fillText(label,x,y-11);
+  }
+  mark(a,a.icao); mark(b,b.icao);
+}
+
+/* ---------- 主渲染 ---------- */
+function acInfo(){ for(var i=0;i<ACS.length;i++) if(ACS[i].n===S.ac) return ACS[i]; return ACS[0]; }
+function altsFor(dest, from){
+  var arr=[];
+  for(var i=0;i<ALL.length;i++){
+    var p=ALL[i];
+    if(p.icao===dest.icao||p.icao===from.icao) continue;
+    var d=gcDist(dest,p);
+    if(d<900) arr.push({iata:p.iata,icao:p.icao,name:p.name,lon:p.lon,lat:p.lat,d:d});
+  }
+  arr.sort(function(x,y){ return x.d-y.d; });
+  return arr.slice(0,3);
+}
+function render(){
+  var a=find(S.from), b=find(S.to);
+  if(!a||!b) return;
+  document.getElementById('fFrom').innerHTML='<em>起飞机场</em><b>'+a.iata+'</b><small>'+a.name+'</small>';
+  document.getElementById('fTo').innerHTML='<em>到达机场</em><b>'+b.iata+'</b><small>'+b.name+'</small>';
+
+  var dist=gcDist(a,b);
+  var ac=acInfo();
+  var hdg=bearing(a,b);
+  var hours=dist/ac.v+0.25;                 /* 加 15 分钟爬升下降 */
+  var fuel=hours*ac.f*1.08;                 /* 8% 备份 */
+  document.getElementById('dist').textContent=Math.round(dist)+' km';
+  document.getElementById('hdg').textContent=Math.round(hdg)+'°';
+  document.getElementById('dur').textContent=(Math.floor(hours)+'h'+('0'+Math.round((hours%1)*60)).slice(-2)+'m');
+  document.getElementById('fuel').textContent=(fuel/1000).toFixed(1)+' t';
+  document.getElementById('acInfo').textContent=ac.n+' · 巡航 '+ac.v+' km/h';
+
+  var n=Math.max(2,Math.min(14,Math.round(dist/600)));
+  var path=[];
+  for(var i=0;i<=n;i++) path.push(interp(a,b,i/n));
+
+  var alts=altsFor(b,a);
+  document.getElementById('alts').innerHTML=alts.length?alts.map(function(al){
+    return '<div class="alt"><b>'+al.iata+'</b>'+Math.round(al.d)+' km<i>'+(al.name.length>16?al.name.slice(0,16)+'…':al.name)+'</i></div>';
+  }).join(''):'<div class="alt"><b>—</b>周边 900 km 内没有可用的备降场</div>';
+
+  var rows=path.map(function(p,i){
+    return '<div>'+('0'+(i+1)).slice(-2)+'  '+fmtLL(p)+'  <span>'+Math.round(dist*i/n)+' km</span></div>';
+  }).join('');
+  document.getElementById('wps').innerHTML=rows;
+  document.getElementById('wpN').textContent=n+' 段 · 每段约 '+Math.round(dist/n)+' km';
+  drawMap(a,b,path,alts);
+  paintMeta(a,b,dist,ac,hours,path);
+  paintSaved();
+}
+
+/* ---------- 搜索 ---------- */
+var slot='from';
+function search(k){
+  k=(k||'').trim(); if(!k) return [];
+  var up=k.toUpperCase(), out=[];
+  for(var i=0;i<ALL.length && out.length<30;i++){
+    var a=ALL[i];
+    if(a.iata===up||a.icao===up) out.unshift(a);
+    else if(a.iata.indexOf(up)===0||a.icao.indexOf(up)===0||
+      (a.name&&a.name.toUpperCase().indexOf(up)>=0)||(a.city&&a.city.toUpperCase().indexOf(up)>=0)) out.push(a);
+  }
+  return out.slice(0,12);
+}
+function paintList(k){
+  var box=document.getElementById('list');
+  if(!k){ box.innerHTML='<div class="empty">共 '+ALL.length+' 座机场。先点上面「起飞机场 / 到达机场」选择要改哪一头。</div>'; return; }
+  var res=search(k);
+  if(!res.length){ box.innerHTML='<div class="empty">没找到，试试 ZUCK、CKG、Tokyo 这类写法。</div>'; return; }
+  box.innerHTML=res.map(function(a){
+    return '<div class="opt" data-k="'+a.icao+'"><span class="k">'+a.iata+' / '+a.icao+'</span>'+
+      '<span class="n">'+a.name+'</span><span class="c">'+(a.city||'')+'</span></div>';
+  }).join('');
+  box.querySelectorAll('.opt').forEach(function(el){
+    el.onclick=function(){
+      var a=find(el.getAttribute('data-k'));
+      if(!a) return;
+      if(slot==='from'){
+        if(a.icao===find(S.to).icao){ toast('起降不能是同一座机场'); return; }
+        S.from=a.iata; slot='to'; toast('已选起飞 '+a.iata+'，再选到达');
+      }else{
+        if(a.icao===find(S.from).icao){ toast('起降不能是同一座机场'); return; }
+        S.to=a.iata; slot='from';
+      }
+      save(); document.getElementById('q').value=''; paintList(''); render();
+      document.getElementById('fFrom').classList.toggle('on',slot==='from');
+      document.getElementById('fTo').classList.toggle('on',slot==='to');
+    };
+  });
+}
+
+/* ---------- 航线存档 ---------- */
+function paintSaved(){
+  var box=document.getElementById('saved');
+  document.getElementById('svN').textContent=S.saved.length+' 条';
+  if(!S.saved.length){ box.innerHTML='<div class="empty">还没保存过航线。算好一条就点「保存这条航线」。</div>'; return; }
+  box.innerHTML=S.saved.slice().reverse().map(function(r,i){
+    var idx=S.saved.length-1-i;
+    return '<div class="sv"><b>'+r.from+' → '+r.to+'</b><em>'+r.ac+' · '+r.dist+' km · '+r.at+'</em>'+
+      '<button class="go" data-go="'+idx+'">读取</button><button class="x" data-i="'+idx+'">删</button></div>';
+  }).join('');
+  box.querySelectorAll('.go').forEach(function(el){
+    el.onclick=function(){
+      var r=S.saved[+el.getAttribute('data-go')];
+      S.from=r.from; S.to=r.to; S.ac=r.ac; save(); paintPlanes(); render(); toast('已读取这条航线');
+    };
+  });
+  box.querySelectorAll('.x').forEach(function(el){
+    el.onclick=function(){ S.saved.splice(+el.getAttribute('data-i'),1); save(); paintSaved(); toast('已删除'); };
+  });
+}
+function paintPlanes(){
+  document.getElementById('planes').innerHTML=ACS.map(function(x){
+    return '<button class="pl'+(x.n===S.ac?' on':'')+'" data-n="'+x.n+'">'+x.n+'</button>';
+  }).join('');
+  document.getElementById('planes').querySelectorAll('.pl').forEach(function(el){
+    el.onclick=function(){ S.ac=el.getAttribute('data-n'); save(); paintPlanes(); render(); };
+  });
+}
+
+/* ---------- 事件 ---------- */
+document.getElementById('q').addEventListener('input',function(){ paintList(this.value); });
+document.getElementById('fFrom').onclick=function(){ slot='from'; document.getElementById('fFrom').classList.add('on');
+  document.getElementById('fTo').classList.remove('on'); document.getElementById('q').focus(); };
+document.getElementById('fTo').onclick=function(){ slot='to'; document.getElementById('fTo').classList.add('on');
+  document.getElementById('fFrom').classList.remove('on'); document.getElementById('q').focus(); };
+document.getElementById('btnSwap').onclick=function(){
+  var t=S.from; S.from=S.to; S.to=t; save(); render(); toast('起降已对调');
+};
+document.getElementById('btnSave').onclick=function(){
+  var a=find(S.from), b=find(S.to);
+  var d=new Date();
+  S.saved.push({from:S.from,to:S.to,ac:S.ac,dist:Math.round(gcDist(a,b)),dep:(document.getElementById('depT').value||'09:00'),
+    at:(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)});
+  S.saved=S.saved.slice(-40);
+  save(); paintSaved(); toast('已保存，之后可以在「我的航线」里读取');
+};
+document.getElementById('btnCopy').onclick=function(){
+  var a=find(S.from), b=find(S.to), dist=gcDist(a,b), n=Math.max(2,Math.min(14,Math.round(dist/600)));
+  var lines=['航线 '+a.icao+' → '+b.icao+'  '+Math.round(dist)+' km  '+(ACS.filter(function(x){return x.n===S.ac;})[0]||ACS[0]).n];
+  for(var i=0;i<=n;i++){ var p=interp(a,b,i/n); lines.push(('0'+i).slice(-2)+' '+fmtLL(p)); }
+  var txt=lines.join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){toast('已复制');},function(){toast('复制失败');});
+  else toast('这个环境不支持复制');
+};
+
+
+/* ================= 时刻 · 时差 ================= */
+function tzOf(lon,lat){                                  /* 近似时区：先按常见区域，再按经度 */ 
+  if(lat!==undefined){
+    if(lon>73&&lon<135&&lat>17&&lat<54) return 8;        /* 中国 */
+    if(lon>122&&lon<146&&lat>24&&lat<46) return 9;       /* 日本 */
+    if(lon>124&&lon<132&&lat>33&&lat<39) return 9;       /* 韩国 */
+    if(lon>68&&lon<90&&lat>6&&lat<36) return 5.5;        /* 印度 */
+    if(lon>-125&&lon<-67&&lat>24&&lat<50){               /* 美国本土 */
+      if(lon<-114) return -8; if(lon<-102) return -7; if(lon<-88) return -6; return -5;
+    }
+    if(lon>-10&&lon<2&&lat>49&&lat<61) return 0;         /* 英国 */
+    if(lon>2&&lon<16&&lat>42&&lat<55) return 1;          /* 中欧 */
+    if(lon>100&&lon<108&&lat>-11&&lat<6) return 7;       /* 新马印尼西部 */
+    if(lon>128&&lon<154&&lat>-45&&lat<-10) return 10;    /* 澳洲东部 */
+  }
+  return Math.round(lon/15);
+}
+function hhmm(x){ x=((x%24)+24)%24; var h=Math.floor(x), m=Math.round((x%1)*60); if(m===60){m=0;h=(h+1)%24;} return ('0'+h).slice(-2)+':'+('0'+m).slice(-2); }
+
+function paintMeta(a,b,dist,ac,hours,path){
+  var depEl=document.getElementById('depT');
+  var depStr=depEl.value||'09:00';
+  var dp=depStr.split(':'), depH=(+dp[0]||0)+(+dp[1]||0)/60;
+  var tzA=tzOf(a.lon,a.lat), tzB=tzOf(b.lon,b.lat), dtz=tzB-tzA;
+  var arrH=depH+hours+dtz;
+  var dayAdd=Math.floor(arrH/24);
+  document.getElementById('tzc').textContent = '近似时区 UTC'+(tzA>=0?'+':'')+tzA+' / UTC'+(tzB>=0?'+':'')+tzB;
+  document.getElementById('arrLocal').textContent = hhmm(arrH)+(dayAdd>0?' +'+dayAdd+'天':(dayAdd<0?' '+dayAdd+'天':''));
+  document.getElementById('tzDiff').textContent = (dtz===0?'无时差':((dtz>0?'比出发地早 ':'比出发地晚 ')+Math.abs(dtz)+(Math.abs(dtz)%1?' 小时':' 小时')));
+  document.getElementById('maxR').textContent = ac.r?ac.r.toLocaleString()+' km':'—';
+  var sp=(ac.r||0)-dist;
+  document.getElementById('spare').innerHTML = ac.r ? (sp>=0?('<span style="color:#9DBE8A">+'+Math.round(sp)+' km</span>'):('<span style="color:#D08A72">超 '+Math.round(-sp)+' km</span>')) : '—';
+
+  /* 航线特征 */
+  var maxLat=0, crossDate=false, crossEq=false;
+  for(var i=0;i<path.length;i++){
+    if(Math.abs(path[i].lat)>Math.abs(maxLat)) maxLat=path[i].lat;
+    if(i>0){
+      var d0=path[i-1].lon, d1=path[i].lon;
+      if(Math.abs(d0-d1)>180) crossDate=true;
+      if((path[i-1].lat>0)!==(path[i].lat>0)) crossEq=true;
+    }
+  }
+  var notes=[];
+  if(Math.abs(maxLat)>=66.5) notes.push('极地航线 · 最高纬 '+Math.abs(Math.round(maxLat))+'°');
+  else if(Math.abs(maxLat)>=55) notes.push('高纬航线 · 最高纬 '+Math.abs(Math.round(maxLat))+'°');
+  if(crossDate) notes.push('跨国际日期变更线（时刻会跳一天）');
+  if(crossEq) notes.push('穿越赤道');
+  if(ac.r && dist>ac.r) notes.push('超出机型航程，需技术经停');
+  else if(ac.r && dist>ac.r*0.9) notes.push('接近航程上限，注意油量裕度');
+  document.getElementById('routeNote').innerHTML = notes.length?notes.join(' · '):'常规中低纬航线，无特殊运行要求';
+  paintPostcard(a,b,dist,ac,hours,path,maxLat);
+}
+
+/* ================= 航线明信片 ================= */
+var PCLINES=[
+  '窗外云层像被谁摊平的旧宣纸，一行航迹慢慢洇开。',
+  '高空的风把时间吹得很慢，慢到能听见发动机在数拍子。',
+  '起落架收起的那一刻，地面上的琐事就都缩成了小小的方格。',
+  '机翼尖上挂着一线夕阳，像书页边缘烫过的金。',
+  '舷窗外的天由深蓝转向灰白，这一段航路，刚好够想一件事。',
+  '飞行是唯一一种，把"远方"变成"再过几小时"的方式。'
+];
+var pci=0;
+function paintPostcard(a,b,dist,ac,hours,path,maxLat){
+  var d=new Date();
+  var arr=(document.getElementById('depT').value||'09:00');
+  var tzA=tzOf(a.lon,a.lat), tzB=tzOf(b.lon,b.lat);
+  var arrH=(+arr.split(':')[0]||0)+(+arr.split(':')[1]||0)/60+hours+(tzB-tzA);
+  var txt=
+  '· 航 线 明 信 片 ·\n'+
+  (d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日\n')+
+  a.iata+' → '+b.iata+'　'+(a.name||'')+' → '+(b.name||'')+'\n'+
+  '─'.repeat(18)+'\n'+
+  '机型　'+ac.n+'\n'+
+  '距离　'+Math.round(dist).toLocaleString()+' km\n'+
+  '航时　'+(Math.floor(hours)+' 小时 '+Math.round((hours%1)*60)+' 分')+'\n'+
+  '起降　'+arr+'（UTC'+(tzA>=0?'+':'')+tzA+'）→ '+hhmm(arrH)+'（UTC'+(tzB>=0?'+':'')+tzB+'）\n'+
+  '最高纬　'+Math.abs(Math.round(maxLat))+'°\n'+
+  '─'.repeat(18)+'\n'+
+  PCLINES[pci%PCLINES.length];
+  var el=document.getElementById('postcard');
+  el.textContent=txt;
+  document.getElementById('pcN').textContent=PCLINES[pci%PCLINES.length].slice(0,7)+'…';
+  el._txt=txt;
+}
+document.getElementById('btnPc').onclick=function(){ pci++; render(); toast('换了一句'); };
+document.getElementById('btnPcCopy').onclick=function(){
+  var t=document.getElementById('postcard')._txt||'';
+  if(!t){ toast('还没有内容'); return; }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast('明信片已复制');},function(){toast('复制失败');});
+  else toast('这个环境不支持复制');
+};
+document.getElementById('depT').addEventListener('change',function(){ save(); render(); });
+
+
+if(!find(S.from)) S.from='CKG';
+if(!find(S.to)) S.to='LHR';
+try{ if(S.dep) document.getElementById('depT').value=S.dep; }catch(e){}
+paintPlanes(); paintList(''); render();
+window.addEventListener('resize',function(){ render(); });
+})();
+</script>
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
