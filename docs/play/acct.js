@@ -8,6 +8,12 @@ var DEF = { owner:'4756v6wvkm-bit', repo:'cangku', branch:'main' };
 var SKIP_KEY = 'wing.acct.skip';
 var ACCT_KEY = 'wing.acct.v1';
 var BLACK = /^(wing\.acct\.|wing\.userapps\.|wing\.gh\.token|wing\.splash\.)/;
+var AUTO_LOGIN_KEY = 'wing.acct.autologin';   /* 0 = 下次启动不自动登录 */
+var AUTO_SYNC_KEY  = 'wing.acct.autosync';    /* 0 = 关自动同步 */
+var LAST_KEY = 'wing.acct.last.v1';           /* 这台设备记住的账号（退出登录也保留） */
+function flag(k, def){
+  try { var v = localStorage.getItem(k); return v === null ? def : v !== '0'; } catch(e){ return def; }
+}
 
 /* ---------- 编码 / 哈希 ---------- */
 function utf8(s){ return unescape(encodeURIComponent(String(s))); }
@@ -158,7 +164,19 @@ function saveMe(o){
   try {
     if (o && o.pwPlain){ if (!o.pwh) o.pwh = pwHash(o.pwPlain, o.salt); delete o.pwPlain; }
     localStorage.setItem(ACCT_KEY, JSON.stringify(o));
+    if (o && o.nick) localStorage.setItem(LAST_KEY, JSON.stringify(o));
   } catch(e){}
+}
+function lastMe(){
+  try { var j = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return j && j.nick ? j : null; } catch(e){ return null; }
+}
+/* 关软件再开：没有当前会话时，用本机记住的账号静默恢复会话 */
+function restoreSession(){
+  if (me()) return me();
+  var l = lastMe();
+  if (!l || !autoLoginOn()) return null;
+  try { localStorage.setItem(ACCT_KEY, JSON.stringify(l)); } catch(e){}
+  return l;
 }
 function acctId(nick){ return sha256('wing:' + nick.toLowerCase()) .slice(0,16); }
 function acctPath(nick){ return 'accounts/' + acctId(nick) + '.json'; }
@@ -170,7 +188,10 @@ function markDirty(){ dirty = true; }
   try { orig = localStorage.setItem; } catch(e){}
   if (!orig) return;
   try {
-    localStorage.setItem = function(k, v){ try { if (!BLACK.test(String(k))) dirty = true; } catch(e){} return orig.call(localStorage, k, v); };
+    localStorage.setItem = function(k, v){
+      try { if (!BLACK.test(String(k))) { dirty = true; scheduleSync(); } } catch(e){}
+      return orig.call(localStorage, k, v);
+    };
   } catch(e){}
 })();
 
@@ -198,7 +219,10 @@ function push(silent){
       if (!silent) toast('已同步到云端 · ' + a.nick);
       return true;
     }, function(err){
-      if (!silent) toast('同步失败：' + (err && err.message || '网络'));
+      lastErr = '同步失败：' + (err && err.message || '网络');
+      autoState = lastErr;
+      if (!silent) toast(lastErr);
+      else if (!failNotified){ failNotified = true; toast('自动同步没成功（网络或浏览器限制），可到「我的」手动同步'); }
       return false;
     })
     .then(function(v){ busy = false; return v; }, function(){ busy = false; return false; });
@@ -244,7 +268,7 @@ function create(nick, pw){
   return getMeta(path).then(function(j){
     if (j && j.content) throw new Error('这个昵称已经有人用了，换一个或去「已有账户」登录');
     saveMe(acc);
-    try { localStorage.removeItem(SKIP_KEY); } catch(e){}
+    try { localStorage.removeItem(SKIP_KEY); localStorage.setItem(AUTO_LOGIN_KEY,'1'); localStorage.setItem(AUTO_SYNC_KEY,'1'); } catch(e){}
     return push(true);
   }).then(function(ok){
     if (!ok) throw new Error('存档上传失败，检查网络后到设置里重试同步');
@@ -263,13 +287,18 @@ function login(nick, pw){
     var data = JSON.parse(utf8Decrypt(j.enc, key));
     saveMe({ nick: j.nick || nick, salt: j.salt, key: key, pwh: pwHash(pw, j.salt), id: acctId(nick), at: j.at || Date.now() });
     applySaves(data);
-    try { localStorage.removeItem(SKIP_KEY); } catch(e){}
+    try { localStorage.removeItem(SKIP_KEY); localStorage.setItem(AUTO_LOGIN_KEY,'1'); localStorage.setItem(AUTO_SYNC_KEY,'1'); } catch(e){}
     return true;
   });
 }
 function logout(){
-  try { localStorage.removeItem(ACCT_KEY); } catch(e){}
-  toast('已退出账户，存档还在本机');
+  try { localStorage.removeItem(ACCT_KEY); localStorage.setItem(AUTO_LOGIN_KEY,'1'); } catch(e){}
+  toast('已退出账户 · 这台设备记住了，下次启动会自动登录');
+}
+/* 彻底忘记这台设备：清掉记住的账号，下次启动不再自动登录 */
+function forgetDevice(){
+  try { localStorage.removeItem(ACCT_KEY); localStorage.removeItem(LAST_KEY); localStorage.setItem(AUTO_LOGIN_KEY,'0'); } catch(e){}
+  toast('已忘记这台设备，下次启动需要重新登录');
 }
 function devName(){
   try { var n = localStorage.getItem('wing.device'); if (n) return n; } catch(e){}
@@ -280,24 +309,54 @@ function devName(){
 }
 
 /* ---------- 自动同步 ---------- */
-var autoTimer = null;
+/* 规则：本机改动后 6 秒静默推送；空闲每 2 分钟比对远端时间；关屏/切后台立刻推一次 */
+var autoTimer = null, syncTimer = null, lastPull = 0, lastErr = '', autoState = '', failNotified = false;
+function syncOn(){ return flag(AUTO_SYNC_KEY, true) }
+function autoLoginOn(){ return flag(AUTO_LOGIN_KEY, true) }
+function say(t){ try { toast(t) } catch(e){} }
+function checkRemote(){
+  var m = me(); if (!m || !m.at || busy) return Promise.resolve(0);
+  lastPull = Date.now();
+  return getBody(acctPath(m.nick)).then(function(txt){
+    if (!txt) return 0;
+    var j = JSON.parse(txt);
+    if ((j.at || 0) > (m.at || 0) + 4000 && !dirty){
+      return pull().then(function(n){ say('已从云端同步 ' + n + ' 项'); autoState = '云端已更新'; return n; });
+    }
+    autoState = '已是最新'; return 0;
+  }).catch(function(){ autoState = '离线'; return 0; });
+}
+function scheduleSync(){
+  if (syncTimer || !syncOn() || !me()) return;
+  syncTimer = setTimeout(function(){
+    syncTimer = null;
+    if (syncOn() && me() && dirty && !busy){
+      push(true).then(function(ok){ autoState = ok ? '刚同步' : (lastErr || '同步失败'); });
+    }
+  }, 6000);
+}
 function startAuto(){
   if (!me()) return;
   if (autoTimer) return;
-  autoTimer = setInterval(function(){ if (dirty) push(true); }, 45000);
-  window.addEventListener('pagehide', function(){ if (dirty) { try { push(true); } catch(e){} } });
+  autoTimer = setInterval(function(){
+    if (!syncOn()) return;
+    if (dirty && !busy) push(true).then(function(ok){ autoState = ok ? '刚同步' : (lastErr || '同步失败'); });
+    else if (Date.now() - lastPull > 120000) checkRemote();
+  }, 20000);
+  window.addEventListener('pagehide', function(){ if (dirty && syncOn()) { try { push(true); } catch(e){} } });
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden && dirty) push(true);
+    if (document.hidden && dirty && syncOn()) push(true);
+    else if (!document.hidden && syncOn() && Date.now() - lastPull > 60000) checkRemote();
   });
-  /* 回到首页先对比时间，远端更新则拉回 */
-  var m = me();
-  if (m && m.at && !dirty){
-    getBody(acctPath(m.nick)).then(function(txt){
-      if (!txt) return;
-      var j = JSON.parse(txt);
-      if ((j.at || 0) > (m.at || 0) + 5000){ return pull().then(function(n){ toast('已从云端更新 ' + n + ' 项'); }); }
-    }).catch(function(){});
-  }
+  checkRemote();
+}
+function setAutoLogin(on){
+  try { localStorage.setItem(AUTO_LOGIN_KEY, on ? '1' : '0') } catch(e){}
+  say(on ? '下次启动会自动登录这个账号' : '下次启动不再自动登录');
+}
+function setAutoSync(on){
+  try { localStorage.setItem(AUTO_SYNC_KEY, on ? '1' : '0') } catch(e){}
+  if (on){ startAuto(); scheduleSync(); say('自动同步已开启'); } else say('自动同步已关闭');
 }
 
 /* ---------- 界面 ---------- */
@@ -405,8 +464,11 @@ function openPanel(){
     + (a.at ? new Date(a.at).toLocaleString('zh-CN', { hour12:false }) : '未知') + '</div>'
     + '<button class="ac-b" id="acSync">立即同步</button>'
     + '<div class="ac-e" id="acMsg"></div>'
+    + '<button class="ac-b2" id="acAutoLogin">开机自动登录 · ' + (autoLoginOn() ? '开' : '关') + '</button>'
+    + '<button class="ac-b2" id="acAutoSync">自动同步 · ' + (syncOn() ? '开' : '关') + '</button>'
     + '<button class="ac-b2" id="acPull">从云端拉取（覆盖本机）</button>'
-    + '<button class="ac-b2" id="acOut">退出账户</button>'
+    + '<button class="ac-b2" id="acOut">退出账户（这台设备仍记住）</button>'
+    + '<button class="ac-b2" id="acForget">忘记这台设备</button>'
     + '<button class="ac-b2" id="acClose">关闭</button>'
     + '</div>';
   document.body.appendChild(mask);
@@ -414,21 +476,42 @@ function openPanel(){
   mask.querySelector('#acClose').onclick = function(){ mask.remove(); };
   mask.querySelector('#acSync').onclick = function(){ msg('同步中…'); push(false).then(function(ok){ msg(ok ? '已同步' : '同步失败'); }); };
   mask.querySelector('#acPull').onclick = function(){ msg('拉取中…'); pull().then(function(n){ msg('取回 ' + n + ' 项，刷新后生效'); setTimeout(function(){ location.reload(); }, 1200); }, function(e){ msg((e && e.message) || '拉取失败'); }); };
+  mask.querySelector('#acAutoLogin').onclick = function(){
+    var on = !autoLoginOn(); setAutoLogin(on); this.textContent = '开机自动登录 · ' + (on ? '开' : '关');
+  };
+  mask.querySelector('#acAutoSync').onclick = function(){
+    var on = !syncOn(); setAutoSync(on); this.textContent = '自动同步 · ' + (on ? '开' : '关');
+  };
   mask.querySelector('#acOut').onclick = function(){ logout(); mask.remove(); };
+  mask.querySelector('#acForget').onclick = function(){ forgetDevice(); mask.remove(); };
 }
 
 /* 首次进入弹窗 + 自动同步 */
 function boot(){
   var host = document.documentElement.getAttribute('data-acct');
   var skipped = false;
+  var a = restoreSession();
+  if (a) window.__wingAutoLogin = a.nick;
   try { skipped = localStorage.getItem(SKIP_KEY) === '1'; } catch(e){}
-  if (host === '1' && !me() && !skipped) setTimeout(function(){ openUI(); }, 900);
+  if (host === '1' && !a && !skipped) setTimeout(function(){ openUI(); }, 900);
+  if (a && autoLoginOn()) setTimeout(function(){
+    say('已自动登录 · ' + a.nick);
+    if (syncOn()) { if (token()) push(true); checkRemote(); }
+  }, 700);
   startAuto();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
 window.WingAcct = {
   me: me, open: openUI, panel: openPanel, push: push, pull: pull, create: create, login: login,
-  logout: logout, sync: function(){ return push(false); }, state: function(){ return { nick: me() && me().nick, at: lastAt } }
+  logout: logout, forget: forgetDevice, restore: restoreSession,
+  lastMe: lastMe, sync: function(){ return push(false); },
+  setAutoLogin: setAutoLogin, setAutoSync: setAutoSync, checkRemote: checkRemote,
+  state: function(){
+    var a = me();
+    var l = lastMe();
+    return { nick: a && a.nick, remembered: !!(l && l.nick), lastNick: l && l.nick, at: lastAt, lastPull: lastPull,
+             autoLogin: autoLoginOn(), autoSync: syncOn(), auto: autoState, err: lastErr };
+  }
 };
 })();
