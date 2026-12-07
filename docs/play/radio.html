@@ -56,7 +56,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .vrow button{flex:0 0 auto;padding:8px 12px;border-radius:10px;border:1px solid rgba(var(--gRGB),.28);
  background:rgba(20,18,15,.9);color:#D6C9B0;font-size:10.5px;letter-spacing:.1em;font-family:inherit;cursor:pointer}
 .vrow button:active{background:rgba(var(--gRGB),.16)}
-.vrow .vtip{flex:1;font-size:9px;color:#6F6758;letter-spacing:.1em;text-align:right}
+.vrow .vtip{flex:1;font-size:9px;color:#6F6758;letter-spacing:.06em;text-align:right;white-space:nowrap}
 .tools button.act{background:linear-gradient(180deg,rgba(80,64,32,.6),rgba(38,30,17,.8));border-color:rgba(var(--gRGB),.55);color:#F2E6CC}
 
 .bh{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid rgba(var(--gRGB),.14)}
@@ -127,7 +127,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     <button id="bVoice">语音 · 自动</button>
     <button id="bTry">试听一句</button>
     <button id="bTone">音质 · 电台</button>
-    <span class="vtip" id="hVTip">内置词库 · 不联网</span>
+    <span class="vtip" id="hVTip">离线可用</span>
   </div>
   <div class="hint" id="hHint">拖动刻度调频。频率对准电台时杂音会散开，字幕开始滚字。</div>
 </div>
