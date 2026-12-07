@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>审讯室 · 游戏小站</title>
+<meta name="theme-color" content="#0B0A08">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/app.png">
+<style>
+:root{--gold:#C9A96A;--gRGB:201,169,106;--txt:#E6DCC7;--dim:#8E8574;--line:rgba(201,169,106,.24);
+ --warn:#C9564A;--ok:#7FD3A8;--bg:#0A0908}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+ font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{max-width:560px;margin:0 auto;padding:14px 14px calc(86px + env(safe-area-inset-bottom));
+ background:radial-gradient(120% 60% at 50% -10%,#1A1712,#0C0B09 55%,#070706 100%);min-height:100vh}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.36);
+ background:rgba(10,9,7,.7);color:#D8CBAF;border-radius:14px;padding:5px 11px;font-size:11px;font-family:inherit;cursor:pointer;text-decoration:none}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.3em;font-weight:400;margin:14px 0 2px}
+.sub{font-size:9px;letter-spacing:.26em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.5),transparent);margin:10px 0 12px}
+.box{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(var(--gRGB),.09),rgba(0,0,0,.3));overflow:hidden;margin-top:12px}
+.bh{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid rgba(var(--gRGB),.14)}
+.bh h2{font-size:10.5px;letter-spacing:.22em;color:#C8B48D;font-weight:400;margin:0}
+.bh span{font-size:9px;color:#6F6758;letter-spacing:.1em}
+.case{padding:13px 15px}
+.case .tt{font-family:Georgia,"Songti SC",serif;font-size:17px;letter-spacing:.14em;color:#F0E3C6}
+.case .mt{font-size:9.5px;color:#7A7264;letter-spacing:.1em;margin-top:4px}
+.case .bf{font-size:12px;color:#CDC0A6;line-height:1.75;margin-top:9px;padding-top:9px;border-top:1px dashed rgba(var(--gRGB),.16)}
+.case .bf b{color:#E7D8B8;font-weight:400;background:rgba(var(--gRGB),.12);padding:0 3px;border-radius:3px}
+
+.sus{display:flex;gap:9px;padding:9px 12px;border-bottom:1px solid rgba(var(--gRGB),.1);cursor:pointer;align-items:center}
+.sus:last-child{border-bottom:0}
+.sus.on{background:rgba(var(--gRGB),.09);box-shadow:inset 2px 0 0 rgba(var(--gRGB),.6)}
+.sus .av{width:36px;height:36px;border-radius:50%;flex:0 0 36px;display:flex;align-items:center;justify-content:center;
+ font-family:Georgia,"Songti SC",serif;font-size:15px;color:#E9DAB8;border:1px solid rgba(var(--gRGB),.3);background:rgba(28,25,20,.9)}
+.sus .in{flex:1;min-width:0}
+.sus .in b{font-weight:400;font-size:13px;color:#EBDEC1}
+.sus .in span{font-size:9px;color:#7A7264;letter-spacing:.08em;margin-left:6px}
+.sus .in em{display:block;font-style:normal;font-size:9px;color:#6F6758;margin-top:2px}
+.sus .tag{font-size:9px;letter-spacing:.1em;padding:2px 7px;border-radius:9px;border:1px solid rgba(var(--gRGB),.28);color:#B7AB94}
+.sus .tag.lock{color:#C9564A;border-color:rgba(201,86,74,.5)}
+.bars{margin-top:5px;display:flex;gap:6px;align-items:center}
+.bar{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .3s ease}
+.bar.p i{background:linear-gradient(90deg,#8E6B35,#E0C48A)}
+.bar.r i{background:linear-gradient(90deg,#6B3A31,#C9564A)}
+.bars .lbl{font-size:8px;color:#6F6758;letter-spacing:.1em}
+
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 12px 13px}
+.qgrid button{padding:10px 6px;border-radius:10px;border:1px solid rgba(var(--gRGB),.26);background:rgba(20,18,15,.9);
+ color:#D2C5AB;font-size:11px;letter-spacing:.06em;font-family:inherit;cursor:pointer;text-align:left;padding-left:11px}
+.qgrid button:active{background:rgba(var(--gRGB),.14)}
+.qgrid button.soft{border-color:rgba(127,211,168,.35);color:#AFDCC6}
+.qgrid button.hard{border-color:rgba(201,86,74,.35);color:#E2B6AF}
+.qgrid button:disabled{opacity:.4}
+
+.ev{display:flex;gap:10px;padding:10px 13px;border-bottom:1px solid rgba(var(--gRGB),.1);cursor:pointer;align-items:flex-start}
+.ev:last-child{border-bottom:0}
+.ev.on{background:rgba(var(--gRGB),.08)}
+.ev .no{width:22px;height:22px;flex:0 0 22px;border-radius:5px;border:1px solid rgba(var(--gRGB),.32);display:flex;align-items:center;justify-content:center;font-size:10px;color:#B7AB94}
+.ev .tx{flex:1}
+.ev .tx b{font-weight:400;font-size:12.5px;color:#E6D9BD;display:block}
+.ev .tx span{font-size:10px;color:#8A8172;display:block;margin-top:2px;line-height:1.6}
+.ev .st{font-size:9px;color:#7A7264;letter-spacing:.08em}
+
+.log{padding:6px 13px 12px;max-height:300px;overflow:auto}
+.lg{padding:8px 0;border-bottom:1px dashed rgba(var(--gRGB),.12);display:flex;gap:9px;align-items:flex-start}
+.lg:last-child{border-bottom:0}
+.lg .cb{width:16px;height:16px;flex:0 0 16px;border:1px solid rgba(var(--gRGB),.34);border-radius:4px;margin-top:3px;cursor:pointer;position:relative}
+.lg .cb.on{background:rgba(var(--gRGB),.35);border-color:rgba(var(--gRGB),.7)}
+.lg .cb.on:after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border-right:1.5px solid #F2E5C8;border-bottom:1.5px solid #F2E5C8;transform:rotate(40deg)}
+.lg .bd .sp{font-size:10px;color:#C9A96A;letter-spacing:.06em}
+.lg .bd .tx{font-size:12px;color:#DCD0B6;line-height:1.7;margin-top:2px}
+.lg .bd .mt{font-size:9px;color:#6F6758;margin-top:3px;letter-spacing:.06em}
+.lg.new .bd .tx{color:#F2E6CC}
+.lg.break .bd .tx{color:#E9B9AE}
+.lg.evline .bd .tx{color:#AFDCC6}
+
+.bar2{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:7px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+ max-width:560px;margin:0 auto;background:rgba(10,9,8,.95);border-top:1px solid rgba(var(--gRGB),.2);backdrop-filter:blur(8px)}
+.bar2 button{flex:1;padding:11px 4px;border-radius:10px;border:1px solid rgba(var(--gRGB),.3);background:rgba(22,20,17,.9);
+ font-size:11.5px;letter-spacing:.1em;color:#D6C9B0;font-family:inherit;cursor:pointer}
+.bar2 button.hot{flex:1.4;border-color:rgba(var(--gRGB),.6);background:linear-gradient(180deg,rgba(80,64,32,.7),rgba(40,32,18,.8));color:#F2E6CC}
+
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+ background:rgba(18,16,13,.96);border:1px solid rgba(var(--gRGB),.4);color:#EFE3C8;font-size:11.5px;letter-spacing:.08em;
+ padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:80;max-width:86%;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.mask{position:fixed;inset:0;z-index:90;background:rgba(4,4,5,.86);display:none;align-items:center;justify-content:center;padding:18px}
+.mask.on{display:flex}
+.sheet{width:100%;max-width:420px;border-radius:18px;background:linear-gradient(180deg,#1A1714,#0B0A09);
+ border:1px solid rgba(var(--gRGB),.3);padding:20px 18px 18px;text-align:center}
+.sheet .k{font-size:9px;letter-spacing:.3em;color:#7A7264}
+.sheet h3{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:.16em;font-weight:400;margin:10px 0 6px;color:#F2E5C8}
+.sheet p{font-size:12px;color:#C9BCA2;line-height:1.85;margin:8px 0 0;text-align:left;white-space:pre-line}
+.sheet .rk{font-family:ui-monospace,monospace;font-size:34px;color:#E9D28A;margin:6px 0}
+.sheet button{margin-top:16px;width:100%;padding:11px;border-radius:10px;border:1px solid rgba(var(--gRGB),.5);
+ background:linear-gradient(180deg,rgba(80,64,32,.6),rgba(38,30,17,.8));color:#F2E6CC;font-family:inherit;font-size:12px;letter-spacing:.14em;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="wex" href="index.html" onclick="history.length>1?history.back():0;return true">‹ 退出</a>
+<h1>审 讯 室</h1>
+<div class="sub">INTERROGATION · 案卷 Nº 001</div>
+<div class="rule"></div>
+
+<div class="box">
+  <div class="case">
+    <div class="tt" id="cT">—</div>
+    <div class="mt" id="cM">—</div>
+    <div class="bf" id="cB">—</div>
+  </div>
+</div>
+
+<div class="box">
+  <div class="bh"><h2>待 讯 问 人 员</h2><span id="hAsk">剩余 20 问</span></div>
+  <div id="sList"></div>
+</div>
+
+<div class="box">
+  <div class="bh"><h2 id="hWho">讯 问</h2><span>选人后提问</span></div>
+  <div class="qgrid" id="qGrid"></div>
+</div>
+
+<div class="box">
+  <div class="bh"><h2>物 证</h2><span id="hEv">点选取证，再出示给当前对象</span></div>
+  <div id="eList"></div>
+</div>
+
+<div class="box">
+  <div class="bh"><h2>笔 录</h2><button class="mini" id="bFace" style="font-size:9px;border:1px solid rgba(201,169,106,.28);border-radius:9px;padding:3px 8px;background:none;color:#B7AB94;font-family:inherit;cursor:pointer">对 质</button></div>
+  <div class="log" id="logList"></div>
+</div>
+
+<div class="bar2">
+  <button id="bClear">换 案</button>
+  <button id="bSave">存 档</button>
+  <button id="bEnd" class="hot">结 案</button>
+</div>
+
+<div id="toast"></div>
+<div class="mask" id="mEnd"><div class="sheet">
+  <div class="k" id="kEnd">CASE CLOSED</div>
+  <h3 id="hEnd">—</h3>
+  <div class="rk" id="rEnd">—</div>
+  <p id="pEnd">—</p>
+  <button id="bNext">下 一 卷</button>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wing.inter.v1';
+/* ---- 五卷案宗（全部虚构） ---- */
+var CASES=[
+{t:'午夜画廊失窃',pl:'青石镇 · 望江画廊',dt:'12 月 3 日 · 23:20 前后',
+ bf:'闭馆三小时后，库房里那幅《秋水》被换成摹本。监控在 <b>23:10—23:26</b> 之间整段断电，恰好在断掉的那十七分钟里，后门的锁被打开过一次。',
+ ev:[{n:'库房备用钥匙',d:'钥匙串上少了一把，锁芯没有撬痕。',to:1},
+     {n:'配电箱指纹',d:'断路器被人手动拉下，柄上留着一枚右手指纹。',to:0},
+     {n:'后门鞋印',d:'泥地上一枚 43 码工装靴印，鞋底纹路很新。',to:2},
+     {n:'内线通话',d:'22:58 一通 40 秒通话，主叫是库房内线分机。',to:1}],
+ sus:[
+  {n:'周承志',j:'夜班保安',a:46,rel:'在这里守了六年门',ct:'23:00',cp:'前门岗亭',rp:'配电间',s:'他说那晚一直在岗亭，可岗亭离配电间要走四分钟。'},
+  {n:'林静宜',j:'画廊助理',a:29,rel:'负责布展与库房登记',ct:'23:00',cp:'二楼布展间',rp:'后门走廊',s:'钥匙归她管，她说自己那晚在二楼核对清单。'},
+  {n:'吴长安',j:'装裱师傅',a:52,rel:'跟画廊合作了十一年',ct:'23:00',cp:'镇口的装裱铺',rp:'画廊后门',s:'他有一双 43 码的工装靴，铺子离画廊只有两条街。'}],
+ cul:1},
+{t:'老宅坠楼案',pl:'鹤城 · 西井巷 17 号',dt:'11 月 26 日 · 22:05',
+ bf:'房主从三楼平台坠下，栏杆有一处新断口。现场没有搏斗痕迹，但平台上留着一只不属于死者的手套，<b>右手</b>，湿的。',
+ ev:[{n:'断裂栏杆',d:'断口平齐，像是被锯过一半再压断。',to:2},
+     {n:'湿手套',d:'右手手套，掌心的水渍带清洁剂味道。',to:0},
+     {n:'天台脚印',d:'只有一双鞋印，从楼梯口走到栏杆边，没有折返。',to:2},
+     {n:'门禁记录',d:'21:41 有人刷卡进楼，卡号属于家政公司。',to:0}],
+ sus:[
+  {n:'陈小满',j:'家政钟点工',a:38,rel:'每周三、六来打扫',ct:'22:00',cp:'三楼阳台擦窗',rp:'天台平台',s:'她说擦完窗就下楼了，但那晚她多留了四十分钟。'},
+  {n:'赵念秋',j:'死者的侄女',a:31,rel:'最近常来劝老人卖房',ct:'22:00',cp:'楼下客厅',rp:'三楼平台',s:'邻居说听见她和老人吵过，声音大到楼道都听得见。'},
+  {n:'钱家树',j:'装修队包工头',a:44,rel:'上个月刚做完三楼防水',ct:'22:00',cp:'巷口的面馆',rp:'天台平台',s:'他手上有一把没还的钥匙，说是留着补漆用。'}],
+ cul:2},
+{t:'金库钥匙失窃',pl:'临江港 · 大仓银行后楼',dt:'12 月 1 日 · 01:30 前后',
+ bf:'值夜的两名职员都说不清那半小时。金库门没被打开，但钥匙柜被翻过，<b>三号钥匙</b>不见了。监控探头在夜里自己转了向。',
+ ev:[{n:'钥匙柜痕迹',d:'锁舌上有细金属划痕，像是用薄片顶开的。',to:1},
+     {n:'监控转向',d:'云台被手动掰过，留下半枚掌纹，掌心偏小。',to:0},
+     {n:'门厅烟头',d:'同一品牌，三支，都在后门台阶上。',to:2},
+     {n:'值班表涂改',d:'01:00—02:00 的签字被换过一个人。',to:1}],
+ sus:[
+  {n:'孙阿禾',j:'银行柜员',a:26,rel:'入职一年半，值夜三次',ct:'01:30',cp:'二楼值班室',rp:'监控室',s:'她的手很小，值班表上那处涂改是她的笔迹。'},
+  {n:'郑子昂',j:'押运员',a:35,rel:'每周来两趟',ct:'01:30',cp:'港区宿舍',rp:'后门台阶',s:'他抽烟，而且那晚本该在宿舍，没人能证明。'},
+  {n:'许承志',j:'门卫',a:58,rel:'在这栋楼守了二十年',ct:'01:30',cp:'后门门房',rp:'钥匙柜前',s:'他说自己一步没离开门房，可门房的灯灭了二十分钟。'}],
+ cul:0},
+{t:'病房投毒案',pl:'南岭 · 第二人民医院 7 楼',dt:'11 月 18 日 · 20:40',
+ bf:'住院部 703 的病人夜里出现抽搐，血检指向一种常见的镇静药。药杯里剩下的液体被倒进了洗手池，<b>杯子内壁</b>还有残留。',
+ ev:[{n:'药杯残留',d:'内壁检出镇静药成分，剂量约为常规的三倍。',to:1},
+     {n:'护士站登记',d:'21:00 前后有一次非排班时间的取药记录。',to:1},
+     {n:'走廊鞋印',d:'湿拖把拖过，只有一双鞋印是干的，码数 40。',to:0},
+     {n:'访客登记',d:'19:50 一名访客签到，签名与病人单位同事对得上。',to:2}],
+ sus:[
+  {n:'李家树',j:'值班护士',a:33,rel:'负责 7 楼夜班',ct:'20:40',cp:'护士站',rp:'703 病房',s:'她说自己一直在站里写记录，可监控里她离开过六分钟。'},
+  {n:'林念秋',j:'病人同事',a:41,rel:'同一间办公室坐了八年',ct:'20:40',cp:'一楼大厅等电梯',rp:'7 楼走廊',s:'她提着一袋水果上来，水果袋里有一只保温杯。'},
+  {n:'周长治',j:'清洁工',a:49,rel:'夜里负责 6—8 楼拖地',ct:'20:40',cp:'六楼杂物间',rp:'703 门口',s:'他推着拖把车，鞋子是 40 码的旧布鞋。'}],
+ cul:1},
+{t:'雨夜逃逸',pl:'涪州 · 江北二路与环城口',dt:'12 月 5 日 · 23:55',
+ bf:'雨最大的时候，一辆深色轿车撞倒骑车人后没有停。现场只留下一块<b>右前灯罩碎片</b>和一道十米长的刹车痕迹，方向朝内侧。',
+ ev:[{n:'灯罩碎片',d:'右前灯外罩，边缘有新裂口，型号属于老款深色轿车。',to:2},
+     {n:'刹车痕',d:'十米长的侧滑痕，轮胎偏磨严重，需定期跑长途。',to:0},
+     {n:'行车记录',d:'路口探头拍到一辆深色车，23:54 通过，未减速。',to:2},
+     {n:'维修单',d:'三天前有人换过右前灯，单据抬头是出租车公司。',to:0}],
+ sus:[
+  {n:'钱子昂',j:'出租车司机',a:47,rel:'夜班，跑了十四年',ct:'23:55',cp:'江北二路接客',rp:'环城口右转',s:'他承认经过，说雨太大没看清，可他的车灯是三天前才换的。'},
+  {n:'吴静宜',j:'便利店店员',a:24,rel:'在路口对面值夜',ct:'23:55',cp:'店内收银台',rp:'店门口',s:'她说听见一声闷响，抬头时车已经拐进环城口。'},
+  {n:'郑大仓',j:'货运司机',a:39,rel:'常年跑江浙线',ct:'23:55',cp:'城郊停车场',rp:'江北二路',s:'他的右前灯有旧裂，轮胎偏磨得厉害，那天他提前半小时回了城。'}],
+ cul:0}
+];
+
+var S={ci:0,who:0,stats:null,log:[],ask:20,shown:[],sel:-1,faced:[],conf:false,over:false};
+function $(id){return document.getElementById(id)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1900)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.stats){for(var k in o)S[k]=o[k];return true}}catch(e){}return false}
+
+function newRun(ci){
+  S.ci=ci;S.who=0;S.stats=CASES[ci].sus.map(function(){return {p:0,r:0,t:0,lock:false}});
+  S.log=[];S.ask=20;S.shown=[];S.sel=-1;S.faced=[];S.conf=false;S.over=false;
+  var c=CASES[ci];
+  S.log=[{k:'sys',sp:'案卷开立',tx:'案由：'+c.t+'。三名待查人员已带到。你有 20 次提问机会，问完就要结案。',mt:c.dt+' · '+c.pl}];
+  save();renderAll();
+}
+function C(){return CASES[S.ci]}
+function P(){return C().sus[S.who]}
+function ST(i){return S.stats[i]}
+
+/* 生成陈述 */
+function say(txt,extra){
+  S.log.push({k:'say',sp:P().n,tx:txt,mt:'嫌疑人 '+(S.who+1)+(extra?' · '+extra:'')});
+  renderLog();save();
+}
+function sys(sp,tx){S.log.push({k:'sys',sp:sp,tx:tx,mt:''});renderLog();save()}
+
+var QS=[
+ {id:'info',n:'姓名 · 职业',soft:false},
+ {id:'alibi',n:'当晚你在哪',soft:false},
+ {id:'detail',n:'把细节再说一遍',soft:false},
+ {id:'rel',n:'你和当事人什么关系',soft:false},
+ {id:'motive',n:'你的动机是什么',soft:true},
+ {id:'accomp',n:'还有谁参与',soft:true}
+];
+
+function ask(q){
+  if(S.over) return;
+  var st=ST(S.who);
+  if(st.lock){toast(P().n+'已拒绝回答，换人或者结案');return}
+  if(S.ask<=0){toast('提问次数用完了，只能结案');return}
+  var p=P(), c=C();
+  S.ask--;
+  st.p=Math.min(100,st.p+4);
+  var r='';
+  if(q==='info'){r='我叫'+p.n+'，'+p.a+' 岁，'+p.j+'。'+p.rel+'。'}
+  else if(q==='alibi'){
+    r='那个时间点，我在'+p.cp+'。';
+    S.log.push({k:'alibi',sp:p.n,tx:r,mt:'口供 · '+p.ct+' · 地点：'+p.cp,t:1,who:S.who,place:p.cp});
+  }
+  else if(q==='detail'){
+    // 重复追问：心虚的人在高压力下会改口
+    var slip=false;
+    if(S.who===c.cul&&st.p>=55) slip=Math.random()<0.75;
+    if(slip){
+      r='……我、我记错了。那会儿我其实在'+p.rp+'，就一会儿。';
+      S.log.push({k:'break',sp:p.n,tx:r,mt:'口供修正 · 时间仍是 '+p.ct+' · 地点变成：'+p.rp,who:S.who,place:p.rp,t:1});
+      st.p=Math.min(100,st.p+10);
+      toast('口供出现前后不一致，可以用「对质」了');
+    }else{
+      r='还是'+ (S.log.some(function(o){return o.who===S.who&&o.place})? lastPlace() : p.cp) +'，我说的就是这些。';
+      S.log.push({k:'alibi',sp:p.n,tx:r,mt:'复述 · '+p.ct,who:S.who,place:lastPlace()||p.cp,t:1});
+    }
+  }
+  else if(q==='rel'){r='我和这件事的关系？'+p.rel+'，就这样。'}
+  else if(q==='motive'){r='我没有什么动机。'+(st.p>60?'……你们要是非要个理由，那我说不出。':'')}
+  else if(q==='accomp'){r='没有别人。'+(S.who===c.cul?'（他答得比问得还快）':'')}
+  if(q!=='alibi'&&q!=='detail') say(r, q==='motive'?'情绪施压':'');
+  if(q==='motive'){st.p=Math.min(100,st.p+12);st.r=Math.min(100,st.r+10)}
+  if(q==='accomp'&&S.who===c.cul&&st.p>=70){st.p=Math.min(100,st.p+8);toast('他下意识看了一眼门')}
+  if(S.who!==c.cul&&st.p>=80&&st.r>=50){ // 无辜者被逼急了，会说出线索
+    if(!st.hint){st.hint=true;
+      say('我知道你们怀疑我。可那天我从'+P().cp+'出来的时候，看见'+C().sus[C().cul].n+'正好往'+C().sus[C().cul].rp+'那边走。','自愿补充');}
+  }
+  maybeConfess();renderAll();
+}
+function lastPlace(){
+  for(var i=S.log.length-1;i>=0;i--){var o=S.log[i];if(o.who===S.who&&o.place&&o.k==='alibi') return o.place}
+  return null;
+}
+function maybeConfess(){
+  var st=ST(S.who);
+  if(S.who===C().cul&&st.p>=88&&!S.conf){
+    S.conf=true;
+    say('……是我。'+'那段时间我确实在'+P().rp+'。别问了，我认。','招供');
+    toast('他招了');
+  }
+  if(st.r>=88&&!st.lock){st.lock=true;toast(P().n+'不再回答任何问题')}
+}
+
+/* 证据 */
+function present(idx){
+  if(S.over)return;
+  var c=C(),e=c.ev[idx],st=ST(S.who);
+  if(!e)return;
+  S.shown.push(idx);
+  if(e.to===S.who){
+    st.p=Math.min(100,st.p+30);
+    S.log.push({k:'evline',sp:'出示物证',tx:'【'+e.n+'】'+e.d+' —— 这一条与他说的「'+P().cp+'」对不上。',mt:P().n,who:S.who,place:'现场 · '+e.n,t:1});
+    toast('物证击中了他的口供');
+  }else{
+    st.r=Math.min(100,st.r+16);
+    S.log.push({k:'evline',sp:'出示物证',tx:'【'+e.n+'】'+e.d+' —— 与'+P().n+'的供述没有直接关系。',mt:P().n});
+    st.p=Math.max(0,st.p-8);
+    toast('这跟他不沾边，他有点恼了');
+  }
+  maybeConfess();renderAll();
+}
+
+/* 对质 */
+function face(){
+  var picks=S.faced.slice(-2);
+  if(picks.length<2){toast('先在笔录里勾两条陈述（同一人）');return}
+  var a=S.log.filter(function(o,i){return picks.indexOf(i)>=0});
+  if(a.length<2){return}
+  if(a[0].sp!==a[1].sp){toast('要拿同一个人的两句话对质');return}
+  var st=ST(S.who);
+  if(a[0].place&&a[1].place&&a[0].place!==a[1].place){
+    st.p=Math.min(100,st.p+30);st.r=Math.min(100,st.r+12);
+    S.log.push({k:'break',sp:'对质',tx:'「'+a[0].place+'」和「'+a[1].place+'」—— 同一个时间点，两个地方。哪一句是真的？',mt:'破绽 · '+P().n});
+    toast('对质成立，口供崩了一角');
+    save();
+  }else{
+    st.r=Math.min(100,st.r+10);
+    S.log.push({k:'sys',sp:'对质',tx:'两句话并不冲突，反而让他更硬了。',mt:''});
+    toast('没有对上');
+  }
+  S.faced=[];maybeConfess();renderAll();
+}
+
+/* 渲染 */
+function renderAll(){renderCase();renderSus();renderQ();renderEv();renderLog();renderBar()}
+function renderCase(){
+  var c=C();
+  $('cT').textContent=c.t;$('cM').textContent=c.dt+' · '+c.pl;$('cB').innerHTML=c.bf;
+  $('hAsk').textContent='剩余 '+S.ask+' 问';
+}
+function renderSus(){
+  var c=C();
+  $('sList').innerHTML=c.sus.map(function(s,i){
+    var st=ST(i);
+    return '<div class="sus'+(i===S.who?' on':'')+'" data-i="'+i+'">'
+      +'<div class="av">'+esc(s.n.charAt(0))+'</div>'
+      +'<div class="in"><b>'+esc(s.n)+'</b><span>'+esc(s.j)+' · '+s.a+'</span><em>'+esc(s.s)+'</em>'
+      +'<div class="bars"><div class="lbl">压</div><div class="bar p"><i style="width:'+st.p+'%"></i></div>'
+      +'<div class="lbl">反</div><div class="bar r"><i style="width:'+st.r+'%"></i></div></div></div>'
+      +'<div class="tag'+(st.lock?' lock':'')+'">'+(st.lock?'拒供':(S.conf&&i===c.cul&&st.p>=88?'已招':'待查'))+'</div>'
+      +'</div>';
+  }).join('');
+  $('hWho').textContent='讯 问 · '+P().n;
+}
+function renderQ(){
+  var st=ST(S.who);
+  $('qGrid').innerHTML=QS.map(function(q){
+    var dis=(S.over||st.lock||S.ask<=0);
+    return '<button data-q="'+q.id+'" class="'+(q.soft?'soft':(q.id==='motive'?'hard':''))+'"'+(dis?' disabled':'')+'>'+q.n+'</button>';
+  }).join('')+'<button id="bPress" class="hard"'+(S.over||st.lock||S.ask<=0?' disabled':'')+'>施 压（压力+18）</button>'
+   +'<button id="bSoothe" class="soft"'+(S.over||st.lock?' disabled':'')+'>安 抚（反感-18）</button>';
+  $('bPress').onclick=function(){
+    if(S.over||st.lock)return;
+    st.p=Math.min(100,st.p+18);st.r=Math.min(100,st.r+10);S.ask=Math.max(0,S.ask-1);
+    say('（拍桌）'+(st.p>75?'我、我说……':'我该说的都说了。'),'施压');
+    if(S.who===C().cul&&st.p>=70&&Math.random()<0.5) say('那会儿……我确实离开过一会儿。','压力下松口');
+    maybeConfess();renderAll();
+  };
+  $('bSoothe').onclick=function(){
+    st.r=Math.max(0,st.r-18);st.p=Math.max(0,st.p-5);
+    say('（递水）你别急，慢慢说。','安抚');
+    maybeConfess();renderAll();
+  };
+}
+function renderEv(){
+  var c=C();
+  $('eList').innerHTML=c.ev.map(function(e,i){
+    return '<div class="ev" data-e="'+i+'"><div class="no">'+(i+1)+'</div><div class="tx"><b>'+esc(e.n)+'</b><span>'+esc(e.d)+'</span></div>'
+      +'<div class="st">'+(S.shown.indexOf(i)>=0?'已出示':'出示')+'</div></div>';
+  }).join('');
+}
+function renderLog(){
+  var w=$('logList');
+  var arr=S.log.slice(-40);
+  w.innerHTML=arr.map(function(o,i){
+    var gi=S.log.length-arr.length+i;
+    var cb=o.t?'<div class="cb'+(S.faced.indexOf(gi)>=0?' on':'')+'" data-l="'+gi+'"></div>':'<div class="cb" style="opacity:.15"></div>';
+    var cls=o.k==='break'?' break':(o.k==='evline'?' evline':'');
+    var head=o.sp?'<div class="sp">'+esc(o.sp)+(o.mt?' · '+esc(o.mt):'')+'</div>':'';
+    return '<div class="lg'+cls+'">'+cb+'<div class="bd">'+head+'<div class="tx">'+esc(o.tx)+'</div></div></div>';
+  }).join('');
+  w.scrollTop=w.scrollHeight;
+}
+function renderBar(){
+  $('bEnd').textContent=S.over?'查看结果':'结 案';
+}
+
+/* 结案 */
+function endCase(){
+  var c=C();
+  var pick=S.who;
+  S.over=true;
+  var st=ST(pick);
+  var clean=(S.conf&&pick===c.cul)||((S.log.filter(function(o){return o.k==='break'&&o.sp==='对质'}).length)>=1&&pick===c.cul&&S.log.filter(function(o){return o.k==='evline'&&o.who===c.cul}).length>=1);
+  var right=pick===c.cul;
+  var rank=right?(clean?'S':'A'):'C';
+  $('hEnd').textContent=right?(clean?'真相大白':'证据不足的定罪'):'错认凶手';
+  $('rEnd').textContent=rank;
+  $('kEnd').textContent=right?'CASE CLOSED':'WRONG SUSPECT';
+  var p=right
+    ? (clean?'他交代了在'+c.sus[c.cul].rp+'的那段时间，与物证、口供两处对上了。案卷干净，可以移送。\n真凶：'+c.sus[c.cul].n+'（'+c.sus[c.cul].j+'）。'
+      :'你押对了人，但笔录不够硬：只有物证、没有对质，也没有招供。案子能结，卷宗会被打回来补。\n真凶：'+c.sus[c.cul].n+'。')
+    : ('你认定的 '+c.sus[pick].n+' 是无辜的。真正的凶手 '+c.sus[c.cul].n+'（'+c.sus[c.cul].j+'）还在外面。\n他当晚说的是：我在'+c.sus[c.cul].cp+'——而实际上，他在'+c.sus[c.cul].rp+'。');
+  $('pEnd').textContent=p;
+  $('mEnd').classList.add('on');
+  sys('结案',right?'结案：'+(clean?'真相大白':'定罪但证据不足'):'结案：错认凶手，真凶在逃');
+  save();
+}
+
+/* 交互 */
+$('sList').addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('.sus'):null;if(!el||S.over)return;
+  S.who=parseInt(el.getAttribute('data-i'),10);S.faced=[];
+  renderSus();renderQ();renderLog();save();
+});
+$('qGrid').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-q]'):null;if(!b)return;
+  ask(b.getAttribute('data-q'));
+});
+$('eList').addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('.ev'):null;if(!el||S.over)return;
+  present(parseInt(el.getAttribute('data-e'),10));
+});
+$('logList').addEventListener('click',function(e){
+  var cb=e.target.closest?e.target.closest('.cb[data-l]'):null;if(!cb)return;
+  var i=parseInt(cb.getAttribute('data-l'),10);
+  var k=S.faced.indexOf(i);
+  if(k>=0)S.faced.splice(k,1);else{S.faced.push(i);if(S.faced.length>2)S.faced.shift()}
+  renderLog();
+});
+$('bFace').onclick=face;
+$('bSave').onclick=function(){save();toast('已存档：'+C().t)};
+$('bClear').onclick=function(){
+  if(!confirm('换一卷案子？当前笔录会重开。'))return;
+  newRun((S.ci+1)%CASES.length);
+};
+$('bEnd').onclick=function(){
+  if(S.over){$('mEnd').classList.add('on');return}
+  if(!confirm('要认定「'+P().n+'」是凶手并结案吗？'))return;
+  endCase();
+};
+$('bNext').onclick=function(){$('mEnd').classList.remove('on');newRun((S.ci+1)%CASES.length)};
+
+function boot(){
+  if(load()){renderAll();if(S.over)return;toast('已读取存档：'+C().t)}
+  else newRun(0);
+}
+window.__inter=function(){return {S:S,case:C().t,cul:C().cul,who:S.who,ask:S.ask,stats:S.stats,log:S.log.length}};
+boot();
+})();
+</script>
+</body>
+</html>
