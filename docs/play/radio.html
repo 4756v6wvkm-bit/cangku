@@ -126,7 +126,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <div class="vrow">
     <button id="bVoice">语音 · 自动</button>
     <button id="bTry">试听一句</button>
-    <span class="vtip" id="hVTip">内置词库常驻 · 不联网</span>
+    <button id="bTone">音质 · 电台</button>
+    <span class="vtip" id="hVTip">内置词库 · 不联网</span>
   </div>
   <div class="hint" id="hHint">拖动刻度调频。频率对准电台时杂音会散开，字幕开始滚字。</div>
 </div>
@@ -160,7 +161,7 @@ var STN=[
  {f:104.2,n:'交通之声',   t:'TRAFFIC',   k:'traffic',s:'路况、施工、桥梁限重'},
  {f:106.9,n:'信号 106.9', t:'UNKNOWN',   k:'ghost', s:'这段频率不在任何登记表上'}
 ];
-var S={f:93.8, on:false, vol:0.7, favs:[], disc:[83.1,89.5,95.9], subs:true, muted:false, log:[], tuned:0, vmode:'auto'};
+var S={f:93.8, on:false, vol:0.7, favs:[], disc:[83.1,89.5,95.9], subs:true, muted:false, log:[], tuned:0, vmode:'auto', vtone:'radio'};
 function $(id){return document.getElementById(id)}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1900)}
 function save(){try{S.log=S.log.slice(-120);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -357,9 +358,10 @@ function scheduleSeg(delay){
 /* ================= 内置语音词库 · 离线音节合成 ================= */
 /* 不依赖系统语音包：汉字 -> 拼音音节 -> 现场用 Web Audio 拼出声音
    声母（阻塞/爆破/摩擦噪声）+ 韵母（三共振峰）+ 声调（基频曲线） */
+var vLP=null, vHP=null;
 var LEXPACK="一yi1|七qi1|万wan4|三san1|上shang4|下xia4|不bu4|与yu3|业ye4|东dong1|两liang3|个ge4|中zhong1|串chuan4|临lin2|为wei4|久jiu3|么me5|之zhi1|九jiu3|也ye3|书shu1|买mai3|了le5|事shi4|二er4|于yu2|云yun2|互hu4|五wu3|交jiao1|产chan3|京jing1|亮liang4|人ren2|亿yi4|什shen2|仅jin3|今jin1|仍reng2|从cong2|他ta1|代dai4|以yi3|们men5|件jian4|任ren4|休xiu1|众zhong4|会hui4|但dan4|位wei4|住zhu4|何he2|作zuo4|你ni3|侧ce4|信xin4|修xiu1|倒dao4|候hou4|值zhi2|倾qing1|做zuo4|停ting2|像xiang4|先xian1|光guang1|兜dou1|入ru4|全quan2|八ba1|公gong1|六liu4|关guan1|内nei4|再zai4|写xie3|况kuang4|冷leng3|准zhun3|几ji3|出chu1|分fen1|切qie4|划hua4|列lie4|刚gang1|别bie2|到dao4|刻ke4|前qian2|力li4|功gong1|动dong4|北bei3|区qu1|十shi2|千qian1|升sheng1|半ban4|单dan1|南nan2|占zhan4|卸xie4|厂chang3|压ya1|去qu4|又you4|发fa1|取qu3|变bian4|口kou3|句ju4|另ling4|只zhi3|台tai2|号hao4|司si1|合he2|同tong2|名ming2|后hou4|吐tu3|向xiang4|吞tun1|吨dun1|听ting1|启qi3|吴wu2|吸xi1|员yuan2|周zhou1|味wei4|呼hu1|咔ka1|响xiang3|哒da2|唱chang4|嗓sang3|噪zao4|四si4|回hui2|国guo2|圈quan1|土tu3|在zai4|地di4|块kuai4|型xing2|城cheng2|境jing4|墙qiang2|士shi4|声sheng1|处chu4|外wai4|多duo1|夜ye4|大da4|天tian1|太tai4|头tou2|奏zou4|套tao4|如ru2|始shi3|子zi5|字zi4|孙sun1|季ji4|宁ning2|它ta1|安an1|完wan2|定ding4|宜yi2|客ke4|家jia1|容rong2|密mi4|对dui4|封feng1|小xiao3|少shao3|就jiu4|尾wei3|层ceng2|屋wu1|屿yu3|岭ling3|岸an4|州zhou1|工gong1|差cha4|己ji3|已yi3|市shi4|师shi1|带dai4|常chang2|幕mu4|平ping2|年nian2|并bing4|广guang3|库ku4|底di3|店dian4|度du4|廊lang2|建jian4|开kai1|式shi4|引yin3|张zhang1|弱ruo4|当dang1|录lu4|形xing2|往wang3|待dai4|很hen3|得de2|微wei1|志zhi4|快kuai4|念nian4|怎zen3|急ji2|息xi1|悉xi1|想xiang3|意yi4|慢man4|戏xi4|成cheng2|我wo3|房fang2|才cai2|批pi1|找zhao3|承cheng2|把ba3|护hu4|报bao4|拖tuo1|拟ni3|拨bo1|拿na2|持chi2|指zhi3|按an4|换huan4|掉diao4|排pai2|接jie1|推tui1|提ti2|搜sou1|摆bai3|播bo1|擎qing2|擦ca1|收shou1|放fang4|故gu4|教jiao4|散san4|数shu4|敲qiao1|文wen2|断duan4|新xin1|方fang1|施shi1|旁pang2|无wu2|日ri4|旧jiu4|早zao3|时shi2|昂ang2|明ming2|星xing1|春chun1|是shi4|晃huang3|晚wan3|晨chen2|曲qu1|替ti4|最zui4|月yue4|有you3|望wang4|期qi1|未wei4|末mo4|本ben3|机ji1|杂za2|李li3|条tiao2|来lai2|板ban3|构gou4|林lin2|果guo3|染ran3|树shu4|校xiao4|样yang4|案an4|桥qiao2|梁liang2|椅yi3|楼lou2|槽cao2|模mo2|次ci4|正zheng4|步bu4|段duan4|每mei3|比bi3|毫hao2|气qi4|水shui3|江jiang1|沙sha1|沟gou1|没mei2|沪hu4|沿yan2|波bo1|洞dong4|活huo2|浆jiang1|浪lang4|海hai3|消xiao1|涨zhang3|涪fu2|深shen1|清qing1|渡du4|温wen1|港gang3|渲xuan4|游you2|湾wan1|湿shi1|源yuan2|滚gun3|满man3|潮chao2|灯deng1|点dian3|烁shuo4|烛zhu2|照zhao4|熟shu2|片pian4|率lv4|环huan2|现xian4|玻bo1|班ban1|璃li2|生sheng1|用yong4|电dian4|留liu2|痕hen2|登deng1|白bai2|百bai3|的de5|皮pi2|盏zhan3|盖gai4|盘pan2|目mu4|直zhi2|相xiang1|看kan4|着zhe5|知zhi1|短duan3|石shi2|码ma3|碎sui4|碟die2|离li2|禾he2|秋qiu1|秒miao3|稳wen3|稿gao3|空kong1|穿chuan1|站zhan4|章zhang1|第di4|等deng3|管guan3|箱xiang1|米mi3|精jing1|约yue1|级ji2|纬wei3|纯chun2|纸zhi3|线xian4|细xi4|经jing1|绕rao4|给gei3|续xu4|绳sheng2|缆lan3|缓huan3|罚fa2|置zhi4|翻fan1|老lao3|耳er3|聊liao2|股gu3|胶jiao1|能neng2|自zi4|般ban1|舱cang1|船chuan2|节jie2|菜cai4|落luo4|藏cang2|虚xu1|蜡la4|螺luo2|行xing2|表biao3|装zhuang1|西xi1|要yao4|见jian4|视shi4|觉jue2|角jiao3|订ding4|议yi4|记ji4|讲jiang3|许xu3|试shi4|话hua4|语yu3|说shuo1|请qing3|读du2|谁shui2|调diao4|谱pu3|豆dou4|财cai2|货huo4|走zou3|赵zhao4|起qi3|超chao1|跑pao3|路lu4|跳tiao4|身shen1|车che1|转zhuan3|轮lun2|轴zhou2|轻qing1|载zai4|边bian1|达da2|过guo4|运yun4|近jin4|返fan3|还hai2|这zhe4|进jin4|远yuan3|连lian2|迟chi2|追zhui1|退tui4|适shi4|通tong1|速su4|道dao4|那na4|郑zheng4|部bu4|都dou1|醒xing3|里li3|重zhong4|量liang4|针zhen1|钟zhong1|钱qian2|铁tie3|锁suo3|锋feng1|错cuo4|锚mao2|镇zhen4|镜jing4|长zhang3|门men2|闪shan3|闭bi4|问wen4|间jian1|闸zha2|队dui4|阿a1|际ji4|陈chen2|降jiang4|限xian4|隔ge2|集ji2|雨yu3|零ling2|雷lei2|雾wu4|青qing1|静jing4|面mian4|音yin1|页ye4|顶ding3|顿dun4|频pin2|风feng1|餐can1|首shou3|骑qi2|高gao1|魂hun2|鹤he4|黄huang2|黑hei1";
 var LEX=null, vBus=null, vAn=null, vAlive=[], vTimers=[], vSpeaking=false;
-var VCFG={mode:'auto', sys:-1}; // sys: -1 未判定, 1 可用, 0 不可用
+var VCFG={mode:'auto', sys:-1, tone:'radio'}; // sys: -1 未判定, 1 可用, 0 不可用
 
 function lexInit(){
   if(LEX) return LEX;
@@ -399,13 +401,15 @@ function vEnsure(){
   try{ if(ctx.state==='suspended') ctx.resume(); }catch(e){}
   if(!vBus){
     vBus=ctx.createGain(); vBus.gain.value=0.92;
-    var hp=ctx.createBiquadFilter(); hp.type='bandpass'; hp.frequency.value=1600; hp.Q.value=0.42;
+    var hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=170; hp.Q.value=0.7;
+    var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3800; lp.Q.value=1.1;
+    vLP=lp; vHP=hp;
     var ws=ctx.createWaveShaper(), c=new Float32Array(1024);
-    for(var i=0;i<1024;i++){var x=i/512-1; c[i]=Math.max(-.9,Math.min(.9,x*1.35))}
+    for(var i=0;i<1024;i++){var x=i/512-1; c[i]=Math.max(-.9,Math.min(.9,x*1.12))}
     ws.curve=c;
     var out=ctx.createGain(); out.gain.value=1.25;
     vAn=ctx.createAnalyser(); vAn.fftSize=512;
-    vBus.connect(hp); hp.connect(ws); ws.connect(out); out.connect(ctx.destination);
+    vBus.connect(hp); hp.connect(lp); lp.connect(ws); ws.connect(out); out.connect(ctx.destination);
     out.connect(vAn);
   }
   return vBus;
@@ -429,6 +433,24 @@ function lexNorm(t){
   t=t.replace(/MHz|FM|AM/gi,'');
   return t;
 }
+/* 脉冲激励：频谱平坦，任何音高都能喂进共振峰；带轻微抖动，不像电子蜂鸣 */
+function excBuf(ac,dur,f,a){
+  var sr=ac.sampleRate, n=Math.max(16,Math.floor(sr*dur));
+  var buf=ac.createBuffer(1,n,sr), d=buf.getChannelData(0);
+  var ph=0, i, t;
+  for(i=0;i<n;i++){
+    t=i/n;
+    var hz=(t<.45)? f*(a[0]+(a[1]-a[0])*(t/.45)) : f*(a[1]+(a[2]-a[1])*((t-.45)/.55));
+    hz*=(1+(Math.random()-.5)*.012);
+    ph+=hz/sr;
+    if(ph>=1){
+      ph-=1;
+      d[i]+=.92;
+      if(i+1<n) d[i+1]+=.18;
+    }
+  }
+  return buf;
+}
 /* 一个音节：返回结束时刻 */
 function sylSay(py, t0, dur, pitch, fscale, gain){
   var ctx2=ctx, tone=parseInt(py.slice(-1))||5, body=py.slice(0,-1);
@@ -446,24 +468,21 @@ function sylSay(py, t0, dur, pitch, fscale, gain){
   else if(isNasalIni||isLiq) consDur=.05;
   var vStart=t0+consDur, vDur=Math.max(.09,dur-consDur);
 
-  /* --- 声母噪声 --- */
-  if(iniSpec){
-    if(iniSpec[0]>0.01){ /* 闭口：留白即可 */ }
-    if(iniSpec[1]>0.008){
-      var nb=ctx2.createBufferSource(); nb.buffer=noiseBuf(ctx2);
-      var bf=ctx2.createBiquadFilter(); bf.type='bandpass'; bf.frequency.value=iniSpec[2]; bf.Q.value=(iniSpec[3]===1?1.1:1.6);
-      var ng=ctx2.createGain(); ng.gain.value=0;
-      var nst=t0+iniSpec[0];
-      ng.gain.setValueAtTime(0.0001,nst);
-      ng.gain.exponentialRampToValueAtTime(Math.max(.05,(iniSpec[3]===0?.5:.42)*gain),nst+.006);
-      ng.gain.exponentialRampToValueAtTime(0.0005,nst+iniSpec[1]);
-      nb.connect(bf); bf.connect(ng); ng.connect(vBus);
-      nb.start(nst); nb.stop(nst+iniSpec[1]+.02); keep(nb);
-    }
+  /* --- 声母噪声（爆破/摩擦） --- */
+  if(iniSpec && iniSpec[1]>0.008){
+    var nb=ctx2.createBufferSource(); nb.buffer=noiseBuf(ctx2);
+    var bf=ctx2.createBiquadFilter(); bf.type='bandpass'; bf.frequency.value=iniSpec[2]; bf.Q.value=(iniSpec[3]===1?1.35:1.9);
+    var ng=ctx2.createGain(); ng.gain.value=0;
+    var nst=t0+iniSpec[0];
+    var lvl=Math.max(.055,(iniSpec[3]===0?.52:.46)*gain);
+    ng.gain.setValueAtTime(0.0001,nst);
+    ng.gain.exponentialRampToValueAtTime(lvl,nst+.005);
+    ng.gain.exponentialRampToValueAtTime(0.0004,nst+iniSpec[1]);
+    nb.connect(bf); bf.connect(ng); ng.connect(vBus);
+    nb.start(nst); nb.stop(nst+iniSpec[1]+.02); keep(nb);
   }
 
-  /* --- 声源 --- */
-  var src=ctx2.createOscillator(); src.type='sawtooth';
+  /* --- 脉冲击励源 --- */
   var base=118*pitch;
   var f0=[1,1,1];
   if(tone===1) f0=[1.16,1.14,1.10];
@@ -471,68 +490,63 @@ function sylSay(py, t0, dur, pitch, fscale, gain){
   else if(tone===3) f0=[.96,.82,1.08];
   else if(tone===4) f0=[1.26,1.02,.84];
   else f0=[1.0,1.0,.97];
-  src.frequency.setValueAtTime(base*f0[0],vStart);
-  src.frequency.linearRampToValueAtTime(base*f0[1],vStart+vDur*.45);
-  src.frequency.linearRampToValueAtTime(base*f0[2],vStart+vDur*.95);
+  var src=ctx2.createBufferSource();
+  src.buffer=excBuf(ctx2,vDur+.07,base,f0);
 
-  /* --- 共振峰 --- */
-  var Q=[4.2,7.5,10], GA=[1,.62,.32];
-  var fl=[],am=[];
+  /* --- 共振峰：带宽收窄，峰更突出 --- */
+  var Q=[5.2,9,12], GA=[1,.74,.40];
+  var fl=[];
   for(var k=0;k<3;k++){
-    var f=ctx2.createBiquadFilter(); f.type='bandpass'; f.Q.value=Q[k];
+    var f=ctx2.createBiquadFilter(); f.type='bandpass'; f.Q.value=Q[k]; f.gain.value=GA[k];
     fl.push(f);
   }
   var env=ctx2.createGain(); env.gain.value=0;
+  /* 只留一点点气声，负责不刺耳与声母到韵母的衔接 */
   var br=ctx2.createBufferSource(); br.buffer=noiseBuf(ctx2); br.loop=true;
-  var brg=ctx2.createGain(); brg.gain.value=0.34*gain; br.connect(brg); keep(br);
-  /* 起始共振峰：鼻音/边音声母带着它自己的共鸣 */
+  var brg=ctx2.createGain(); brg.gain.value=0.09*gain; br.connect(brg); keep(br);
+
   var startV=FRM[path[0]]||FRM.e;
   if(isNasalIni) startV=FRM[ini];
   if(ini==='r') startV=FRM.rr;
-  var ah=startV, bh=startV, ch=startV;
-  /* 声母 voiced 段 */
+
   if(isNasalIni||isLiq){
-    for(var q=0;q<3;q++){
-      fl[q].frequency.setValueAtTime(startV[q]*fscale,t0);
-      fl[q].frequency.linearRampToValueAtTime(startV[q]*fscale,vStart);
-      fl[q].connect(env);
-      if(q>0) fl[q].gain.value=GA[q];
+    for(var q0=0;q0<3;q0++){
+      fl[q0].frequency.setValueAtTime(startV[q0]*fscale,t0);
+      fl[q0].frequency.linearRampToValueAtTime(startV[q0]*fscale,vStart+.002);
+      fl[q0].connect(env);
+      src.connect(fl[q0]); brg.connect(fl[q0]);
     }
-    fl[0].gain.value=isNasalIni?.5:.7;
-    src.connect(fl[0]); if(!isNasalIni) src.connect(fl[1]);
-    brg.connect(fl[0]); brg.connect(fl[1]);
+    fl[0].gain.value=isNasalIni?.55:GA[0];
     env.gain.setValueAtTime(0.0001,t0);
-    env.gain.exponentialRampToValueAtTime(Math.max(.05,.32*gain),t0+.03);
+    env.gain.exponentialRampToValueAtTime(Math.max(.05,.85*gain),t0+.028);
   }else{
-    for(var q2=0;q2<3;q2++){ fl[q2].connect(env); fl[q2].gain.value=GA[q2]; src.connect(fl[q2]); brg.connect(fl[q2]); }
+    for(var q2=0;q2<3;q2++){ src.connect(fl[q2]); brg.connect(fl[q2]); fl[q2].connect(env); }
     env.gain.setValueAtTime(0.0001,vStart);
-    env.gain.exponentialRampToValueAtTime(Math.max(.06,.95*gain),vStart+.028);
+    env.gain.exponentialRampToValueAtTime(Math.max(.06,2.5*gain),vStart+.024);
   }
-  env.connect(vBus);
-  /* 韵母轨迹 */
+  /* 一点频谱倾斜：模拟声带的高频衰减，声音不刺耳 */
+  var tilt=ctx2.createBiquadFilter(); tilt.type='lowpass'; tilt.frequency.value=4600; tilt.Q.value=0.7;
+  env.connect(tilt); tilt.connect(vBus);
+
+  /* 韵母共振峰轨迹 */
   var nseg=path.length, segLen=vDur/nseg;
   for(var s2=0;s2<nseg;s2++){
     var vk=path[s2], ft=FRM[vk]||FRM.e;
-    if(vk==='N'||vk==='G'){ /* 鼻尾：振幅压低，共振峰下移 */
+    if(vk==='N'||vk==='G'){
       for(var m2=0;m2<3;m2++) fl[m2].frequency.linearRampToValueAtTime(ft[m2]*fscale,vStart+s2*segLen+segLen*.55);
-      env.gain.linearRampToValueAtTime(Math.max(.05,.5*gain),vStart+s2*segLen+segLen*.5);
-      env.gain.linearRampToValueAtTime(Math.max(.03,.16*gain),vStart+vDur);
+      env.gain.linearRampToValueAtTime(Math.max(.05,1.2*gain),vStart+s2*segLen+segLen*.5);
+      env.gain.linearRampToValueAtTime(Math.max(.03,.4*gain),vStart+vDur);
       continue;
     }
     var st=vStart+s2*segLen;
-    for(var m3=0;m3<3;m3++){
-      fl[m3].frequency.linearRampToValueAtTime(ft[m3]*fscale,st+segLen*.42);
-    }
-    if(s2===0){
-      for(var m4=0;m4<3;m4++) fl[m4].frequency.setValueAtTime(ft[m4]*fscale,st);
-    }
+    for(var m3=0;m3<3;m3++) fl[m3].frequency.linearRampToValueAtTime(ft[m3]*fscale,st+segLen*.38);
+    if(s2===0){ for(var m4=0;m4<3;m4++) fl[m4].frequency.setValueAtTime(ft[m4]*fscale,st); }
   }
-  /* 收尾衰减 */
   var hardEnd=vStart+vDur;
-  env.gain.linearRampToValueAtTime(0.0001,hardEnd+vDur*.12+.03);
-  br.start(t0); br.stop(hardEnd+.25);
-  src.start(vStart-0.001); src.stop(hardEnd+.22); keep(src);
-  return hardEnd+dur*.12+.05;
+  env.gain.linearRampToValueAtTime(0.0001,hardEnd+vDur*.10+.028);
+  br.start(t0); br.stop(hardEnd+.24);
+  src.start(vStart-0.001); src.stop(hardEnd+.20); keep(src);
+  return hardEnd+dur*.10+.045;
 }
 /* 噪声 buffer 缓存 */
 var _nbCache={};
@@ -633,6 +647,17 @@ function cycleMode(){
   else if(m.k==='sys'){ toast('系统语音：本机若无语音包会自动退回词库') }
   else { toast(VCFG.sys===1?'自动：优先系统语音':'自动：系统语音不可用，走内置词库') }
   if(S.on&&lockStn) speak('这里是'+lockStn.n+'，现在试一下声音。',lockStn.k);
+}
+function cycleTone(){
+  VCFG.tone=(VCFG.tone==='radio')?'clear':'radio';
+  applyTone();
+  S.vtone=VCFG.tone; save();
+  toast(VCFG.tone==='clear'?'音质 · 清晰：去掉收音机低通，字更清、味少一点':'音质 · 电台：保留老收音机的频响，更有味道');
+}
+function applyTone(){
+  if(vLP) vLP.frequency.value=(VCFG.tone==='clear'?6800:3800);
+  if(vHP) vHP.frequency.value=(VCFG.tone==='clear'?110:170);
+  var b=$('bTone'); if(b) b.textContent='音质 · '+(VCFG.tone==='clear'?'清晰':'电台');
 }
 function tryVoice(){
   if(!S.on){toast('先开机');return}
@@ -785,6 +810,7 @@ $('bPow').onclick=function(){
   applyAudio();renderDial();save();
 };
 $('bVoice').onclick=cycleMode;
+$('bTone').onclick=cycleTone;
 $('bTry').onclick=tryVoice;
 $('bScan').onclick=scan;
 $('bFav').onclick=function(){
@@ -825,6 +851,8 @@ function boot(){
   $('slF').value=S.f;
   $('bFav').classList.toggle('act',false);
   hintSwap();
+  if(S.vtone) VCFG.tone=S.vtone;
+  applyTone();
   if(S.vmode){ VCFG.mode=S.vmode; }
   var _b=$('bVoice'); if(_b){ for(var _i=0;_i<MODES.length;_i++) if(MODES[_i].k===VCFG.mode) _b.textContent='语音 · '+MODES[_i].n }
   lockCheck(true);
