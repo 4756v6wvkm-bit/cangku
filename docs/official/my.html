@@ -101,6 +101,7 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;fon
   <div class="acts" id="acts">
     <button type="button" id="bLogin" class="on">登 录 / 注 册</button>
     <button type="button" id="bSync">立 即 同 步</button>
+    <button type="button" id="bAuto">自 动 同 步</button>
   </div>
   <div class="kpis">
     <div class="kpi"><b id="kCoin">0</b><span>金 币</span></div>
@@ -135,7 +136,7 @@ h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.30em;fon
 </section>
 
 <div class="note" id="note"></div>
-<div class="foot">账号用于把存档同步到私有仓库 · 换设备用同一昵称和密码取回<br>游戏小站 v2.0.11</div>
+<div class="foot">账号用于把存档同步到私有仓库 · 换设备用同一昵称和密码取回<br>游戏小站 v2.0.15</div>
 
 <nav class="nav">
   <a href="index.html"><i>▦</i>应 用</a>
@@ -158,13 +159,20 @@ function paint(){
   $('an').textContent = nick;
   $('av').textContent = nick.slice(0,1);
   if(m&&m.nick){
-    $('am').innerHTML = '已登录 · 最后同步 <b>'+(m.at? new Date(m.at).toLocaleString('zh-CN',{hour12:false}) : '未知')+'</b>';
+    var st = window.WingAcct && window.WingAcct.state ? window.WingAcct.state() : null;
+    $('am').innerHTML = '已登录 · 最后同步 <b>'+(m.at? new Date(m.at).toLocaleString('zh-CN',{hour12:false}) : '未知')+'</b>'
+      + (st ? '<br><span style="color:#8E8467;font-size:11px">开机自动登录 · '+(st.autoLogin?'开':'关')+'　自动同步 · '+(st.autoSync?'开':'关')+(st.auto?('　'+st.auto):'')+'</span>' : '');
     $('bLogin').textContent='账 户 设 置';
     $('note').innerHTML='存档加密后存在你自己的仓库里，换设备用同一昵称和密码就能取回。上传教程时会自动署这个昵称。';
   } else {
-    $('am').textContent='未登录 · 存档只在这台设备上';
+    var st0 = window.WingAcct && window.WingAcct.state ? window.WingAcct.state() : null;
+    if (st0 && st0.remembered){
+      $('am').innerHTML='这台设备记住 <b>'+st0.lastNick+'</b> · 下次启动自动登录（要换号点「登录 / 注册」）';
+    } else {
+      $('am').textContent='未登录 · 存档只在这台设备上';
+    }
     $('bLogin').textContent='登 录 / 注 册';
-    $('note').innerHTML='不登录也能玩，只是换手机带不走存档；登录后每 45 秒自动同步一次，也能手动拉回云端的进度。';
+    $('note').innerHTML='不登录也能玩，只是换手机带不走存档；登录后这台设备下次启动会自动登录，改动 6 秒后自动上传，也能手动拉回云端的进度。';
   }
   $('kCoin').textContent = num('wing.coins.v1',0).toLocaleString();
   try{
@@ -176,7 +184,16 @@ function paint(){
     $('kApp').textContent = Array.isArray(r)? r.length : 0;
   }catch(e){}
 }
+$('bAuto').onclick=function(){
+  if(!window.WingAcct||!me()){ if(window.WingAcct) window.WingAcct.open(); return; }
+  var st=window.WingAcct.state?window.WingAcct.state():null;
+  var on=!(st&&st.autoSync);
+  window.WingAcct.setAutoSync(on);
+  this.textContent = on?'自 动 同 步 · 开':'自 动 同 步 · 关';
+  paint();
+};
 $('bLogin').onclick=function(){ if(window.WingAcct) window.WingAcct.me()? window.WingAcct.panel() : window.WingAcct.open(); };
+$('bAuto').textContent='自 动 同 步';
 $('bSync').onclick=function(){
   if(!window.WingAcct||!me()){ if(window.WingAcct) window.WingAcct.open(); return; }
   this.textContent='同步中…';
@@ -263,6 +280,7 @@ function paintProfile(){
 }
 
 paint();
+window.addEventListener('load', function(){ try{ paint(); paintProfile&&paintProfile(); paintOverview&&paintOverview(); }catch(e){} });
 paintProfile();
 paintOverview();
 setInterval(function(){ paint(); paintProfile(); paintOverview(); }, 4000);
