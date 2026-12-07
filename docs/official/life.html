@@ -963,16 +963,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-o
 .gd-close:hover{border-color:#8A6A2E;color:#2B2820}
 
 
-/* 其他 · 游戏目录（页面适配） */
-#gamesMount{display:inline-flex;align-items:center;min-height:28px;}
 .intro-footer .foot-right{display:flex;align-items:center;gap:20px;}
 .intro-footer .foot-right .made{white-space:nowrap;}
-#gamesMount .gd-entry{display:inline-flex;align-items:baseline;gap:7px;margin:0;padding:8px 2px 7px;
   border:0;border-bottom:1px solid transparent;background:transparent;color:var(--ink-soft);
   font-family:var(--sans);font-size:12px;letter-spacing:.1em;opacity:1;transition:color .2s,border .2s;}
-#gamesMount .gd-entry:hover{color:var(--seal);border-bottom-color:var(--line-strong);}
-#gamesMount .gd-entry u{display:inline;margin:0;font-size:9px;letter-spacing:.1em;color:var(--muted);text-decoration:none;}
-#gamesMount .gd-entry:before,#gamesMount .gd-entry:after{display:none;}
 .gd-sheet{z-index:130;}
 
 
@@ -1219,9 +1213,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-o
         </div>
         <div class="foot-right" data-inspector-id="html:cccd3811:65">
           <button class="roster-link" id="openRosterBtn" type="button" data-inspector-id="html:cccd3811:66">传承名录 <span id="introRosterCount" data-inspector-id="html:cccd3811:67">0</span></button>
-          <span class="made" data-inspector-id="html:cccd3811:68">一生只此一次，好在还可以重来。</span>
-          <div class="games-mount" id="gamesMount" aria-label="其他游戏" data-inspector-id="html:cccd3811:69"></div>
-        </div>
+          <span class="made" data-inspector-id="html:cccd3811:68">一生只此一次，好在还可以重来。</span>        </div>
       </footer>
     </div>
   </section>
@@ -4883,117 +4875,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-o
   }
 
   init();
-})();
-</script>
-<script>window.__GAMES_CFG__={"current":"life","mount":"#gamesMount","mode":"append"};</script>
-<script>/* 其他 · 游戏目录（各游戏共用，单文件内联）
-   配置：window.__GAMES_CFG__ = { current:'aviation', mount:'#startFoot', mode:'after', list:[{id,name,desc,url,glyph}] }
-   默认列表在 DEFAULT_LIST 中维护，新游戏做出来后在这里加一条即可。 */
-(function () {
-  'use strict';
-
-  var DEFAULT_LIST = [
-    { id: 'aviation', name: '航空纪元', desc: '航司经营 · 飞机制造', glyph: '航',
-      url: 'aviation.html' },
-    { id: 'life', name: '人生模拟器', desc: '人生抉择 · 十二种结局', glyph: '生',
-      url: 'life.html' },
-    { id: 'spy', name: '谁是卧底', desc: '聚会推理 · 人机对战', glyph: '卧',
-      url: 'undercover.html' },
-    { id: 'system', name: '系统纪元', desc: '自创系统 · 内核到生态', glyph: '系',
-      url: 'system.html' },
-    { id: 'overview', name: '总览', desc: '三界档案 · 成就与战绩', glyph: '总',
-      url: 'overview.html' }
-  ];
-
-  var CFG = window.__GAMES_CFG__ || {};
-  var LIST = CFG.list || DEFAULT_LIST;
-  var CUR = CFG.current || 'aviation';
-  var MOUNT = CFG.mount || '#startFoot';
-  var MODE = CFG.mode || 'after';
-
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-
-  function sheetHTML() {
-    var s = el('div', 'gd-sheet');
-    s.id = 'gamesSheet';
-    var p = el('div', 'gd-panel');
-    p.appendChild(el('div', 'gd-tag', '其 他 · 游 戏 目 录'));
-    var h = el('h3', null, '其他游戏');
-    p.appendChild(h);
-    p.appendChild(el('div', 'gd-sub', '同一个作者，换个世界继续玩'));
-    var list = el('div', 'gd-list');
-
-    LIST.forEach(function (g) {
-      var row = el('a', 'gd-row');
-      row.href = g.url;
-      row.target = '_self';
-      row.rel = 'noopener';
-      var ico = el('div', 'gd-ico', g.glyph || g.name.slice(0, 1));
-      var txt = el('div', 'gd-txt');
-      var nm = el('div', 'gd-name', g.name);
-      if (g.id === CUR) nm.appendChild(el('span', 'gd-badge', '当前'));
-      txt.appendChild(nm);
-      txt.appendChild(el('div', 'gd-desc', g.desc || ''));
-      var go = el('div', 'gd-go', '前往 ›');
-      row.appendChild(ico); row.appendChild(txt); row.appendChild(go);
-      list.appendChild(row);
-    });
-
-    p.appendChild(list);
-    p.appendChild(el('div', 'gd-foot', '后续新游戏都会加到这里'));
-    var close = el('button', 'gd-close', '关 闭');
-    close.type = 'button';
-    close.addEventListener('click', hide);
-    p.appendChild(close);
-    s.appendChild(p);
-    s.addEventListener('click', function (e) { if (e.target === s) hide(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
-    return s;
-  }
-
-  var sheet = null;
-
-  function show() {
-    if (!sheet) {
-      sheet = sheetHTML();
-      document.body.appendChild(sheet);
-    }
-    requestAnimationFrame(function () { sheet.classList.add('on'); });
-  }
-
-  function hide() {
-    if (sheet) sheet.classList.remove('on');
-  }
-
-  function mountEntry() {
-    var host = document.querySelector(MOUNT);
-    var btn = el('button', 'gd-entry');
-    btn.id = 'gamesEntry';
-    btn.type = 'button';
-    btn.appendChild(document.createTextNode('其 他'));
-    btn.appendChild(el('u', null, '更多游戏 ›'));
-    btn.addEventListener('click', function (e) { e.preventDefault(); show(); });
-    if (!host) {
-      document.body.appendChild(btn);
-      return;
-    }
-    if (MODE === 'append') host.appendChild(btn);
-    else if (MODE === 'prepend') host.insertBefore(btn, host.firstChild);
-    else host.parentNode.insertBefore(btn, host.nextSibling);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountEntry);
-  } else {
-    mountEntry();
-  }
-
-  window.GamesDir = { show: show, hide: hide, list: LIST };
 })();
 </script>
 <script>
