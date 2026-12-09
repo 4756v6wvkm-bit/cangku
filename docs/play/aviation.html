@@ -15751,5 +15751,163 @@ box.addEventListener('click',function(e){
 })();
 </script>
 
+<style>
+.wcFab{position:fixed;right:14px;bottom:78px;z-index:1200;display:none;border:1px solid rgba(201,169,106,.55);
+ border-radius:22px;padding:9px 16px;font:12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.12em;
+ color:#F2E5C6;background:rgba(16,14,10,.92);box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;backdrop-filter:blur(6px)}
+.wcFab:hover{background:rgba(201,169,106,.20)}
+body.in-air .wcFab,body.in-mfr .wcFab{display:block}
+.wcMask{position:fixed;inset:0;background:rgba(5,5,4,.78);z-index:1300;display:none;padding:18px;overflow:auto}
+.wcMask.on{display:block}
+.wcBody{max-width:560px;margin:24px auto;border:1px solid rgba(201,169,106,.45);border-radius:16px;
+ background:linear-gradient(180deg,#1A1610,#0C0B08);padding:18px;color:#E9DFC7;
+ font:13px/1.65 -apple-system,"PingFang SC",sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.wcBody h3{font:400 18px/1.3 "Songti SC",serif;letter-spacing:.16em;margin:0 0 4px;color:#F1E5CA}
+.wcBody .wcsub{font-size:10.5px;color:#8d8271;letter-spacing:.14em;margin-bottom:12px}
+.wcLbl{font-size:11px;color:#9C9179;margin:12px 0 6px}
+.wcIn,.wcTa{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:9px;border:1px solid rgba(201,169,106,.28);
+ background:rgba(255,255,255,.04);color:#F0E5CC;font:13px/1.6 inherit;outline:none;font-family:inherit}
+.wcTa{min-height:64px;resize:vertical}
+.wcRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wcBtn{flex:1 1 120px;padding:11px;border-radius:9px;border:1px solid rgba(201,169,106,.5);
+ background:rgba(201,169,106,.14);color:#F3E7CC;font:12.5px/1 inherit;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.wcBtn.ghost{background:none;border-color:rgba(201,169,106,.24);color:#C9BEAA}
+.wcSw{display:flex;gap:8px;margin-top:6px}
+.wcSw i{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;display:block}
+.wcSw i.on{border-color:#F3E7CC}
+.wcPrev{margin-top:14px;border-radius:12px;padding:16px;background:linear-gradient(180deg,#141109,#0b0a07)}
+.wcPrev .k{font-size:10px;letter-spacing:.3em}
+.wcPrev h4{font:400 20px/1.4 "Songti SC",serif;margin:6px 0;letter-spacing:.08em;color:#F1E5CA}
+.wcPrev p{font-size:12px;color:#B9AE96;line-height:1.9;margin:8px 0 0}
+.wcPrev .cells{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wcPrev .cells div{flex:1 1 100px;border-radius:9px;padding:8px 10px;border:1px solid rgba(255,255,255,.08)}
+.wcPrev .cells b{display:block;color:#E9DFC7;font-weight:400;margin-top:3px}
+</style>
+<div class="wcFab" id="wcFab">官 网</div>
+<div class="wcMask" id="wcMask"><div class="wcBody" id="wcBody"></div></div>
+<script>
+(function(){
+'use strict';
+var el=function(id){return document.getElementById(id)};
+var MODE_KEY={air:'wing.airco.site.air.v1',mfr:'wing.airco.site.mfr.v1'};
+var COLORS=['#C9A96A','#5F9BC4','#7FB08A','#C4796E','#958CC4'];
+
+function mode(){ return document.body.classList.contains('in-air')?'air':'mfr' }
+function defName(m){
+  try{
+    if(m==='air'){
+      var a=JSON.parse(localStorage.getItem('airline.tycoon.fusion.v1')||'null');
+      return (a&&a.name)||'我的航空公司';
+    }
+    var keys=['air.tycoon.v1','air.tycoon.slot0','air.tycoon.slot1','air.tycoon.slot2','air.tycoon.slot3'];
+    for(var i=0;i<keys.length;i++){
+      var s=JSON.parse(localStorage.getItem(keys[i])||'null');
+      if(s&&s.company) return s.company;
+    }
+  }catch(e){}
+  return m==='air'?'我的航空公司':'我的飞机制造商';
+}
+function load(m){
+  try{
+    var o=JSON.parse(localStorage.getItem(MODE_KEY[m])||'null');
+    if(o) return o;
+  }catch(e){}
+  return {t:defName(m),slogan:'',color:COLORS[0],about:'',contact:'',cells:[
+    {k:m==='air'?'机队':'机型',v:'—'},{k:m==='air'?'航线':'订单',v:'—'},{k:m==='air'?'基地':'品牌',v:'—'}
+  ]};
+}
+function save(m,o){ try{ localStorage.setItem(MODE_KEY[m],JSON.stringify(o)) }catch(e){} }
+function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+var m='air', d=null, pick=COLORS[0];
+function open(){
+  m=mode(); d=load(m); pick=d.color||COLORS[0];
+  paint(); el('wcMask').classList.add('on');
+}
+function close(){ el('wcMask').classList.remove('on') }
+
+function preview(){
+  var c=pick;
+  return '<div class="wcPrev" style="border:1px solid '+c+'66">'+
+   '<div class="k" style="color:'+c+'">'+(m==='air'?'AIRLINE':'MANUFACTURER')+' · '+esc(d.t)+'</div>'+
+   '<h4>'+esc(d.slogan||(m==='air'?'把每一段航程飞成习惯':'让每一架飞机都值得被下单'))+'</h4>'+
+   '<p style="color:'+c+'">'+esc(d.about||(m==='air'?'我们经营航线、机队与时刻，把旅客从一座城送到另一座城。':'我们设计机型、跑完试飞与取证，把飞机交给需要的航空公司。'))+'</p>'+
+   '<div class="cells">'+(d.cells||[]).map(function(x){
+      return '<div style="border-color:'+c+'44"><span style="font-size:10px;color:#8d8271">'+esc(x.k)+'</span><b style="color:'+c+'">'+esc(x.v||'—')+'</b></div>';
+   }).join('')+'</div>'+
+   '<p style="font-size:11px;color:#7d7362;margin-top:12px">联系：'+esc(d.contact||'—')+'</p></div>';
+}
+
+function paint(){
+  el('wcBody').innerHTML=
+   '<h3>自 定 义 官 网</h3><div class="wcsub">'+(m==='air'?'航 司 模 式':'制 造 商 模 式')+' · 存在本机，两种模式各存一份</div>'+
+   '<div class="wcLbl">公司名称</div><input class="wcIn" id="wcT" maxlength="24" value="'+esc(d.t)+'">'+
+   '<div class="wcLbl">一句话口号</div><input class="wcIn" id="wcS" maxlength="30" value="'+esc(d.slogan)+'">'+
+   '<div class="wcLbl">主色</div><div class="wcSw" id="wcSw">'+COLORS.map(function(x){
+      return '<i data-c="'+x+'" class="'+(x===pick?'on':'')+'" style="background:'+x+'"></i>' }).join('')+'</div>'+
+   '<div class="wcLbl">公司简介</div><textarea class="wcTa" id="wcA" maxlength="200">'+esc(d.about)+'</textarea>'+
+   '<div class="wcLbl">三块数字（自填，比如机队 42 架 / 航线 68 条 / 基地 CKG）</div>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap">'+(d.cells||[]).map(function(x,i){
+      return '<input class="wcIn" style="flex:1 1 100px" data-cell="'+i+'" maxlength="18" value="'+esc(x.v)+'" placeholder="'+esc(x.k)+'">';
+   }).join('')+'</div>'+
+   '<div class="wcLbl">联系方式</div><input class="wcIn" id="wcC" maxlength="60" value="'+esc(d.contact)+'" placeholder="邮箱 / 电话 / 地址">'+
+   '<div class="wcRow"><button class="wcBtn" id="wcSave">保 存</button><button class="wcBtn ghost" id="wcPrev2">刷 新 预 览</button></div>'+
+   '<div class="wcRow"><button class="wcBtn ghost" id="wcDl">导 出 HTML</button><button class="wcBtn ghost" id="wcClose">关 闭</button></div>'+
+   '<div id="wcPrevBox">'+preview()+'</div>';
+
+  el('wcSw').querySelectorAll('i').forEach(function(x){
+    x.onclick=function(){
+      pick=this.getAttribute('data-c');
+      el('wcSw').querySelectorAll('i').forEach(function(y){y.classList.toggle('on',y===x)});
+      grab(); renderPrev();
+    };
+  });
+  el('wcSave').onclick=function(){ grab(); d.color=pick; d.pub=true; save(m,d); toast('官网已保存'); renderPrev(); };
+  el('wcPrev2').onclick=function(){ grab(); renderPrev(); };
+  el('wcDl').onclick=function(){ grab(); dl(); };
+  el('wcClose').onclick=close;
+}
+function grab(){
+  d.t=el('wcT').value.trim()||defName(m);
+  d.slogan=el('wcS').value.trim();
+  d.about=el('wcA').value.trim();
+  d.contact=el('wcC').value.trim();
+  d.color=pick;
+  d.cells=(d.cells||[]).map(function(x,i){
+    var box=el('wcBody').querySelector('[data-cell="'+i+'"]');
+    return {k:x.k, v: box?box.value.trim():x.v};
+  });
+}
+function renderPrev(){ grab(); el('wcPrevBox').innerHTML=preview(); }
+function dl(){
+  var c=pick;
+  var html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+esc(d.t)+'</title>'+
+   '<style>body{margin:0;background:#0B0A07;color:#E9DFC7;font-family:-apple-system,"PingFang SC",sans-serif;padding:48px 18px}'+
+   '.w{max-width:560px;margin:0 auto;border:1px solid '+c+'66;border-radius:16px;padding:26px}'+
+   '.k{font-size:11px;letter-spacing:.3em;color:'+c+'}.h{font:400 26px/1.5 "Songti SC",serif;margin:10px 0;color:#F1E5CA}'+
+   '.p{font-size:13px;line-height:1.95;color:#B9AE96}.cells{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}'+
+   '.cells div{flex:1 1 120px;border:1px solid '+c+'44;border-radius:10px;padding:10px}'+
+   '.cells b{display:block;color:'+c+';font-weight:400;margin-top:4px}</style></head><body><div class="w">'+
+   '<div class="k">'+(m==='air'?'AIRLINE':'MANUFACTURER')+' · '+esc(d.t)+'</div>'+
+   '<div class="h">'+esc(d.slogan||'')+'</div><div class="p">'+esc(d.about||'')+'</div>'+
+   '<div class="cells">'+(d.cells||[]).map(function(x){return '<div><span style="font-size:10px;color:#8d8271">'+esc(x.k)+'</span><b>'+esc(x.v||'—')+'</b></div>'}).join('')+'</div>'+
+   '<div class="p" style="margin-top:16px;font-size:11px;color:#7d7362">联系：'+esc(d.contact||'—')+'</div></div></body></html>';
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=d.t+'_官网.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('官网 HTML 已导出');
+}
+function toast(t){
+  var b=document.createElement('div');
+  b.style.cssText='position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(20,18,14,.96);border:1px solid rgba(201,169,106,.5);color:#EADFC8;padding:9px 15px;border-radius:10px;font-size:12px;z-index:1400';
+  b.textContent=t; document.body.appendChild(b);
+  setTimeout(function(){b.remove()},1800);
+}
+el('wcFab').onclick=open;
+el('wcMask').onclick=function(e){ if(e.target===this) close() };
+window.__wcSite=function(){ return {open:open, mode:mode, store:MODE_KEY} };
+})();
+</script>
+
 </body>
 </html>
