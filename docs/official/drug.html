@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>药物模拟器 · 游戏小站</title>
+<style>
+:root{--bg:#0B0B09;--ink:#E9DFC7;--dim:#9C9179;--gold:#C9A96A;--line:rgba(201,169,106,.22);--red:#C4665A;--green:#7FA37A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC",system-ui,sans-serif}
+body{padding:0 0 34px;background:radial-gradient(120% 60% at 50% 0%,#17140E 0%,#0B0B09 60%)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+a.back{display:inline-block;margin:14px 0 0;font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+h1{font:400 24px/1.3 "Songti SC",serif;letter-spacing:.18em;margin:16px 0 4px}
+.sub{font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.bar{position:sticky;top:0;z-index:20;background:#0b0b09;box-shadow:0 6px 14px rgba(0,0,0,.5);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;padding:9px 16px;font-size:12px;align-items:center;flex-wrap:wrap}
+.bar b{font-weight:500;color:#F3E7CC}
+.bar .t{color:var(--dim);font-size:10.5px;letter-spacing:.08em}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008))}
+.card h2{font:400 15px/1.4 "Songti SC",serif;letter-spacing:.14em;margin:0 0 10px;color:#EFE4CA}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.7}
+.btn{appearance:none;border:1px solid rgba(201,169,106,.5);background:rgba(201,169,106,.14);color:#F3E7CC;
+ font:13px/1 inherit;padding:11px 14px;border-radius:10px;cursor:pointer;letter-spacing:.06em}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>.btn{flex:1 1 130px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;background:none}
+.chip.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F5EAD2}
+input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(255,255,255,.04);color:#F0E5CC;font-size:14px;outline:none}
+input[type=text]:focus{border-color:rgba(201,169,106,.65)}
+input[type=range]{width:100%;accent-color:#C9A96A;background:transparent}
+.stat{display:flex;justify-content:space-between;font-size:12px;margin:2px 0 2px}
+.stat span{color:var(--dim)}
+.v{color:#F3E7CC}
+.log{max-height:210px;overflow:auto;font-size:12px;line-height:1.8;color:#C9BEAA}
+.log div{border-bottom:1px dashed rgba(201,169,106,.12);padding:3px 0}
+.log b{color:var(--gold);font-weight:500}
+.big{font:400 30px/1.1 "Songti SC",serif;color:#F4E8CE}
+.neg{color:var(--red)}
+.pos{color:var(--green)}
+.center{text-align:center}
+.mask{position:fixed;inset:0;background:rgba(6,6,5,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{width:100%;max-width:360px;border:1px solid rgba(201,169,106,.5);border-radius:16px;padding:20px;background:linear-gradient(180deg,#1B1710,#0E0D09)}
+.modal h3{font:400 18px/1.3 "Songti SC",serif;letter-spacing:.14em;margin:0 0 8px;color:#F1E5CA}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(20,18,14,.95);
+ border:1px solid rgba(201,169,106,.5);color:#EADFC8;padding:9px 14px;border-radius:10px;font-size:12px;opacity:0;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--dim);margin-right:6px}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap" id="bar"></div></div>
+
+<div class="wrap">
+  <a class="back" href="index.html">← 返回小站</a>
+  <h1>药 物 模 拟 器</h1>
+  <div class="sub">DRUG PIPELINE · 立项 · 临床 · 上市 · 风波</div>
+  <hr>
+
+  <div id="app"></div>
+
+  <div class="card">
+    <h2>年 表</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="row" style="margin-top:6px">
+    <button class="btn ghost" id="bSave">手 动 存 档</button>
+    <button class="btn ghost" id="bReset">重 开 一 局</button>
+  </div>
+  <p class="hint" style="margin-top:12px">存档自动写在本机，退出再进继续上次的进度。数值为模型推演，不是真实药企数据。</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wing.drug.v1';
+var $=function(id){return document.getElementById(id)};
+
+var CITIES=[
+ {n:'重庆', cost:0.85, mkt:0.90, reg:1.00, note:'内陆工业城，成本低，监管中规中矩'},
+ {n:'上海', cost:1.30, mkt:1.25, reg:1.15, note:'金融与临床资源都强，成本高'},
+ {n:'波士顿', cost:1.45, mkt:1.30, reg:1.20, note:'全球生物医药中心，融资容易、合规最严'},
+ {n:'巴塞尔', cost:1.40, mkt:1.10, reg:1.10, note:'老牌制药重镇，工艺与专利老练'},
+ {n:'东京', cost:1.25, mkt:1.05, reg:1.00, note:'精细制造，市场封闭但稳定'},
+ {n:'班加罗尔', cost:0.60, mkt:0.85, reg:0.85, note:'仿制药与原料药的天堂，监管宽松'},
+ {n:'圣保罗', cost:0.70, mkt:0.95, reg:0.90, note:'拉美最大市场，价格敏感'},
+ {n:'开罗', cost:0.55, mkt:0.70, reg:0.75, note:'成本最低，临床数据不被承认的风险高'}
+];
+
+var DIRS=[
+ {k:'anti', n:'抗生素', diff:0.55, mkt:0.80, reg:1.00, rev:1.00, note:'门槛低、竞争惨烈，耐药性会吃掉疗效'},
+ {k:'cardio', n:'心血管', diff:0.80, mkt:1.20, reg:1.05, rev:1.30, note:'市场巨大，长期安全性要求高'},
+ {k:'neuro', n:'神经 / 精神', diff:0.98, mkt:1.10, reg:1.20, rev:1.42, note:'血脑屏障难过，试验失败率最高的方向'},
+ {k:'viral', n:'抗病毒', diff:0.90, mkt:0.90, reg:1.15, rev:1.20, note:'周期短、爆发快，但需求会随疫情起落'},
+ {k:'onc', n:'肿瘤', diff:1.15, mkt:1.35, reg:1.30, rev:1.70, note:'单价最高，副作用最容易被放大'},
+ {k:'meta', n:'代谢 / 糖尿病', diff:0.70, mkt:1.25, reg:1.00, rev:1.25, note:'慢病长销，靠依从性吃饭'},
+ {k:'rare', n:'罕见病', diff:0.85, mkt:0.45, reg:0.85, rev:1.55, note:'人少、价高、审批有绿色通道'}
+];
+
+var ERAS=[
+ {y:1960, n:'1960 年代', tech:[
+   {k:'ferm', n:'发酵提纯', cost:600, eff:6, safe:4, note:'青霉素量产的老路子'},
+   {k:'chem', n:'化学合成', cost:800, eff:8, safe:3, note:'分子改造，见效快'}
+ ], base:2200},
+ {y:1980, n:'1980 年代', tech:[
+   {k:'hts', n:'高通量筛选', cost:1600, eff:12, safe:5, note:'一次筛上万化合物'},
+   {k:'rdna', n:'重组 DNA', cost:2000, eff:14, safe:8, note:'人源胰岛素、干扰素'}
+ ], base:3200},
+ {y:2000, n:'2000 年代', tech:[
+   {k:'comb', n:'组合化学', cost:2600, eff:16, safe:6, note:'砌块拼接，候选分子暴增'},
+   {k:'mab', n:'单克隆抗体', cost:3600, eff:20, safe:12, note:'靶向性强，成本高'}
+ ], base:4800},
+ {y:2018, n:'2018 年代', tech:[
+   {k:'crispr', n:'基因编辑', cost:5200, eff:24, safe:10, note:'改写源头，伦理争议大'},
+   {k:'mrna', n:'mRNA 平台', cost:4600, eff:22, safe:14, note:'迭代快，冷链要求高'},
+   {k:'ai', n:'AI 辅助设计', cost:3800, eff:18, safe:9, note:'把试错从湿实验搬到干实验'}
+ ], base:6000}
+];
+
+var PARAMS=[
+ {k:'eff', n:'疗效强度', init:34, unit:'%', hint:'越高越能打，但过量会放大副作用'},
+ {k:'safe', n:'安全性', init:42, unit:'%', hint:'低于 55 时上市后容易被追责'},
+ {k:'absorb', n:'吸收速度', init:35, unit:'', hint:'影响起效与峰值浓度'},
+ {k:'half', n:'半衰期', init:32, unit:'h', hint:'太短要频繁服药，太长难停药'},
+ {k:'pure', n:'纯度工艺', init:40, unit:'%', hint:'杂质多，副作用事件概率上升'},
+ {k:'dose', n:'剂量精度', init:30, unit:'%', hint:'控释工艺，影响儿童与老人使用'}
+];
+
+function newGame(cfg){
+  return {
+    v:1, name:cfg.name, city:cfg.city, era:cfg.era, year:cfg.era,
+    money:Math.round(ERAS.filter(function(e){return e.y===cfg.era})[0].base),
+    rep:50, phase:'lab', dir:null, techs:[], p:{eff:34,safe:42,absorb:35,half:32,pure:40,dose:30},
+    trial:{p1:null,p2:null,p3:null}, warn:0, neg:0, sold:0, price:1,
+    launched:0, banned:false, log:[], over:null, fixes:0, chains:0
+  };
+}
+
+var S=null;
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.phase) return j; }catch(e){} return null }
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(function(){el.classList.remove('on')},1800) }
+function money(v){
+  var a=Math.abs(v);
+  if(a>=10000) return (v/10000).toFixed(2)+' 亿';
+  return Math.round(v).toLocaleString('en-US')+' 万';
+}
+function rnd(a,b){ return a+Math.random()*(b-a) }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)) }
+
+function log(t,tag){
+  S.log.unshift({y:S.year,t:t,tag:tag||''});
+  if(S.log.length>120) S.log.length=120;
+}
+
+function dirOf(){ return DIRS.filter(function(d){return d.k===S.dir})[0] }
+function cityOf(){ return CITIES.filter(function(c){return c.n===S.city})[0] }
+function eraOf(){ return ERAS.filter(function(e){return e.y===S.era})[0] }
+function techBonus(){
+  var b={eff:0,safe:0};
+  S.techs.forEach(function(k){
+    eraOf().tech.forEach(function(t){ if(t.k===k){ b.eff+=t.eff; b.safe+=t.safe } });
+  });
+  return b;
+}
+
+/* ---------- 渲染 ---------- */
+function renderBar(){
+  if(!S){ $('bar').innerHTML='<span class="t">未开局</span>'; return }
+  $('bar').innerHTML=
+    '<span class="t">'+S.year+' 年</span>'+
+    '<span><span class="t">资金 </span><b>'+money(S.money)+'</b></span>'+
+    '<span><span class="t">声誉 </span><b>'+Math.round(S.rep)+'</b></span>'+
+    '<span><span class="t">负面 </span><b class="'+(S.neg>45?'neg':'')+'">'+Math.round(S.neg)+'</b></span>'+
+    '<span class="t">'+phaseName()+'</span>';
+}
+function phaseName(){
+  if(S.over) return '已结算';
+  return {setup:'开局',lab:'研发',trial:'临床',market:'上市',done:'结束'}[S.phase]||'';
+}
+
+function renderLog(){
+  $('log').innerHTML=S&&S.log.length?S.log.map(function(x){
+    return '<div><b>'+x.y+'</b> '+x.t+'</div>';
+  }).join(''):'<div class="hint">还没有记录。</div>';
+}
+
+function render(){
+  renderBar();
+  var app=$('app');
+  if(!S){ app.innerHTML=setupHTML(); bindSetup(); renderLog(); return }
+  if(S.over){ app.innerHTML=overHTML(); bindOver(); }
+  else if(S.phase==='lab'){ app.innerHTML=labHTML(); bindLab(); }
+  else if(S.phase==='trial'){ app.innerHTML=trialHTML(); bindTrial(); }
+  else if(S.phase==='market'){ app.innerHTML=marketHTML(); bindMarket(); }
+  renderLog();
+  save();
+}
+
+/* ---------- 开局 ---------- */
+var draft={name:'',city:'重庆',era:1960};
+function setupHTML(){
+  var saved=load();
+  return `
+  <div class="card">
+    <h2>立 项 之 前</h2>
+    <p class="hint">你是这家小研究所唯一的负责人。写个名字，选一个落脚的城市，再选一个起点年代——技术树、市场、监管都跟着变。</p>
+    <input type="text" id="fName" maxlength="14" placeholder="研究所 / 你的名字（2-14 字）" value="${draft.name}">
+    <div style="margin-top:14px" class="hint">初始城市</div>
+    <div class="chips" id="cityChips" style="margin-top:8px">
+      ${CITIES.map(function(c){return '<button class="chip'+(c.n===draft.city?' on':'')+'" data-city="'+c.n+'">'+c.n+'</button>'}).join('')}
+    </div>
+    <div class="hint" id="cityNote" style="margin-top:8px">${CITIES.filter(function(c){return c.n===draft.city})[0].note}　成本 ×${CITIES.filter(function(c){return c.n===draft.city})[0].cost}　市场 ×${CITIES.filter(function(c){return c.n===draft.city})[0].mkt}</div>
+    <div style="margin-top:14px" class="hint">起始年代</div>
+    <div class="chips" id="eraChips" style="margin-top:8px">
+      ${ERAS.map(function(e){return '<button class="chip'+(e.y===draft.era?' on':'')+'" data-era="'+e.y+'">'+e.n+'</button>'}).join('')}
+    </div>
+    <div class="hint" style="margin-top:8px" id="eraNote">启动资金 ${money(ERAS.filter(function(e){return e.y===draft.era})[0].base)}，可用技术：${ERAS.filter(function(e){return e.y===draft.era})[0].tech.map(function(t){return t.n}).join(' / ')}</div>
+  </div>
+  <div class="row">
+    <button class="btn" id="bStart">开 始 研 发</button>
+    ${saved?'<button class="btn ghost" id="bCont">继续上次（'+saved.year+' 年 · '+phaseNameOf(saved)+'）</button>':''}
+  </div>`;
+}
+function phaseNameOf(s){ return {setup:'开局',lab:'研发',trial:'临床',market:'上市'}[s.phase]||'' }
+
+function bindSetup(){
+  $('fName').oninput=function(){ draft.name=this.value };
+  document.querySelectorAll('[data-city]').forEach(function(b){
+    b.onclick=function(){
+      draft.city=this.getAttribute('data-city');
+      document.querySelectorAll('[data-city]').forEach(function(x){x.classList.toggle('on',x===b)});
+      var c=CITIES.filter(function(c){return c.n===draft.city})[0];
+      $('cityNote').textContent=c.note+'　成本 ×'+c.cost+'　市场 ×'+c.mkt;
+    };
+  });
+  document.querySelectorAll('[data-era]').forEach(function(b){
+    b.onclick=function(){
+      draft.era=Number(this.getAttribute('data-era'));
+      document.querySelectorAll('[data-era]').forEach(function(x){x.classList.toggle('on',x===b)});
+      var e=ERAS.filter(function(e){return e.y===draft.era})[0];
+      $('eraNote').textContent='启动资金 '+money(e.base)+'，可用技术：'+e.tech.map(function(t){return t.n}).join(' / ');
+    };
+  });
+  $('bStart').onclick=function(){
+    var n=($('fName').value||'').trim();
+    if(n.length<2){ toast('名字至少 2 个字'); return }
+    S=newGame({name:n, city:draft.city, era:draft.era});
+    log('你在 '+S.city+' 挂牌成立了「'+S.name+'」，起步资金 '+money(S.money)+'。','start');
+    render();
+  };
+  if($('bCont')) $('bCont').onclick=function(){
+    var j=load(); if(!j){ toast('存档读不出来'); return }
+    S=j; toast('已回到 '+S.year+' 年'); render();
+  };
+}
+
+/* ---------- 研发 ---------- */
+function labHTML(){
+  var c=cityOf(), d=S.dir?dirOf():null, e=eraOf(), tb=techBonus();
+  if(!S.dir){
+    return `
+    <div class="card">
+      <h2>一 · 选 个 方 向</h2>
+      <p class="hint">方向决定了研发难度、市场规模和监管敏感度。选定后不能改，只能硬着头皮做完。</p>
+      <div class="chips" id="dirChips" style="margin-top:10px">
+        ${DIRS.map(function(x){return '<button class="chip" data-dir="'+x.k+'">'+x.n+'</button>'}).join('')}
+      </div>
+      <div class="hint" id="dirNote" style="margin-top:10px">点一个方向看说明。</div>
+    </div>
+    <div class="row"><button class="btn" id="bDir">就 做 这 个</button></div>`;
+  }
+  var p=S.p;
+  return `
+  <div class="card">
+    <h2>二 · 调 参 数<span class="tag" style="float:right">'+${e.n}+'</span></h2>
+    <p class="hint">每次投入会把一个参数往上推。方向「${d.n}」难度 ×${d.diff}，城市成本 ×${c.cost}。技术加成：疗效 +${tb.eff}、安全 +${tb.safe}。</p>
+    ${PARAMS.map(function(pp){
+      var v=p[pp.k];
+      return '<div style="margin-top:12px"><div class="stat"><span>'+pp.n+' <i class="hint">'+pp.hint+'</i></span><b class="v">'+Math.round(v)+pp.unit+'</b></div>'+
+        '<input type="range" min="0" max="100" value="'+Math.round(v)+'" data-p="'+pp.k+'"></div>';
+    }).join('')}
+  </div>
+  <div class="card">
+    <h2>三 · 技 术 平 台</h2>
+    <p class="hint">年代决定能用的技术。每项买一次，永久生效。</p>
+    <div class="row" style="margin-top:8px">
+      ${e.tech.map(function(t){
+        var own=S.techs.indexOf(t.k)>=0;
+        var cost=Math.round(t.cost*c.cost);
+        return '<button class="btn ghost" data-tech="'+t.k+'" '+(own?'disabled':'')+'>'+(own?'已装备 · ':'')+t.n+'<br><span class="hint">'+money(cost)+'</span></button>';
+      }).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <h2>四 · 推 进</h2>
+    <div class="stat"><span>研发投入（每次 500 万，随机推进 1-3 个参数）</span><b class="v">当前 '+money(S.money)+'</b></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="bR1">投 300 万</button>
+      <button class="btn ghost" id="bR3">投 900 万（更准）</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn" id="bTrial">进 入 临 床</button>
+    </div>
+    <p class="hint" style="margin-top:8px">疗效与安全性太低就上临床，三期烧完也过不了。建议疗效 ≥ 45、安全 ≥ 55 再去。</p>
+  </div>`;
+}
+
+function bindLab(){
+  if(!S.dir){
+    document.querySelectorAll('[data-dir]').forEach(function(b){
+      b.onclick=function(){
+        document.querySelectorAll('[data-dir]').forEach(function(x){x.classList.toggle('on',x===b)});
+        var d=DIRS.filter(function(d){return d.k===b.getAttribute('data-dir')})[0];
+        $('dirNote').innerHTML=d.note+'　难度 ×'+d.diff+'　市场 ×'+d.mkt+'　监管 ×'+d.reg+'　回报 ×'+d.rev;
+      };
+    });
+    $('bDir').onclick=function(){
+      var on=document.querySelector('[data-dir].on');
+      if(!on){ toast('先选一个方向'); return }
+      S.dir=on.getAttribute('data-dir');
+      log('立项：'+dirOf().n+'。方向定了，钱就开始烧了。','dir');
+      render();
+    };
+    return;
+  }
+  document.querySelectorAll('[data-p]').forEach(function(r){
+    r.oninput=function(){
+      S.p[this.getAttribute('data-p')]=Number(this.value);
+      var kk=this.getAttribute('data-p'), pu={eff:'%',safe:'%',absorb:'',half:'h',pure:'%',dose:'%'}[kk]||'';
+      var line=this.parentNode.querySelector('.v');
+      if(line) line.textContent=Math.round(this.value)+pu;
+      renderBar(); save();
+    };
+  });
+  document.querySelectorAll('[data-tech]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-tech');
+      var t=eraOf().tech.filter(function(t){return t.k===k})[0];
+      var cost=Math.round(t.cost*cityOf().cost);
+      if(S.money<cost){ toast('钱不够，这项要 '+money(cost)); return }
+      S.money-=cost; S.techs.push(k);
+      log('引入技术：'+t.n+'（'+money(cost)+'）。','tech');
+      toast('已装备 '+t.n); render();
+    };
+  });
+  $('bR1').onclick=function(){ research(300,1) };
+  $('bR3').onclick=function(){ research(900,3) };
+  $('bTrial').onclick=function(){
+    if(S.money<500){ toast('至少留 500 万进临床'); return }
+    S.phase='trial'; log('提交 IND，进入临床阶段。','trial'); render();
+  };
+}
+
+function research(amount,quality){
+  var c=cityOf(), d=dirOf(), cost=Math.round(amount*c.cost);
+  if(S.money<cost){ toast('钱不够，这轮要 '+money(cost)); return }
+  S.money-=cost;
+  var tries=quality===3?2:1, keys=PARAMS.map(function(p){return p.k});
+  for(var i=0;i<tries;i++){
+    var k=keys[Math.floor(Math.random()*keys.length)];
+    var gain=rnd(3,8)*(quality===3?1.35:1)/d.diff;
+    S.p[k]=clamp(S.p[k]+gain,0,100);
+  }
+  var noise=Math.random();
+  if(noise<0.06){ S.money-=Math.round(rnd(80,260)*c.cost); log('实验事故：反应釜爆了，赔了一笔。','bad') }
+  else if(noise<0.16){ var k2=keys[Math.floor(Math.random()*keys.length)]; S.p[k2]=clamp(S.p[k2]-rnd(1,4),0,100); log('一批数据作废，参数退回一点。','bad') }
+  else log('研发推进一轮：'+money(cost)+' 烧下去，参数往前挪了一点。','r');
+  render();
+}
+
+/* ---------- 临床 ---------- */
+function trialHTML(){
+  var d=dirOf(), c=cityOf();
+  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var tr=S.trial;
+  function one(k,title,desc,base){
+    var done=tr[k];
+    return '<div class="card"><h2>'+title+'</h2><p class="hint">'+desc+'</p>'+
+      (done? '<div class="stat"><span>结果</span><b class="'+(done.ok?'pos':'neg')+'">'+(done.ok?'通过':'未通过')+'</b></div>'+
+        '<div class="hint">'+done.msg+'</div>'
+        : '<div class="row" style="margin-top:10px">'+
+          '<button class="btn" data-trial="'+k+'" data-size="s">小样本 · '+money(Math.round(base*0.6*c.cost))+'</button>'+
+          '<button class="btn" data-trial="'+k+'" data-size="m">中等 · '+money(Math.round(base*c.cost))+'</button>'+
+          '<button class="btn ghost" data-trial="'+k+'" data-size="l">大规模 · '+money(Math.round(base*1.7*c.cost))+'</button></div>')+
+      '</div>';
+  }
+  var nextOk = tr.p1&&tr.p1.ok && tr.p2&&tr.p2.ok && tr.p3&&tr.p3.ok;
+  return `
+  <div class="card">
+    <h2>临 床 试 验</h2>
+    <div class="stat"><span>疗效（含技术）</span><b class="v">${eff}%</b></div>
+    <div class="stat"><span>安全性（含技术）</span><b class="v">${safe}%</b></div>
+    <p class="hint" style="margin-top:8px">样本越大，结论越可靠，上市后越不容易被翻旧账；但钱也烧得越快。方向「${d.n}」的监管系数 ×${d.reg}。</p>
+  </div>
+  ${one('p1','Ⅰ 期 · 安全性','主要看耐受与剂量爬坡。安全性低就等着出事。',350)}
+  ${one('p2','Ⅱ 期 · 有效性','小规模病人，看有没有真效果。',450)}
+  ${one('p3','Ⅲ 期 · 大规模对照','花钱最多的一关，也是能否上市的门票。',900)}
+  <div class="row">
+    <button class="btn" id="bToMarket" ${nextOk?'':'disabled'}>申 报 上 市</button>
+    <button class="btn ghost" id="bBackLab">退 回 研 发（400 万）</button>
+  </div>
+  <p class="hint">Ⅰ、Ⅱ 期都通过才能申报。失败可以回研发继续改，但每改一次要花 400 万。</p>`;
+}
+
+function bindTrial(){
+  document.querySelectorAll('[data-trial]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-trial'), size=this.getAttribute('data-size');
+      runTrial(k,size);
+    };
+  });
+  $('bBackLab').onclick=function(){
+    var cost=Math.round(400*cityOf().cost);
+    if(S.money<cost){ toast('钱不够，退回要 '+money(cost)); return }
+    S.money-=cost; S.phase='lab';
+    log('临床暂停，带着数据退回实验室继续改。','lab');
+    render();
+  };
+  $('bToMarket').onclick=function(){
+    if(!(S.trial.p1&&S.trial.p1.ok&&S.trial.p2&&S.trial.p2.ok)){ toast('前两期还没过'); return }
+    S.phase='market'; S.year++; S.launched=S.year;
+    log('获批上市，'+S.year+' 年开始卖药。','launch');
+    render();
+  };
+}
+
+function runTrial(k,size){
+  var d=dirOf(), c=cityOf();
+  if(k==='p2' && !(S.trial.p1&&S.trial.p1.ok)){ toast('Ⅱ 期前必须先过 Ⅰ 期'); return }
+  if(k==='p3' && !(S.trial.p2&&S.trial.p2.ok)){ toast('Ⅲ 期前必须先过 Ⅱ 期'); return }
+  var base={p1:350,p2:450,p3:900}[k];
+  var mult={s:0.6,m:1,l:1.7}[size];
+  var cost=Math.round(base*mult*c.cost*(k==='p3'?d.reg:1));
+  if(S.money<cost){ toast('钱不够，这期要 '+money(cost)); return }
+  S.money-=cost;
+  var eff=S.p.eff+techBonus().eff, safe=S.p.safe+techBonus().safe;
+  var smp={s:0.72,m:0.85,l:0.95}[size];
+  var ok=false, msg='';
+  if(k==='p1'){
+    var rate=clamp((safe-35)/60,0.05,0.92)*smp/d.diff;
+    ok=Math.random()<rate;
+    msg= ok? '耐受性尚可，剂量爬坡没有失控。' : '出现不可接受的肝肾指标异常，试验暂停。';
+    if(!ok){ S.neg+=6; S.rep-=2 }
+  }else if(k==='p2'){
+    var rate2=clamp((eff-30)/60,0.05,0.93)*smp/(d.diff*0.9);
+    ok=Math.random()<rate2;
+    msg= ok? '主要终点达标，效应量勉强够看。' : '与安慰剂差异不显著，二期折了。';
+    if(!ok){ S.money-=Math.round(300*c.cost); S.neg+=4 }
+  }else{
+    var rate3=clamp(((eff+safe)/2-38)/58,0.05,0.9)*smp/(d.diff*1.15);
+    ok=Math.random()<rate3;
+    msg= ok? '三期达到预设终点，数据可以送审了。' : '三期中期分析未达预期，独立委员会建议终止。';
+    if(!ok){ S.money-=Math.round(500*c.cost); S.neg+=10; S.rep-=5 }
+  }
+  S.trial[k]={ok:ok,size:size,msg:msg};
+  log('临床试验 '+k.toUpperCase()+' 期（'+({s:'小',m:'中',l:'大'}[size])+'样本）：'+(ok?'通过':'失败')+'。'+msg, ok?'good':'bad');
+  render();
+}
+
+/* ---------- 上市 ---------- */
+function marketHTML(){
+  var d=dirOf(), c=cityOf();
+  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var pct=S.sold? Math.round(S.sold) : 0;
+  return `
+  <div class="card">
+    <h2>上 市 经 营<span class="tag" style="float:right">'+${S.year} 年+'</span></h2>
+    <div class="stat"><span>疗效 / 安全</span><b class="v">${eff}% / ${safe}%</b></div>
+    <div class="stat"><span>累计销量（万盒）</span><b class="v">${pct}</b></div>
+    <div class="stat"><span>负面指数</span><b class="${S.neg>45?'neg':''}">${Math.round(S.neg)}</b></div>
+    <div class="stat"><span>定价档位</span><b class="v">${['低价','中价','高价'][S.price]}</b></div>
+  </div>
+  <div class="card">
+    <h2>今 年 做 什 么</h2>
+    <div class="row">
+      <button class="btn ghost" data-act="price">调 整 定 价（当前「${['低价','中价','高价'][S.price]}」）</button>
+      <button class="btn ghost" data-act="improve">改 良 配 方（1200 万，安全 +6）</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" data-act="market">加 大 推 广（800 万，销量↑ 负面↑）</button>
+      <button class="btn ghost" data-act="recall">主 动 召 回 一 批（1000 万，负面 −12）</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn" data-act="next">过 完 这 一 年</button>
+    </div>
+    <p class="hint" style="margin-top:8px">安全值低于 55 时，每年都有副作用事件概率；负面越过 60 会招来监管调查，越过 100 直接禁售。</p>
+  </div>`;
+}
+
+function bindMarket(){
+  document.querySelectorAll('[data-act]').forEach(function(b){
+    b.onclick=function(){
+      var act=this.getAttribute('data-act'), c=cityOf();
+      if(act==='price'){
+        S.price=(S.price+1)%3;
+        toast('定价调整为「'+['低价','中价','高价'][S.price]+'」');
+        log('调整定价为「'+['低价','中价','高价'][S.price]+'」。','price');
+      }else if(act==='improve'){
+        var cost=Math.round(1200*c.cost);
+        if(S.money<cost){ toast('钱不够'); return }
+        S.money-=cost; S.p.safe=clamp(S.p.safe+6,0,100); S.fixes++;
+        log('第 '+S.fixes+' 次改良配方：安全性 +6。','fix');
+      }else if(act==='market'){
+        var c2=Math.round(800*c.cost);
+        if(S.money<c2){ toast('钱不够'); return }
+        S.money-=c2; S.boost=(S.boost||0)+0.25; S.neg+=rnd(1,4);
+        log('砸了 '+money(c2)+' 做推广，知名度上去了。','mkt');
+      }else if(act==='recall'){
+        var c3=Math.round(1000*c.cost);
+        if(S.money<c3){ toast('钱不够'); return }
+        S.money-=c3; S.neg=clamp(S.neg-12,0,999); S.rep+=2;
+        log('主动召回一批，负面指数 −12。','recall');
+      }else if(act==='next'){
+        yearTick();
+      }
+      if(!S.over) render();
+    };
+  });
+}
+
+function yearTick(){
+  var d=dirOf(), c=cityOf();
+  S.year++;
+  var eff=S.p.eff+techBonus().eff, safe=S.p.safe+techBonus().safe;
+  var priceF=[0.7,1.0,1.45][S.price];
+  var base=d.mkt*c.mkt*100;                       /* 潜在市场（万盒） */
+  var share=clamp(0.28+ (S.rep-50)/160 + (S.boost||0),0.05,0.85);
+  var vol=Math.max(0, base*share*priceF*0.5);
+  var revenue=vol*(priceF*38)*c.mkt;              /* 万 */
+  var cogs=vol*12;
+  var fixed=520*c.cost;
+  var net=revenue-cogs-fixed;
+  S.money+=net;
+  S.sold+=vol;
+  S.boost=Math.max(0,(S.boost||0)-0.12);
+
+  /* 疗效随耐药/竞争衰减 */
+  S.p.eff=clamp(S.p.eff-0.6,0,100);
+
+  /* 副作用与负面 */
+  var risk=clamp((55-safe)/55,0,1)*0.42 + clamp((40-S.p.pure)/40,0,1)*0.10;
+  var ev=Math.random()<risk;
+  if(ev){
+    var sev=rnd(4,14);
+    S.neg+=sev; S.rep-=Math.round(sev*0.5);
+    if(Math.random()<0.25){ var comp=Math.round(rnd(200,900)*c.cost); S.money-=comp;
+      log('严重不良反应被曝出：负面 +'+Math.round(sev)+'，赔偿 '+money(comp)+'。','bad');
+    }else log('出现不良反应报告：负面 +'+Math.round(sev)+'。','bad');
+  }
+  if(net>0) log('年度结算：售出 '+Math.round(vol)+' 万盒，净利 '+money(net)+'。','good');
+  else log('年度结算：亏了 '+money(-net)+'，销量撑不住固定开销。','bad');
+
+  /* 监管 */
+  if(S.neg>100){
+    S.banned=true; S.over={type:'ban'};
+    log('监管认定风险过高，'+S.year+' 年被禁售，药品下架。','bad');
+  }else if(S.neg>60 && Math.random()<0.4){
+    var fine=Math.round(S.money*0.18);
+    S.money-=fine; S.neg=clamp(S.neg-18,0,999);
+    log('监管上门调查：罚款 '+money(fine)+'，负面指数回落一点。','bad');
+  }
+  if(S.over) return;
+
+  /* 结局判定 */
+  if(S.money< -800){ S.over={type:'broke'}; log('资金链断裂，研究所清算。','bad'); return }
+  if(S.money>500000){ S.over={type:'giant'}; log('资产过五十亿，你成了别人口中的巨头的名字。','good'); return }
+  if(S.year>=2026 && S.era<=2018){ /* 到达当前年份不结束，只是提示 */ }
+}
+
+/* ---------- 结局 ---------- */
+function overHTML(){
+  var t=S.over&&S.over.type;
+  var map={
+    ban:['坏结局 · 禁 售','监管把你按在了桌上。文件里写着「风险大于获益」，但你记得上市那天的发布会。'],
+    broke:['坏结局 · 清 算','账上的钱不够开下个月的工资，实验台被贴上了封条。'],
+    giant:['好结局 · 巨 头','你的名字出现在全球处方的角落里。'],
+    give:['结 局 · 转 让','你把管线卖掉了，签字那天没下雨。']
+  };
+  var m=map[t]||['结 局','故事到这里。'];
+  return `
+  <div class="card center">
+    <h2>${m[0]}</h2>
+    <p class="hint">${m[1]}</p>
+    <div class="big">${S.over&&S.over.y?S.over.y:S.year} 年</div>
+    <div class="stat" style="justify-content:center;gap:18px;margin-top:10px"><span>累计销量</span><b class="v">${Math.round(S.sold)} 万盒</b></div>
+    <div class="stat" style="justify-content:center;gap:18px"><span>最终资产</span><b class="v">${money(S.money)}</b></div>
+  </div>`;
+}
+function bindOver(){
+  var app=$('app');
+  var div=document.createElement('div');
+  div.className='row'; div.style.marginTop='10px';
+  div.innerHTML='<button class="btn" id="bAgain">再 开 一 家</button>';
+  app.appendChild(div);
+  $('bAgain').onclick=function(){ S=null; render() };
+}
+
+/* ---------- 入口 ---------- */
+$('bSave').onclick=function(){ if(!S){ toast('还没开局'); return } save(); toast('已存档') };
+$('bReset').onclick=function(){
+  if(!confirm) return;
+  if(window.confirm('重开一局会覆盖当前存档，继续吗？')){ try{localStorage.removeItem(KEY)}catch(e){}; S=null; render(); toast('已重开') }
+};
+
+S=load();
+if(S&&S.over&&!S.log) S.log=[];
+render();
+window.__drug=function(){ return S };
+})();
+</script>
+</body>
+</html>
