@@ -175,6 +175,467 @@ function techBonus(){
   return b;
 }
 
+/* ================= 扩展系统 v2.0.17 ================= */
+var PROFILES={
+ std:{n:'常规',eff:0,se:1.0,note:'疗效与风险都居中'},
+ mild:{n:'保守',eff:-6,se:0.55,note:'少一点疗效，换更低的副作用风险'},
+ push:{n:'激进',eff:8,se:1.55,note:'把疗效往前顶，副作用与投诉跟着涨'}
+};
+
+function E(){
+  S.staff=S.staff||{rd:0,clin:0,legal:0,pr:0};
+  S.factory=S.factory||{lv:0,qc:0};
+  S.patent=S.patent||{on:false,at:0};
+  if(typeof S.ind!=='number') S.ind=0;
+  if(typeof S.form!=='number') S.form=0;
+  if(typeof S.intl!=='boolean') S.intl=false;
+  if(typeof S.outClinic!=='boolean') S.outClinic=false;
+  if(typeof S.collab!=='boolean') S.collab=false;
+  if(typeof S.fraud!=='number') S.fraud=0;
+  if(typeof S.awards!=='number') S.awards=0;
+  if(typeof S.shelf!=='number') S.shelf=24;
+  if(typeof S.genericRival!=='boolean') S.genericRival=false;
+  if(typeof S.genericMine!=='boolean') S.genericMine=false;
+  if(typeof S.prFake!=='number') S.prFake=0;
+  if(!S.events) S.events=[];
+  if(!S.se) S.se={light:0,heavy:0};
+  if(!S.profile) S.profile='std';
+  if(!S.site) S.site={t:'',slogan:'',color:'#C9A96A',about:'',contact:'',pub:false};
+  if(!S.leaflet) S.leaflet=null;
+}
+
+function salYear(){
+  var st=S.staff, c=cityOf();
+  return Math.round((st.rd*150+st.clin*120+st.legal*90+st.pr*70)*c.cost);
+}
+function capacity(){ return S.factory.lv? S.factory.lv*6500 : 2400 }
+
+function extYear(net,vol){
+  E();
+  var c=cityOf(), d=dirOf();
+
+  /* 团队年薪 */
+  var sal=salYear();
+  if(sal>0) net-=sal;
+
+  /* 产能与工厂 */
+  var cap=capacity();
+  if(vol>cap){ net-=(vol-cap)*9; S.neg+=1; }
+  net+=vol*(S.factory.lv*1.6+S.factory.qc*1.2);
+
+  /* 批次不合格 */
+  if(S.factory.lv && Math.random()<(0.14-S.factory.qc*0.03-S.staff.legal*0.01)){
+    var rec=Math.round(300*c.cost);
+    S.money-=rec; S.neg+=6;
+    log('工厂批次不合格，召回并赔付 '+money(rec)+'。','bad');
+  }
+
+  /* 专利 */
+  if(S.patent.on){
+    var yrs=S.year-S.patent.at;
+    if(yrs>=20 && !S.genericRival){
+      S.genericRival=true;
+      log('专利到期，仿制药涌入，价格与份额被挤压。','bad');
+    }else if(yrs<20 && Math.random()<0.06){
+      var fee=Math.round(rnd(240,800)*c.cost);
+      S.money+=fee;
+      log('把专利授权给海外药企，收到许可费 '+money(fee)+'。','good');
+    }
+  }
+  if(S.genericRival) net*=0.62;
+  if(S.genericMine) net+=Math.round(vol*0.22*30*c.mkt*0.5);
+
+  /* 适应症与剂型 */
+  if(S.ind) net*=(1+0.16*S.ind);
+  if(S.form) net*=(1+0.09*S.form);
+
+  /* 国际多中心 */
+  if(S.intl) net*=1.22;
+
+  /* 联合研发分成 */
+  if(S.collab) net-=Math.round(Math.max(0,net)*0.30);
+
+  /* 政策事件 */
+  if(S.events.length){
+    S.events.forEach(function(e){
+      if(e.y!==S.year) return;
+      if(e.k==='vbp'){ net*=0.62; log('医保集采落地，中标价被砍到成本线附近。','bad'); }
+      if(e.k==='flu'){ net*=1.35; log('一场流行病推高了这类药的需求，订单涌来。','good'); }
+      if(e.k==='rule'){ var cm=Math.round(260*c.cost); net-=cm; log('监管新规生效，合规成本 '+money(cm)+'。','bad'); }
+      if(e.k==='pat'){ var pb=Math.round(rnd(200,600)*c.mkt); net+=pb; log('竞品专利诉讼和解，收到赔偿 '+money(pb)+'。','good'); }
+    });
+  }
+
+  /* 存储与保质期 */
+  if(S.shelf<12 && vol>0){ net-=Math.round(vol*0.12*30); }
+
+  /* 公关造假反噬 */
+  if(S.prFake>0 && Math.random()<0.10+S.prFake*0.03){
+    var blow=rnd(10,26);
+    S.neg+=blow; S.rep-=Math.round(blow*0.6); S.prFake=0;
+    log('公关造假的旧账被翻出来：负面 +'+Math.round(blow)+'，声誉大跌。','bad');
+  }else if(S.prFake>0 && Math.random()<0.5){
+    S.prFake=Math.max(0,S.prFake-1);
+  }
+
+  /* 数据造假被查 */
+  if(S.fraud>0 && Math.random()<0.06*S.fraud){
+    S.over={type:'fraud', y:S.year};
+    log('监管核查发现数据造假，立案调查，执照被吊销。','bad');
+    return net;
+  }
+
+  /* 负面自然回落 */
+  if(S.neg>0) S.neg=Math.max(0,S.neg-1.5);
+
+  /* 创新奖 */
+  if(!S.awards && (S.p.safe+techBonus().safe)>=70 && S.sold>=600 && S.neg<28){
+    S.awards=1; S.rep+=8;
+    log('获得年度医药创新奖，声誉 +8，处方量随之上扬。','good');
+  }
+  return net;
+}
+
+function planEvents(){
+  E();
+  var y=S.year, ks=['vbp','flu','rule','pat'];
+  S.events=[];
+  for(var i=0;i<3;i++){
+    if(Math.random()<0.55)
+      S.events.push({k:ks[Math.floor(Math.random()*ks.length)], y:y+1+i});
+  }
+}
+
+/* ---------- 总裁办公室（研发 / 临床 / 上市三个阶段通用） ---------- */
+function officeHTML(){
+  E();
+  var c=cityOf();
+  var st=S.staff, f=S.factory;
+  var staffRows=[['rd','研究员',150,'研发推进更稳'],['clin','临床专家',120,'临床成功率 +'],['legal','法务',90,'罚款与召回更轻'],['pr','公关',70,'压负面更有效']];
+  var sal=salYear();
+  return `
+  <div class="card">
+    <h2>总 裁 办 公 室</h2>
+    <p class="hint">这里管人、管厂、管专利、管舆论。年薪合计 ${money(sal)}／年，每年结算时自动扣除。</p>
+    <div class="row" style="margin-top:10px">
+      ${staffRows.map(function(r){
+        return '<button class="btn ghost" data-hire="'+r[0]+'">招 '+r[1]+'<br><span class="hint">'+money(Math.round(r[2]*c.cost))+' · '+r[3]+'</span></button>';
+      }).join('')}
+    </div>
+    <div class="hint" style="margin-top:8px">研究员 ${st.rd} · 临床 ${st.clin} · 法务 ${st.legal} · 公关 ${st.pr}</div>
+  </div>
+
+  <div class="card">
+    <h2>工 厂 与 产 能</h2>
+    <div class="stat"><span>产线等级</span><b class="v">${f.lv} 级 · 年产约 ${capacity()} 万盒</b></div>
+    <div class="stat"><span>质控投入</span><b class="v">${f.qc} 档</b></div>
+    <p class="hint">产能不足时只能外购，成本抬高、负面上升；质控差会出现批次不合格与召回。</p>
+    <div class="row" style="margin-top:10px">
+      ${f.lv<3?'<button class="btn ghost" data-fac="build">'+(f.lv?'升 级 产 线':'自 建 药 厂')+'<br><span class="hint">'+money(Math.round((f.lv?1800+f.lv*1200:2000)*c.cost))+'</span></button>':''}
+      ${f.qc<4?'<button class="btn ghost" data-fac="qc">提 升 质 控<br><span class="hint">'+money(Math.round(900*c.cost))+'</span></button>':''}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>专 利 与 仿 制</h2>
+    <p class="hint">专利期内独占，别人仿不了；20 年后到期，仿制药进场，价格和份额一起被打下去。</p>
+    <div class="stat"><span>专利状态</span><b class="v">${S.patent.on?('已授权 · '+S.patent.at+' 年申请'):'未申请'}</b></div>
+    <div class="row" style="margin-top:10px">
+      ${S.patent.on?'':'<button class="btn ghost" data-pat="file">申 请 专 利<br><span class="hint">'+money(Math.round(300*c.cost))+'</span></button>'}
+      ${S.patent.on?'<button class="btn ghost" data-pat="license">专 利 授 权 谈 判<br><span class="hint">随机收许可费</span></button>':''}
+      ${(S.patent.on && S.year-S.patent.at>=20)?'<button class="btn ghost" data-pat="generic">做 自 家 仿 制 药<br><span class="hint">'+money(Math.round(1200*c.cost))+' · 低价补量</span></button>':''}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>适 应 症 与 剂 型</h2>
+    <div class="stat"><span>已拓展适应症</span><b class="v">${S.ind} 项（市场 +${S.ind*16}%）</b></div>
+    <div class="stat"><span>改良剂型</span><b class="v">${S.form} 版（销量 +${S.form*9}%）</b></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" data-dev="ind">补 充 临 床 · 新 适 应 症<br><span class="hint">${money(Math.round(1500*c.cost))} · 约一年</span></button>
+      <button class="btn ghost" data-dev="form">改 良 剂 型<br><span class="hint">缓释 / 注射 / 口服 · ${money(Math.round(1200*c.cost))}</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>合 规 与 舆 论</h2>
+    <div class="stat"><span>负面指数</span><b class="${S.neg>45?'neg':''}">${Math.round(S.neg)}</b></div>
+    <div class="stat"><span>公关造假记录</span><b class="v">${S.prFake} 次</b></div>
+    <div class="stat"><span>数据造假操作</span><b class="${S.fraud>0?'neg':''}">${S.fraud} 次</b></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" data-pr="clean">正 规 公 关<br><span class="hint">${money(Math.round(600*c.cost))} · 负面 −8</span></button>
+      <button class="btn ghost" data-pr="fake">压 舆 论（带 风 向）<br><span class="hint">${money(Math.round(300*c.cost))} · 负面 −18，留痕</span></button>
+      <button class="btn ghost" data-risk="fraud">简 化 临 床 · 改 数 据<br><span class="hint">疗效+ 过关率+ · 有被查风险</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>国 际 与 外 包</h2>
+    <div class="row">
+      <button class="btn ghost" data-flags="intl">${S.intl?'✔ ':''}国 际 多 中 心 临 床<br><span class="hint">费用 ×1.7 · 市场 +22%</span></button>
+      <button class="btn ghost" data-flags="out">${S.outClinic?'✔ ':''}临 床 外 包<br><span class="hint">费用 ×1.4 · 成功率 +10%</span></button>
+      <button class="btn ghost" data-flags="collab">${S.collab?'✔ ':''}联 合 研 发<br><span class="hint">先拿 2500 万 · 利润分走 30%</span></button>
+      <button class="btn ghost" data-flags="outrnd">外 包 研 发 一 轮<br><span class="hint">${money(Math.round(600*c.cost))} · 参数一次推 3 格</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>说 明 书 · 保 质 期 · 官 网</h2>
+    <div class="stat"><span>储存保质期</span><b class="v">${S.shelf} 个月</b></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" data-shelf="12">12 个月</button>
+      <button class="btn ghost" data-shelf="24">24 个月</button>
+      <button class="btn ghost" data-shelf="36">36 个月</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" data-leaf="1">生 成 药 品 说 明 书</button>
+      <button class="btn" data-site="1">自 定 义 官 网</button>
+    </div>
+    ${S.leaflet?'<div class="hint" style="margin-top:10px;border-left:2px solid rgba(201,169,106,.4);padding-left:10px;white-space:pre-wrap">'+S.leaflet+'</div>':''}
+  </div>
+
+  ${S.events.length?'<div class="card"><h2>政 策 日 历</h2>'+S.events.map(function(e){
+    var map={vbp:'医保集采 · 价格被砍',flu:'流行病爆发 · 需求上涨',rule:'监管新规 · 合规成本',pat:'专利诉讼 · 可能收到赔偿'};
+    return '<div class="stat"><span>'+(map[e.k]||e.k)+'</span><b class="v">'+e.y+' 年</b></div>';
+  }).join('')+'</div>':''}`;
+}
+
+function bindOffice(){
+  var c=cityOf();
+  document.querySelectorAll('[data-hire]').forEach(function(b){
+    b.onclick=function(){ hire(this.getAttribute('data-hire')) };
+  });
+  document.querySelectorAll('[data-fac]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-fac');
+      if(k==='build'){
+        var cost=Math.round((S.factory.lv?1800+S.factory.lv*1200:2000)*c.cost);
+        if(S.money<cost){ toast('钱不够，要 '+money(cost)); return }
+        S.money-=cost; S.factory.lv++;
+        log('产线升级到 '+S.factory.lv+' 级，年产能约 '+capacity()+' 万盒。','good');
+      }else{
+        var cc=Math.round(900*c.cost);
+        if(S.factory.qc>=4){ toast('质控已经满级'); return }
+        if(S.money<cc){ toast('钱不够'); return }
+        S.money-=cc; S.factory.qc++;
+        log('质控提到 '+S.factory.qc+' 档，批次事故概率下降。','good');
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('[data-pat]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-pat');
+      if(k==='file'){
+        var cost=Math.round(300*c.cost);
+        if(S.money<cost){ toast('钱不够'); return }
+        if(S.phase!=='market'){ toast('上市之后再去申请专利'); return }
+        S.money-=cost; S.patent={on:true,at:S.year};
+        log('提交专利申请，'+S.year+' 年起进入独占期。','good');
+      }else if(k==='license'){
+        if(Math.random()<0.65){ var fee=Math.round(rnd(240,700)*c.cost); S.money+=fee; log('把专利授权出去，收到 '+money(fee)+'。','good') }
+        else log('授权谈判没谈成，对方转身去自研了。','bad');
+      }else if(k==='generic'){
+        var g=Math.round(1200*c.cost);
+        if(S.money<g){ toast('钱不够'); return }
+        S.money-=g; S.genericMine=true;
+        log('自家仿制药上市，靠低价补量。','good');
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('[data-dev]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-dev');
+      if(k==='ind'){
+        var cost=Math.round(1500*c.cost);
+        if(S.money<cost){ toast('钱不够'); return }
+        S.money-=cost; S.year++;
+        if(Math.random()<(0.68+S.staff.clin*0.04)){
+          S.ind++; S.neg+=2;
+          log('新适应症补充临床通过，市场扩大 16%。','good');
+        }else{
+          S.money-=Math.round(400*c.cost);
+          log('新适应症临床失败，钱和时间都赔进去了。','bad');
+        }
+      }else{
+        var f2=Math.round(1200*c.cost);
+        if(S.money<f2){ toast('钱不够'); return }
+        S.money-=f2; S.form++;
+        S.p.absorb=clamp(S.p.absorb+8,0,100);
+        S.se.heavy=Math.max(0,S.se.heavy-1);
+        log('改良剂型 '+S.form+' 版：吸收更快，重度副作用减少。','good');
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('[data-pr]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-pr');
+      if(k==='clean'){
+        var cost=Math.round(600*c.cost);
+        if(S.money<cost){ toast('钱不够'); return }
+        S.money-=cost; S.neg=clamp(S.neg-8-S.staff.pr*2,0,999); S.rep+=1;
+        log('正规公关与媒体沟通，负面 −8。','good');
+      }else{
+        var cc2=Math.round(300*c.cost);
+        if(S.money<cc2){ toast('钱不够'); return }
+        S.money-=cc2; S.neg=clamp(S.neg-18-S.staff.pr*3,0,999); S.prFake++;
+        log('砸钱带风向，负面暂时压下去，但留下了把柄。','bad');
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('[data-risk]').forEach(function(b){
+    b.onclick=function(){
+      S.fraud++; S.p.eff=clamp(S.p.eff+8,0,100);
+      log('把不利数据"处理"了一下：疗效数字更好看，风险记在账上。','bad');
+      toast('数据已"美化"，别指望没人查');
+      render();
+    };
+  });
+  document.querySelectorAll('[data-flags]').forEach(function(b){
+    b.onclick=function(){
+      var k=this.getAttribute('data-flags');
+      if(k==='intl'){ S.intl=!S.intl; log(S.intl?'开启国际多中心临床，费用与合规一起加码。':'关闭国际多中心临床。','r') }
+      else if(k==='out'){ S.outClinic=!S.outClinic; log(S.outClinic?'临床外包给 CRO，成功率略升、费用更高。':'取消临床外包。','r') }
+      else if(k==='collab'){
+        if(S.collab){ toast('已经签过联合研发'); return }
+        S.collab=true; S.money+=2500;
+        log('与一家大药企联合研发，先拿到 2500 万，代价是利润分走 30%。','good');
+      }else{
+        var cost=Math.round(600*c.cost);
+        if(S.money<cost){ toast('钱不够'); return }
+        if(S.phase==='market'){ toast('研发阶段已结束'); return }
+        S.money-=cost;
+        var keys=PARAMS.map(function(p){return p.k});
+        for(var i=0;i<3;i++){ var kk=keys[Math.floor(Math.random()*keys.length)]; S.p[kk]=clamp(S.p[kk]+rnd(4,9),0,100) }
+        if(Math.random()<0.2){ S.neg+=3; log('外包方泄露了一批数据，竞争对手拿到手了。','bad') }
+        else log('外包研发推进了三格参数。','good');
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('[data-shelf]').forEach(function(b){
+    b.onclick=function(){ S.shelf=Number(this.getAttribute('data-shelf')); log('保质期定为 '+S.shelf+' 个月。','r'); render() };
+  });
+  document.querySelectorAll('[data-leaf]').forEach(function(b){
+    b.onclick=function(){ makeLeaflet(); render() };
+  });
+  document.querySelectorAll('[data-site]').forEach(function(b){
+    b.onclick=function(){ S.prevPhase=S.phase; S.phase='site'; render() };
+  });
+}
+
+function hire(k){
+  var c=cityOf(), price={rd:150,clin:120,legal:90,pr:70}[k]*c.cost;
+  if(S.money<Math.round(price)){ toast('钱不够，招不起'); return }
+  S.money-=Math.round(price); S.staff[k]++;
+  var nm={rd:'研究员',clin:'临床专家',legal:'法务',pr:'公关'}[k];
+  log('招进一名'+nm+'，年薪增加。','r');
+  render();
+}
+
+function makeLeaflet(){
+  E();
+  var d=dirOf();
+  S.leaflet='【'+S.name+' · '+d.n+' 说明书】\n适应症：'+(d.n)+(S.ind?'（含 '+S.ind+' 项扩展适应症）':'')+
+   '\n规格：'+(S.form?('第 '+S.form+' 代改良剂型'):'普通片剂')+
+   '\n用法用量：遵医嘱，每日按体重给药；半衰期约 '+Math.round(S.p.half)+' 小时。'+
+   '\n主要疗效：'+Math.round(Math.min(100,S.p.eff+techBonus().eff))+'% 有效率'+
+   '\n不良反应：轻度（头晕、恶心）报告率约 '+Math.round(S.se.light)+'%，重度（脏器损伤）约 '+Math.round(S.se.heavy)+'%。'+
+   '\n储存：密封、避光，'+S.shelf+' 个月保质期。'+
+   '\n生产企业：'+S.name+'（'+S.city+'）';
+  log('生成了药品说明书并备案。','good');
+}
+
+/* ---------- 自定义官网 ---------- */
+function siteHTML(){
+  var s=S.site||{};
+  return `
+  <div class="card">
+    <h2>自 定 义 官 网</h2>
+    <p class="hint">写你自己公司的官网：名称、口号、主色、简介、联系方式。保存后随时预览，也能导出成一份可以发给别人的 HTML。</p>
+    <div style="margin-top:10px"><div class="hint">官网标题</div>
+      <input type="text" id="stT" maxlength="24" value="${(s.t||S.name).replace(/"/g,'&quot;')}"></div>
+    <div style="margin-top:10px"><div class="hint">一句话口号</div>
+      <input type="text" id="stS" maxlength="30" value="${(s.slogan||'').replace(/"/g,'&quot;')}"></div>
+    <div style="margin-top:12px" class="hint">主色</div>
+    <div class="chips" id="stColors" style="margin-top:8px">
+      ${['#C9A96A','#6FA8C9','#86B98A','#C97B6F','#9B8FC9'].map(function(x){
+        return '<button class="chip'+((s.color||'#C9A96A')===x?' on':'')+'" data-color="'+x+'" style="border-color:'+x+'">'+x+'</button>' }).join('')}
+    </div>
+    <div style="margin-top:10px"><div class="hint">公司简介</div>
+      <input type="text" id="stA" maxlength="160" value="${(s.about||'').replace(/"/g,'&quot;')}" placeholder="两三句话说清你做什么药、给谁吃"></div>
+    <div style="margin-top:10px"><div class="hint">联系方式</div>
+      <input type="text" id="stC" maxlength="60" value="${(s.contact||'').replace(/"/g,'&quot;')}" placeholder="邮箱 / 电话 / 地址"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="stSave">保 存 官 网</button>
+      <button class="btn ghost" id="stPrev">预 览 官 网</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" id="stDl">导 出 HTML</button>
+      <button class="btn ghost" id="stBack">回 到 经 营</button>
+    </div>
+  </div>
+  <div id="stPrevBox"></div>`;
+}
+
+function siteDoc(){
+  var s=S.site, c=s.color||'#C9A96A';
+  var eff=Math.round(Math.min(100,S.p.eff+techBonus().eff)), safe=Math.round(Math.min(100,S.p.safe+techBonus().safe));
+  return '<div style="border:1px solid '+c+'66;border-radius:14px;padding:22px;background:linear-gradient(180deg,#141109,#0B0A07)">'+
+   '<div style="font:400 11px/1 sans-serif;letter-spacing:.3em;color:'+c+'">'+esc0(s.t||S.name)+'</div>'+
+   '<h2 style="font:400 22px/1.4 "Songti SC",serif;letter-spacing:.1em;margin:8px 0 6px;color:#F1E5CA">'+esc0(s.slogan||'让好药走到需要它的人手里')+'</h2>'+
+   '<div style="height:1px;background:'+c+'44;margin:12px 0"></div>'+
+   '<p style="font-size:12px;color:#B9AE96;line-height:1.9">'+esc0(s.about||('我们位于'+S.city+'，专注'+(S.dir?dirOf().n:'新药')+'研发与生产。'))+'</p>'+
+   '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+     '<div style="flex:1 1 120px;border:1px solid '+c+'33;border-radius:10px;padding:10px"><div style="font-size:10px;color:#8d8271">在售管线</div><div style="color:'+c+'">'+(S.dir?dirOf().n:'—')+'</div></div>'+
+     '<div style="flex:1 1 120px;border:1px solid '+c+'33;border-radius:10px;padding:10px"><div style="font-size:10px;color:#8d8271">疗效 / 安全</div><div style="color:'+c+'">'+eff+'% / '+safe+'%</div></div>'+
+     '<div style="flex:1 1 120px;border:1px solid '+c+'33;border-radius:10px;padding:10px"><div style="font-size:10px;color:#8d8271">累计销量</div><div style="color:'+c+'">'+Math.round(S.sold||0)+' 万盒</div></div>'+
+   '</div>'+
+   '<div style="margin-top:16px;font-size:11px;color:#7d7362">联系：'+esc0(s.contact||'—')+'　·　'+S.year+' 年</div>'+
+  '</div>';
+}
+
+function esc0(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+function bindSite(){
+  var color=S.site.color||'#C9A96A';
+  document.querySelectorAll('[data-color]').forEach(function(b){
+    b.onclick=function(){
+      color=this.getAttribute('data-color'); S.site.color=color;
+      document.querySelectorAll('[data-color]').forEach(function(x){x.classList.toggle('on',x===b)});
+      save();
+    };
+  });
+  $('stSave').onclick=function(){
+    S.site.t=$('stT').value.trim()||S.name;
+    S.site.slogan=$('stS').value.trim();
+    S.site.about=$('stA').value.trim();
+    S.site.contact=$('stC').value.trim();
+    S.site.pub=true;
+    log('官网已上线：'+S.site.t+'。','good');
+    toast('官网已保存');
+    save();
+  };
+  $('stPrev').onclick=function(){
+    $('stPrevBox').innerHTML='<div class="card"><h2>官 网 预 览</h2>'+siteDoc()+'</div>';
+  };
+  $('stDl').onclick=function(){
+    var html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+esc0(S.site.t||S.name)+'</title></head><body style="background:#0B0A07;padding:40px 16px;font-family:-apple-system,\'PingFang SC\',sans-serif"><div style="max-width:560px;margin:0 auto">'+siteDoc()+'</div></body></html>';
+    var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=(S.site.t||S.name)+'_官网.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('官网 HTML 已导出到下载目录');
+  };
+  $('stBack').onclick=function(){
+    S.phase=S.prevPhase||'market'; render();
+  };
+}
+
 /* ---------- 渲染 ---------- */
 function renderBar(){
   if(!S){ $('bar').innerHTML='<span class="t">未开局</span>'; return }
@@ -200,16 +661,18 @@ function render(){
   renderBar();
   var app=$('app');
   if(!S){ app.innerHTML=setupHTML(); bindSetup(); renderLog(); return }
+  E();
   if(S.over){ app.innerHTML=overHTML(); bindOver(); }
-  else if(S.phase==='lab'){ app.innerHTML=labHTML(); bindLab(); }
-  else if(S.phase==='trial'){ app.innerHTML=trialHTML(); bindTrial(); }
-  else if(S.phase==='market'){ app.innerHTML=marketHTML(); bindMarket(); }
+  else if(S.phase==='site'){ app.innerHTML=siteHTML(); bindSite(); }
+  else if(S.phase==='lab'){ app.innerHTML=labHTML()+officeHTML(); bindLab(); bindOffice(); }
+  else if(S.phase==='trial'){ app.innerHTML=trialHTML()+officeHTML(); bindTrial(); bindOffice(); }
+  else if(S.phase==='market'){ app.innerHTML=marketHTML()+officeHTML(); bindMarket(); bindOffice(); }
   renderLog();
   save();
 }
 
 /* ---------- 开局 ---------- */
-var draft={name:'',city:'重庆',era:1960};
+var draft={name:'',city:'重庆',era:1960,prof:'std'};
 function setupHTML(){
   var saved=load();
   return `
@@ -226,7 +689,13 @@ function setupHTML(){
     <div class="chips" id="eraChips" style="margin-top:8px">
       ${ERAS.map(function(e){return '<button class="chip'+(e.y===draft.era?' on':'')+'" data-era="'+e.y+'">'+e.n+'</button>'}).join('')}
     </div>
-    <div class="hint" style="margin-top:8px" id="eraNote">启动资金 ${money(ERAS.filter(function(e){return e.y===draft.era})[0].base)}，可用技术：${ERAS.filter(function(e){return e.y===draft.era})[0].tech.map(function(t){return t.n}).join(' / ')}</div>
+    <div style="margin-top:14px" class="hint">副作用策略</div>
+    <div class="chips" id="profChips2" style="margin-top:8px">
+      ${Object.keys(PROFILES).map(function(k){
+        return '<button class="chip' + (((draft.prof||'std')===k)?' on':'') + '" data-prof2="'+k+'">'+PROFILES[k].n+'</button>' }).join('')}
+    </div>
+    <div class="hint" style="margin-top:8px" id="profNote2">${PROFILES[draft.prof||'std'].note}</div>
+    <div class="hint" style="margin-top:8px" id="eraNote">启动资金 '+money(ERAS.filter(function(e){return e.y===draft.era})[0].base)+'，可用技术：${ERAS.filter(function(e){return e.y===draft.era})[0].tech.map(function(t){return t.n}).join(' / ')}</div>
   </div>
   <div class="row">
     <button class="btn" id="bStart">开 始 研 发</button>
@@ -237,6 +706,13 @@ function phaseNameOf(s){ return {setup:'开局',lab:'研发',trial:'临床',mark
 
 function bindSetup(){
   $('fName').oninput=function(){ draft.name=this.value };
+  document.querySelectorAll('[data-prof2]').forEach(function(b){
+    b.onclick=function(){
+      draft.prof=this.getAttribute('data-prof2');
+      document.querySelectorAll('[data-prof2]').forEach(function(x){x.classList.toggle('on',x===b)});
+      $('profNote2').textContent=PROFILES[draft.prof].note;
+    };
+  });
   document.querySelectorAll('[data-city]').forEach(function(b){
     b.onclick=function(){
       draft.city=this.getAttribute('data-city');
@@ -256,7 +732,7 @@ function bindSetup(){
   $('bStart').onclick=function(){
     var n=($('fName').value||'').trim();
     if(n.length<2){ toast('名字至少 2 个字'); return }
-    S=newGame({name:n, city:draft.city, era:draft.era});
+    S=newGame({name:n, city:draft.city, era:draft.era}); S.profile=draft.prof||'std';
     log('你在 '+S.city+' 挂牌成立了「'+S.name+'」，起步资金 '+money(S.money)+'。','start');
     render();
   };
@@ -278,6 +754,12 @@ function labHTML(){
         ${DIRS.map(function(x){return '<button class="chip" data-dir="'+x.k+'">'+x.n+'</button>'}).join('')}
       </div>
       <div class="hint" id="dirNote" style="margin-top:10px">点一个方向看说明。</div>
+      <div class="hint" style="margin-top:14px">副作用策略</div>
+      <div class="chips" id="profChips" style="margin-top:8px">
+        ${Object.keys(PROFILES).map(function(k){
+          return '<button class="chip' + (((S.profile||'std')===k)?' on':'') + '" data-prof="'+k+'">'+PROFILES[k].n+'</button>' }).join('')}
+      </div>
+      <div class="hint" style="margin-top:8px" id="profNote">常规：疗效与风险都居中。</div>
     </div>
     <div class="row"><button class="btn" id="bDir">就 做 这 个</button></div>`;
   }
@@ -305,7 +787,7 @@ function labHTML(){
   </div>
   <div class="card">
     <h2>四 · 推 进</h2>
-    <div class="stat"><span>研发投入（每次 500 万，随机推进 1-3 个参数）</span><b class="v">当前 '+money(S.money)+'</b></div>
+    <div class="stat"><span>研发投入（每次 500 万，随机推进 1-3 个参数）</span><b class="v">当前 ${money(S.money)}</b></div>
     <div class="row" style="margin-top:10px">
       <button class="btn" id="bR1">投 300 万</button>
       <button class="btn ghost" id="bR3">投 900 万（更准）</button>
@@ -319,6 +801,14 @@ function labHTML(){
 
 function bindLab(){
   if(!S.dir){
+    document.querySelectorAll('[data-prof]').forEach(function(b){
+      b.onclick=function(){
+        S.profile=this.getAttribute('data-prof');
+        document.querySelectorAll('[data-prof]').forEach(function(x){x.classList.toggle('on',x===b)});
+        var pn=$('profNote'); if(pn) pn.textContent=PROFILES[S.profile].note;
+        save();
+      };
+    });
     document.querySelectorAll('[data-dir]').forEach(function(b){
       b.onclick=function(){
         document.querySelectorAll('[data-dir]').forEach(function(x){x.classList.toggle('on',x===b)});
@@ -370,7 +860,7 @@ function research(amount,quality){
   var tries=quality===3?2:1, keys=PARAMS.map(function(p){return p.k});
   for(var i=0;i<tries;i++){
     var k=keys[Math.floor(Math.random()*keys.length)];
-    var gain=rnd(3,8)*(quality===3?1.35:1)/d.diff;
+    var gain=rnd(3,8)*(quality===3?1.35:1)*(1+S.staff.rd*0.08)/d.diff;
     S.p[k]=clamp(S.p[k]+gain,0,100);
   }
   var noise=Math.random();
@@ -383,7 +873,7 @@ function research(amount,quality){
 /* ---------- 临床 ---------- */
 function trialHTML(){
   var d=dirOf(), c=cityOf();
-  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var eff=Math.round(Math.min(100,S.p.eff+techBonus().eff)), safe=Math.round(Math.min(100,S.p.safe+techBonus().safe));
   var tr=S.trial;
   function one(k,title,desc,base){
     var done=tr[k];
@@ -431,7 +921,11 @@ function bindTrial(){
   $('bToMarket').onclick=function(){
     if(!(S.trial.p1&&S.trial.p1.ok&&S.trial.p2&&S.trial.p2.ok)){ toast('前两期还没过'); return }
     S.phase='market'; S.year++; S.launched=S.year;
-    log('获批上市，'+S.year+' 年开始卖药。','launch');
+    var safeNow=S.p.safe+techBonus().safe, prof=PROFILES[S.profile||'std'];
+    S.se.light=Math.round(clamp((70-safeNow)*0.9+6,2,60)*prof.se);
+    S.se.heavy=Math.round(clamp((58-safeNow)*0.8,0,45)*prof.se);
+    planEvents();
+    log('获批上市，'+S.year+' 年开始卖药。轻度副作用报告率 '+S.se.light+'%，重度 '+S.se.heavy+'%。','launch');
     render();
   };
 }
@@ -442,24 +936,26 @@ function runTrial(k,size){
   if(k==='p3' && !(S.trial.p2&&S.trial.p2.ok)){ toast('Ⅲ 期前必须先过 Ⅱ 期'); return }
   var base={p1:350,p2:450,p3:900}[k];
   var mult={s:0.6,m:1,l:1.7}[size];
-  var cost=Math.round(base*mult*c.cost*(k==='p3'?d.reg:1));
+  var cost=Math.round(base*mult*c.cost*(k==='p3'?d.reg:1)*(S.outClinic?1.4:1)*(S.intl?1.7:1));
   if(S.money<cost){ toast('钱不够，这期要 '+money(cost)); return }
   S.money-=cost;
-  var eff=S.p.eff+techBonus().eff, safe=S.p.safe+techBonus().safe;
+  var eff=Math.min(100,S.p.eff+techBonus().eff), safe=Math.min(100,S.p.safe+techBonus().safe);
   var smp={s:0.72,m:0.85,l:0.95}[size];
+  var prof=PROFILES[S.profile||'std'];
+  var boost=(1+S.staff.clin*0.06+(S.outClinic?0.10:0)+(S.intl?0.05:0)+S.fraud*0.06)*(prof.se>1?0.94:1);
   var ok=false, msg='';
   if(k==='p1'){
-    var rate=clamp((safe-35)/60,0.05,0.92)*smp/d.diff;
+    var rate=clamp((safe-35)/60,0.05,0.92)*smp*boost/d.diff;
     ok=Math.random()<rate;
     msg= ok? '耐受性尚可，剂量爬坡没有失控。' : '出现不可接受的肝肾指标异常，试验暂停。';
     if(!ok){ S.neg+=6; S.rep-=2 }
   }else if(k==='p2'){
-    var rate2=clamp((eff-30)/60,0.05,0.93)*smp/(d.diff*0.9);
+    var rate2=clamp((((eff+prof.eff)-30)/60),0.05,0.93)*smp*boost/(d.diff*0.9);
     ok=Math.random()<rate2;
     msg= ok? '主要终点达标，效应量勉强够看。' : '与安慰剂差异不显著，二期折了。';
     if(!ok){ S.money-=Math.round(300*c.cost); S.neg+=4 }
   }else{
-    var rate3=clamp(((eff+safe)/2-38)/58,0.05,0.9)*smp/(d.diff*1.15);
+    var rate3=clamp((((eff+prof.eff)+safe)/2-38)/58,0.05,0.9)*smp*boost/(d.diff*1.15);
     ok=Math.random()<rate3;
     msg= ok? '三期达到预设终点，数据可以送审了。' : '三期中期分析未达预期，独立委员会建议终止。';
     if(!ok){ S.money-=Math.round(500*c.cost); S.neg+=10; S.rep-=5 }
@@ -472,7 +968,7 @@ function runTrial(k,size){
 /* ---------- 上市 ---------- */
 function marketHTML(){
   var d=dirOf(), c=cityOf();
-  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var eff=Math.round(Math.min(100,S.p.eff+techBonus().eff)), safe=Math.round(Math.min(100,S.p.safe+techBonus().safe));
   var pct=S.sold? Math.round(S.sold) : 0;
   return `
   <div class="card">
@@ -533,7 +1029,7 @@ function bindMarket(){
 function yearTick(){
   var d=dirOf(), c=cityOf();
   S.year++;
-  var eff=S.p.eff+techBonus().eff, safe=S.p.safe+techBonus().safe;
+  var eff=Math.min(100,S.p.eff+techBonus().eff), safe=Math.min(100,S.p.safe+techBonus().safe);
   var priceF=[0.7,1.0,1.45][S.price];
   var base=d.mkt*c.mkt*100;                       /* 潜在市场（万盒） */
   var share=clamp(0.28+ (S.rep-50)/160 + (S.boost||0),0.05,0.85);
@@ -542,6 +1038,7 @@ function yearTick(){
   var cogs=vol*12;
   var fixed=520*c.cost;
   var net=revenue-cogs-fixed;
+  net=extYear(net,vol);
   S.money+=net;
   S.sold+=vol;
   S.boost=Math.max(0,(S.boost||0)-0.12);
@@ -586,7 +1083,8 @@ function overHTML(){
     ban:['坏结局 · 禁 售','监管把你按在了桌上。文件里写着「风险大于获益」，但你记得上市那天的发布会。'],
     broke:['坏结局 · 清 算','账上的钱不够开下个月的工资，实验台被贴上了封条。'],
     giant:['好结局 · 巨 头','你的名字出现在全球处方的角落里。'],
-    give:['结 局 · 转 让','你把管线卖掉了，签字那天没下雨。']
+    give:['结 局 · 转 让','你把管线卖掉了，签字那天没下雨。'],
+    fraud:['坏结局 · 吊 销','数据造假的账被翻到底，执照吊销，办公室里只剩取证封条。']
   };
   var m=map[t]||['结 局','故事到这里。'];
   return `
