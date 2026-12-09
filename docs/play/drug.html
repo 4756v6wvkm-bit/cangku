@@ -542,7 +542,7 @@ function makeLeaflet(){
   S.leaflet='【'+S.name+' · '+d.n+' 说明书】\n适应症：'+(d.n)+(S.ind?'（含 '+S.ind+' 项扩展适应症）':'')+
    '\n规格：'+(S.form?('第 '+S.form+' 代改良剂型'):'普通片剂')+
    '\n用法用量：遵医嘱，每日按体重给药；半衰期约 '+Math.round(S.p.half)+' 小时。'+
-   '\n主要疗效：'+Math.round(S.p.eff+techBonus().eff)+'% 有效率'+
+   '\n主要疗效：'+Math.round(Math.min(100,S.p.eff+techBonus().eff))+'% 有效率'+
    '\n不良反应：轻度（头晕、恶心）报告率约 '+Math.round(S.se.light)+'%，重度（脏器损伤）约 '+Math.round(S.se.heavy)+'%。'+
    '\n储存：密封、避光，'+S.shelf+' 个月保质期。'+
    '\n生产企业：'+S.name+'（'+S.city+'）';
@@ -583,7 +583,7 @@ function siteHTML(){
 
 function siteDoc(){
   var s=S.site, c=s.color||'#C9A96A';
-  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var eff=Math.round(Math.min(100,S.p.eff+techBonus().eff)), safe=Math.round(Math.min(100,S.p.safe+techBonus().safe));
   return '<div style="border:1px solid '+c+'66;border-radius:14px;padding:22px;background:linear-gradient(180deg,#141109,#0B0A07)">'+
    '<div style="font:400 11px/1 sans-serif;letter-spacing:.3em;color:'+c+'">'+esc0(s.t||S.name)+'</div>'+
    '<h2 style="font:400 22px/1.4 "Songti SC",serif;letter-spacing:.1em;margin:8px 0 6px;color:#F1E5CA">'+esc0(s.slogan||'让好药走到需要它的人手里')+'</h2>'+
@@ -873,7 +873,7 @@ function research(amount,quality){
 /* ---------- 临床 ---------- */
 function trialHTML(){
   var d=dirOf(), c=cityOf();
-  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var eff=Math.round(Math.min(100,S.p.eff+techBonus().eff)), safe=Math.round(Math.min(100,S.p.safe+techBonus().safe));
   var tr=S.trial;
   function one(k,title,desc,base){
     var done=tr[k];
@@ -939,7 +939,7 @@ function runTrial(k,size){
   var cost=Math.round(base*mult*c.cost*(k==='p3'?d.reg:1)*(S.outClinic?1.4:1)*(S.intl?1.7:1));
   if(S.money<cost){ toast('钱不够，这期要 '+money(cost)); return }
   S.money-=cost;
-  var eff=S.p.eff+techBonus().eff, safe=S.p.safe+techBonus().safe;
+  var eff=Math.min(100,S.p.eff+techBonus().eff), safe=Math.min(100,S.p.safe+techBonus().safe);
   var smp={s:0.72,m:0.85,l:0.95}[size];
   var prof=PROFILES[S.profile||'std'];
   var boost=(1+S.staff.clin*0.06+(S.outClinic?0.10:0)+(S.intl?0.05:0)+S.fraud*0.06)*(prof.se>1?0.94:1);
@@ -968,7 +968,7 @@ function runTrial(k,size){
 /* ---------- 上市 ---------- */
 function marketHTML(){
   var d=dirOf(), c=cityOf();
-  var eff=Math.round(S.p.eff+techBonus().eff), safe=Math.round(S.p.safe+techBonus().safe);
+  var eff=Math.round(Math.min(100,S.p.eff+techBonus().eff)), safe=Math.round(Math.min(100,S.p.safe+techBonus().safe));
   var pct=S.sold? Math.round(S.sold) : 0;
   return `
   <div class="card">
@@ -1029,7 +1029,7 @@ function bindMarket(){
 function yearTick(){
   var d=dirOf(), c=cityOf();
   S.year++;
-  var eff=S.p.eff+techBonus().eff, safe=S.p.safe+techBonus().safe;
+  var eff=Math.min(100,S.p.eff+techBonus().eff), safe=Math.min(100,S.p.safe+techBonus().safe);
   var priceF=[0.7,1.0,1.45][S.price];
   var base=d.mkt*c.mkt*100;                       /* 潜在市场（万盒） */
   var share=clamp(0.28+ (S.rep-50)/160 + (S.boost||0),0.05,0.85);
