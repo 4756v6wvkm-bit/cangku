@@ -175,7 +175,7 @@ function techBonus(){
   return b;
 }
 
-/* ================= 扩展系统 v2.0.17 ================= */
+/* ================= 扩展系统 v2.0.18 ================= */
 var PROFILES={
  std:{n:'常规',eff:0,se:1.0,note:'疗效与风险都居中'},
  mild:{n:'保守',eff:-6,se:0.55,note:'少一点疗效，换更低的副作用风险'},
@@ -695,7 +695,7 @@ function setupHTML(){
         return '<button class="chip' + (((draft.prof||'std')===k)?' on':'') + '" data-prof2="'+k+'">'+PROFILES[k].n+'</button>' }).join('')}
     </div>
     <div class="hint" style="margin-top:8px" id="profNote2">${PROFILES[draft.prof||'std'].note}</div>
-    <div class="hint" style="margin-top:8px" id="eraNote">启动资金 '+money(ERAS.filter(function(e){return e.y===draft.era})[0].base)+'，可用技术：${ERAS.filter(function(e){return e.y===draft.era})[0].tech.map(function(t){return t.n}).join(' / ')}</div>
+    <div class="hint" style="margin-top:8px" id="eraNote">启动资金 ${money(ERAS.filter(function(e){return e.y===draft.era})[0].base)}，可用技术：${ERAS.filter(function(e){return e.y===draft.era})[0].tech.map(function(t){return t.n}).join(' / ')}</div>
   </div>
   <div class="row">
     <button class="btn" id="bStart">开 始 研 发</button>
@@ -766,7 +766,7 @@ function labHTML(){
   var p=S.p;
   return `
   <div class="card">
-    <h2>二 · 调 参 数<span class="tag" style="float:right">'+${e.n}+'</span></h2>
+    <h2>二 · 调 参 数<span class="tag" style="float:right">${e.n}</span></h2>
     <p class="hint">每次投入会把一个参数往上推。方向「${d.n}」难度 ×${d.diff}，城市成本 ×${c.cost}。技术加成：疗效 +${tb.eff}、安全 +${tb.safe}。</p>
     ${PARAMS.map(function(pp){
       var v=p[pp.k];
@@ -972,7 +972,7 @@ function marketHTML(){
   var pct=S.sold? Math.round(S.sold) : 0;
   return `
   <div class="card">
-    <h2>上 市 经 营<span class="tag" style="float:right">'+${S.year} 年+'</span></h2>
+    <h2>上 市 经 营<span class="tag" style="float:right">${S.year} 年</span></h2>
     <div class="stat"><span>疗效 / 安全</span><b class="v">${eff}% / ${safe}%</b></div>
     <div class="stat"><span>累计销量（万盒）</span><b class="v">${pct}</b></div>
     <div class="stat"><span>负面指数</span><b class="${S.neg>45?'neg':''}">${Math.round(S.neg)}</b></div>
