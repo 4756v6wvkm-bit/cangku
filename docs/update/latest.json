@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.17",
- "code": 217,
+ "v": "2.0.18",
+ "code": 218,
  "at": "2026-12-09",
- "tagline": "药企经营 · 自建官网",
- "notes": "2.0.17：药物模拟器长出整套药企经营，航空纪元的两种模式都能自建官网。\n① 药物模拟器新增：团队招募（研究员 / 临床 / 法务 / 公关，年薪自动扣）、自建药厂与产线升级、质控档位与批次召回、专利申请与 20 年到期后的仿制药冲击、自家仿制药、适应症拓展、改良剂型、国际多中心临床、临床外包、联合研发分成、正规公关与带风向的灰色公关、简化临床改数据（有被吊销的风险）、医保集采 / 流行病 / 监管新规 / 专利诉讼四类政策事件、储存保质期与过期损耗、药品说明书自动生成、年度医药创新奖。\n② 立项时可先选副作用策略（保守 / 常规 / 激进），直接改变疗效与副作用风险；上市时按安全性推算轻度、重度副作用报告率。\n③ 药物模拟器新增自定义官网：标题、口号、主色、简介、联系方式、三块数字，可预览、可导出成 HTML 文件。\n④ 航空纪元航司模式与制造商模式各加一个入口按钮：官网编辑器，两种模式分别存档，同样支持预览与导出 HTML。\n⑤ 修复若干模板拼接导致的脏字符，五端一致，覆盖安装不丢存档。",
+ "tagline": "界面代码残留修复",
+ "notes": "2.0.18：修好一处把代码露到界面上的问题。开局页「启动资金 / 可用技术」这一行之前把拼接语句原样印了出来，现在正常显示金额与技术名；顺带排查了研发、临床、上市、官网各页的同类模板混用，全部清理干净，界面上不会再出现 ${...}、'+...+' 这类代码痕迹。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.17.apk",
+   "f": "game-station-v2.0.18.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 4939599,
-   "url": "release/v2.0.17/game-station-v2.0.17.apk"
+   "url": "release/v2.0.18/game-station-v2.0.18.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.17-windows-setup.exe",
+   "f": "game-station-v2.0.18-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 4445119,
-   "url": "release/v2.0.17/game-station-v2.0.17-windows-setup.exe"
+   "size": 4445422,
+   "url": "release/v2.0.18/game-station-v2.0.18-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.17-windows-portable.zip",
+   "f": "game-station-v2.0.18-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 4618138,
-   "url": "release/v2.0.17/game-station-v2.0.17-windows-portable.zip"
+   "size": 4618140,
+   "url": "release/v2.0.18/game-station-v2.0.18-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.17-web.zip",
+   "f": "game-station-v2.0.18-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 4617506,
-   "url": "release/v2.0.17/game-station-v2.0.17-web.zip"
+   "size": 4617508,
+   "url": "release/v2.0.18/game-station-v2.0.18-web.zip"
   }
  ]
 }
