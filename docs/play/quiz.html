@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>问答小挑战 · 游戏小站</title>
+<meta name="theme-color" content="#0B0A08">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/app.png">
+<style>
+:root{--gold:#C9A96A;--gRGB:201,169,106;--txt:#E6DCC7;--dim:#8E8574;--line:rgba(201,169,106,.24);--good:#5E9E7A;--bad:#C9564A;--bg:#0A0908}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{max-width:560px;margin:0 auto;padding:14px 14px calc(92px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% -10%,#17140F,#0C0B09 55%,#070706 100%);min-height:100vh}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--gRGB),.36);background:rgba(10,9,7,.7);color:#D8CBAF;border-radius:14px;padding:5px 11px;font-size:11px;font-family:inherit;cursor:pointer}
+h1{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:.28em;font-weight:400;margin:14px 0 2px}
+.sub{font-size:9px;letter-spacing:.24em;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--gRGB),.5),transparent);margin:10px 0 12px}
+.card{border:1px solid var(--line);border-radius:16px;padding:13px 14px 12px;background:linear-gradient(160deg,rgba(var(--gRGB),.09),rgba(0,0,0,.34))}
+.card+.card{margin-top:11px}
+.lb{font-size:9.5px;letter-spacing:.2em;color:#8E8574}
+.big{font-family:ui-monospace,monospace;font-size:26px;color:#F2E5C8;letter-spacing:.02em;margin-top:2px}
+.kv{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.kv i{font-style:normal;font-size:10px;color:#8E8574;letter-spacing:.06em}
+.kv i b{display:block;font-weight:400;font-family:ui-monospace,monospace;font-size:13px;color:#E6D8BA;margin-top:1px}
+.box{border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22);margin-top:12px;overflow:hidden}
+.bh{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid rgba(var(--gRGB),.14)}
+.bh h2{font-size:10.5px;letter-spacing:.2em;color:#C8B48D;font-weight:400;margin:0}
+.bh span{font-size:9px;color:#6F6758;letter-spacing:.08em}
+.pad{padding:11px 13px}
+input[type=text],select{width:100%;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--gRGB),.26);color:#EDE3CC;font-size:13px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:rgba(var(--gRGB),.6)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:7px 11px;border-radius:20px;border:1px solid rgba(var(--gRGB),.26);background:rgba(255,255,255,.03);font-size:11px;color:#B7AB94;cursor:pointer;letter-spacing:.04em}
+.chip.on{background:rgba(var(--gRGB),.18);border-color:rgba(var(--gRGB),.62);color:#F2E6CC}
+.chip.off{opacity:.4;cursor:not-allowed}
+.sl{margin-top:11px}
+.sl .t{display:flex;justify-content:space-between;font-size:11px;color:#C9BD9F;letter-spacing:.06em}
+.sl .t b{font-weight:400;font-family:ui-monospace,monospace;color:#F0E2C4}
+.sl .d{font-size:9.5px;color:#7E7666;margin-bottom:3px}
+input[type=range]{width:100%;-webkit-appearance:none;height:22px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(var(--gRGB),.7),rgba(var(--gRGB),.2))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-6.5px;background:radial-gradient(circle at 35% 30%,#F4E7C6,#C9A96A 60%,#7C6234);border:1px solid rgba(0,0,0,.5);box-shadow:0 0 10px rgba(var(--gRGB),.45)}
+input[type=range]:disabled{opacity:.45}
+.btn{width:100%;margin-top:11px;padding:12px 0;border-radius:11px;border:1px solid rgba(var(--gRGB),.55);background:linear-gradient(180deg,rgba(80,64,32,.55),rgba(34,28,16,.7));color:#F3E7CD;font-size:13px;letter-spacing:.14em;font-family:inherit;cursor:pointer}
+.btn:disabled{opacity:.45}
+.btn2{width:100%;margin-top:9px;padding:10px 0;border-radius:11px;border:1px solid rgba(var(--gRGB),.24);background:none;color:#9E947C;font-size:11.5px;font-family:inherit;cursor:pointer}
+.log{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.24);max-height:38vh;overflow:auto}
+.log .ln{display:flex;gap:9px;padding:9px 12px;border-bottom:1px solid rgba(var(--gRGB),.08);font-size:11.5px;color:#BFB49B;line-height:1.55}
+.log .ln:last-child{border-bottom:0}
+.log .tm{flex:none;font-family:ui-monospace,monospace;font-size:10px;color:#6E6757;padding-top:2px}
+.log .ln.g{color:#8FC4A6}.log .ln.b{color:#D89B85}.log .ln.w{color:#DDB87A}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:7px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:rgba(10,9,8,.95);border-top:1px solid rgba(var(--gRGB),.2);backdrop-filter:blur(8px)}
+.bar button{flex:1;padding:11px 4px;border-radius:10px;border:1px solid rgba(var(--gRGB),.3);background:rgba(22,20,17,.9);font-size:11.5px;letter-spacing:.08em;color:#D6C9B0;font-family:inherit;cursor:pointer}
+.bar button.hot{flex:1.6;border-color:rgba(var(--gRGB),.62);background:linear-gradient(180deg,rgba(80,64,32,.7),rgba(40,32,18,.8));color:#F2E6CC}
+.mask{position:fixed;inset:0;z-index:90;background:rgba(4,4,5,.82);display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.dlg{width:100%;max-width:360px;border-radius:16px;padding:18px 17px 14px;background:linear-gradient(170deg,#1C1811,#0C0B08);border:1px solid rgba(var(--gRGB),.5);box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.dlg h3{margin:0 0 6px;font:400 16px/1.4 Georgia,"Songti SC",serif;letter-spacing:.16em;color:#EADFC8;text-align:center}
+.dlg p{margin:6px 0 0;font-size:11.8px;color:#A79C84;line-height:1.8}
+.dlg .ok{width:100%;margin-top:14px;padding:10px 0;border-radius:10px;border:1px solid rgba(var(--gRGB),.55);background:rgba(var(--gRGB),.16);color:#F1E5CB;font-size:12px;letter-spacing:.12em;font-family:inherit;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,10px);z-index:95;opacity:0;transition:.25s;background:rgba(20,18,14,.95);border:1px solid rgba(var(--gRGB),.5);color:#EADFC8;padding:8px 14px;border-radius:10px;font-size:11.5px;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:9px;letter-spacing:.08em;border:1px solid rgba(var(--gRGB),.4);color:#C8B48D}
+.hidden{display:none!important}
+</style>
+</head>
+<style>
+.qbar{height:4px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin:9px 0 0}
+.qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8A6A2E,#C9A96A);transition:.25s}
+.qcard{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;background:linear-gradient(160deg,rgba(var(--gRGB),.09),rgba(0,0,0,.34));margin-top:12px}
+.qtext{font-size:14px;line-height:1.75;color:#EDE3CC;letter-spacing:.02em}
+.opt{margin-top:8px;padding:11px 12px;border-radius:10px;border:1px solid rgba(var(--gRGB),.24);background:rgba(255,255,255,.03);font-size:12.5px;color:#BEB29A;cursor:pointer;display:flex;gap:8px}
+.opt .k{flex:none;width:16px;font-family:ui-monospace,monospace;color:#8E8574}
+.opt.on{border-color:rgba(var(--gRGB),.66);background:rgba(var(--gRGB),.16);color:#F2E6CC}
+.opt.good{border-color:rgba(94,158,122,.8);background:rgba(94,158,122,.16);color:#B7DDC6}
+.opt.bad{border-color:rgba(201,86,74,.8);background:rgba(201,86,74,.14);color:#E8B4AC}
+.meta{display:flex;justify-content:space-between;font-size:10px;color:#8E8574;letter-spacing:.06em}
+.stars{color:#C9A96A;letter-spacing:.14em;font-size:11px}
+</style>
+<body>
+<button class="wex" type="button" onclick="wingExit()">← 退出</button>
+<h1>问 答 小 挑 战</h1>
+<div class="sub">QUIZ · 十道题，看你能答对几道</div>
+<div class="rule"></div>
+
+<div id="setup">
+  <div class="card">
+    <div class="lb">选 择 题 库</div>
+    <div class="chips" id="catChips"></div>
+    <p style="margin:10px 0 0;font-size:10.5px;color:#8B8272;line-height:1.75" id="catTip"></p>
+    <div class="lb" style="margin-top:12px">难 度</div>
+    <div class="chips" id="lvChips"></div>
+    <button class="btn" id="startBtn">开 始 挑 战</button>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>最 好 成 绩</h2><span>BEST</span></div>
+    <div class="kv pad" style="margin:0">
+      <i>最高得分<b id="bestScore">—</b></i>
+      <i>答题总数<b id="bestTotal">—</b></i>
+      <i>正确率<b id="bestRate">—</b></i>
+    </div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>规 则</h2><span>RULES</span></div>
+    <div class="pad" style="font-size:11.5px;color:#A79C84;line-height:1.9">
+      每题 4 个选项，答对得分、答错扣半份分。连对会额外加连击分。<br>
+      一轮 10 题，每题限时 20 秒，超时按答错算。<br>
+      结束后会给出每道错题的解析，成绩自动保存在本机。
+    </div>
+  </div>
+</div>
+
+<div id="play" class="hidden">
+  <div class="card" style="padding:12px 14px">
+    <div class="meta"><span id="pProg">第 1 / 10 题</span><span id="pCat">航空</span></div>
+    <div class="qbar"><i id="pBar"></i></div>
+    <div class="meta" style="margin-top:8px">
+      <span id="pTime">20 秒</span><span id="pScore">0 分　连击 0</span>
+    </div>
+  </div>
+  <div class="qcard">
+    <div class="qtext" id="qText">—</div>
+    <div id="optBox"></div>
+    <div id="expBox" class="hidden" style="margin-top:10px;font-size:11.5px;color:#A79C84;line-height:1.75;border-top:1px solid rgba(var(--gRGB),.16);padding-top:9px"></div>
+  </div>
+  <div class="bar hidden" id="barPlay" style="position:static;max-width:none;background:none;border:0;padding:0;margin-top:12px">
+    <button id="nextBtn" class="hot">下 一 题</button>
+  </div>
+</div>
+
+<div id="result" class="hidden">
+  <div class="card">
+    <div class="lb" id="rTtl">本 轮 结 束</div>
+    <div class="big" id="rScore">—</div>
+    <div class="kv">
+      <i>答对<b id="rRight">—</b></i>
+      <i>答错<b id="rWrong">—</b></i>
+      <i>正确率<b id="rRate">—</b></i>
+      <i>评价<b id="rRank">—</b></i>
+    </div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>错 题 解 析</h2><span>REVIEW</span></div>
+    <div class="pad" id="rReview" style="font-size:11.5px;color:#A79C84;line-height:1.8"></div>
+  </div>
+  <button class="btn" id="againBtn">再 来 一 轮</button>
+  <button class="btn2" id="backBtn">换 个 题 库</button>
+</div>
+
+<div id="toast"></div>
+<script>
+/* ============ 问答小挑战 ============ */
+var KEY='wing.quiz.v1';
+var BANK={
+aviation:{n:'航空',d:'机型 · 机场 · 空难史',
+ q:[
+ ['莱特兄弟完成人类首次动力飞行是在哪一年？',['1893 年','1903 年','1913 年','1923 年'],1,'1903 年 12 月 17 日，基蒂霍克，飞行 12 秒、36 米。'],
+ ['波音 747 被航空迷称作什么？',['空中女王','珍宝客机','银色飞鸟','跨洋巨鲸'],1,'747 的 Jumbo Jet 译作「珍宝客机」，双层机头是它的标志。'],
+ ['协和号客机的巡航速度约为？',['1 倍音速','2 倍音速','3 倍音速','4 倍音速'],1,'巡航约 2.02 马赫，纽约到伦敦约 3.5 小时。'],
+ ['国产大飞机 C919 首飞是在哪一年？',['2015 年','2017 年','2019 年','2021 年'],1,'2017 年 5 月 5 日在上海浦东首飞。'],
+ ['现代民航客机主要使用哪种燃料？',['汽油','柴油','航空煤油','液化天然气'],2,'Jet-A / RP-3 航空煤油，冰点低、热值稳定。'],
+ ['4F 级机场可以保障哪款客机起降？',['ERJ-145','A320','A380','CRJ-900'],2,'F 级对应翼展 65–80 米，正是 A380 这一类。'],
+ ['下列属于宽体客机的是？',['波音 737','空客 A320','波音 777','ARJ21'],2,'777 是双通道宽体机，737 与 A320 都是单通道窄体。'],
+ ['民航客机的巡航高度一般在？',['3000–5000 米','6000–8000 米','10000–12000 米','18000 米以上'],2,'对流层顶附近，气流平稳、油耗更省。'],
+ ['俗称的「黑匣子」实际包含哪两个记录器？',['飞行数据记录器与驾驶舱语音记录器','雷达与应答机','惯导与气压计','航电与无线电'],0,'FDR 记参数，CVR 记声音，都是橙色的。'],
+ ['中国海拔最高的民用机场是？',['拉萨贡嘎','稻城亚丁','康定','九寨黄龙'],1,'稻城亚丁机场标高 4411 米，是世界最高民用机场之一。'],
+ ['波音 737 MAX 曾因哪个系统缺陷全球停飞？',['MCAS 机动特性增强系统','自动驾驶仪','液压系统','除冰系统'],0,'MCAS 误读迎角数据，反复压低机头。'],
+ ['现代大型客机最主要的动力形式是？',['活塞螺旋桨','涡桨','涡扇','涡喷'],2,'高涵道比涡扇，推力大、噪声低、油耗省。'],
+ ['马赫数 1 在海平面附近约等于？',['170 米/秒','240 米/秒','340 米/秒','500 米/秒'],2,'约 340 m/s，随温度变化。'],
+ ['旅客在机票上看到的机场三字码由谁分配？',['IATA','ICAO',' FAA','ICAO 理事会'],0,'IATA 三字码（PEK、LAX），ICAO 用四字码（ZBAA）。'],
+ ['空中客车公司总部位于？',['法国图卢兹','德国汉堡','英国伦敦','西班牙马德里'],0,'总装线在图卢兹、汉堡、天津等地。'],
+ ['A380 的布局特点是？',['单层四发','双层四发','双层双发','单层双发'],1,'全双层、四台发动机，最大起飞重量约 575 吨。'],
+ ['客机起飞时放下襟翼的作用是？',['减小阻力','增加升力','增加推力','降低油耗'],1,'增大机翼弯度与面积，低速时也能产生足够升力。'],
+ ['同样条件下，哪种风更利于飞机起飞？',['顺风','逆风','侧风','无风'],1,'逆风增大相对气流速度，缩短滑跑距离。'],
+ ['中国国际航空公司的两字代码是？',['MU','CZ','CA','HU'],2,'CA 国航、MU 东航、CZ 南航、HU 海航。'],
+ ['世界上另一款投入商业运营的超音速客机是？',['图-144','伊尔-86','雅克-42','安-24'],0,'苏联图-144，1970 年代服役，运营时间很短。']
+]},
+space:{n:'太空',d:'航天史 · 行星 · 探测',
+ q:[
+ ['第一位进入太空的人类是？',['阿姆斯特朗','加加林','格伦','捷列什科娃'],1,'1961 年 4 月 12 日，东方一号，绕地球一圈。'],
+ ['人类首次登月是在哪一年？',['1961 年','1965 年','1969 年','1972 年'],2,'1969 年 7 月，阿波罗 11 号，阿姆斯特朗踏上月面。'],
+ ['中国第一位进入太空的航天员是？',['杨利伟','费俊龙','翟志刚','刘洋'],0,'2003 年 10 月，神舟五号，绕地球 14 圈。'],
+ ['月球为什么总是同一面朝向地球？',['月球不自转','潮汐锁定，自转与公转周期相同','地球引力挡住背面','月球背面永远黑暗'],1,'约 27.3 天自转一周，正好等于公转周期。'],
+ ['火星有几颗天然卫星？',['1 颗','2 颗','3 颗','没有'],1,'火卫一（福波斯）与火卫二（得摩斯），都很小。'],
+ ['太阳系中体积最大的行星是？',['土星','木星','海王星','地球'],1,'木星质量约是其余七颗行星总和的 2.5 倍。'],
+ ['离太阳最近的行星是？',['金星','水星','火星','地球'],1,'水星平均距日约 5800 万公里。'],
+ ['国际空间站的轨道高度大约在？',['100 公里','400 公里','1000 公里','36000 公里'],1,'约 400 公里，属于近地轨道。'],
+ ['太阳光到达地球大约需要多久？',['8 秒','8 分钟','8 小时','8 天'],1,'约 8 分 20 秒，1.5 亿公里。'],
+ ['人类首次在月球背面软着陆的探测器是？',['嫦娥三号','嫦娥四号','嫦娥五号','阿波罗 17 号'],1,'2019 年 1 月，嫦娥四号着陆冯·卡门撞击坑。'],
+ ['天问一号着陆火星是在哪一年？',['2019 年','2020 年','2021 年','2022 年'],2,'2021 年 5 月 15 日，着陆乌托邦平原。'],
+ ['旅行者 1 号何时进入星际空间？',['1990 年','2003 年','2012 年','2020 年'],2,'2012 年 8 月越过日球层顶，是目前最远的人造物体。'],
+ ['太阳系中表面温度最高的行星是？',['水星','金星','火星','木星'],1,'浓密二氧化碳大气造成强烈温室效应，约 465℃。'],
+ ['土星环主要由什么构成？',['尘埃与气体','冰粒与岩石碎块','液态甲烷','金属碎片'],1,'以水冰为主，颗粒从毫米到数十米不等。'],
+ ['哈勃空间望远镜发射于哪一年？',['1980 年','1990 年','2000 年','2010 年'],1,'1990 年由发现号航天飞机送上轨道。'],
+ ['挑战者号航天飞机失事发生在哪一年？',['1976 年','1986 年','1996 年','2003 年'],1,'1986 年 1 月 28 日，升空 73 秒后解体。'],
+ ['太阳的质量约占太阳系总质量的？',['50%','80%','99% 以上','10%'],2,'约 99.86%，其余几乎都在木星身上。'],
+ ['月壤中被认为具有潜在能源价值的同位素是？',['氦-3','铀-235','氘','钚-239'],0,'氦-3 被认为是潜在的聚变燃料。'],
+ ['中国空间站的核心舱名称为？',['天和','天宫','问天','梦天'],0,'天和核心舱 2021 年 4 月发射，问天、梦天是两个实验舱。'],
+ ['猎鹰 9 号火箭的突出特点是？',['一级可回收复用','使用固体燃料','无人驾驶','只能发射小卫星'],0,'一级垂直回收，大幅降低发射成本。']
+]},
+geo:{n:'地理',d:'山川 · 河流 · 人文',
+ q:[
+ ['世界最高峰珠穆朗玛峰的官方高程是？',['8844.43 米','8848.86 米','8850 米','8611 米'],1,'2020 年中尼共同宣布 8848.86 米。'],
+ ['世界上最长的河流是？',['亚马逊河','尼罗河','长江','密西西比河'],1,'尼罗河约 6670 公里。'],
+ ['世界上面积最大的海洋是？',['大西洋','太平洋','印度洋','北冰洋'],1,'太平洋约占地球表面积的三分之一。'],
+ ['中国最长的河流是？',['黄河','长江','珠江','黑龙江'],1,'长江约 6300 公里。'],
+ ['世界上最深的海沟是？',['汤加海沟','马里亚纳海沟','波多黎各海沟','日本海沟'],1,'最深处挑战者深渊约 11000 米。'],
+ ['世界上面积最大的热带沙漠是？',['戈壁','撒哈拉','塔克拉玛干','阿拉伯沙漠'],1,'撒哈拉约 900 万平方公里。'],
+ ['世界上面积最大的湖泊是？',['苏必利尔湖','里海','贝加尔湖','维多利亚湖'],1,'里海面积约 37 万平方公里，是海迹湖。'],
+ ['中国最大的淡水湖是？',['洞庭湖','鄱阳湖','太湖','青海湖'],1,'鄱阳湖，青海湖则是最大的咸水湖。'],
+ ['富士山位于哪个国家？',['中国','日本','韩国','菲律宾'],1,'日本本州中南部，是一座活火山。'],
+ ['亚马逊雨林主要位于哪个大洲？',['非洲','亚洲','南美洲','北美洲'],2,'约六成在巴西境内。'],
+ ['地球陆地表面最低点是？',['死海沿岸','吐鲁番盆地','里海沿岸','马里亚纳海沟'],0,'死海岸边约 -430 米。'],
+ ['世界上最深的湖泊是？',['里海','贝加尔湖','坦噶尼喀湖','苏必利尔湖'],1,'贝加尔湖最深处约 1642 米。'],
+ ['重庆位于哪两条江的交汇处？',['长江与嘉陵江','长江与汉江','长江与岷江','长江与乌江'],0,'朝天门，长江与嘉陵江交汇。'],
+ ['世界上面积最大的岛屿是？',['新几内亚岛','格陵兰岛','加里曼丹岛','马达加斯加岛'],1,'格陵兰约 216 万平方公里。'],
+ ['落基山脉位于哪个大洲？',['欧洲','亚洲','北美洲','南美洲'],2,'纵贯北美西部，从加拿大到美国新墨西哥。'],
+ ['尼罗河最终注入？',['红海','地中海','阿拉伯海','黑海'],1,'三角洲注入地中海。'],
+ ['被称为「世界屋脊」的高原是？',['巴西高原','青藏高原','伊朗高原','东非高原'],1,'平均海拔 4000 米以上。'],
+ ['中国陆上邻国数量为？',['10 个','12 个','14 个','16 个'],2,'陆上 14 个邻国，是世界上邻国最多的国家之一。'],
+ ['苏伊士运河连接哪两个水域？',['地中海与红海','大西洋与太平洋','黑海与地中海','红海与阿拉伯海'],0,'1869 年开通，缩短欧亚航线。'],
+ ['世界上面积最大的半岛是？',['印度半岛','阿拉伯半岛','中南半岛','巴尔干半岛'],1,'阿拉伯半岛约 320 万平方公里。']
+]},
+sci:{n:'科学',d:'物理 · 化学 · 生物',
+ q:[
+ ['水的化学式是？',['CO2','H2O','O2','CH4'],1,'两个氢一个氧。'],
+ ['真空中的光速约为？',['3 万公里/秒','30 万公里/秒','300 万公里/秒','3000 公里/秒'],1,'约 299792 公里/秒。'],
+ ['人体面积最大的器官是？',['肝脏','皮肤','肺','小肠'],1,'成人皮肤面积约 1.5–2 平方米。'],
+ ['元素周期表原子序数为 1 的元素是？',['氦','氢','锂','氧'],1,'氢，只有一个质子。'],
+ ['血液中负责运输氧气的是？',['白细胞','血小板','血红蛋白','血浆蛋白'],2,'血红蛋白与氧结合，含铁。'],
+ ['声音在空气中的传播速度约为？',['34 米/秒','340 米/秒','3400 米/秒','34 公里/秒'],1,'15℃ 时约 340 m/s。'],
+ ['DNA 双螺旋结构模型提出于哪一年？',['1903 年','1923 年','1953 年','1973 年'],2,'1953 年，沃森与克里克。'],
+ ['电流的国际单位是？',['伏特','瓦特','安培','欧姆'],2,'安培，符号 A。'],
+ ['胰岛素缺乏会导致哪种疾病？',['甲亢','糖尿病','贫血','痛风'],1,'1 型糖尿病需外源胰岛素。'],
+ ['疫苗起作用的免疫学原理是？',['直接杀死病原体','诱导免疫记忆','替代抗体','抑制炎症'],1,'产生抗体与记忆细胞，再次遇敌快速反应。'],
+ ['正常成年人的心脏有几个腔？',['2 个','3 个','4 个','5 个'],2,'左右心房、左右心室。'],
+ ['地球大气中含量最多的气体是？',['氧气','氮气','二氧化碳','氩气'],1,'氮气约 78%，氧气约 21%。'],
+ ['铁生锈主要发生了哪种反应？',['还原反应','氧化反应','中和反应','分解反应'],1,'与氧和水共同作用生成铁锈。'],
+ ['干冰是哪种物质的固态？',['水','二氧化碳','氮气','乙醇'],1,'固态二氧化碳，直接升华。'],
+ ['人体血液的正常 pH 值约为？',['5.4','6.4','7.4','8.4'],2,'弱碱性，缓冲体系维持稳定。'],
+ ['抗生素对下列哪类病原体基本无效？',['细菌','病毒','支原体','真菌'],1,'病毒没有细胞壁与核糖体，抗生素无处下手。'],
+ ['元素周期表的早期重要奠基人是？',['牛顿','门捷列夫','法拉第','居里夫人'],1,'1869 年提出周期律。'],
+ ['地球表面的重力加速度约为？',['0.98 m/s²','4.9 m/s²','9.8 m/s²','98 m/s²'],2,'约 9.8 m/s²。'],
+ ['疫苗通常需要冷链运输，原因是？',['怕光照','怕高温失活','怕震动','怕氧化'],1,'高温会让抗原蛋白变性失活。'],
+ ['人体内负责过滤血液、生成尿液的器官是？',['肝脏','肾脏','脾脏','胰腺'],1,'肾单位完成滤过与重吸收。']
+]}
+};
+var CATS=['aviation','space','geo','sci'];
+var LEVELS={easy:{n:'轻松',t:30},normal:{n:'标准',t:20},hard:{n:'硬核',t:12}};
+
+var S={cat:'mix',lv:'normal'};
+var R=null, timer=null;
+
+function $(id){return document.getElementById(id);}
+function toast(t){var b=$('toast');b.textContent=t;b.classList.add('on');clearTimeout(b._h);b._h=setTimeout(function(){b.classList.remove('on')},1800);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function getBest(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{best:0,right:0,total:0};}catch(e){return {best:0,right:0,total:0};}}
+function setBest(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+
+function paintSetup(){
+  var cs=$('catChips');
+  cs.innerHTML='<div class="chip'+(S.cat==='mix'?' on':'')+'" data-c="mix">混合题库</div>'
+   +CATS.map(function(k){return '<div class="chip'+(S.cat===k?' on':'')+'" data-c="'+k+'">'+BANK[k].n+'</div>';}).join('');
+  cs.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){S.cat=c.getAttribute('data-c');paintSetup();};});
+  $('lvChips').innerHTML=Object.keys(LEVELS).map(function(k){
+    return '<div class="chip'+(S.lv===k?' on':'')+'" data-l="'+k+'">'+LEVELS[k].n+' · '+LEVELS[k].t+' 秒</div>';
+  }).join('');
+  $('lvChips').querySelectorAll('.chip').forEach(function(c){c.onclick=function(){S.lv=c.getAttribute('data-l');paintSetup();};});
+  var total=CATS.reduce(function(a,k){return a+BANK[k].q.length;},0);
+  $('catTip').innerHTML= S.cat==='mix'
+    ? '四个题库轮流抽题，共 '+total+' 道。'
+    : BANK[S.cat].n+'：'+BANK[S.cat].d+'，共 '+BANK[S.cat].q.length+' 道。';
+  var b=getBest();
+  $('bestScore').textContent=b.best+' 分';
+  $('bestTotal').textContent=b.total+' / '+b.right+' 对';
+  $('bestRate').textContent=b.total?Math.round(b.right/b.total*100)+'%':'—';
+}
+
+function pickQuestions(){
+  var pool;
+  if(S.cat==='mix'){
+    var picks=[], all=[];
+    CATS.forEach(function(k){ all.push(BANK[k].q.map(function(x){return {c:k,x:x};})); });
+    shuffle(all.map(function(a){return a;}));
+    // 每类先抽 2 道，再随机补 2 道
+    CATS.forEach(function(k){
+      shuffle(BANK[k].q.slice()).slice(0,2).forEach(function(x){picks.push({c:k,x:x});});
+    });
+    var rest=[];
+    CATS.forEach(function(k){ BANK[k].q.forEach(function(x){ if(picks.filter(function(p){return p.x===x}).length===0) rest.push({c:k,x:x}); }); });
+    shuffle(rest).slice(0,2).forEach(function(o){picks.push(o);});
+    return shuffle(picks);
+  }
+  pool=BANK[S.cat].q.map(function(x){return {c:S.cat,x:x};});
+  return shuffle(pool).slice(0,10);
+}
+
+$('startBtn').onclick=function(){ startRound(); };
+$('againBtn').onclick=function(){ startRound(); };
+$('backBtn').onclick=function(){ $('result').classList.add('hidden'); $('setup').classList.remove('hidden'); paintSetup(); };
+
+function startRound(){
+  R={qs:pickQuestions(),i:0,score:0,right:0,wrong:0,combo:0,review:[],answered:false};
+  $('setup').classList.add('hidden'); $('result').classList.add('hidden'); $('play').classList.remove('hidden');
+  showQ();
+}
+function stopTimer(){ if(timer){clearInterval(timer);timer=null;} }
+
+function showQ(){
+  var q=R.qs[R.i]; R.answered=false;
+  $('pProg').textContent='第 '+(R.i+1)+' / '+R.qs.length+' 题';
+  $('pCat').textContent=BANK[q.c].n;
+  $('pBar').style.width=Math.round((R.i/R.qs.length)*100)+'%';
+  $('qText').textContent=q.x[0];
+  $('expBox').classList.add('hidden');
+  $('expBox').innerHTML='';
+  $('optBox').innerHTML=q.x[1].map(function(o,i){
+    return '<div class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span>'+o+'</span></div>';
+  }).join('');
+  $('optBox').querySelectorAll('.opt').forEach(function(o){
+    o.onclick=function(){ answer(parseInt(o.getAttribute('data-i'),10)); };
+  });
+  $('nextBtn').textContent = R.i>=R.qs.length-1 ? '看 成 绩' : '下 一 题';
+  updateScore();
+  startTimer();
+}
+function updateScore(){
+  $('pScore').textContent=R.score+' 分　连击 '+R.combo;
+}
+function startTimer(){
+  stopTimer();
+  var left=LEVELS[S.lv].t;
+  $('pTime').textContent=left+' 秒';
+  timer=setInterval(function(){
+    left--;
+    $('pTime').textContent=Math.max(0,left)+' 秒';
+    if(left<=0){ stopTimer(); answer(-1); }
+  },1000);
+}
+function answer(idx){
+  if(R.answered) return;
+  R.answered=true; stopTimer();
+  var q=R.qs[R.i], ok=q.x[2], got=(idx===ok);
+  var opts=$('optBox').querySelectorAll('.opt');
+  opts.forEach(function(o,i){
+    o.onclick=null;
+    if(i===ok) o.classList.add('good');
+    else if(i===idx) o.classList.add('bad');
+  });
+  if(got){
+    R.right++; R.combo++;
+    R.score+=10+(R.combo-1)*2;
+  }else{
+    R.wrong++; R.combo=0; R.score=Math.max(0,R.score-5);
+    R.review.push({q:q, ans:idx});
+  }
+  $('expBox').innerHTML=(got?'<span style="color:#8FC4A6">答对</span>':'<span style="color:#D89B85">答错</span>')
+   +'　正确答案：'+'ABCD'[ok]+'. '+q.x[1][ok]+'<br>'+q.x[3];
+  $('expBox').classList.remove('hidden');
+  updateScore();
+}
+$('nextBtn').onclick=function(){
+  if(!R.answered){ toast('先选一个答案'); return; }
+  if(R.i>=R.qs.length-1){ finish(); return; }
+  R.i++; showQ();
+};
+function finish(){
+  stopTimer();
+  $('play').classList.add('hidden'); $('result').classList.remove('hidden');
+  var total=R.qs.length, rate=Math.round(R.right/total*100);
+  $('rScore').textContent=R.score+' 分';
+  $('rRight').textContent=R.right+' 题';
+  $('rWrong').textContent=R.wrong+' 题';
+  $('rRate').textContent=rate+'%';
+  $('rRank').textContent = rate>=90?'王牌调查员': rate>=70?'资深观察员': rate>=50?'合格实习生':'还需多读书';
+  $('rTtl').textContent=(S.cat==='mix'?'混合题库':BANK[S.cat].n)+' · 本 轮 结 束';
+  $('rReview').innerHTML=R.review.length?R.review.map(function(r,ix){
+    var q=r.q;
+    return '<div style="padding:8px 0;'+(ix?'border-top:1px solid rgba(201,169,106,.12)':'')+'">'
+      +'<b style="font-weight:400;color:#DCCBAA">'+(ix+1)+'. '+q.x[0]+'</b><br>'
+      +'正确：'+q.x[1][q.x[2]]+ (r.ans>=0?'　你选：'+q.x[1][r.ans]:'　（超时）')
+      +'<br><span style="color:#8B8272">'+q.x[3]+'</span></div>';
+  }).join(''):'全对，一道都没错。';
+  var b=getBest();
+  var nb={best:Math.max(b.best,R.score),right:(b.right||0)+R.right,total:(b.total||0)+total};
+  setBest(nb);
+}
+function wingExit(){
+  if(history.length>1) history.back(); else location.href='index.html';
+}
+window.__quiz=function(){return R;};
+paintSetup();
+</script>
+<script src="bgm.js" defer></script>
+<script src="ink.js" defer></script>
+<script src="journal.js" defer></script>
+<script src="update.js" defer></script>
+</body>
+</html>
