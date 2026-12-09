@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.18",
- "code": 218,
+ "v": "2.0.19",
+ "code": 219,
  "at": "2026-12-09",
- "tagline": "界面代码残留修复",
- "notes": "2.0.18：修好一处把代码露到界面上的问题。开局页「启动资金 / 可用技术」这一行之前把拼接语句原样印了出来，现在正常显示金额与技术名；顺带排查了研发、临床、上市、官网各页的同类模板混用，全部清理干净，界面上不会再出现 ${...}、'+...+' 这类代码痕迹。",
+ "tagline": "问答题库扩至 210 道",
+ "notes": "2.0.19：问答小挑战题库大扩充。原有航空、太空、地理、科学四类由 80 道增至 129 道，新增历史、科技、生活三类共 81 道，嵌入式题库合计 210 道。可选 10/15/20 题一轮，混合题库改为先保证每个题库都抽到再随机补齐，原先只抽 8 道混合题的逻辑一并修正。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.18.apk",
+   "f": "game-station-v2.0.19.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 4939599,
-   "url": "release/v2.0.18/game-station-v2.0.18.apk"
+   "size": 4951887,
+   "url": "release/v2.0.19/game-station-v2.0.19.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.18-windows-setup.exe",
+   "f": "game-station-v2.0.19-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 4445422,
-   "url": "release/v2.0.18/game-station-v2.0.18-windows-setup.exe"
+   "size": 4452738,
+   "url": "release/v2.0.19/game-station-v2.0.19-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.18-windows-portable.zip",
+   "f": "game-station-v2.0.19-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 4618140,
-   "url": "release/v2.0.18/game-station-v2.0.18-windows-portable.zip"
+   "size": 4628458,
+   "url": "release/v2.0.19/game-station-v2.0.19-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.18-web.zip",
+   "f": "game-station-v2.0.19-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 4617508,
-   "url": "release/v2.0.18/game-station-v2.0.18-web.zip"
+   "size": 4627826,
+   "url": "release/v2.0.19/game-station-v2.0.19-web.zip"
   }
  ]
 }
