@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>高铁模拟器 · 游戏小站</title>
+<style>
+:root{--bg:#0B0B09;--ink:#E9DFC7;--dim:#9C9179;--gold:#C9A96A;--line:rgba(201,169,106,.22);--red:#C4665A;--green:#7FA37A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC",system-ui,sans-serif}
+body{padding:0 0 34px;background:radial-gradient(120% 60% at 50% 0%,#17140E 0%,#0B0B09 60%)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+a.back{display:inline-block;margin:14px 0 0;font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+h1{font:400 24px/1.3 "Songti SC",serif;letter-spacing:.18em;margin:16px 0 4px}
+.sub{font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.bar{position:sticky;top:0;z-index:20;background:#0b0b09;box-shadow:0 6px 14px rgba(0,0,0,.5);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:11px;padding:9px 16px;font-size:12px;align-items:center;flex-wrap:wrap}
+.bar b{font-weight:500;color:#F3E7CC}
+.bar .t{color:var(--dim);font-size:10.5px;letter-spacing:.08em}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008))}
+.card h2{font:400 15px/1.4 "Songti SC",serif;letter-spacing:.14em;margin:0 0 10px;color:#EFE4CA}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.7}
+.btn{appearance:none;border:1px solid rgba(201,169,106,.5);background:rgba(201,169,106,.14);color:#F3E7CC;
+ font:13px/1 inherit;padding:11px 14px;border-radius:10px;cursor:pointer;letter-spacing:.06em}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>.btn{flex:1 1 130px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;background:none}
+.chip.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F5EAD2}
+input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(255,255,255,.04);color:#F0E5CC;font-size:14px;outline:none}
+input[type=text]:focus{border-color:rgba(201,169,106,.65)}
+select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(255,255,255,.05);color:#F0E5CC;font-size:13.5px;outline:none}
+input[type=range]{width:100%;accent-color:#C9A96A;background:transparent}
+.stat{display:flex;justify-content:space-between;font-size:12px;margin:2px 0}
+.stat span{color:var(--dim)}
+.v{color:#F3E7CC}
+.log{max-height:230px;overflow:auto;font-size:12px;line-height:1.8;color:#C9BEAA}
+.log div{border-bottom:1px dashed rgba(201,169,106,.12);padding:3px 0}
+.log b{color:var(--gold);font-weight:500}
+.big{font:400 30px/1.1 "Songti SC",serif;color:#F4E8CE}
+.neg{color:var(--red)} .pos{color:var(--green)}
+.center{text-align:center}
+.mask{position:fixed;inset:0;background:rgba(6,6,5,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{width:100%;max-width:420px;max-height:86vh;overflow:auto;border:1px solid rgba(201,169,106,.5);border-radius:16px;padding:18px;background:linear-gradient(180deg,#1B1710,#0E0D09)}
+.modal h3{font:400 18px/1.3 "Songti SC",serif;letter-spacing:.14em;margin:0 0 8px;color:#F1E5CA}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(20,18,14,.95);
+ border:1px solid rgba(201,169,106,.5);color:#EADFC8;padding:9px 14px;border-radius:10px;font-size:12px;opacity:0;transition:.22s;z-index:60;max-width:86vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--dim);margin-right:6px}
+.tabs{display:flex;gap:6px;margin:12px 0 0;overflow:auto;padding-bottom:2px}
+.tab{flex:none;border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12px;color:var(--dim);background:none;cursor:pointer;letter-spacing:.06em}
+.tab.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F5EAD2}
+.cv{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#07080a;margin-top:4px;position:relative}
+#cv{display:block;width:100%;height:400px;cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);margin-top:8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.item{border:1px solid rgba(201,169,106,.16);border-radius:12px;padding:10px 12px;margin-top:9px;background:rgba(255,255,255,.02)}
+.item .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.item .hd b{font-weight:500;color:#F2E6CB;font-size:13.5px;letter-spacing:.06em}
+.item .hd em{font-style:normal;font-size:10.5px;color:var(--dim)}
+.kv{font-size:11.5px;color:#A99E87;line-height:1.8;margin-top:4px}
+.kv b{color:#E3D6B8;font-weight:400}
+.mono{font-family:ui-monospace,monospace}
+.preview{border-radius:12px;overflow:hidden;border:1px solid rgba(201,169,106,.3);margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap" id="bar"></div></div>
+
+<div class="wrap">
+  <a class="back" href="index.html">← 返回小站</a>
+  <h1>高 铁 模 拟 器</h1>
+  <div class="sub" id="sub">RAIL TYCOON · 建站 · 筑线 · 造车 · 运营</div>
+  <hr>
+  <div id="app"></div>
+
+  <div class="card">
+    <h2>年 表</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="row" style="margin-top:6px">
+    <button class="btn ghost" id="bSave">手 动 存 档</button>
+    <button class="btn ghost" id="bReset">重 开 一 局</button>
+  </div>
+  <p class="hint" style="margin-top:12px">存档自动写在本机，退出再进继续上次进度。站点坐标取自真实经纬度，里程按大圆距离推算；造价、客流为模型推演，不代表真实工程数据。</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wing.hsrail.v1';
+function $(id){ return document.getElementById(id); }
+
+/* ---------- 数据 ---------- */
+var ERA=[
+ {k:'1960', n:'1960 年代', money:40000,  vmax:120, d:0.35, fare:0.20, tech:'蒸汽 · 内燃', note:'铁路刚铺开，绿皮车的年代'},
+ {k:'1980', n:'1980 年代', money:90000,  vmax:160, d:0.60, fare:0.28, tech:'电力机车',   note:'电气化改造，速度开始提上来'},
+ {k:'2000', n:'2000 年代', money:200000, vmax:250, d:1.20, fare:0.38, tech:'准高速动车', note:'动车组上线，城际圈成形'},
+ {k:'2018', n:'2018 年代', money:450000, vmax:350, d:2.20, fare:0.45, tech:'复兴号 · 智能调度', note:'350 公里时速，八纵八横'}
+];
+var UNIT={120:22,160:34,250:70,350:110};      /* 万元/公里 */
+var CITY=[
+ {id:'bj',n:'北京',lat:39.90,lon:116.40,w:10},
+ {id:'sh',n:'上海',lat:31.20,lon:121.50,w:10},
+ {id:'gz',n:'广州',lat:23.10,lon:113.30,w:9},
+ {id:'sz',n:'深圳',lat:22.55,lon:114.10,w:8},
+ {id:'cq',n:'重庆',lat:29.60,lon:106.55,w:8},
+ {id:'cd',n:'成都',lat:30.65,lon:104.10,w:8},
+ {id:'xa',n:'西安',lat:34.30,lon:108.90,w:7},
+ {id:'wh',n:'武汉',lat:30.60,lon:114.30,w:8},
+ {id:'nj',n:'南京',lat:32.10,lon:118.80,w:7},
+ {id:'hz',n:'杭州',lat:30.30,lon:120.20,w:7},
+ {id:'zz',n:'郑州',lat:34.70,lon:113.60,w:7},
+ {id:'tj',n:'天津',lat:39.10,lon:117.20,w:6},
+ {id:'cs',n:'长沙',lat:28.20,lon:112.90,w:6},
+ {id:'km',n:'昆明',lat:25.00,lon:102.70,w:6},
+ {id:'gy',n:'贵阳',lat:26.60,lon:106.60,w:5},
+ {id:'lz',n:'兰州',lat:36.10,lon:103.80,w:5},
+ {id:'sy',n:'沈阳',lat:41.80,lon:123.40,w:6},
+ {id:'hrb',n:'哈尔滨',lat:45.80,lon:126.50,w:6},
+ {id:'qd',n:'青岛',lat:36.10,lon:120.40,w:6},
+ {id:'jn',n:'济南',lat:36.70,lon:117.00,w:6},
+ {id:'hf',n:'合肥',lat:31.80,lon:117.30,w:5},
+ {id:'fz',n:'福州',lat:26.10,lon:119.30,w:5},
+ {id:'xm',n:'厦门',lat:24.50,lon:118.10,w:5},
+ {id:'nn',n:'南宁',lat:22.80,lon:108.30,w:5},
+ {id:'wlmq',n:'乌鲁木齐',lat:43.80,lon:87.60,w:4},
+ {id:'ls',n:'拉萨',lat:29.70,lon:91.10,w:3},
+ {id:'hhht',n:'呼和浩特',lat:40.80,lon:111.70,w:4},
+ {id:'yc',n:'银川',lat:38.50,lon:106.20,w:4},
+ {id:'xn',n:'西宁',lat:36.60,lon:101.80,w:4},
+ {id:'nc',n:'南昌',lat:28.70,lon:115.90,w:5},
+ {id:'ty',n:'太原',lat:37.90,lon:112.50,w:5},
+ {id:'sjz',n:'石家庄',lat:38.00,lon:114.50,w:5},
+ {id:'hk',n:'海口',lat:20.00,lon:110.30,w:4},
+ {id:'dl',n:'大连',lat:38.90,lon:121.60,w:5},
+ {id:'nb',n:'宁波',lat:29.90,lon:121.50,w:5}
+];
+var HOMES=['cq','bj','sh','gz','cd','xa','wh','sy','lz','km'];
+var STYLE={std:{n:'标准',cost:1,cap:1,note:'常规配置，性价比高'},light:{n:'轻量化',cost:1.15,cap:1.08,note:'车体更轻，同速度载客略多'},lux:{n:'豪华',cost:1.45,cap:1.18,note:'商务座多，吸引力更强'}};
+var TCOLORS=[{n:'鎏金',c:'#C9A96A'},{n:'青碧',c:'#5EA6A0'},{n:'朱砂',c:'#C4665A'},{n:'靛蓝',c:'#5B7BB5'},{n:'松墨',c:'#6D8A6A'}];
+
+function city(id){ for(var i=0;i<CITY.length;i++) if(CITY[i].id===id) return CITY[i]; return null; }
+function era(k){ for(var i=0;i<ERA.length;i++) if(ERA[i].k===k) return ERA[i]; return ERA[0]; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(m){
+  var s=m<0?'-':''; m=Math.abs(m);
+  if(m>=10000) return s+(m/10000).toFixed(2)+' 亿';
+  return s+Math.round(m)+' 万';
+}
+function num(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function d2r(x){ return x*Math.PI/180; }
+function dist(a,b){
+  var c1=city(a),c2=city(b);
+  var R=6371, dLat=d2r(c2.lat-c1.lat), dLon=d2r(c2.lon-c1.lon);
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(d2r(c1.lat))*Math.cos(d2r(c2.lat))*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return Math.round(2*R*Math.asin(Math.sqrt(h)));
+}
+function stationCost(id){ var c=city(id); return Math.round(400+c.w*180); }
+function lineCost(a,b,vmax){ return Math.round(dist(a,b)*UNIT[vmax]); }
+function trainCost(vmax,cars,style){
+  var per=100+vmax*10;
+  return Math.round(cars*per*STYLE[style].cost);
+}
+function trips(vmax){ return Math.round(vmax/30); }
+function capacity(train){ return train.cars*65*trips(train.vmax)*365/10000*STYLE[train.style].cap; }
+function rank(km){
+  if(km>=5000) return '全国路网';
+  if(km>=2500) return '干线网络';
+  if(km>=1000) return '区域网络';
+  if(km>=300)  return '城际初建';
+  return '起步阶段';
+}
+
+/* ---------- 状态 ---------- */
+var S=null;
+function blank(){
+  return {
+    phase:'setup', era:'2018', home:'cq', company:'云翼铁路',
+    siteN:'云翼铁路官网',
+    year:2018, money:450000, km:0, pax:0, rep:50, debt:0,
+    st:{}, lines:[], trains:[], log:[], tab:'map',
+    sel:{a:'',b:'',vmax:350,style:'std',cars:8,name:'',},
+    site:{t:'云翼铁路', slogan:'让城市之间只剩一段旅程', color:0, about:''}
+  };
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&o.phase) return o; }catch(e){}
+  return null;
+}
+function log(msg,tone){
+  S.log.unshift({y:S.year,t:tone||'',m:msg});
+  if(S.log.length>120) S.log.length=120;
+}
+function toast(msg){
+  var b=$('toast'); b.textContent=msg; b.classList.add('on');
+  clearTimeout(b._h); b._h=setTimeout(function(){ b.classList.remove('on'); },2000);
+}
+
+/* ---------- 开始一局 ---------- */
+function startGame(){
+  var e=era(S.era);
+  S.phase='play'; S.year=parseInt(S.era,10);
+  S.money=e.money; S.km=0; S.pax=0; S.rep=50; S.debt=0;
+  S.st={}; S.lines=[]; S.trains=[]; S.log=[]; S.tab='map';
+  S.st[S.home]={id:S.home,at:S.year,free:1};
+  if(!S.company) S.company='云翼铁路';
+  if(!S.siteN) S.siteN=S.company+'官网';
+  if(!S.site.t) S.site.t=S.company;
+  log('在'+city(S.home).n+'设立总部，'+e.n+'的铁路故事从这里开始','good');
+  save(); render();
+}
+
+/* ---------- 结算 ---------- */
+function settle(){
+  var e=era(S.era), inc=0, cost=0, paxAll=0;
+  var fixed=800;
+  S.lines.forEach(function(L){
+    var ts=S.trains.filter(function(t){ return t.line===L.id; });
+    if(!ts.length){ return; }
+    var best=Math.min.apply(null,ts.map(function(t){ return t.vmax; }));
+    var cap=0, cars=0;
+    ts.forEach(function(t){ cap+=capacity(t); cars+=t.cars; });
+    var w=city(L.a).w+city(L.b).w;
+    var decay=1/(1+L.km/1200);
+    var demand=w*10*e.d*decay*(0.72+S.rep/100*0.55);
+    var dCap=Math.min(demand,cap);
+    var rev=dCap*L.km*e.fare;
+    var op=L.km*3+ts.reduce(function(a,t){ return a+t.cost*0.06; },0);
+    inc+=rev; cost+=op; paxAll+=dCap;
+    L.lyPax=Math.round(dCap); L.lyRev=Math.round(rev); L.lyCap=Math.round(cap);
+    L.lySpeed=best;
+  });
+  var stCount=Object.keys(S.st).length;
+  cost+=fixed+stCount*260;
+  var ev=null;
+  var r=Math.random();
+  if(r<0.10){ var b=Math.round(inc*0.22); inc+=b; ev='春运加开临客，多收 '+money(b); }
+  else if(r<0.20){ var c=Math.round(rnd(600,2200)); cost+=c; ev='征地与拆迁补偿，额外支出 '+money(c); }
+  else if(r<0.28){ var g=Math.round(rnd(900,3000)); inc+=g; ev='上级财政补贴，到账 '+money(g); }
+  else if(r<0.36){ var d=Math.round(cost*0.18); cost+=d; ev='暴雨与台风影响运营，损失 '+money(d); }
+  else if(r<0.44){ S.rep=Math.max(0,S.rep-6); ev='设备故障导致大面积晚点，口碑下滑'; }
+  else if(r<0.52){ S.rep=Math.min(100,S.rep+7); ev='准点率与车厢体验被媒体点赞，口碑上扬'; }
+  else if(r<0.58){ var t2=Math.round(rnd(400,1600)); cost+=t2; ev='线路检修，维保费用 '+money(t2); }
+
+  var profit=inc-cost;
+  S.money+=profit; S.pax+=paxAll;
+  S.km=S.lines.reduce(function(a,L){ return a+L.km; },0);
+  if(paxAll>0){
+    var ratio=0;
+    S.lines.forEach(function(L){ if(L.lyCap) ratio+=L.lyPax/L.lyCap; });
+    ratio=S.lines.length?ratio/S.lines.length:0;
+    if(ratio>0.85) S.rep=Math.min(100,S.rep+3);
+    else if(ratio<0.45) S.rep=Math.max(0,S.rep-2);
+  }
+  if(S.money<0){
+    var need=Math.ceil(-S.money*1.06);
+    S.money+=need; S.debt+=Math.round(need*1.06);
+    ev='资金见底，银行紧急授信 '+money(need)+'（计入负债）';
+  }
+  S.year+=1;
+  log('年度结算：营收 '+money(inc)+'，支出 '+money(cost)+'，'+(profit>=0?'盈余 ':'亏损 ')+money(Math.abs(profit)),profit>=0?'good':'bad');
+  if(ev) log(ev,(ev.indexOf('损失')>=0||ev.indexOf('下滑')>=0||ev.indexOf('支出')>=0)?'bad':'good');
+  S.debt=Math.round(S.debt);
+  save(); render();
+}
+
+/* ---------- 建站 / 建线 / 造车 ---------- */
+function buildStation(id){
+  var c=city(id), co=stationCost(id);
+  if(S.st[id]){ toast(c.n+'已经是你的车站了'); return; }
+  if(S.money<co){ toast('资金不足，'+c.n+'站需要 '+money(co)); return; }
+  S.money-=co; S.st[id]={id:id,at:S.year};
+  log('新建车站：'+c.n+'站（'+money(co)+'）','good');
+  save(); render();
+}
+function buildLine(){
+  var a=S.sel.a,b=S.sel.b,v=S.sel.vmax;
+  if(!a||!b){ toast('先选起点和终点'); return; }
+  if(a===b){ toast('起点和终点不能是同一座站'); return; }
+  var e=era(S.era);
+  if(v>e.vmax){ toast('这个年代还跑不到 '+v+' 公里时速'); return; }
+  if(S.lines.some(function(L){ return (L.a===a&&L.b===b)||(L.a===b&&L.b===a); })){ toast('这两站之间已有线路'); return; }
+  var co=lineCost(a,b,v);
+  if(S.money<co){ toast('资金不足，这条线要 '+money(co)); return; }
+  S.money-=co;
+  var L={id:'L'+Date.now(), a:a, b:b, name:city(a).n+'—'+city(b).n, km:dist(a,b), vmax:v, built:S.year};
+  S.lines.push(L);
+  S.km=S.lines.reduce(function(a,x){ return a+x.km; },0);
+  log('开工筑线：'+L.name+' '+L.km+' 公里，设计时速 '+v+'（'+money(co)+'）','good');
+  S.sel.a=''; S.sel.b='';
+  save(); render();
+}
+function buildTrain(){
+  var e=era(S.era);
+  var nm=(S.sel.name||'').trim()||('CRH-'+(S.trains.length+1));
+  var v=S.sel.vmax, cars=S.sel.cars, st=S.sel.style;
+  if(v>e.vmax){ toast('这个年代做不到 '+v+' 公里时速'); return; }
+  var co=trainCost(v,cars,st);
+  if(S.money<co){ toast('资金不足，这组车要 '+money(co)); return; }
+  S.money-=co;
+  var t={id:'T'+Date.now(), n:nm, vmax:v, cars:cars, style:st, cost:co, line:''};
+  S.trains.push(t);
+  log('新车下线：'+nm+'，'+cars+' 节编组，最高 '+v+' 公里时速','good');
+  S.sel.name='';
+  save(); render();
+}
+
+/* ---------- 地图绘制 ---------- */
+var LON0=72.5,LON1=136,LAT0=17,LAT1=54;
+function px(lat,lon,W,H){
+  return [ (lon-LON0)/(LON1-LON0)*W, (LAT1-lat)/(LAT1-LAT0)*H ];
+}
+function drawMap(){
+  var cv=$('cv'); if(!cv) return;
+  var W=cv.clientWidth, H=cv.clientHeight, dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  }
+  var g=cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  /* 底 */
+  var grd=g.createLinearGradient(0,0,W,H);
+  grd.addColorStop(0,'#0a0c0f'); grd.addColorStop(1,'#0d0b08');
+  g.fillStyle=grd; g.fillRect(0,0,W,H);
+  /* 经纬网 */
+  g.strokeStyle='rgba(201,169,106,.10)'; g.lineWidth=1;
+  for(var lo=80;lo<=130;lo+=10){
+    var x1=px(20,lo,W,H)[0];
+    g.beginPath(); g.moveTo(x1,0); g.lineTo(x1,H); g.stroke();
+    g.fillStyle='rgba(201,169,106,.24)'; g.font='9px ui-monospace,monospace';
+    g.fillText(lo+'°E',x1+2,10);
+  }
+  for(var la=20;la<=50;la+=10){
+    var y1=px(la,80,W,H)[1];
+    g.beginPath(); g.moveTo(0,y1); g.lineTo(W,y1); g.stroke();
+    g.fillStyle='rgba(201,169,106,.24)'; g.font='9px ui-monospace,monospace';
+    g.fillText(la+'°N',4,y1-3);
+  }
+  /* 已建线路 */
+  S.lines.forEach(function(L){
+    var p1=px(city(L.a).lat,city(L.a).lon,W,H), p2=px(city(L.b).lat,city(L.b).lon,W,H);
+    var bend=0.10;
+    var mx=(p1[0]+p2[0])/2-(p2[1]-p1[1])*bend, my=(p1[1]+p2[1])/2+(p2[0]-p1[0])*bend;
+    g.strokeStyle='rgba(201,169,106,.55)'; g.lineWidth=1.6;
+    g.beginPath(); g.moveTo(p1[0],p1[1]); g.quadraticCurveTo(mx,my,p2[0],p2[1]); g.stroke();
+    var cnt=S.trains.filter(function(t){ return t.line===L.id; }).length;
+    if(cnt){
+      var t=0.5, bx=(1-t)*(1-t)*p1[0]+2*(1-t)*t*mx+t*t*p2[0], by=(1-t)*(1-t)*p1[1]+2*(1-t)*t*my+t*t*p2[1];
+      g.fillStyle='rgba(201,169,106,.9)';
+      g.beginPath(); g.arc(bx,by,2.4,0,Math.PI*2); g.fill();
+    }
+  });
+  /* 城市 */
+  CITY.forEach(function(c){
+    var p=px(c.lat,c.lon,W,H), built=!!S.st[c.id];
+    if(built){
+      g.fillStyle='rgba(201,169,106,.95)';
+      g.beginPath(); g.arc(p[0],p[1],4.2,0,Math.PI*2); g.fill();
+      g.strokeStyle='rgba(201,169,106,.45)'; g.lineWidth=1;
+      g.beginPath(); g.arc(p[0],p[1],7.5,0,Math.PI*2); g.stroke();
+    }else{
+      g.fillStyle='rgba(180,170,148,.34)';
+      g.beginPath(); g.arc(p[0],p[1],2.4,0,Math.PI*2); g.fill();
+    }
+    if(built||c.w>=6){
+      g.fillStyle=built?'rgba(240,228,200,.92)':'rgba(158,148,128,.62)';
+      g.font=(built?'11px':'9.5px')+' -apple-system,"PingFang SC",sans-serif';
+      g.fillText(c.n,p[0]+7,p[1]+3.5);
+    }
+  });
+  /* 比例 */
+  g.fillStyle='rgba(201,169,106,.4)'; g.font='9px ui-monospace,monospace';
+  g.fillText('示意地图 · 大圆距离',8,H-8);
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  var e=era(S.era);
+  if(S.phase==='setup'){ renderSetup(); paintBar(); paintLog(); return; }
+  paintBar(); paintLog();
+  var head='<div class="tabs">'+[['map','线路地图'],['st','车站'],['lin','线路'],['tr','动车组'],['site','官网']].map(function(t){
+    return '<button class="tab'+(S.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>';
+  }).join('')+'</div>';
+  var body='';
+  if(S.tab==='map') body=panelMap();
+  else if(S.tab==='st') body=panelSt();
+  else if(S.tab==='lin') body=panelLine();
+  else if(S.tab==='tr') body=panelTrain();
+  else body=panelSite();
+  $('app').innerHTML=head+body;
+  bind();
+  if(S.tab==='map') drawMap();
+}
+
+function renderSetup(){
+  var e=era(S.era);
+  var homes=HOMES.map(function(id){
+    var c=city(id);
+    return '<div class="chip'+(S.home===id?' on':'')+'" data-home="'+id+'">'+c.n+'</div>';
+  }).join('');
+  var eras=ERA.map(function(x){
+    return '<div class="chip'+(S.era===x.k?' on':'')+'" data-era="'+x.k+'">'+x.n+'</div>';
+  }).join('');
+  $('app').innerHTML=
+  '<div class="card">'
+   +'<h2>开 一 条 铁 路</h2>'
+   +'<p class="hint">先选年代与总部城市，再给公司和你将来的官网起个名字。年代决定可用技术、最高时速与启动资金。</p>'
+   +'<div class="stat" style="margin-top:12px"><span>起 始 年 代</span></div>'
+   +'<div class="chips">'+eras+'</div>'
+   +'<div class="stat" style="margin-top:14px"><span>初 始 地</span></div>'
+   +'<div class="chips">'+homes+'</div>'
+   +'<div class="stat" style="margin-top:14px"><span>公 司 名</span></div>'
+   +'<input type="text" id="iCompany" value="'+esc(S.company)+'" maxlength="18" placeholder="例如：云翼铁路">'
+   +'<div class="stat" style="margin-top:12px"><span>官 网 名</span></div>'
+   +'<input type="text" id="iSiteN" value="'+esc(S.siteN)+'" maxlength="20" placeholder="例如：云翼铁路官网">'
+   +'<div class="kv" style="margin-top:12px">'
+     +'<b>'+e.n+'</b> · '+e.tech+'<br>'
+     +'启动资金 <b>'+money(e.money)+'</b> · 最高可造 <b>'+e.vmax+'</b> 公里时速车型<br>'
+     +'<span style="color:#8E846E">'+e.note+'</span>'
+   +'</div>'
+   +'<button class="btn" id="bStart" style="width:100%;margin-top:14px">开 始 经 营</button>'
+  +'</div>';
+  document.querySelectorAll('[data-era]').forEach(function(c){ c.onclick=function(){ S.era=c.getAttribute('data-era'); render(); }; });
+  document.querySelectorAll('[data-home]').forEach(function(c){ c.onclick=function(){ S.home=c.getAttribute('data-home'); render(); }; });
+  $('iCompany').oninput=function(){ S.company=this.value; };
+  $('iSiteN').oninput=function(){ S.siteN=this.value; };
+  $('bStart').onclick=function(){ startGame(); };
+}
+
+function paintBar(){
+  if(S.phase==='setup'){
+    $('bar').innerHTML='<span class="t">待 开 局</span><b>'+era(S.era).n+'</b><span class="t">初 始 地</span><b>'+city(S.home).n+'</b>';
+    return;
+  }
+  var neg=S.money<0?' neg':'';
+  $('bar').innerHTML=
+    '<b>'+esc(S.company)+'</b>'
+    +'<span class="t">'+S.year+' 年</span>'
+    +'<span class="t">资金</span><b class="'+neg+'">'+money(S.money)+'</b>'
+    +'<span class="t">里程</span><b>'+num(S.km)+' km</b>'
+    +'<span class="t">客运</span><b>'+num(S.pax)+' 万</b>'
+    +'<span class="t">口碑</span><b>'+Math.round(S.rep)+'</b>';
+}
+function paintLog(){
+  if(!S.log||!S.log.length){ $('log').innerHTML='<div style="color:#6F6656">还没有记录。</div>'; return; }
+  $('log').innerHTML=S.log.map(function(l){
+    var c=l.t==='good'?'pos':(l.t==='bad'?'neg':'');
+    return '<div><b>'+l.y+'</b> <span class="'+c+'">'+esc(l.m)+'</span></div>';
+  }).join('');
+}
+
+function panelMap(){
+  var e=era(S.era);
+  var totalKm=S.lines.reduce(function(a,L){ return a+L.km; },0);
+  return '<div class="card">'
+    +'<div class="row" style="align-items:center"><div style="flex:1"><div class="stat"><span>全网里程</span><b>'+num(totalKm)+' km</b></div>'
+    +'<div class="stat"><span>车站</span><b>'+Object.keys(S.st).length+' 座</b></div>'
+    +'<div class="stat"><span>线路</span><b>'+S.lines.length+' 条</b></div>'
+    +'<div class="stat"><span>评级</span><b>'+rank(totalKm)+'</b></div></div>'
+    +'<div style="text-align:right"><div class="t" style="color:#8E846E;font-size:10px">当前年代</div><div class="big" style="font-size:20px">'+e.n+'</div></div></div>'
+    +'<div class="cv"><canvas id="cv"></canvas></div>'
+    +'<div class="legend"><span><i style="background:#C9A96A"></i>已建车站</span><span><i style="background:#B4AA94"></i>可建城市</span><span><i style="background:#C9A96A;border-radius:0;height:2px;width:14px"></i>已建线路</span></div>'
+    +'<p class="hint" style="margin-top:8px">点地图上的灰色城市即可建站，费用按城市规模计算；建好两座站后到「线路」页把它们连起来。</p>'
+    +'<button class="btn" id="bNext" style="width:100%;margin-top:12px">推 进 一 年（结算客流与收支）</button>'
+    +'</div>';
+}
+
+function panelSt(){
+  var built=Object.keys(S.st).map(function(id){
+    var c=city(id);
+    return '<div class="item"><div class="hd"><b>'+c.n+'站</b><em>'+num(c.w*10*10)+' 万 潜在客流</em></div>'
+      +'<div class="kv">建于 <b>'+S.st[id].at+'</b> 年 · 年维护 <b>'+money(260)+'</b> · 规模系数 <b>'+c.w+'</b></div></div>';
+  }).join('')||'<p class="hint">还没有车站。回地图点一座城市先建站。</p>';
+  var free=CITY.filter(function(c){ return !S.st[c.id]; }).map(function(c){
+    var co=stationCost(c.id);
+    return '<div class="item"><div class="hd"><b>'+c.n+'</b><em>'+money(co)+'</em></div>'
+      +'<div class="kv">规模 <b>'+c.w+'</b> · 建成后年维护 <b>'+money(260)+'</b></div>'
+      +'<button class="btn ghost" data-bst="'+c.id+'" style="width:100%;margin-top:8px">建 设 车 站</button></div>';
+  }).join('');
+  return '<div class="card"><h2>我 的 车 站（'+Object.keys(S.st).length+'）</h2>'+built+'</div>'
+    +'<div class="card"><h2>可 建 城 市（'+CITY.length+'）</h2>'+free+'</div>';
+}
+
+function panelLine(){
+  var e=era(S.era);
+  var vchips=[120,160,250,350].filter(function(v){ return v<=e.vmax; }).map(function(v){
+    return '<div class="chip'+(S.sel.vmax===v?' on':'')+'" data-v="'+v+'">'+v+' km/h · '+UNIT[v]+' 万/公里</div>';
+  }).join('');
+  var opts=Object.keys(S.st).map(function(id){
+    return '<option value="'+id+'">'+city(id).n+'</option>';
+  }).join('');
+  var built=S.lines.map(function(L){
+    var ts=S.trains.filter(function(t){ return t.line===L.id; });
+    var cap=L.lyCap||0, pax=L.lyPax||0, rev=L.lyRev||0;
+    var tl=ts.length?ts.map(function(t){ return t.n; }).join('、'):'<span style="color:#8A7E68">未配车，暂无收入</span>';
+    return '<div class="item"><div class="hd"><b>'+esc(L.name)+'</b><em>'+L.km+' km · '+L.vmax+' km/h</em></div>'
+      +'<div class="kv">去年客流 <b>'+num(pax)+' 万</b> / 运力 <b>'+num(cap)+' 万</b> · 营收 <b>'+money(rev)+'</b><br>配属：'+tl+'</div>'
+      +(ts.length?'':'<button class="btn ghost" data-asg="'+L.id+'" style="width:100%;margin-top:8px">给这条线配车</button>')
+      +'</div>';
+  }).join('')||'<p class="hint">还没有线路。至少需要两座车站才能连线。</p>';
+  return '<div class="card"><h2>已 建 线 路（'+S.lines.length+'）</h2>'+built+'</div>'
+    +'<div class="card"><h2>新 建 线 路</h2>'
+    +'<div class="stat"><span>起 点</span></div><select id="selA">'+opts+'</select>'
+    +'<div class="stat" style="margin-top:10px"><span>终 点</span></div><select id="selB">'+opts+'</select>'
+    +'<div class="stat" style="margin-top:12px"><span>设 计 时 速</span></div><div class="chips">'+vchips+'</div>'
+    +'<div class="kv" id="lineEst" style="margin-top:10px">—</div>'
+    +'<button class="btn" id="bLine" style="width:100%;margin-top:10px">开 工 筑 线</button>'
+    +'<p class="hint" style="margin-top:8px">时速越高造价越贵，也越能吸引客流；实际运力取决你投入的动车组与它的最高时速。</p>'
+    +'</div>';
+}
+
+function panelTrain(){
+  var e=era(S.era);
+  var list=S.trains.map(function(t){
+    var cap=Math.round(capacity(t));
+    var L=t.line?S.lines.filter(function(x){ return x.id===t.line; })[0]:null;
+    return '<div class="item"><div class="hd"><b>'+esc(t.n)+'</b><em>'+t.vmax+' km/h · '+t.cars+' 节</em></div>'
+      +'<div class="kv">年运力 <b>'+num(cap)+' 万</b> · 内装 <b>'+STYLE[t.style].n+'</b> · 造价 <b>'+money(t.cost)+'</b><br>配属：'+(L?esc(L.name):'<span style="color:#8A7E68">闲置</span>')+'</div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<button class="btn ghost" data-astr="'+t.id+'">改 配 属</button>'
+      +'<button class="btn ghost" data-tren="'+t.id+'">改 名</button>'
+      +'</div></div>';
+  }).join('')||'<p class="hint">还没有动车组。下面造第一组。</p>';
+  var vmax=Math.min(S.sel.vmax,e.vmax);
+  var est=trainCost(vmax,S.sel.cars,S.sel.style);
+  var styles=Object.keys(STYLE).map(function(k){
+    return '<div class="chip'+(S.sel.style===k?' on':'')+'" data-style="'+k+'">'+STYLE[k].n+'</div>';
+  }).join('');
+  var cars=[4,8,16].map(function(c){
+    return '<div class="chip'+(S.sel.cars===c?' on':'')+'" data-cars="'+c+'">'+c+' 节</div>';
+  }).join('');
+  return '<div class="card"><h2>车 队（'+S.trains.length+'）</h2>'+list+'</div>'
+    +'<div class="card"><h2>造 一 组 新 车</h2>'
+    +'<div class="stat"><span>车 型 名</span></div>'
+    +'<input type="text" id="iTn" value="'+esc(S.sel.name)+'" maxlength="14" placeholder="例如：云翼 CR400-AF">'
+    +'<div class="stat" style="margin-top:12px"><span>最 高 时 速</span><b id="vShow">'+vmax+' km/h</b></div>'
+    +'<input type="range" id="rgV" min="100" max="'+e.vmax+'" step="10" value="'+vmax+'">'
+    +'<div class="hint">本年代上限 '+e.vmax+' km/h（'+e.tech+'）</div>'
+    +'<div class="stat" style="margin-top:12px"><span>编 组</span></div><div class="chips">'+cars+'</div>'
+    +'<div class="stat" style="margin-top:12px"><span>内 装</span></div><div class="chips">'+styles+'</div>'
+    +'<div class="kv">'+STYLE[S.sel.style].note+'<br>年运力约 <b>'+num(S.sel.cars*65*trips(vmax)*365/10000*STYLE[S.sel.style].cap)+' 万</b> · 造价 <b>'+money(est)+'</b></div>'
+    +'<button class="btn" id="bTrain" style="width:100%;margin-top:10px">下 线 交 付</button>'
+    +'</div>';
+}
+
+function panelSite(){
+  var colors=TCOLORS.map(function(c,i){
+    return '<div class="chip'+(S.site.color===i?' on':'')+'" data-col="'+i+'"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c.c+';margin-right:5px"></i>'+c.n+'</div>';
+  }).join('');
+  var col=TCOLORS[S.site.color].c;
+  var kmAll=S.lines.reduce(function(a,L){ return a+L.km; },0);
+  var preview='<div class="preview" style="background:linear-gradient(160deg,#12100c,#07070a);padding:16px 16px 14px;border-color:'+col+'66">'
+    +'<div style="font-size:10px;letter-spacing:.26em;color:'+col+'">'+esc(S.siteN)+'</div>'
+    +'<div style="font:400 20px/1.3 "Songti SC",serif;letter-spacing:.14em;color:#F1E5CA;margin-top:8px">'+esc(S.site.t||S.company)+'</div>'
+    +'<div style="font-size:11.5px;color:#9C9179;margin-top:4px">'+esc(S.site.slogan)+'</div>'
+    +'<div style="height:1px;background:'+col+'44;margin:12px 0"></div>'
+    +'<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:10.5px;color:#8E846E">'
+      +'<span>线路 <b style="color:#E9DCC0">'+S.lines.length+'</b></span>'
+      +'<span>车站 <b style="color:#E9DCC0">'+Object.keys(S.st).length+'</b></span>'
+      +'<span>里程 <b style="color:#E9DCC0">'+num(kmAll)+' km</b></span>'
+      +'<span>年客运 <b style="color:#E9DCC0">'+num(S.pax)+' 万</b></span>'
+    +'</div>'
+    +'<div style="font-size:11px;color:#A99E87;line-height:1.8;margin-top:10px">'+esc(S.site.about||('主营高速铁路客运，覆盖 '+Object.keys(S.st).length+' 座城市，全网里程 '+num(kmAll)+' 公里。'))+'</div>'
+    +'</div>';
+  return '<div class="card"><h2>自 定 义 官 网</h2>'
+    +'<div class="stat"><span>官 网 名</span></div><input type="text" id="iSiteN2" value="'+esc(S.siteN)+'" maxlength="20">'
+    +'<div class="stat" style="margin-top:10px"><span>标 题</span></div><input type="text" id="iSiteT" value="'+esc(S.site.t)+'" maxlength="16">'
+    +'<div class="stat" style="margin-top:10px"><span>口 号</span></div><input type="text" id="iSiteS" value="'+esc(S.site.slogan)+'" maxlength="30">'
+    +'<div class="stat" style="margin-top:10px"><span>主 色</span></div><div class="chips">'+colors+'</div>'
+    +'<div class="stat" style="margin-top:10px"><span>简 介</span></div><input type="text" id="iSiteA" value="'+esc(S.site.about)+'" maxlength="120">'
+    +preview
+    +'<div class="row" style="margin-top:10px"><button class="btn" id="bPrev">刷 新 预 览</button><button class="btn ghost" id="bExp">导 出 官 网 HTML</button></div>'
+    +'<p class="hint" style="margin-top:8px">导出后是一个单文件网页，可以直接发给朋友或挂到自己的空间里。</p>'
+    +'</div>';
+}
+
+/* ---------- 事件绑定 ---------- */
+function bind(){
+  document.querySelectorAll('[data-tab]').forEach(function(b){
+    b.onclick=function(){ S.tab=b.getAttribute('data-tab'); save(); render(); };
+  });
+  var cv=$('cv'); if(cv){ cv.onclick=mapClick; }
+  var bn=$('bNext'); if(bn) bn.onclick=settle;
+
+  document.querySelectorAll('[data-bst]').forEach(function(b){
+    b.onclick=function(){ buildStation(b.getAttribute('data-bst')); };
+  });
+
+  var selA=$('selA'), selB=$('selB');
+  if(selA){
+    var ids=Object.keys(S.st);
+    if(ids.length){ selA.value=S.sel.a||ids[0]; S.sel.a=selA.value; }
+    if(ids.length){ selB.value=S.sel.b||ids[ids.length-1]; S.sel.b=selB.value; }
+    selA.onchange=function(){ S.sel.a=this.value; est(); };
+    selB.onchange=function(){ S.sel.b=this.value; est(); };
+    est();
+    document.querySelectorAll('[data-v]').forEach(function(c){
+      c.onclick=function(){ S.sel.vmax=+c.getAttribute('data-v'); render(); };
+    });
+    document.querySelectorAll('[data-v]').forEach(function(c){ /* 保持渲染一致 */ });
+    var bl=$('bLine'); if(bl) bl.onclick=buildLine;
+    document.querySelectorAll('[data-asg]').forEach(function(b){
+      b.onclick=function(){ S.tab='tr'; save(); render(); toast('到车队里选一组车，点「改配属」'); };
+    });
+  }
+  function est(){
+    var box=$('lineEst'); if(!box) return;
+    var a=S.sel.a,b=S.sel.b;
+    if(!a||!b||a===b){ box.textContent='起点与终点需不同'; return; }
+    box.innerHTML='里程 <b>'+dist(a,b)+' km</b> · 设计时速 <b>'+S.sel.vmax+'</b> · 造价 <b>'+money(lineCost(a,b,S.sel.vmax))+'</b>';
+  }
+
+  var tn=$('iTn');
+  if(tn){ tn.oninput=function(){ S.sel.name=this.value; }; }
+  var rg=$('rgV');
+  if(rg){
+    rg.oninput=function(){ S.sel.vmax=+this.value; $('vShow').textContent=this.value+' km/h'; };
+    rg.onchange=function(){ render(); };
+  }
+  document.querySelectorAll('[data-cars]').forEach(function(c){ c.onclick=function(){ S.sel.cars=+c.getAttribute('data-cars'); render(); }; });
+  document.querySelectorAll('[data-style]').forEach(function(c){ c.onclick=function(){ S.sel.style=c.getAttribute('data-style'); render(); }; });
+  var bt=$('bTrain'); if(bt) bt.onclick=buildTrain;
+
+  document.querySelectorAll('[data-astr]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-astr');
+      var t=S.trains.filter(function(x){ return x.id===id; })[0];
+      if(!t) return;
+      var opts=S.lines.map(function(L,i){ return (i+1)+'. '+L.name; }).join('\n');
+      if(!opts){ toast('还没有线路可配属'); return; }
+      var v=window.prompt('输入线路序号（留空=闲置）：\n'+opts,'');
+      if(v===null) return;
+      var i=parseInt(v,10);
+      if(!i||i<1||i>S.lines.length){ t.line=''; toast(t.n+' 已转为闲置'); }
+      else { t.line=S.lines[i-1].id; toast(t.n+' 已配属 '+S.lines[i-1].name); }
+      save(); render();
+    };
+  });
+  document.querySelectorAll('[data-tren]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-tren');
+      var t=S.trains.filter(function(x){ return x.id===id; })[0];
+      if(!t) return;
+      var v=window.prompt('新的车型名：',t.n);
+      if(v===null) return;
+      v=(v||'').trim(); if(!v) return;
+      t.n=v.slice(0,14); save(); render();
+    };
+  });
+
+  var sn=$('iSiteN2'); if(sn) sn.oninput=function(){ S.siteN=this.value; };
+  var st=$('iSiteT'); if(st) st.oninput=function(){ S.site.t=this.value; };
+  var ss=$('iSiteS'); if(ss) ss.oninput=function(){ S.site.slogan=this.value; };
+  var sa=$('iSiteA'); if(sa) sa.oninput=function(){ S.site.about=this.value; };
+  document.querySelectorAll('[data-col]').forEach(function(c){
+    c.onclick=function(){ S.site.color=+c.getAttribute('data-col'); save(); render(); };
+  });
+  var bp=$('bPrev'); if(bp) bp.onclick=function(){ save(); render(); toast('预览已刷新'); };
+  var be=$('bExp'); if(be) be.onclick=exportSite;
+}
+
+function mapClick(ev){
+  var cv=$('cv'), r=cv.getBoundingClientRect();
+  var x=(ev.clientX-r.left), y=(ev.clientY-r.top);
+  var W=cv.clientWidth, H=cv.clientHeight, best=null, bd=1e9;
+  CITY.forEach(function(c){
+    var p=px(c.lat,c.lon,W,H), d=Math.abs(p[0]-x)+Math.abs(p[1]-y);
+    if(d<bd){ bd=d; best=c; }
+  });
+  if(best && bd<34) buildStation(best.id);
+  else toast('点城市名字旁边的小圆点建站');
+}
+
+/* ---------- 官网导出 ---------- */
+function exportSite(){
+  var col=TCOLORS[S.site.color].c;
+  var kmAll=S.lines.reduce(function(a,L){ return a+L.km; },0);
+  var stN=Object.keys(S.st).length;
+  var html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
+   +'<meta name="viewport" content="width=device-width,initial-scale=1">'
+   +'<title>'+esc(S.siteN)+'</title><style>'
+   +'body{margin:0;background:#0a0908;color:#E9DFC7;font:15px/1.8 -apple-system,"PingFang SC",sans-serif}'
+   +'.hero{max-width:760px;margin:0 auto;padding:64px 24px 40px}'
+   +'.k{font-size:10px;letter-spacing:.3em;color:'+col+'}'
+   +'h1{font:400 34px/1.3 "Songti SC",serif;letter-spacing:.2em;margin:14px 0 6px}'
+   +'.sg{color:#9C9179;font-size:13px}'
+   +'.ln{height:1px;background:linear-gradient(90deg,transparent,'+col+',transparent);margin:26px 0}'
+   +'.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}'
+   +'.c{border:1px solid '+col+'33;border-radius:12px;padding:14px}'
+   +'.c b{display:block;font:400 22px/1.2 "Songti SC",serif;color:#F2E6CB}'
+   +'.c span{font-size:11px;color:#8E846E;letter-spacing:.1em}'
+   +'.p{color:#B3A88F;font-size:14px;margin-top:22px;max-width:640px}'
+   +'.ft{margin-top:40px;border-top:1px solid #ffffff14;padding-top:16px;font-size:11px;color:#6F6656}'
+   +'</style></head><body><div class="hero">'
+   +'<div class="k">'+esc(S.siteN)+'</div>'
+   +'<h1>'+esc(S.site.t||S.company)+'</h1>'
+   +'<div class="sg">'+esc(S.site.slogan)+'</div>'
+   +'<div class="ln"></div>'
+   +'<div class="grid">'
+   +'<div class="c"><b>'+S.lines.length+'</b><span>运 营 线 路</span></div>'
+   +'<div class="c"><b>'+stN+'</b><span>服 务 车 站</span></div>'
+   +'<div class="c"><b>'+num(kmAll)+'</b><span>公 里 里 程</span></div>'
+   +'<div class="c"><b>'+num(S.pax)+'</b><span>累 计 客 运（万）</span></div>'
+   +'</div>'
+   +'<p class="p">'+esc(S.site.about||('主营高速铁路客运，覆盖 '+stN+' 座城市，全网里程 '+num(kmAll)+' 公里。'))+'</p>'
+   +'<div class="ft">'+esc(S.company)+' · '+S.year+' 年 · 本站由掌舵人自定义生成</div>'
+   +'</div></body></html>';
+  var name=(S.siteN||'官网').replace(/[\\/:*?"<>|]/g,'_')+'.html';
+  try{
+    var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1200);
+    toast('官网已导出：'+name);
+  }catch(err){ toast('导出失败，可长按预览截图保存'); }
+}
+
+/* ---------- 启动 ---------- */
+$('bSave').onclick=function(){ save(); toast('已存档到本机'); };
+$('bReset').onclick=function(){
+  if(!window.confirm('重开一局会清掉当前进度，确定吗？')) return;
+  S=blank(); save(); render();
+};
+document.addEventListener('visibilitychange',function(){ if(document.hidden && S) save(); });
+
+var saved=load();
+if(saved){
+  S=saved;
+  if(!S.sel) S.sel={a:'',b:'',vmax:350,style:'std',cars:8,name:''};
+  if(!S.site) S.site={t:S.company||'',slogan:'',color:0,about:''};
+} else { S=blank(); }
+window.__hs={ get S(){ return S; }, set S(v){ S=v; }, buildStation:buildStation, buildLine:buildLine,
+  buildTrain:buildTrain, settle:settle, render:render, save:save, startGame:startGame };
+render();
+})();
+</script>
+</body>
+</html>
