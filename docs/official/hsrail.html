@@ -191,7 +191,7 @@ function blank(){
     phase:'setup', era:'2018', home:'cq', company:'云翼铁路',
     siteN:'云翼铁路官网',
     year:2018, money:450000, km:0, pax:0, rep:50, debt:0,
-    st:{}, lines:[], trains:[], log:[], tab:'map',
+    st:{}, lines:[], trains:[], log:[], tab:'map', auto:null,
     sel:{a:'',b:'',vmax:350,style:'std',cars:8,name:'',},
     site:{t:'云翼铁路', slogan:'让城市之间只剩一段旅程', color:0, about:''}
   };
@@ -275,6 +275,7 @@ function settle(){
   log('年度结算：营收 '+money(inc)+'，支出 '+money(cost)+'，'+(profit>=0?'盈余 ':'亏损 ')+money(Math.abs(profit)),profit>=0?'good':'bad');
   if(ev) log(ev,(ev.indexOf('损失')>=0||ev.indexOf('下滑')>=0||ev.indexOf('支出')>=0)?'bad':'good');
   S.debt=Math.round(S.debt);
+  autoBuild();
   save(); render();
 }
 
@@ -304,19 +305,31 @@ function buildLine(){
   S.sel.a=''; S.sel.b='';
   save(); render();
 }
-function buildTrain(){
+function makeTrain(spec,auto){
   var e=era(S.era);
-  var nm=(S.sel.name||'').trim()||('CRH-'+(S.trains.length+1));
-  var v=S.sel.vmax, cars=S.sel.cars, st=S.sel.style;
-  if(v>e.vmax){ toast('这个年代做不到 '+v+' 公里时速'); return; }
+  var nm=((spec.name||'').trim()||('CRH-'+(S.trains.length+1)));
+  var v=spec.vmax, cars=spec.cars, st=spec.style;
+  if(v>e.vmax) v=e.vmax;
   var co=trainCost(v,cars,st);
-  if(S.money<co){ toast('资金不足，这组车要 '+money(co)); return; }
+  if(auto){
+    if(S.money<co){ log('自动建造暂停：资金不足，'+nm+' 需要 '+money(co),'bad'); return null; }
+  }else if(S.money<co){ toast('资金不足，这组车要 '+money(co)); return null; }
   S.money-=co;
-  var t={id:'T'+Date.now(), n:nm, vmax:v, cars:cars, style:st, cost:co, line:''};
+  var n=auto?(nm+' #'+(S.trains.length+1)):nm;
+  var t={id:'T'+Date.now()+Math.floor(Math.random()*100), n:n, vmax:v, cars:cars, style:st, cost:co, line:''};
   S.trains.push(t);
-  log('新车下线：'+nm+'，'+cars+' 节编组，最高 '+v+' 公里时速','good');
-  S.sel.name='';
-  save(); render();
+  log((auto?'自动建造：':'新车下线：')+n+'，'+cars+' 节编组，最高 '+v+' 公里时速','good');
+  return t;
+}
+function buildTrain(){
+  if(makeTrain({name:S.sel.name,vmax:S.sel.vmax,cars:S.sel.cars,style:S.sel.style},false)){
+    S.sel.name='';
+    save(); render();
+  }
+}
+function autoBuild(){
+  if(!S.auto||!S.auto.on) return;
+  makeTrain({name:S.auto.name,vmax:S.auto.vmax,cars:S.auto.cars,style:S.auto.style},true);
 }
 
 /* ---------- 地图绘制 ---------- */
@@ -555,6 +568,45 @@ function panelTrain(){
     +'<div class="stat" style="margin-top:12px"><span>内 装</span></div><div class="chips">'+styles+'</div>'
     +'<div class="kv">'+STYLE[S.sel.style].note+'<br>年运力约 <b>'+num(S.sel.cars*65*trips(vmax)*365/10000*STYLE[S.sel.style].cap)+' 万</b> · 造价 <b>'+money(est)+'</b></div>'
     +'<button class="btn" id="bTrain" style="width:100%;margin-top:10px">下 线 交 付</button>'
+    +'</div>'
+    + autoCard(e)
+    + asgCard();
+}
+
+function autoCard(e){
+  var a=S.auto;
+  var on=!!(a&&a.on);
+  var spec=on?('<b>'+esc(a.name||'未命名')+'</b> · '+a.vmax+' km/h · '+a.cars+' 节 · '+STYLE[a.style].n):'未开启';
+  var cost=on?trainCost(Math.min(a.vmax,e.vmax),a.cars,a.style):0;
+  return '<div class="card"><h2>自 动 建 造</h2>'
+    +'<div class="kv">状态：'+spec
+    +(on?('<br>每年交付 <b>1</b> 组 · 单组造价 <b>'+money(cost)+'</b>'):'')+'</div>'
+    +'<p class="hint" style="margin-top:8px">开启后每年结算时，按上方「造一组新车」表单里当前的车型名、最高时速、编组与内装自动造一组；资金不够就跳过这一年，年表里会留一条记录。</p>'
+    +'<button class="btn'+(on?' ghost':'')+'" id="bAuto" style="width:100%;margin-top:10px">'
+    +(on?'关 闭 自 动 建 造':'按 当 前 配 置 开 启 自 动 建 造')+'</button>'
+    +'</div>';
+}
+
+function asgCard(){
+  if(!S.trains.length) return '';
+  var idleOpt='<option value="">转为闲置（批量抽车）</option>';
+  var lineOpt=S.lines.map(function(L){ return '<option value="'+L.id+'">'+esc(L.name)+'</option>'; }).join('');
+  var rows=S.trains.map(function(t){
+    var L=t.line?S.lines.filter(function(x){ return x.id===t.line; })[0]:null;
+    var cur=L?esc(L.name):'闲置';
+    return '<label class="item" style="display:flex;gap:9px;align-items:center;cursor:pointer;margin-top:6px">'
+      +'<input type="checkbox" data-chk="'+t.id+'"'+(t.line?'':' checked')+' style="accent-color:#C9A96A">'
+      +'<span style="flex:1;font-size:12.5px;color:#E5D9BE">'+esc(t.n)+' <span style="color:#8E846E;font-size:10.5px">'+t.vmax+' km/h · '+t.cars+' 节</span></span>'
+      +'<em style="font-style:normal;font-size:10.5px;color:#8E846E">'+cur+'</em>'
+      +'</label>';
+  }).join('');
+  return '<div class="card"><h2>批 量 配 属</h2>'
+    +'<div class="stat"><span>目 标</span></div><select id="asgLine">'+idleOpt+lineOpt+'</select>'
+    +'<div class="stat" style="margin-top:10px"><span>勾 选 车 组（默认勾选闲置的）</span></div>'
+    +rows
+    +'<div class="row" style="margin-top:10px"><button class="btn ghost" id="bAllIdle">只 勾 闲 置</button><button class="btn ghost" id="bAllNone">全 部 取 消</button></div>'
+    +'<button class="btn" id="bAsg" style="width:100%;margin-top:10px">执 行 配 属</button>'
+    +'<p class="hint" style="margin-top:8px">把勾选的车组一次性配到目标线路；目标选「转为闲置」就是把它们从线上抽下来。</p>'
     +'</div>';
 }
 
@@ -635,6 +687,50 @@ function bind(){
   document.querySelectorAll('[data-cars]').forEach(function(c){ c.onclick=function(){ S.sel.cars=+c.getAttribute('data-cars'); render(); }; });
   document.querySelectorAll('[data-style]').forEach(function(c){ c.onclick=function(){ S.sel.style=c.getAttribute('data-style'); render(); }; });
   var bt=$('bTrain'); if(bt) bt.onclick=buildTrain;
+
+  var ba=$('bAuto');
+  if(ba) ba.onclick=function(){
+    if(S.auto&&S.auto.on){
+      S.auto.on=0; toast('已关闭自动建造');
+    }else{
+      var e2=era(S.era);
+      S.auto={on:1,
+        name:(S.sel.name||'').trim()||('CRH-'+(S.trains.length+1)),
+        vmax:Math.min(S.sel.vmax,e2.vmax), cars:S.sel.cars, style:S.sel.style};
+      toast('已开启：每年自动造 '+S.auto.name);
+    }
+    save(); render();
+  };
+
+  var asgSel=$('asgLine');
+  if(asgSel){
+    var aIdle=$('bAllIdle');
+    if(aIdle) aIdle.onclick=function(){
+      S.trains.forEach(function(t){
+        var box=document.querySelector('[data-chk="'+t.id+'"]');
+        if(box) box.checked=(!t.line);
+      });
+    };
+    var aNone=$('bAllNone');
+    if(aNone) aNone.onclick=function(){
+      document.querySelectorAll('[data-chk]').forEach(function(b){ b.checked=false; });
+    };
+    var bAsg=$('bAsg');
+    if(bAsg) bAsg.onclick=function(){
+      var target=asgSel.value;
+      var picks=[];
+      document.querySelectorAll('[data-chk]').forEach(function(b){ if(b.checked) picks.push(b.getAttribute('data-chk')); });
+      if(!picks.length){ toast('先勾选要配属的车组'); return; }
+      var L=target?S.lines.filter(function(x){ return x.id===target; })[0]:null;
+      var moved=0;
+      S.trains.forEach(function(t){
+        if(picks.indexOf(t.id)>=0){ t.line=target; moved++; }
+      });
+      log('批量配属：'+moved+' 组车 → '+(L?L.name:'闲置'),'');
+      toast('已把 '+moved+' 组车'+(L?('配到 '+L.name):'转为闲置'));
+      save(); render();
+    };
+  }
 
   document.querySelectorAll('[data-astr]').forEach(function(b){
     b.onclick=function(){
@@ -743,6 +839,7 @@ if(saved){
   S=saved;
   if(!S.sel) S.sel={a:'',b:'',vmax:350,style:'std',cars:8,name:''};
   if(!S.site) S.site={t:S.company||'',slogan:'',color:0,about:''};
+  if(!('auto' in S)) S.auto=null;
 } else { S=blank(); }
 window.__hs={ get S(){ return S; }, set S(v){ S=v; }, buildStation:buildStation, buildLine:buildLine,
   buildTrain:buildTrain, settle:settle, render:render, save:save, startGame:startGame };
