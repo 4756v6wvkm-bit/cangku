@@ -565,6 +565,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     { n: '问答小挑战', d: '七个题库 · 210 道', g: 'quiz', p: 'quiz.html', ic: 'icons/quiz.png' },
     { n: '高铁模拟器', d: '建站 · 筑线 · 造车', g: 'hsrail', p: 'hsrail.html', ic: 'icons/hsrail.png' },
     { n: '函数模拟器', d: '九种模板 · 自由输入 · 即时成图', g: 'fxsim', p: 'fxsim.html', ic: 'icons/fxsim.png' },
+    { n: '乐谱', d: '简谱 · 五线谱 · 六线谱 · 导出 MP3', g: 'score', p: 'score.html', ic: 'icons/score.png' },
   ];
 
   try { window.__wingApps = LIST; } catch (e) {}
@@ -708,7 +709,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         '<button class="sc-b" id="scManage" style="margin-top:8px">应用管理 <em>删除 / 恢复 / 昵称</em></button>' +
         '<div class="sc-r"><span>开发者模式<em>统一控制台 · 全站存档 / 资源 / 航空参数</em></span><button class="sc-t" id="scDev">进入</button></div>' +
         '<button class="sc-b" id="scReload" style="margin-top:8px">刷新页面</button>' +
-        '<div class="sc-f">游戏小站 v2.0.22 · 点图标进入，进度自动保存</div>' +
+        '<div class="sc-f">游戏小站 v2.0.23 · 点图标进入，进度自动保存</div>' +
         '</div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('on'); });
@@ -3677,7 +3678,7 @@ body.coinframe .app .icon{box-shadow:0 0 0 1px rgba(201,169,106,.55),0 0 14px rg
     ['code.html','代码工坊'],['starcard.html','星宿翻牌'],
     ['colony.html','星际拓荒'],['detective.html','侦探手记'],['survival.html','余烬十五日'],
     ['maint.html','机库值班'],['tower.html','塔台指挥'],['airport.html','机场经营'],['virus.html','病毒模拟器'],
-    ['hike.html','徒步求生'],['crash.html','空难调查'],['sea.html','航海纪元'],['city.html','城市规划局'],['car.html','汽车纪元'],['plane.html','机型图鉴'],['drug.html','药物模拟器'],['quiz.html','问答小挑战'],['hsrail.html','高铁模拟器'],['fxsim.html','函数模拟器']
+    ['hike.html','徒步求生'],['crash.html','空难调查'],['sea.html','航海纪元'],['city.html','城市规划局'],['car.html','汽车纪元'],['plane.html','机型图鉴'],['drug.html','药物模拟器'],['quiz.html','问答小挑战'],['hsrail.html','高铁模拟器'],['fxsim.html','函数模拟器'],['score.html','乐谱']
   ];
   function toast(t){ var el=document.createElement('div'); el.className='toast'; el.textContent=t;
     document.body.appendChild(el); setTimeout(function(){el.classList.add('on');},20);
