@@ -837,6 +837,29 @@ function stopSources(){
   ELIVE.forEach(function(src){ try{ src.stop(0); }catch(e){} try{ src.disconnect(); }catch(e){} });
   ELIVE=[];
 }
+/* 每个音实际响多久（秒）：长音多拖一点，十六分短促 */
+function sndDurOf(n){
+  var q=60/S.tempo, beats=lenOf(n), base=beats*q;
+  if(beats>=2) base += q*0.32*Math.min(beats,4)/2;
+  else if(beats<=0.25+1e-9) base=Math.max(0.07, base*0.7);
+  else if(beats<=0.5+1e-9) base*=0.9;
+  return base;
+}
+/* 演奏总线：干声 + 一点房间反射，听起来不干瘪 */
+var EBUS=null;
+function playBus(){
+  if(EBUS) return EBUS;
+  if(!AC) return null;
+  var ctx=AC;
+  var master=ctx.createGain(); master.gain.value=1;
+  var dly=ctx.createDelay(0.6); dly.delayTime.value=0.09;
+  var fb=ctx.createGain(); fb.gain.value=0.17;
+  var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400; lp.Q.value=0.4;
+  var wet=ctx.createGain(); wet.gain.value=0.2;
+  master.connect(ctx.destination);
+  master.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(ctx.destination);
+  EBUS=master; return master;
+}
 function playOne(ctx, midi, at, dur){
   var buf=EBUF[S.instr]||EBUF.piano;
   if(!buf) return;
@@ -846,26 +869,39 @@ function playOne(ctx, midi, at, dur){
   try{ src=ctx.createBufferSource(); }catch(e){ return; }
   src.buffer=buf;
   src.playbackRate.value=rate;
-  var realDur=dur+0.12;
-  if(buf.duration/rate < realDur*0.92){ src.loop=true; try{ src.loopStart=0; src.loopEnd=buf.duration; }catch(e){} }
+  try{ src.detune.value=(Math.random()*8-4); }catch(e){}
+  var vel=0.82+Math.random()*0.14;
+  var tail=(dur>=0.45?0.16:(dur>=0.22?0.09:0.05));
+  var realDur=dur+tail;
+  if(buf.duration/rate < realDur*0.92){ src.loop=true; try{ src.loopStart=buf.duration*0.55; src.loopEnd=buf.duration; }catch(e){} }
   var g=ctx.createGain();
-  g.gain.value=0.92;
-  var fadeStart=Math.max(at+0.02, at+dur-0.08);
+  var atk=Math.min(0.012, dur*0.25);
   try{
-    g.gain.setValueAtTime(0.92, fadeStart);
-    g.gain.linearRampToValueAtTime(0.0001, at+realDur+0.05);
-  }catch(e){}
-  src.connect(g); g.connect(ctx.destination);
-  try{ src.start(at); src.stop(at+realDur+0.1); }catch(e){ try{ src.start(at); }catch(e2){} }
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vel, at+atk);
+    if(realDur>0.5){
+      g.gain.setValueAtTime(vel, at+dur*0.55);
+      g.gain.linearRampToValueAtTime(vel*0.82, at+dur*0.95);
+    }
+    g.gain.exponentialRampToValueAtTime(0.0008, at+realDur);
+  }catch(e){ g.gain.value=vel; }
+  var panned=false;
+  try{ var pan=ctx.createStereoPanner(); pan.pan.value=(Math.random()*0.3-0.15); src.connect(pan); pan.connect(g); panned=true; }catch(e){}
+  if(!panned) src.connect(g);
+  var bus=playBus();
+  g.connect(bus||ctx.destination);
+  src._dur=realDur;
+  try{ src.start(at); src.stop(at+realDur+0.05); }catch(e){ try{ src.start(at); }catch(e2){} }
   ELIVE.push(src);
 }
+
 function scheduleNotes(ctx, offset){
   var q=60/S.tempo, t=0;
   S.notes.forEach(function(n){
     var d=lenOf(n)*q;
     if(!n.rest){
       var midi=midiOf(n);
-      if(midi!==null) playOne(ctx, midi, offset+t, d);
+      if(midi!==null) playOne(ctx, midi, offset+t, sndDurOf(n));
     }
     t+=d;
   });
@@ -961,7 +997,7 @@ function stopPlay(){ endPlay(); }
 /* ---------- 离线混音与导出 ---------- */
 function mixBuffer(){
   var smp=getSample(S.instr), sr=smp.sr||SAMPLE_SR;
-  var total=seconds()+0.45;
+  var total=seconds()+0.6;
   var N=Math.max(1,Math.ceil(total*sr));
   var out=new Float32Array(N);
   var q=60/S.tempo, t=0, gain=0.62, sd=smp.data, sl=sd.length;
@@ -971,7 +1007,7 @@ function mixBuffer(){
       var midi=midiOf(n);
       if(midi!==null){
         var rate=Math.pow(2,(midi-60)/12);
-        var secs=d+0.22, frames=Math.floor(secs*sr), start=Math.floor(t*sr), pos=0;
+        var secs=sndDurOf(n)+0.2, frames=Math.floor(secs*sr), start=Math.floor(t*sr), pos=0;
         for(var k=0;k<frames;k++){
           var p=pos|0;
           if(p>=sl){ p=0; pos=0; }
@@ -984,6 +1020,9 @@ function mixBuffer(){
     }
     t+=d;
   });
+  /* 一次早期反射，避免干巴巴 */
+  var dlyS=Math.floor(0.09*sr);
+  for(var i2=dlyS;i2<N;i2++) out[i2]+=out[i2-dlyS]*0.18;
   var mx=0;
   for(var i=0;i<N;i++){ var v=out[i]; if(v<0) v=-v; if(v>mx) mx=v; }
   if(mx>0.96){ var g=0.96/mx; for(var j=0;j<N;j++) out[j]*=g; }
