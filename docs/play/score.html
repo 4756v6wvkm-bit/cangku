@@ -1287,6 +1287,33 @@ function mp3Blob(mix, kbps){
   if(tail.length) parts.push(new Int8Array(tail));
   return new Blob(parts,{type:'audio/mp3'});
 }
+/* 保存：装了 App 就走原生桥落进 Download/Lark，浏览器里退回普通下载 */
+function saveBlob(blob, name){
+  if(window.WingSave && typeof window.WingSave.saveBase64==='function'){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var b64=String(fr.result||'').split(',')[1]||'';
+      var r='';
+      try{ r=window.WingSave.saveBase64(name, blob.type||'application/octet-stream', b64)||''; }catch(e){ r='ERR:'+e; }
+      if(r.indexOf('ERR:')===0) toast('保存失败：'+r.slice(4));
+      else toast('已保存到 '+r);
+    };
+    fr.onerror=function(){ toast('保存失败：读不出文件'); };
+    fr.readAsDataURL(blob);
+    return;
+  }
+  if(window.showSaveFilePicker){
+    window.showSaveFilePicker({suggestedName:name}).then(function(h){
+      return h.createWritable().then(function(w){
+        return w.write(blob).then(function(){ return w.close(); });
+      });
+    }).then(function(){ toast('已保存 '+name); }).catch(function(e){
+      if(!e||e.name!=='AbortError') download(blob,name);
+    });
+    return;
+  }
+  download(blob, name);
+}
 function download(blob, name){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
@@ -1371,7 +1398,7 @@ $('bWav').onclick=async function(){
   var btn=this; btn.disabled=true; btn.textContent='渲染中…';
   try{
     var buf=await renderOffline();
-    download(wavBlob(buf), (S.title||'乐谱')+'.wav');
+    saveBlob(wavBlob(buf), (S.title||'乐谱')+'.wav');
     toast('WAV 已导出');
   }catch(e){ toast('导出失败：'+(e.message||e)); }
   btn.disabled=false; btn.textContent='导出 WAV';
@@ -1382,7 +1409,7 @@ $('bMp3').onclick=async function(){
   try{
     var buf=await renderOffline();
     var blob=mp3Blob(buf,128);
-    download(blob,(S.title||'乐谱')+'.mp3');
+    saveBlob(blob,(S.title||'乐谱')+'.mp3');
     toast('MP3 已导出（'+(blob.size/1024).toFixed(0)+' KB）');
   }catch(e){ toast('导出失败：'+(e.message||e)); }
   btn.disabled=false; btn.textContent='导出 MP3';
@@ -1403,7 +1430,7 @@ $('bPng').onclick=function(){
     img.onload=function(){
       c.drawImage(img,0,0,canvas.width,canvas.height);
       URL.revokeObjectURL(url);
-      canvas.toBlob(function(b){ download(b,(S.title||'乐谱')+'_'+(S.view==='staff'?'五线谱':(S.view==='tab'?'六线谱':'简谱'))+'.png'); toast('图片已导出'); });
+      canvas.toBlob(function(b){ saveBlob(b,(S.title||'乐谱')+'_'+(S.view==='staff'?'五线谱':(S.view==='tab'?'六线谱':'简谱'))+'.png'); toast('图片已导出'); });
     };
     img.onerror=function(){ toast('这个环境导不出图片'); };
     img.src=url;
