@@ -485,6 +485,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <a href="https://4756v6wvkm-bit.github.io/cangku/official/" target="_blank" rel="noopener" style="color:#C9A96A;text-decoration:none;border-bottom:1px dashed rgba(201,169,106,.4);letter-spacing:.1em">官方网站 · 下载与更新</a>
   </div>
 
+  <div class="votebar" style="max-width:500px;margin:18px auto 2px">
+    <a href="vote.html" data-go="vote.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:13px 16px;border-radius:14px;border:1px solid rgba(201,169,106,.45);
+      background:linear-gradient(180deg,rgba(201,169,106,.16),rgba(201,169,106,.05));color:#F0E4C8;text-decoration:none;
+      font-size:12px;letter-spacing:.12em">
+      <span>投 票 · 下 一 款 做 什 么</span>
+      <em id="voteSub" style="font-style:normal;font-size:10.5px;color:#C9A96A;letter-spacing:.06em">《电脑病毒模拟器》 · 挂 10 天</em>
+    </a>
+    <div style="text-align:center;font-size:10px;color:#6F6754;margin-top:7px;letter-spacing:.06em">1 款候选挂 10 天 · 到期票高者开始开发</div>
+  </div>
+
   <div class="eggzone" id="eggZone">
     <div class="eggcue">继 续 往 下 滑 · · ·</div>
     <div class="eggcue" style="top:auto;bottom:7vh;animation-delay:1.2s">· · ·</div>
@@ -709,7 +720,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         '<button class="sc-b" id="scManage" style="margin-top:8px">应用管理 <em>删除 / 恢复 / 昵称</em></button>' +
         '<div class="sc-r"><span>开发者模式<em>统一控制台 · 全站存档 / 资源 / 航空参数</em></span><button class="sc-t" id="scDev">进入</button></div>' +
         '<button class="sc-b" id="scReload" style="margin-top:8px">刷新页面</button>' +
-        '<div class="sc-f">游戏小站 v2.0.25 · 点图标进入，进度自动保存</div>' +
+        '<div class="sc-f">游戏小站 v2.0.26 · 点图标进入，进度自动保存</div>' +
         '</div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('on'); });
@@ -3746,6 +3757,7 @@ body.coinframe .app .icon{box-shadow:0 0 0 1px rgba(201,169,106,.55),0 0 14px rg
 <nav class="bnav">
   <a href="index.html" class="on"><i>▦</i>应 用</a>
   <a href="tutorial.html"><i>▶</i>教 程</a>
+  <a href="vote.html"><i>◈</i>投 票</a>
   <a href="my.html"><i>☰</i>我 的</a>
 </nav>
 </body>
