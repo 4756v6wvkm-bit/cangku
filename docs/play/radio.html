@@ -129,6 +129,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     <button id="bTone">音质 · 电台</button>
     <span class="vtip" id="hVTip">离线可用</span>
   </div>
+  <div class="vrow">
+    <button id="bPitch">音高 · 标准</button>
+    <button id="bRate">语速 · 标准</button>
+    <span class="vtip">同一句话可换四种高低、四种快慢</span>
+  </div>
   <div class="hint" id="hHint">拖动刻度调频。频率对准电台时杂音会散开，字幕开始滚字。</div>
 </div>
 
@@ -161,7 +166,7 @@ var STN=[
  {f:104.2,n:'交通之声',   t:'TRAFFIC',   k:'traffic',s:'路况、施工、桥梁限重'},
  {f:106.9,n:'信号 106.9', t:'UNKNOWN',   k:'ghost', s:'这段频率不在任何登记表上'}
 ];
-var S={f:93.8, on:false, vol:0.7, favs:[], disc:[83.1,89.5,95.9], subs:true, muted:false, log:[], tuned:0, vmode:'real', vtone:'clear'};
+var S={f:93.8, on:false, vol:0.7, favs:[], disc:[83.1,89.5,95.9], subs:true, muted:false, log:[], tuned:0, vmode:'real', vtone:'clear', vpitch:1, vrate:1};
 function $(id){return document.getElementById(id)}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1900)}
 function save(){try{S.log=S.log.slice(-120);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -436,7 +441,7 @@ function scheduleSeg(delay){
 var vLP=null, vHP=null;
 var LEXPACK="一yi1|七qi1|万wan4|三san1|上shang4|下xia4|不bu4|与yu3|业ye4|东dong1|两liang3|个ge4|中zhong1|串chuan4|临lin2|为wei4|久jiu3|么me5|之zhi1|九jiu3|也ye3|书shu1|买mai3|了le5|事shi4|二er4|于yu2|云yun2|互hu4|五wu3|交jiao1|产chan3|京jing1|亮liang4|人ren2|亿yi4|什shen2|仅jin3|今jin1|仍reng2|从cong2|他ta1|代dai4|以yi3|们men5|件jian4|任ren4|休xiu1|众zhong4|会hui4|但dan4|位wei4|住zhu4|何he2|作zuo4|你ni3|侧ce4|信xin4|修xiu1|倒dao4|候hou4|值zhi2|倾qing1|做zuo4|停ting2|像xiang4|先xian1|光guang1|兜dou1|入ru4|全quan2|八ba1|公gong1|六liu4|关guan1|内nei4|再zai4|写xie3|况kuang4|冷leng3|准zhun3|几ji3|出chu1|分fen1|切qie4|划hua4|列lie4|刚gang1|别bie2|到dao4|刻ke4|前qian2|力li4|功gong1|动dong4|北bei3|区qu1|十shi2|千qian1|升sheng1|半ban4|单dan1|南nan2|占zhan4|卸xie4|厂chang3|压ya1|去qu4|又you4|发fa1|取qu3|变bian4|口kou3|句ju4|另ling4|只zhi3|台tai2|号hao4|司si1|合he2|同tong2|名ming2|后hou4|吐tu3|向xiang4|吞tun1|吨dun1|听ting1|启qi3|吴wu2|吸xi1|员yuan2|周zhou1|味wei4|呼hu1|咔ka1|响xiang3|哒da2|唱chang4|嗓sang3|噪zao4|四si4|回hui2|国guo2|圈quan1|土tu3|在zai4|地di4|块kuai4|型xing2|城cheng2|境jing4|墙qiang2|士shi4|声sheng1|处chu4|外wai4|多duo1|夜ye4|大da4|天tian1|太tai4|头tou2|奏zou4|套tao4|如ru2|始shi3|子zi5|字zi4|孙sun1|季ji4|宁ning2|它ta1|安an1|完wan2|定ding4|宜yi2|客ke4|家jia1|容rong2|密mi4|对dui4|封feng1|小xiao3|少shao3|就jiu4|尾wei3|层ceng2|屋wu1|屿yu3|岭ling3|岸an4|州zhou1|工gong1|差cha4|己ji3|已yi3|市shi4|师shi1|带dai4|常chang2|幕mu4|平ping2|年nian2|并bing4|广guang3|库ku4|底di3|店dian4|度du4|廊lang2|建jian4|开kai1|式shi4|引yin3|张zhang1|弱ruo4|当dang1|录lu4|形xing2|往wang3|待dai4|很hen3|得de2|微wei1|志zhi4|快kuai4|念nian4|怎zen3|急ji2|息xi1|悉xi1|想xiang3|意yi4|慢man4|戏xi4|成cheng2|我wo3|房fang2|才cai2|批pi1|找zhao3|承cheng2|把ba3|护hu4|报bao4|拖tuo1|拟ni3|拨bo1|拿na2|持chi2|指zhi3|按an4|换huan4|掉diao4|排pai2|接jie1|推tui1|提ti2|搜sou1|摆bai3|播bo1|擎qing2|擦ca1|收shou1|放fang4|故gu4|教jiao4|散san4|数shu4|敲qiao1|文wen2|断duan4|新xin1|方fang1|施shi1|旁pang2|无wu2|日ri4|旧jiu4|早zao3|时shi2|昂ang2|明ming2|星xing1|春chun1|是shi4|晃huang3|晚wan3|晨chen2|曲qu1|替ti4|最zui4|月yue4|有you3|望wang4|期qi1|未wei4|末mo4|本ben3|机ji1|杂za2|李li3|条tiao2|来lai2|板ban3|构gou4|林lin2|果guo3|染ran3|树shu4|校xiao4|样yang4|案an4|桥qiao2|梁liang2|椅yi3|楼lou2|槽cao2|模mo2|次ci4|正zheng4|步bu4|段duan4|每mei3|比bi3|毫hao2|气qi4|水shui3|江jiang1|沙sha1|沟gou1|没mei2|沪hu4|沿yan2|波bo1|洞dong4|活huo2|浆jiang1|浪lang4|海hai3|消xiao1|涨zhang3|涪fu2|深shen1|清qing1|渡du4|温wen1|港gang3|渲xuan4|游you2|湾wan1|湿shi1|源yuan2|滚gun3|满man3|潮chao2|灯deng1|点dian3|烁shuo4|烛zhu2|照zhao4|熟shu2|片pian4|率lv4|环huan2|现xian4|玻bo1|班ban1|璃li2|生sheng1|用yong4|电dian4|留liu2|痕hen2|登deng1|白bai2|百bai3|的de5|皮pi2|盏zhan3|盖gai4|盘pan2|目mu4|直zhi2|相xiang1|看kan4|着zhe5|知zhi1|短duan3|石shi2|码ma3|碎sui4|碟die2|离li2|禾he2|秋qiu1|秒miao3|稳wen3|稿gao3|空kong1|穿chuan1|站zhan4|章zhang1|第di4|等deng3|管guan3|箱xiang1|米mi3|精jing1|约yue1|级ji2|纬wei3|纯chun2|纸zhi3|线xian4|细xi4|经jing1|绕rao4|给gei3|续xu4|绳sheng2|缆lan3|缓huan3|罚fa2|置zhi4|翻fan1|老lao3|耳er3|聊liao2|股gu3|胶jiao1|能neng2|自zi4|般ban1|舱cang1|船chuan2|节jie2|菜cai4|落luo4|藏cang2|虚xu1|蜡la4|螺luo2|行xing2|表biao3|装zhuang1|西xi1|要yao4|见jian4|视shi4|觉jue2|角jiao3|订ding4|议yi4|记ji4|讲jiang3|许xu3|试shi4|话hua4|语yu3|说shuo1|请qing3|读du2|谁shui2|调diao4|谱pu3|豆dou4|财cai2|货huo4|走zou3|赵zhao4|起qi3|超chao1|跑pao3|路lu4|跳tiao4|身shen1|车che1|转zhuan3|轮lun2|轴zhou2|轻qing1|载zai4|边bian1|达da2|过guo4|运yun4|近jin4|返fan3|还hai2|这zhe4|进jin4|远yuan3|连lian2|迟chi2|追zhui1|退tui4|适shi4|通tong1|速su4|道dao4|那na4|郑zheng4|部bu4|都dou1|醒xing3|里li3|重zhong4|量liang4|针zhen1|钟zhong1|钱qian2|铁tie3|锁suo3|锋feng1|错cuo4|锚mao2|镇zhen4|镜jing4|长zhang3|门men2|闪shan3|闭bi4|问wen4|间jian1|闸zha2|队dui4|阿a1|际ji4|陈chen2|降jiang4|限xian4|隔ge2|集ji2|雨yu3|零ling2|雷lei2|雾wu4|青qing1|静jing4|面mian4|音yin1|页ye4|顶ding3|顿dun4|频pin2|风feng1|餐can1|首shou3|骑qi2|高gao1|魂hun2|鹤he4|黄huang2|黑hei1";
 var LEX=null, vBus=null, vAn=null, vAlive=[], vTimers=[], vSpeaking=false;
-var VCFG={mode:'real', sys:-1, tone:'clear'}; // sys: -1 未判定, 1 可用, 0 不可用
+var VCFG={mode:'real', sys:-1, tone:'clear', pitch:1, rate:1}; // sys: -1 未判定, 1 可用, 0 不可用
 
 function lexInit(){
   if(LEX) return LEX;
@@ -703,7 +708,7 @@ function stnPitch(kind){
 function hintSwap(){
   if(!$('hHint')) return;
   if(VCFG.sys===1){
-    $('hHint').textContent='拖动刻度调频。对准电台后字幕会滚起来，并同步播出真人播音。';
+    $('hHint').textContent='拖动刻度调频。对准电台后字幕会滚起来，并同步播出真人播音。音高和语速可以随时换。';
   }else{
     $('hHint').textContent='拖动刻度调频。本机无系统语音包，改用内置真人播音（49 句离线录音），字幕与声音逐句对齐。';
   }
@@ -749,7 +754,8 @@ function tryVoice(){
 }
 function speak(txt, kind, vox){
   if(!S.on||S.muted||VCFG.mode==='mute'){ vStop(); return }
-  var py=stnPitch(kind||(lockStn&&lockStn.k));
+  var py=stnPitch(kind||(lockStn&&lockStn.k))*(VCFG.pitch||1);
+  var vr=VCFG.rate||1;
   var mode=VCFG.mode;
   /* vox：真人播音包里的句号；真人优先，任何异常都退回系统语音 / 内置词库 */
   if(vox!==undefined&&vox!==null&&(mode==='real'||mode==='auto')){
@@ -757,11 +763,11 @@ function speak(txt, kind, vox){
     if(rd){ vRealTone(); return rd }
   }
   if(mode==='real'){ if(VPK&&vox!==undefined&&vox!==null){ vRealFail(vox); return (VPK.dur[vox]||3) } mode='auto' }
-  if(mode==='lex'){ var _d1=lexSay(txt,{pitch:py}); return _d1 }
-  if(mode==='sys'){ return sysSay(txt,py,true) }
-  if(VCFG.sys===1){ return sysSay(txt,py,false) }
-  if(VCFG.sys===0){ var _d2=lexSay(txt,{pitch:py}); return _d2 }
-  return sysSay(txt,py,false,function(){ var _d3=lexSay(txt,{pitch:py}); pinDur(_d3); });
+  if(mode==='lex'){ var _d1=lexSay(txt,{pitch:py,rate:vr}); return _d1 }
+  if(mode==='sys'){ return sysSay(txt,py,true,null,vr) }
+  if(VCFG.sys===1){ return sysSay(txt,py,false,null,vr) }
+  if(VCFG.sys===0){ var _d2=lexSay(txt,{pitch:py,rate:vr}); return _d2 }
+  return sysSay(txt,py,false,function(){ var _d3=lexSay(txt,{pitch:py,rate:vr}); pinDur(_d3); },vr);
 }
 function pinDur(d){ if(d&&d>0) LASTDUR=d }
 var LASTDUR=0;/* ================= 真人播音播放（解码 MP3 → 清晰直通链路） ================= */
@@ -818,12 +824,14 @@ var vWire={};
 /* 真正出声：增益按音量旋钮，接清晰总线 */
 function vPlayBuf(idx,buf){
   if(!ctx||!buf) return;
+  var rr=Math.max(.62,Math.min(1.7,(VCFG.pitch||1)/Math.max(.4,(VCFG.rate||1))));
   var src=ctx.createBufferSource(); src.buffer=buf;
+  try{ src.playbackRate.value=rr; }catch(e){}
   var g=vRealBus(); g.gain.value=Math.max(.3,Math.min(1,(S.vol||.6)));
   src.connect(g);
   try{ src.start(0) }catch(e){}
   keep(src); vSpeaking=true;
-  var durS=(VPK&&VPK.dur[idx])||buf.duration||3;
+  var durS=((VPK&&VPK.dur[idx])||buf.duration||3)/rr;
   var id=setTimeout(function(){vSpeaking=false},durS*1000+200);
   vTimers.push(id);
 }
@@ -853,7 +861,7 @@ function vWarm(kind){
     (function(i){ vGetBuf(i,function(buf){ if(vPending[i]){ delete vPending[i]; vPlayBuf(i,buf) } }) })(ids[j]);
   }
 }
-function sysSay(txt,pitch,must,failCb){
+function sysSay(txt,pitch,must,failCb,rateMul){
   if(!ttsAPI){ VCFG.sys=0; if(must){toast('本机没有系统语音合成，已用内置词库播报');lexSay(txt,{pitch:pitch})} else if(failCb) failCb(); return }
   var seq=++spokenSeq, started=false;
   try{
@@ -861,7 +869,7 @@ function sysSay(txt,pitch,must,failCb){
     var u=new SpeechSynthesisUtterance(txt.replace(/（[^）]*）/g,'，').replace(/……/g,'，'));
     var v=zhVoice||pickVoice();
     if(v){ u.voice=v; u.lang=v.lang||'zh-CN'; } else { u.lang='zh-CN' }
-    u.rate=.94; u.pitch=Math.max(.6,Math.min(1.4,1.0+(pitch-1)*.5)); u.volume=Math.max(.25,S.vol);
+    u.rate=Math.max(.55,Math.min(1.9,.94/Math.max(.4,(rateMul||1)))); u.pitch=Math.max(.6,Math.min(1.4,1.0+(pitch-1)*.5)); u.volume=Math.max(.25,S.vol);
     u.onstart=function(){ started=true; VCFG.sys=1; };
     u.onerror=function(e){
       if(seq!==spokenSeq) return;
@@ -983,7 +991,34 @@ $('bPow').onclick=function(){
     addLine('static','【电源关闭】'),   lockStn=null}
   applyAudio();renderDial();save();
 };
+var PITCHS=[{k:.86,n:'低沉',t:'嗓音压低，像深夜值班的男声'},{k:1,n:'标准',t:'标准播音音高'},{k:1.16,n:'偏高',t:'嗓音抬高，偏女声'},{k:1.32,n:'尖细',t:'高而细的电台腔'}];
+var RATES=[{k:1.3,n:'慢速',t:'一句一句慢慢念，适合抄笔记'},{k:1,n:'标准',t:'正常播音速度'},{k:.78,n:'快速',t:'赶稿式播报，节奏更冲'},{k:.6,n:'极快',t:'连珠炮，语速拉满'}];
+function pickBy(arr,cur){ for(var i=0;i<arr.length;i++) if(Math.abs(arr[i].k-cur)<.001) return i; return -1 }
+function applyVoiceUI(){
+  var bp=$('bPitch'), br=$('bRate');
+  if(bp){ var pi=pickBy(PITCHS,VCFG.pitch); bp.textContent='音高 · '+(pi>=0?PITCHS[pi].n:'标准') }
+  if(br){ var ri=pickBy(RATES,VCFG.rate); br.textContent='语速 · '+(ri>=0?RATES[ri].n:'标准') }
+}
+function cyclePitch(){
+  var i=pickBy(PITCHS,VCFG.pitch), m=PITCHS[(i+1)%PITCHS.length];
+  VCFG.pitch=m.k; S.vpitch=m.k; applyVoiceUI(); save();
+  toast('音高 · '+m.n+'：'+m.t);
+  speakOne();
+}
+function cycleRate(){
+  var i=pickBy(RATES,VCFG.rate), m=RATES[(i+1)%RATES.length];
+  VCFG.rate=m.k; S.vrate=m.k; applyVoiceUI(); save();
+  toast('语速 · '+m.n+'：'+m.t);
+  speakOne();
+}
+function speakOne(){
+  if(!S.on){return}
+  var st=lockStn||nearest().s||STN[1];
+  speak('这里是'+st.n+'，现在用这个音高和语速试一句。',st.k);
+}
 $('bVoice').onclick=cycleMode;
+$('bPitch').onclick=cyclePitch;
+$('bRate').onclick=cycleRate;
 $('bTone').onclick=cycleTone;
 $('bTry').onclick=tryVoice;
 $('bScan').onclick=scan;
@@ -1028,13 +1063,17 @@ function boot(){
   if(S.vtone) VCFG.tone=S.vtone; applyTone();
   applyTone();
   if(S.vmode){ VCFG.mode=S.vmode; }
+  if(S.vpitch) VCFG.pitch=S.vpitch;
+  if(S.vrate) VCFG.rate=S.vrate;
+  applyVoiceUI();
   var _b=$('bVoice'); if(_b){ for(var _i=0;_i<MODES.length;_i++) if(MODES[_i].k===VCFG.mode) _b.textContent='语音 · '+MODES[_i].n }
   lockCheck(true);
   if(S.on){$('bPow').textContent='关 机';$('bPow').classList.add('act')}
   renderDial(); drawSpec();
 }
-window.__radio=function(){return {S:S,q:qNow,lock:lockStn&&lockStn.n,tts:VCFG.sys,voice:VCFG.mode,audio:audioOK,near:nearest().d,vbus:!!vBus}};
+window.__radio=function(){return {S:S,q:qNow,lock:lockStn&&lockStn.n,tts:VCFG.sys,voice:VCFG.mode,audio:audioOK,near:nearest().d,vbus:!!vBus,pitch:VCFG.pitch,rate:VCFG.rate}};
 window.__radioSay=function(t){return lexSay(t||'这是一段测试播报',{pitch:1})};
+window.__say=function(t,p,r){return lexSay(t||'这是一段测试播报',{pitch:p||1,rate:r||1})};
 window.__radioMode=function(m){VCFG.mode=m;return VCFG.mode};
 
 window.__vLevel=function(){try{var d=new Float32Array(vAn.fftSize);vAn.getFloatTimeDomainData(d);var t=0;for(var i=0;i<d.length;i++)t+=d[i]*d[i];return Math.sqrt(t/d.length)}catch(e){return -1}};
