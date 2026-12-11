@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.25",
- "code": 225,
+ "v": "2.0.26",
+ "code": 226,
  "at": "2026-12-11",
- "tagline": "电台播音可换音高与语速",
- "notes": "2.0.25：短播电台的播音加了音高和语速两挡开关。音高四档——低沉、标准、偏高、尖细；语速四档——慢速、标准、快速、极快，两两组合就是 16 种声音，按按钮循环切换，切完立刻用一句话试给你听，设置存在本机下次开机照旧。真人录音、系统语音、内置词库三种发声方式都跟着变：真人录音靠重采样整体升降调加速，系统语音走语速和音高参数，内置词库则按倍数重算每个音节的时长和基频，因此慢速时吐字更清楚，快速时更接近赶稿播报。上一版把《乐谱》的音源换成页面内置采样，这版六端包里已包含，安装后直接有声。",
+ "tagline": "底部新增投票，候选《电脑病毒模拟器》",
+ "notes": "2.0.26：底部导航加了「投票」。投票页里挂着一款还没做的软件，本轮是《电脑病毒模拟器》，先挂 10 天，页面上有倒计时和支持率条。点「支持」或「不感兴趣」各算一票，同一台设备一轮一票，可以改票也能撤票；到期自动结算，支持票多于反对票就立项开发，结算记录留在页面里。首页底部还有一条常驻条，直接显示当前候选和剩余天数。投票页带开发者入口：口令 540888 可以提前结算、重置 10 天计时、清空票数或直接立项。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.25.apk",
+   "f": "game-station-v2.0.26.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 5718264,
-   "url": "release/v2.0.25/game-station-v2.0.25.apk"
+   "size": 5726523,
+   "url": "release/v2.0.26/game-station-v2.0.26.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.25-windows-setup.exe",
+   "f": "game-station-v2.0.26-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 5109908,
-   "url": "release/v2.0.25/game-station-v2.0.25-windows-setup.exe"
+   "size": 5118692,
+   "url": "release/v2.0.26/game-station-v2.0.26-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.25-windows-portable.zip",
+   "f": "game-station-v2.0.26-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 5397148,
-   "url": "release/v2.0.25/game-station-v2.0.25-windows-portable.zip"
+   "size": 5403306,
+   "url": "release/v2.0.26/game-station-v2.0.26-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.25-web.zip",
+   "f": "game-station-v2.0.26-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 5396516,
-   "url": "release/v2.0.25/game-station-v2.0.25-web.zip"
+   "size": 5402674,
+   "url": "release/v2.0.26/game-station-v2.0.26-web.zip"
   }
  ]
 }
