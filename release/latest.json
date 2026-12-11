@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.31",
- "code": 231,
- "at": "2026-12-11",
- "tagline": "乐谱导出 MP3 直接落到 Download/Lark",
- "notes": "2.0.31：乐谱导出的音频不再丢进系统“下载”根目录乱堆，安卓和鸿蒙版装好之后直接保存到 Download/Lark 文件夹里，导出完会在页面上提示实际路径。做法是给 App 加了一个原生的保存通道：网页把导出的 MP3/WAV 交给 App，App 用系统媒体库写进 Download/Lark，安卓 10 及以上走 MediaStore，安卓 9 及以下落到公共下载目录的同名子文件夹，不用手动找。图片导出还是放 Download 根目录，不跟音频混在一起。网页版没有这个文件夹权限，点导出会弹出浏览器自己的保存对话框，挑一次 Download/Lark 之后浏览器会记住位置；Windows 版同理走系统保存对话框。原有的覆盖安装不丢存档没有变化。",
+ "v": "2.0.32",
+ "code": 232,
+ "at": "2026-12-12",
+ "tagline": "乐谱能框选片段整段删改",
+ "notes": "2.0.32：乐谱页新增了片段编辑。以前改谱子只能一个音一个音地删，现在直接在谱面上点音符框选：第一下记起点，第二点记终点，中间整段会亮起来，卡片上同时报出这是第几个音、第几小节、一共几个。框好之后能整段删除、变休止、复制到末尾、取消选择，还能整段升半音/降半音、升八度/降八度、时值翻倍/减半，三种谱面（简谱、五线谱、六线谱）都能点。删除要点两下确认，删错了按「撤一个」能整段找回，操作还会自动存档，退出再进还在。点选不会影响别的声部，切声部会自动清空选择。顺带修好了三个老问题：清空、载入小星星、重开一局以前只改了屏幕上的数组，重开软件音符会复活，现在都会真正写进当前声部；撤销现在优先退回整段快照，不再只弹掉最后一个音。覆盖安装不丢存档。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.31.apk",
+   "f": "game-station-v2.0.32.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 6541627,
-   "url": "release/v2.0.31/game-station-v2.0.31.apk"
+   "size": 6545723,
+   "url": "release/v2.0.32/game-station-v2.0.32.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.31-windows-setup.exe",
+   "f": "game-station-v2.0.32-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 5680654,
-   "url": "release/v2.0.31/game-station-v2.0.31-windows-setup.exe"
+   "size": 5682439,
+   "url": "release/v2.0.32/game-station-v2.0.32-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.31-windows-portable.zip",
+   "f": "game-station-v2.0.32-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 6219962,
-   "url": "release/v2.0.31/game-station-v2.0.31-windows-portable.zip"
+   "size": 6221938,
+   "url": "release/v2.0.32/game-station-v2.0.32-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.31-web.zip",
+   "f": "game-station-v2.0.32-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 6219330,
-   "url": "release/v2.0.31/game-station-v2.0.31-web.zip"
+   "size": 6221306,
+   "url": "release/v2.0.32/game-station-v2.0.32-web.zip"
   }
  ]
 }
