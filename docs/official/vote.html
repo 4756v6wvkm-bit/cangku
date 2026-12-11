@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0B08">
+<title>投票 · 下一款做什么</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0A0B08;color:#E8DCC2;
+  font:400 14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{padding:0 16px calc(30px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+a{color:#C9A96A}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px}
+.back{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  border:1px solid rgba(201,169,106,.35);background:rgba(201,169,106,.06);color:#DCCFB4;text-decoration:none;font-size:11.5px;letter-spacing:.08em}
+.stamp{font:400 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.22em;color:#7C7460}
+h1{font:500 30px/1.2 "Songti SC","SimSun",serif;letter-spacing:.16em;margin:12px 0 4px}
+.sub{font-size:10px;letter-spacing:.2em;color:#8E8570;margin-bottom:18px}
+.rule{height:1px;background:linear-gradient(90deg,rgba(201,169,106,.55),rgba(201,169,106,.08));margin:14px 0 18px}
+.card{border:1px solid rgba(201,169,106,.26);border-radius:16px;background:
+  radial-gradient(120% 100% at 0% 0%,rgba(201,169,106,.10),rgba(201,169,106,0) 55%),#0E0F0C;padding:16px 15px 15px;margin-bottom:14px}
+.card.hero{border-color:rgba(201,169,106,.42);box-shadow:0 0 0 1px rgba(201,169,106,.06) inset}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;letter-spacing:.14em;
+  border:1px solid rgba(201,169,106,.5);color:#E3D3AC;background:rgba(201,169,106,.12)}
+.badge.warn{border-color:rgba(190,120,90,.55);color:#E0B79E;background:rgba(190,120,90,.12)}
+.badge.ok{border-color:rgba(120,170,130,.5);color:#BCD8C4;background:rgba(120,170,130,.12)}
+.cname{font:500 24px/1.35 "Songti SC","SimSun",serif;letter-spacing:.08em;margin:10px 0 2px}
+.cen{font-size:10px;letter-spacing:.18em;color:#8E8570;margin-bottom:12px}
+.desc{font-size:12.5px;color:#C6BBA2;line-height:1.85;margin:0 0 12px}
+.li{font-size:12px;color:#B7AC93;line-height:1.9;padding-left:14px;position:relative}
+.li:before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:rgba(201,169,106,.6)}
+.row{display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;border-bottom:1px dashed rgba(201,169,106,.16);font-size:12.5px;color:#C6BBA2}
+.row:last-child{border-bottom:0}
+.row b{font-weight:500;color:#F0E4C8;letter-spacing:.04em}
+.row em{font-style:normal;font-size:10.5px;color:#8E8570;margin-left:8px}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;margin:12px 0 6px}
+.bar>i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#8C6A2E,#E3C076);transition:width .5s ease}
+.pct{display:flex;justify-content:space-between;font-size:10.5px;color:#8E8570;letter-spacing:.06em}
+.acts{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:13px 0;border-radius:12px;border:1px solid rgba(201,169,106,.5);
+  background:linear-gradient(180deg,rgba(201,169,106,.20),rgba(201,169,106,.08));color:#F3E7C9;
+  font-size:13.5px;letter-spacing:.14em;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(201,169,106,.22);color:#C6BBA2}
+.btn[disabled]{opacity:.5;cursor:default}
+.tip{font-size:10.5px;color:#7C7460;line-height:1.75;margin-top:10px}
+.count{font:500 22px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.06em;color:#E9D9B4}
+.cd{display:flex;gap:8px;margin-top:10px}
+.cd>b{flex:1;text-align:center;padding:9px 0 7px;border-radius:10px;border:1px solid rgba(201,169,106,.2);background:rgba(255,255,255,.02);font:500 18px/1.2 -apple-system;color:#E9D9B4}
+.cd>span{display:flex;flex-direction:column;gap:3px}
+.cd i{font-style:normal;display:block;font:400 9px/1 -apple-system;letter-spacing:.14em;color:#7C7460;text-align:center}
+.cd-s{flex:1;padding:9px 0 7px;border-radius:10px;border:1px solid rgba(201,169,106,.2);background:rgba(255,255,255,.02);text-align:center}
+.cd-s b{display:block;font:500 18px/1.2 -apple-system;color:#E9D9B4}
+.cd-s i{display:block;margin-top:4px;font:400 9px/1 -apple-system;font-style:normal;letter-spacing:.14em;color:#7C7460}
+.h2{font-size:12px;letter-spacing:.22em;color:#C9A96A;margin:0 0 10px}
+.hist{font-size:11.5px;color:#A79C83;line-height:1.9}
+.dev{margin-top:6px;border-top:1px dashed rgba(201,169,106,.16);padding-top:12px}
+.devline{display:flex;gap:8px;margin-top:8px}
+.devline input{flex:1;min-width:0;padding:10px 11px;border-radius:10px;border:1px solid rgba(201,169,106,.28);
+  background:rgba(255,255,255,.03);color:#E8DCC2;font-size:12.5px;font-family:inherit}
+.mini{padding:10px 14px;border-radius:10px;border:1px solid rgba(201,169,106,.35);background:rgba(201,169,106,.1);
+  color:#E9D9B4;font-size:12px;font-family:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;
+  background:rgba(20,18,14,.96);border:1px solid rgba(201,169,106,.45);color:#F0E4C8;font-size:12px;
+  opacity:0;transition:opacity .25s;z-index:99;max-width:80vw;text-align:center}
+.toast.on{opacity:1}
+.foot{text-align:center;font-size:10.5px;color:#6F6754;line-height:1.9;margin-top:18px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="index.html">← 返回小站</a>
+  <span class="stamp">VOTE · 10 DAYS</span>
+</div>
+
+<h1>投 票</h1>
+<div class="sub">下一款做什么 · 你说得算</div>
+<div class="rule"></div>
+
+<div class="card">
+  <div class="row" style="padding-top:0"><span>本轮规则</span><b>1 款候选 · 挂 10 天 · 到期票高者开发</b></div>
+  <div class="row"><span>本轮候选</span><b id="candName">《电脑病毒模拟器》</b></div>
+  <div class="row"><span>我的身份</span><b id="meName">未登录（本机投票）</b></div>
+  <div class="row"><span>本轮编号</span><b id="rd">第 1 轮</b><em id="rdSpan">10 天</em></div>
+</div>
+
+<div class="card hero" id="heroCard">
+  <span class="badge" id="statusBadge">投票中</span>
+  <div class="cname" id="cName">《电脑病毒模拟器》</div>
+  <div class="cen">COMPUTER VIRUS SIMULATOR · 未开发</div>
+  <p class="desc" id="cDesc">你写出一支病毒，然后看着它在网络里自己长大。选传播路径、挑宿主、绕杀软、扛舆论，也顺手做解药和疫苗，最后看它到底毁掉多少台机器——或者被人类围剿。</p>
+  <div class="li">病毒编辑器：传播方式（邮件附件、U 盘摆渡、供应链、漏洞蠕虫）、潜伏期、变异率、破坏方式</div>
+  <div class="li">全球地图：按真实城市扩散，网速和人口密度影响传播速度</div>
+  <div class="li">攻防对抗：杀软特征库更新、企业断网隔离、白帽追踪溯源</div>
+  <div class="li">舆论与法律：媒体恐慌、股价波动、被立案追责的结局线</div>
+  <div class="li">另一条路：转型做杀毒厂，用你自己造的毒来卖解药</div>
+
+  <div class="bar"><i id="barYes"></i></div>
+  <div class="pct"><span id="pYes">支持 0 票</span><span id="pNo">不感兴趣 0 票</span></div>
+
+  <div class="cd" id="cdBox">
+    <div class="cd-s"><b id="cdD">10</b><i>天</i></div>
+    <div class="cd-s"><b id="cdH">00</b><i>时</i></div>
+    <div class="cd-s"><b id="cdM">00</b><i>分</i></div>
+    <div class="cd-s"><b id="cdS">00</b><i>秒</i></div>
+  </div>
+
+  <div class="acts">
+    <button class="btn" id="bYes" type="button">支 持</button>
+    <button class="btn ghost" id="bNo" type="button">不 感 兴 趣</button>
+  </div>
+  <div class="tip" id="voteTip">一台设备一轮一票，可以改票或撤票。票数只存在本机，换设备不叠加。</div>
+</div>
+
+<div class="card">
+  <div class="h2">结 算 记 录</div>
+  <div class="hist" id="histBox">还没有结算过。10 天到期后，票数高的那一款自动进入开发。</div>
+</div>
+
+<div class="card">
+  <div class="h2">开 发 者 操 作</div>
+  <div class="tip">口令 540888。可以提前结算、重置本轮计时、清空票数。</div>
+  <div class="devline">
+    <input id="devPwd" type="password" placeholder="口令" autocomplete="off">
+    <button class="mini" id="devGo" type="button">解锁</button>
+  </div>
+  <div id="devBox" style="display:none;margin-top:10px">
+    <div class="acts" style="margin-top:0">
+      <button class="btn ghost" id="devSettle" type="button">提前结算</button>
+      <button class="btn ghost" id="devReset" type="button">重置 10 天</button>
+    </div>
+    <div class="acts" style="margin-top:10px">
+      <button class="btn ghost" id="devClear" type="button">清空票数</button>
+      <button class="btn ghost" id="devPass" type="button">直接立项</button>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  票数存在本机，不联网也不会丢<br>
+  到期结算按本机记录，正式排期以更新日志为准
+</div>
+
+<script>
+var KEY='wing.vote.v1';
+var DAY=86400000, ROUND_DAYS=10;
+var DEV_PWD='540888';
+var CAND={
+  k:'virus', n:'《电脑病毒模拟器》', en:'COMPUTER VIRUS SIMULATOR',
+  desc:'你写出一支病毒，然后看着它在网络里自己长大。选传播路径、挑宿主、绕杀软、扛舆论，也顺手做解药和疫苗，最后看它到底毁掉多少台机器——或者被人类围剿。'
+};
+var V=null;
+
+function $(id){return document.getElementById(id)}
+function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);
+  setTimeout(function(){e.classList.add('on')},20);
+  setTimeout(function(){e.classList.remove('on');setTimeout(function(){e.remove()},300)},1700)}
+function read(){
+  try{var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&o.end) return o}catch(e){}
+  return null;
+}
+function write(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function fresh(round){
+  var now=Date.now();
+  return {round:round||1,start:now,end:now+ROUND_DAYS*DAY,cand:CAND.k,yes:0,no:0,mine:null,settled:false,result:'',history:[]};
+}
+function meName(){
+  try{
+    var a=JSON.parse(localStorage.getItem('wing.acct.last.v1')||'null')||JSON.parse(localStorage.getItem('acct.last')||'null');
+    if(a&&(a.nick||a.name)) return (a.nick||a.name)+' · 本机一票';
+  }catch(e){}
+  return '未登录（本机投票）';
+}
+function fmtLeft(ms){
+  if(ms<0) ms=0;
+  var d=Math.floor(ms/DAY), h=Math.floor(ms%DAY/3600000), m=Math.floor(ms%3600000/60000), s=Math.floor(ms%60000/1000);
+  return [d,h,m,s];
+}
+function paint(){
+  V=read();
+  if(!V){ V=fresh(1); write(V); }
+  var left=V.end-Date.now();
+  /* 到期自动结算 */
+  if(!V.settled && left<=0) settle(true);
+  V=read();
+
+  $('candName').textContent=CAND.n;
+  $('meName').textContent=meName();
+  $('rd').textContent='第 '+V.round+' 轮';
+  $('cName').textContent=CAND.n;
+
+  var tot=V.yes+V.no, pct= tot? Math.round(V.yes*100/tot):0;
+  $('barYes').style.width=(tot? pct:0)+'%';
+  $('pYes').textContent='支持 '+V.yes+' 票 · '+pct+'%';
+  $('pNo').textContent='不感兴趣 '+V.no+' 票';
+
+  var badge=$('statusBadge');
+  if(V.settled){
+    badge.className='badge '+(V.result==='pass'?'ok':'warn');
+    badge.textContent=(V.result==='pass'?'已立项 · 开发中':'未通过 · 本轮结束');
+    $('bYes').disabled=true; $('bNo').disabled=true;
+    $('voteTip').textContent=(V.result==='pass'
+      ? '本轮已通过，'+CAND.n+'开始开发，进展看更新日志。下一款候选等本轮结束后公布。'
+      : '本轮没到半数支持，这一款先押后，下一款候选会重新挂 10 天。');
+  }else{
+    badge.className='badge'; badge.textContent='投票中';
+    $('bYes').disabled=false; $('bNo').disabled=false;
+    $('bYes').textContent=(V.mine==='yes'?'已 投 支 持':'支 持');
+    $('bNo').textContent=(V.mine==='no'?'已 投 不 感 兴 趣':'不 感 兴 趣');
+    $('voteTip').textContent='一台设备一轮一票，可以改票或撤票。票数只存在本机，换设备不叠加。';
+  }
+
+  var l=fmtLeft(left);
+  $('cdD').textContent=l[0]; $('cdH').textContent=('0'+l[1]).slice(-2);
+  $('cdM').textContent=('0'+l[2]).slice(-2); $('cdS').textContent=('0'+l[3]).slice(-2);
+  $('rdSpan').textContent=V.settled?'已结束':'剩 '+Math.max(1,Math.ceil(left/DAY))+' 天';
+
+  var h=V.history||[];
+  if(!h.length){ $('histBox').textContent='还没有结算过。10 天到期后，票数高的那一款自动进入开发。'; }
+  else{
+    $('histBox').innerHTML=h.map(function(x){
+      return '第 '+x.round+' 轮 · '+x.n+' · 支持 '+x.yes+' / 反对 '+x.no+' · '+(x.result==='pass'?'立项开发':'未通过')+' · '+x.at;
+    }).join('<br>');
+  }
+}
+function vote(kind){
+  V=read(); if(!V) { V=fresh(1) }
+  if(V.settled){ toast('本轮已经结算了'); return }
+  if(V.end<=Date.now()){ settle(true); return }
+  if(V.mine===kind){
+    if(kind==='yes') V.yes=Math.max(0,V.yes-1); else V.no=Math.max(0,V.no-1);
+    V.mine=null; toast('已撤票');
+  }
+  else{
+    if(V.mine==='yes') V.yes=Math.max(0,V.yes-1);
+    if(V.mine==='no') V.no=Math.max(0,V.no-1);
+    V.mine=kind;
+    if(kind==='yes') V.yes++; else V.no++;
+    toast(kind==='yes'?'投了支持，谢谢':'记下你的意见');
+  }
+  write(V); paint();
+}
+function stamp(){ var d=new Date(); return (d.getMonth()+1)+'月'+d.getDate()+'日'}
+function settle(auto){
+  V=read(); if(!V) return;
+  var pass=(V.yes>V.no);
+  V.settled=true; V.result=pass?'pass':'fail';
+  V.history=(V.history||[]).concat([{round:V.round,n:CAND.n,yes:V.yes,no:V.no,result:V.result,at:stamp()}]);
+  write(V);
+  if(!auto){ toast(pass?'已结算：立项开发':'已结算：未通过'); paint(); }
+}
+function reset(clearVotes){
+  var old=read();
+  var nf=fresh(old?old.round+1:1);
+  if(old){ nf.history=old.history||[] }
+  if(!clearVotes&&old){ nf.yes=old.yes; nf.no=old.no }
+  write(nf); paint(); toast('本轮重新计时 10 天');
+}
+
+$('bYes').onclick=function(){vote('yes')};
+$('bNo').onclick=function(){vote('no')};
+$('devGo').onclick=function(){
+  if($('devPwd').value!==DEV_PWD){ toast('口令不对'); return }
+  $('devBox').style.display='block'; $('devPwd').value=''; toast('已解锁');
+};
+$('devSettle').onclick=function(){ if(!confirm('现在结算本轮？')) return; settle(false) };
+$('devReset').onclick=function(){ if(!confirm('重新计时 10 天，票数保留？')) return; reset(false) };
+$('devClear').onclick=function(){ if(!confirm('票数清零并重新计时？')) return; reset(true) };
+$('devPass').onclick=function(){
+  V=read()||fresh(1);
+  V.settled=true; V.result='pass';
+  V.history=(V.history||[]).concat([{round:V.round,n:CAND.n,yes:V.yes,no:V.no,result:'pass',at:stamp()}]);
+  write(V); paint(); toast('已直接立项');
+};
+
+paint();
+setInterval(function(){
+  var v=read(); if(!v) return;
+  if(!v.settled && v.end-Date.now()<=0){ settle(true); return }
+  var l=fmtLeft(v.end-Date.now());
+  if($('cdD')){ $('cdD').textContent=l[0]; $('cdH').textContent=('0'+l[1]).slice(-2);
+    $('cdM').textContent=('0'+l[2]).slice(-2); $('cdS').textContent=('0'+l[3]).slice(-2); }
+},1000);
+window.__vote=function(){return read()};
+</script>
+</body>
+</html>
