@@ -167,6 +167,30 @@ input[type=range]{width:100%;accent-color:#C9A96A;background:transparent}
   </div>
 
   <div class="card">
+    <h2>片段编辑</h2>
+    <div class="stat"><span>已选</span><b id="selInfo">未选择</b></div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn" id="bSelDel">删除片段</button>
+      <button class="btn ghost" id="bSelMute">变休止</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" id="bSelCopy">复制到末尾</button>
+      <button class="btn ghost" id="bSelClear">取消选择</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" id="bSelSharp">升半音</button>
+      <button class="btn ghost" id="bSelFlat">降半音</button>
+      <button class="btn ghost" id="bSelUp8">升八度</button>
+      <button class="btn ghost" id="bSelDn8">降八度</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" id="bSelLong">时值翻倍</button>
+      <button class="btn ghost" id="bSelShort">时值减半</button>
+    </div>
+    <div class="hint" style="margin-top:9px">在谱面上点音符选择片段：第一下记起点，第二下记终点，中间整段一起处理。删除要连点两下确认，删完还能用上面的「撤一个」找回。</div>
+  </div>
+
+  <div class="card">
     <h2>导出</h2>
     <div class="row">
       <button class="btn" id="bWav">导出 WAV</button>
@@ -550,6 +574,7 @@ function bindTrack(){
   S.notes=t.notes; S.instr=t.instr;
 }
 function curTrack(){ ensureTracks(); return S.tracks[S.ti]; }
+function setNotes(a){ ensureTracks(); var t=S.tracks[S.ti]; t.notes=a; S.notes=a; }
 
 function $(id){ return document.getElementById(id); }
 function toast(m){ var el=$('toast'); el.textContent=m; el.className='toast on'; clearTimeout(toast._t); toast._t=setTimeout(function(){ el.className='toast'; },1700); }
@@ -788,11 +813,29 @@ function draw(){
   else if(S.view==='tab') res=svgTab();
   else res=svgJianpu();
   LASTLAY=res.lay;
-  $('sheet').innerHTML='<div class="ph" id="ph"></div>'+res.html;
+  /* 片段高亮 + 每个音的点击热区（放最上层，点哪都能选中） */
+  var sel=selRange(), over='', hit='';
+  if(sel){
+    res.lay.notes.forEach(function(o){
+      var i=o.i;
+      if(i<sel[0]||i>sel[1]) return;
+      over+='<rect x="'+o.x+'" y="0" width="'+o.w+'" height="480" fill="rgba(201,169,106,.09)"/>';
+    });
+    var s0=res.lay.notes[sel[0]], s1=res.lay.notes[sel[1]];
+    if(s0&&s1){
+      over+='<line x1="'+s0.x+'" y1="0" x2="'+s0.x+'" y2="480" stroke="#C9A96A" stroke-width="1.8"/>';
+      over+='<line x1="'+(s1.x+s1.w)+'" y1="0" x2="'+(s1.x+s1.w)+'" y2="480" stroke="#C9A96A" stroke-width="1.8"/>';
+    }
+  }
+  res.lay.notes.forEach(function(o){
+    hit+='<rect class="hit" data-sel="'+o.i+'" x="'+o.x+'" y="0" width="'+o.w+'" height="480" fill="transparent"/>';
+  });
+  var sh=res.html.replace(/(<svg[^>]*>)/, '$1'+over).replace('</svg>', hit+'</svg>');
+  $('sheet').innerHTML='<div class="ph" id="ph"></div>'+sh;
   $('barTitle').textContent=S.title||'未命名乐谱';
   $('barInfo').textContent=(S.view==='staff'?'五线谱':(S.view==='tab'?'六线谱':'简谱'))+' · '+bars()+' 小节 · '+S.notes.length+' 音';
   $('vDur').textContent=seconds().toFixed(1)+' 秒';
-  drawTabs(); drawTracks();
+  drawTabs(); drawTracks(); drawSelBar();
 }
 function drawTabs(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-view]'),function(b){
@@ -860,6 +903,47 @@ function parseQuick(str){
   });
   refresh();
   return added;
+}
+
+/* ---------- 片段选择：点谱面选起止，整段删改 ---------- */
+var SEL={a:-1,b:-1}, SELARM=0, UNDO=[];
+function selRange(){
+  if(SEL.a<0 || !S.notes.length) return null;
+  var a=Math.max(0,Math.min(SEL.a,S.notes.length-1));
+  var b=Math.max(0,Math.min(SEL.b<0?SEL.a:SEL.b,S.notes.length-1));
+  if(a>b){ var t=a; a=b; b=t; }
+  return [a,b];
+}
+function clearSel(){ SEL.a=-1; SEL.b=-1; SELARM=0; }
+function beatsBefore(i){ var x=0; for(var k=0;k<i&&k<S.notes.length;k++) x+=lenOf(S.notes[k]); return x; }
+function barOf(i){ return Math.floor(beatsBefore(i)/ (S.bpb||4)) + 1; }
+function drawSelBar(){
+  var el=$('selInfo'); if(!el) return;
+  var r=selRange();
+  if(!r){ el.textContent='未选择'; return; }
+  var n=r[1]-r[0]+1;
+  el.textContent='第 '+(r[0]+1)+'–'+(r[1]+1)+' 音 · 第 '+barOf(r[0])+'–'+barOf(r[1])+' 小节 · '+n+' 个';
+}
+function pickSel(i){
+  if(!S.notes.length) return;
+  if(SEL.a<0 || SEL.b>=0){ SEL.a=i; SEL.b=-1; toast('起点：第 '+(i+1)+' 音，再点一个音选终点'); }
+  else{ SEL.b=i; var r=selRange(); toast('已选 '+r[0]+1+'–'+(r[1]+1)+'，共 '+(r[1]-r[0]+1)+' 个音'); }
+  SELARM=0; draw();
+}
+function pushUndo(){ UNDO.push(JSON.stringify(S.notes)); if(UNDO.length>20) UNDO.shift(); }
+function midiToJp(m){
+  var oct=Math.floor((m-60)/12), pc=m-(60+oct*12);
+  var T=[[1,0],[1,1],[2,0],[2,1],[3,0],[4,0],[4,1],[5,0],[5,1],[6,0],[6,1],[7,0]];
+  var t=T[(pc+12)%12]; return {p:t[0],acc:t[1],oct:oct};
+}
+function mapSel(fn,msg){
+  var r=selRange(); if(!r){ toast('先在谱面上选一段'); return; }
+  pushUndo();
+  for(var i=r[0];i<=r[1];i++) fn(S.notes[i],i);
+  clearSel(); refresh(); toast(msg);
+}
+function transposeSel(semi,msg){
+  mapSel(function(n){ if(n.rest) return; var m=midiOf(n)+semi; var j=midiToJp(m); n.p=j.p; n.acc=j.acc; n.oct=j.oct; }, msg);
 }
 
 /* ---------- 内置音源播放（不依赖振荡器） ---------- */
@@ -1331,7 +1415,8 @@ document.addEventListener('click',function(ev){
     else addNote(parseInt(el.getAttribute('data-p'),10),false);
     return;
   }
-  if(el.hasAttribute('data-trk')){ S.ti=parseInt(el.getAttribute('data-trk'),10)||0; bindTrack(); refresh(); toast('已切到'+curTrack().name); return; }
+  if(el.hasAttribute('data-sel')){ pickSel(parseInt(el.getAttribute('data-sel'),10)); return; }
+  if(el.hasAttribute('data-trk')){ S.ti=parseInt(el.getAttribute('data-trk'),10)||0; bindTrack(); clearSel(); refresh(); toast('已切到'+curTrack().name); return; }
   if(el.hasAttribute('data-oct')){ S.oct=parseInt(el.getAttribute('data-oct'),10); drawChips(); save(); return; }
   if(el.hasAttribute('data-acc')){ S.acc=parseInt(el.getAttribute('data-acc'),10); drawChips(); save(); return; }
   if(el.hasAttribute('data-dur')){ S.dur=parseFloat(el.getAttribute('data-dur')); drawChips(); save(); return; }
@@ -1356,14 +1441,18 @@ $('bMuteTrk').onclick=function(){
   var tr=curTrack(); tr.mute=!tr.mute; save(); drawTracks(); toast(tr.name+(tr.mute?' 静音':' 恢复发声'));
 };
 $('bDot').onclick=function(){ S.dot=!S.dot; drawChips(); save(); };
-$('bUndo').onclick=function(){ if(!S.notes.length){ toast('乐谱空了'); return; } S.notes.pop(); refresh(); };
-$('bClear').onclick=function(){ if(!S.notes.length) return; S.notes=[]; refresh(); toast('已清空'); };
+$('bUndo').onclick=function(){
+  if(UNDO.length){ setNotes(JSON.parse(UNDO.pop())); clearSel(); refresh(); toast('已撤销上一步'); return; }
+  if(!S.notes.length){ toast('乐谱空了'); return; }
+  S.notes.pop(); refresh();
+};
+$('bClear').onclick=function(){ if(!S.notes.length) return; setNotes([]); refresh(); toast('已清空'); };
 $('bParse').onclick=function(){
   var v=$('quick').value;
   var n=parseQuick(v);
   if(n){ toast('录入 '+n+' 个音符'); $('quick').value=''; } else toast('没认出音符，看看规则');
 };
-$('bDemo').onclick=function(){ S.notes=demoScore(); refresh(); toast('《小星星》已载入'); };
+$('bDemo').onclick=function(){ setNotes(demoScore()); refresh(); toast('《小星星》已载入'); };
 $('bDemoEns').onclick=function(){
   var mel=demoScore();
   var barLen=S.bpb||4, total=0, bars=0;
@@ -1385,6 +1474,30 @@ $('bDemoEns').onclick=function(){
   S.ti=0; bindTrack(); refresh();
   toast('三段合奏示范：旋律 + 低音 + 铃音');
 };
+$('bSelDel').onclick=function(){
+  var r=selRange(); if(!r){ toast('先在谱面上选一段'); return; }
+  var n=r[1]-r[0]+1;
+  if(!SELARM){ SELARM=1; toast('再点一次「删除片段」确认，删 '+n+' 个音'); return; }
+  pushUndo(); S.notes.splice(r[0],n); clearSel(); refresh(); toast('已删除 '+n+' 个音，可用「撤一个」找回');
+};
+$('bSelMute').onclick=function(){
+  mapSel(function(n){ n.rest=true; n.p=0; n.acc=0; n.oct=0; }, '所选片段已改成休止');
+};
+$('bSelCopy').onclick=function(){
+  var r=selRange(); if(!r){ toast('先在谱面上选一段'); return; }
+  pushUndo();
+  var add=S.notes.slice(r[0],r[1]+1).map(function(n){
+    return {p:n.p,rest:!!n.rest,oct:n.oct||0,acc:n.acc||0,len:n.len||1,dot:!!n.dot};
+  });
+  setNotes(curTrack().notes.concat(add)); clearSel(); refresh(); toast('已复制 '+add.length+' 个音到末尾');
+};
+$('bSelClear').onclick=function(){ clearSel(); draw(); toast('已取消选择'); };
+$('bSelSharp').onclick=function(){ transposeSel(1,'整段升半音'); };
+$('bSelFlat').onclick=function(){ transposeSel(-1,'整段降半音'); };
+$('bSelUp8').onclick=function(){ transposeSel(12,'整段升八度'); };
+$('bSelDn8').onclick=function(){ transposeSel(-12,'整段降八度'); };
+$('bSelLong').onclick=function(){ mapSel(function(n){ n.len=Math.min(4,(n.len||1)*2); }, '时值翻倍'); };
+$('bSelShort').onclick=function(){ mapSel(function(n){ n.len=Math.max(0.25,(n.len||1)/2); }, '时值减半'); };
 $('title').addEventListener('input',function(){ S.title=this.value.slice(0,24); $('barTitle').textContent=S.title||'未命名乐谱'; save(); });
 $('tempo').addEventListener('input',function(){ S.tempo=parseInt(this.value,10); $('vtempo').textContent=S.tempo; save(); draw(); });
 $('bpb').addEventListener('change',function(){ S.bpb=parseInt(this.value,10); refresh(); });
@@ -1392,7 +1505,7 @@ $('instr').addEventListener('change',function(){ var tr=curTrack(); tr.instr=thi
 $('bPlay').onclick=function(){ if(playState.on){ stopPlay(); } else play(); };
 $('bStop').onclick=function(){ stopPlay(); };
 $('bLoop').onclick=function(){ S.loop=!S.loop; drawChips(); save(); };
-$('bReset').onclick=function(){ S.notes=[]; S.title='未命名乐谱'; refresh(); toast('已清空重来'); };
+$('bReset').onclick=function(){ setNotes([]); S.title='未命名乐谱'; refresh(); toast('已清空重来'); };
 
 $('bWav').onclick=async function(){
   var btn=this; btn.disabled=true; btn.textContent='渲染中…';
