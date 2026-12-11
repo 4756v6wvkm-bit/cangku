@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.30",
- "code": 230,
+ "v": "2.0.31",
+ "code": 231,
  "at": "2026-12-11",
- "tagline": "乐谱十种乐器换成真实录音采样",
- "notes": "2.0.30：乐谱的十种乐器从“现算合成”换成真实录音采样了。小提琴、大提琴、低音提琴、长笛、单簧管、小号、尼龙吉他、二胡、木琴、人声，每一种都是从真实管弦乐队的录音里取出来的波形，再按音高校准到中央 C，所以同一个音在不同音色下是同一个音高，不会飘。长音用的是录 sample 里原生的循环段落做延长，不是无限重复一段算出声音，听起来没有电子音那种空洞感。木琴、吉他这类本来就会衰减的乐器不再强行循环，敲下去自然衰减；管弦类乐器按原来的循环点续音，长音能一直拉。播放和导出走同一套采样，导出的 WAV / MP3 和试听一致；单文件版、在线试玩也都带上了这些采样，断网一样能出声。",
+ "tagline": "乐谱导出 MP3 直接落到 Download/Lark",
+ "notes": "2.0.31：乐谱导出的音频不再丢进系统“下载”根目录乱堆，安卓和鸿蒙版装好之后直接保存到 Download/Lark 文件夹里，导出完会在页面上提示实际路径。做法是给 App 加了一个原生的保存通道：网页把导出的 MP3/WAV 交给 App，App 用系统媒体库写进 Download/Lark，安卓 10 及以上走 MediaStore，安卓 9 及以下落到公共下载目录的同名子文件夹，不用手动找。图片导出还是放 Download 根目录，不跟音频混在一起。网页版没有这个文件夹权限，点导出会弹出浏览器自己的保存对话框，挑一次 Download/Lark 之后浏览器会记住位置；Windows 版同理走系统保存对话框。原有的覆盖安装不丢存档没有变化。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.30.apk",
+   "f": "game-station-v2.0.31.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 6541627,
-   "url": "release/v2.0.30/game-station-v2.0.30.apk"
+   "url": "release/v2.0.31/game-station-v2.0.31.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.30-windows-setup.exe",
+   "f": "game-station-v2.0.31-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 5688212,
-   "url": "release/v2.0.30/game-station-v2.0.30-windows-setup.exe"
+   "size": 5680654,
+   "url": "release/v2.0.31/game-station-v2.0.31-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.30-windows-portable.zip",
+   "f": "game-station-v2.0.31-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 6219539,
-   "url": "release/v2.0.30/game-station-v2.0.30-windows-portable.zip"
+   "size": 6219962,
+   "url": "release/v2.0.31/game-station-v2.0.31-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.30-web.zip",
+   "f": "game-station-v2.0.31-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 6218907,
-   "url": "release/v2.0.30/game-station-v2.0.30-web.zip"
+   "size": 6219330,
+   "url": "release/v2.0.31/game-station-v2.0.31-web.zip"
   }
  ]
 }
