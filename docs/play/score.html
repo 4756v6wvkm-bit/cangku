@@ -840,24 +840,49 @@ function stopSources(){
 /* 每个音实际响多久（秒）：长音多拖一点，十六分短促 */
 function sndDurOf(n){
   var q=60/S.tempo, beats=lenOf(n), base=beats*q;
-  if(beats>=2) base += q*0.32*Math.min(beats,4)/2;
-  else if(beats<=0.25+1e-9) base=Math.max(0.07, base*0.7);
-  else if(beats<=0.5+1e-9) base*=0.9;
+  if(beats>=4-1e-9){ base += q*1.5; }            /* 全音符：多拖一拍半，明显更绵长 */
+  else if(beats>=2-1e-9){ base += q*0.75; }      /* 二分音符 */
+  else if(beats<=0.25+1e-9){ base=Math.max(0.055, base*0.5); }  /* 十六分：干脆短促 */
+  else if(beats<=0.5+1e-9){ base*=0.72; }        /* 八分 */
+  else if(beats<=1+1e-9){ base*=0.92; }          /* 四分 */
   return base;
 }
 /* 演奏总线：干声 + 一点房间反射，听起来不干瘪 */
-var EBUS=null;
+var EBUS=null, EWET=null;
+function roomIR(ctx, dur, decay){
+  var sr=ctx.sampleRate, n=Math.max(1,Math.floor(sr*dur));
+  var ir=ctx.createBuffer(2,n,sr);
+  for(var ch=0;ch<2;ch++){
+    var d=ir.getChannelData(ch);
+    for(var i=0;i<n;i++){
+      var x=i/n;
+      d[i]=(Math.random()*2-1)*Math.pow(1-x,decay)*(1-x*0.25);
+    }
+  }
+  return ir;
+}
 function playBus(){
   if(EBUS) return EBUS;
   if(!AC) return null;
   var ctx=AC;
   var master=ctx.createGain(); master.gain.value=1;
-  var dly=ctx.createDelay(0.6); dly.delayTime.value=0.09;
-  var fb=ctx.createGain(); fb.gain.value=0.17;
-  var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400; lp.Q.value=0.4;
-  var wet=ctx.createGain(); wet.gain.value=0.2;
-  master.connect(ctx.destination);
-  master.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(ctx.destination);
+  master.connect(ctx.destination);                    /* 干声直通 */
+  /* 小房间卷积混响：只加一点点，声音有空间感又不糊 */
+  try{
+    var conv=ctx.createConvolver(); conv.buffer=roomIR(ctx,0.34,2.6);
+    var wet=ctx.createGain(); wet.gain.value=0.24;
+    var damp=ctx.createBiquadFilter(); damp.type='lowpass'; damp.frequency.value=5200;
+    master.connect(conv); conv.connect(damp); damp.connect(wet); wet.connect(ctx.destination);
+    EWET=wet;
+  }catch(e){}
+  /* 一条极短的早期反射，补上贴耳的那点硬 */
+  try{
+    var dly=ctx.createDelay(0.3); dly.delayTime.value=0.045;
+    var fb=ctx.createGain(); fb.gain.value=0.12;
+    var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+    var w2=ctx.createGain(); w2.gain.value=0.1;
+    master.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(w2); w2.connect(ctx.destination);
+  }catch(e){}
   EBUS=master; return master;
 }
 function playOne(ctx, midi, at, dur){
@@ -870,20 +895,22 @@ function playOne(ctx, midi, at, dur){
   src.buffer=buf;
   src.playbackRate.value=rate;
   try{ src.detune.value=(Math.random()*8-4); }catch(e){}
-  var vel=0.82+Math.random()*0.14;
-  var tail=(dur>=0.45?0.16:(dur>=0.22?0.09:0.05));
+  var vel=0.82+Math.random()*0.13;
+  var attrs={piano:0.004,strings:0.022,synth:0.006,organ:0.010};
+  var atkBase=attrs[S.instr]||0.01;
+  var tail=(dur>=0.5?0.22:(dur>=0.22?0.1:0.045));
   var realDur=dur+tail;
-  if(buf.duration/rate < realDur*0.92){ src.loop=true; try{ src.loopStart=buf.duration*0.55; src.loopEnd=buf.duration; }catch(e){} }
+  if(buf.duration/rate < realDur*0.92){ src.loop=true; try{ src.loopStart=buf.duration*0.6; src.loopEnd=buf.duration; }catch(e){} }
   var g=ctx.createGain();
-  var atk=Math.min(0.012, dur*0.25);
+  var atk=Math.min(atkBase, Math.max(0.004, dur*0.4));
   try{
     g.gain.setValueAtTime(0.0001, at);
     g.gain.linearRampToValueAtTime(vel, at+atk);
-    if(realDur>0.5){
-      g.gain.setValueAtTime(vel, at+dur*0.55);
-      g.gain.linearRampToValueAtTime(vel*0.82, at+dur*0.95);
+    if(realDur>0.4){
+      g.gain.setValueAtTime(vel*0.97, at+dur*0.5);
+      g.gain.linearRampToValueAtTime(vel*0.78, at+dur*0.94);
     }
-    g.gain.exponentialRampToValueAtTime(0.0008, at+realDur);
+    g.gain.exponentialRampToValueAtTime(0.0006, at+realDur);
   }catch(e){ g.gain.value=vel; }
   var panned=false;
   try{ var pan=ctx.createStereoPanner(); pan.pan.value=(Math.random()*0.3-0.15); src.connect(pan); pan.connect(g); panned=true; }catch(e){}
@@ -1008,21 +1035,31 @@ function mixBuffer(){
       if(midi!==null){
         var rate=Math.pow(2,(midi-60)/12);
         var secs=sndDurOf(n)+0.2, frames=Math.floor(secs*sr), start=Math.floor(t*sr), pos=0;
+        var atkN=Math.max(8,Math.floor(0.006*sr)), relN=Math.max(16,Math.floor(0.09*sr));
         for(var k=0;k<frames;k++){
           var p=pos|0;
           if(p>=sl){ p=0; pos=0; }
           var oi=start+k;
           if(oi>=N) break;
-          out[oi]+=sd[p]*gain;
+          var env=1;
+          if(k<atkN) env=k/atkN;                                  /* 起振留一点气口 */
+          if(k>frames-relN) env*=Math.max(0,(frames-k)/relN);     /* 收尾淡出，避免咔哒 */
+          out[oi]+=sd[p]*gain*env;
           pos+=rate;
         }
       }
     }
     t+=d;
   });
-  /* 一次早期反射，避免干巴巴 */
-  var dlyS=Math.floor(0.09*sr);
-  for(var i2=dlyS;i2<N;i2++) out[i2]+=out[i2-dlyS]*0.18;
+  /* 三层早期反射 + 轻微扩散，导出听起来也有房间感 */
+  var rf=[[0.021,0.16],[0.047,0.11],[0.083,0.07]];
+  for(var r=0;r<rf.length;r++){
+    var ds=Math.floor(rf[r][0]*sr), gn=rf[r][1];
+    for(var i2=ds;i2<N;i2++) out[i2]+=out[i2-ds]*gn;
+  }
+  /* 一次简单的一阶低通，把高频毛刺磨圆一点 */
+  var prev=0;
+  for(var i3=0;i3<N;i3++){ prev=prev*0.72+out[i3]*0.28; out[i3]=prev; }
   var mx=0;
   for(var i=0;i<N;i++){ var v=out[i]; if(v<0) v=-v; if(v>mx) mx=v; }
   if(mx>0.96){ var g=0.96/mx; for(var j=0;j<N;j++) out[j]*=g; }
