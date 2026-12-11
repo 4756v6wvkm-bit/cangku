@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.22",
- "code": 222,
+ "v": "2.0.23",
+ "code": 223,
  "at": "2026-12-10",
- "tagline": "新增《函数模拟器》",
- "notes": "2.0.22：新增《函数模拟器》。内置一次、二次、反比例、三次、指数、对数、正弦、绝对值、幂函数九种模板，只填系数就能出图；也能切到「自己输函数」，直接写 2x^2-3x+1、2sin(x)+x/3 这类表达式，支持 ^ 乘方、根号、绝对值、三角与对数，写错会当场指出认不出的符号。图像可拖动平移、滚轮或按钮缩放、一键自动适配视窗；右上角解析会给出定义域断点、值域、零点、顶点与对称轴、开口方向、周期振幅、渐近线；下方数值表按 0.5／1／2 步长取值，还能导出 PNG。模板、系数与视窗自动存在本机。",
+ "tagline": "新增《乐谱》",
+ "notes": "2.0.23：新增《乐谱》。用简谱、五线谱、六线谱写曲子，三套谱共用同一份音符，切换标签就自动互相转写。音符键盘点数字直接接音符，音高 1–7、高低两个八度、升降、全到十六分音符和附点都在键盘上选；另有快捷录入，一行 1 1 5 5 | 6 6 5 - 就能写完整首。播放带跟随光标，可循环，音色有钢琴、弦乐、电子、管风琴；导出按当前速度离线渲染，直接给 WAV 和 MP3（内嵌编码器，离线可用），还能把当前那张谱导出成 PNG。曲子自动存在本机。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.22.apk",
+   "f": "game-station-v2.0.23.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 5025899,
-   "url": "release/v2.0.22/game-station-v2.0.22.apk"
+   "size": 5116152,
+   "url": "release/v2.0.23/game-station-v2.0.23.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.22-windows-setup.exe",
+   "f": "game-station-v2.0.23-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 4517524,
-   "url": "release/v2.0.22/game-station-v2.0.22-windows-setup.exe"
+   "size": 4593132,
+   "url": "release/v2.0.23/game-station-v2.0.23-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.22-windows-portable.zip",
+   "f": "game-station-v2.0.23-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 4704275,
-   "url": "release/v2.0.22/game-station-v2.0.22-windows-portable.zip"
+   "size": 4792957,
+   "url": "release/v2.0.23/game-station-v2.0.23-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.22-web.zip",
+   "f": "game-station-v2.0.23-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 4703643,
-   "url": "release/v2.0.22/game-station-v2.0.22-web.zip"
+   "size": 4792325,
+   "url": "release/v2.0.23/game-station-v2.0.23-web.zip"
   }
  ]
 }
