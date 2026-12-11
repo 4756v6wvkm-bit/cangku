@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.29",
- "code": 229,
+ "v": "2.0.30",
+ "code": 230,
  "at": "2026-12-11",
- "tagline": "乐谱多声部合奏，乐器扩到 14 种",
- "notes": "2.0.29：乐谱能多声部合奏了。一首曲子可以拆成多条声部，每条声部有自己的名字、自己的音色和自己的音符，播放时同时响就是合奏——旋律走主音色、低音铺底、高音或铃音做点缀，层次分开之后整首曲子厚实很多。声部可以随时加、删、静音，最多 8 条，切声部只影响编辑，不动别的声部；老存档打开会自动变成一条声部，之前的曲子不会丢。乐器从 4 种扩到 14 种：钢琴、弦乐组、电子、管风琴这四组是内嵌采样，另外十种小提琴、大提琴、低音提琴、长笛、单簧管、小号、尼龙吉他、二胡、木琴、人声是用合成方式现算的，各有自己的泛音结构和起振、颤音，不加网络也能出声。播放和导出都按多声部混音，导出峰值做过归一，不会爆音；另外三声部合奏示范一键就能听。",
+ "tagline": "乐谱十种乐器换成真实录音采样",
+ "notes": "2.0.30：乐谱的十种乐器从“现算合成”换成真实录音采样了。小提琴、大提琴、低音提琴、长笛、单簧管、小号、尼龙吉他、二胡、木琴、人声，每一种都是从真实管弦乐队的录音里取出来的波形，再按音高校准到中央 C，所以同一个音在不同音色下是同一个音高，不会飘。长音用的是录 sample 里原生的循环段落做延长，不是无限重复一段算出声音，听起来没有电子音那种空洞感。木琴、吉他这类本来就会衰减的乐器不再强行循环，敲下去自然衰减；管弦类乐器按原来的循环点续音，长音能一直拉。播放和导出走同一套采样，导出的 WAV / MP3 和试听一致；单文件版、在线试玩也都带上了这些采样，断网一样能出声。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.29.apk",
+   "f": "game-station-v2.0.30.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
-   "size": 5730619,
-   "url": "release/v2.0.29/game-station-v2.0.29.apk"
+   "size": 6541627,
+   "url": "release/v2.0.30/game-station-v2.0.30.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.29-windows-setup.exe",
+   "f": "game-station-v2.0.30-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 5117478,
-   "url": "release/v2.0.29/game-station-v2.0.29-windows-setup.exe"
+   "size": 5688212,
+   "url": "release/v2.0.30/game-station-v2.0.30-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.29-windows-portable.zip",
+   "f": "game-station-v2.0.30-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 5407373,
-   "url": "release/v2.0.29/game-station-v2.0.29-windows-portable.zip"
+   "size": 6219539,
+   "url": "release/v2.0.30/game-station-v2.0.30-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.29-web.zip",
+   "f": "game-station-v2.0.30-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 5406741,
-   "url": "release/v2.0.29/game-station-v2.0.29-web.zip"
+   "size": 6218907,
+   "url": "release/v2.0.30/game-station-v2.0.30-web.zip"
   }
  ]
 }
