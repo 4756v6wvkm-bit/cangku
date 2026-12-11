@@ -1,42 +1,42 @@
 {
  "name": "游戏小站",
- "v": "2.0.26",
- "code": 226,
+ "v": "2.0.27",
+ "code": 227,
  "at": "2026-12-11",
- "tagline": "底部新增投票，候选《电脑病毒模拟器》",
- "notes": "2.0.26：底部导航加了「投票」。投票页里挂着一款还没做的软件，本轮是《电脑病毒模拟器》，先挂 10 天，页面上有倒计时和支持率条。点「支持」或「不感兴趣」各算一票，同一台设备一轮一票，可以改票也能撤票；到期自动结算，支持票多于反对票就立项开发，结算记录留在页面里。首页底部还有一条常驻条，直接显示当前候选和剩余天数。投票页带开发者入口：口令 540888 可以提前结算、重置 10 天计时、清空票数或直接立项。",
+ "tagline": "乐谱记号补齐，长音真的拖满",
+ "notes": "2.0.27：乐谱的简谱记号补齐，按标准写法显示：全音符是数字后面三条延音线，二分音符一条，附点音符在数字右侧点一个实心点，八分音符在数字下面一条减时线，十六分音符两条；低音点画在减时线下面，不再和横线挤在一起。声音也跟着对上了：中音、高音、低音按八度真的差一个音，同一首里全音符会拖满两拍多的长度、八分和十六分又短又快；以前长音超过采样长度就断在半路，现在会自动续着响到该有的时值再淡出，导出 WAV / MP3 也一样。投票页去掉了明面上的口令提示，开发者操作仍要口令才能解锁。",
  "files": [
   {
    "k": "apk",
    "n": "Android 安装包",
-   "f": "game-station-v2.0.26.apk",
+   "f": "game-station-v2.0.27.apk",
    "hint": "安卓 8.0+ · 覆盖安装不丢存档",
    "size": 5726523,
-   "url": "release/v2.0.26/game-station-v2.0.26.apk"
+   "url": "release/v2.0.27/game-station-v2.0.27.apk"
   },
   {
    "k": "exe",
    "n": "Windows 安装包",
-   "f": "game-station-v2.0.26-windows-setup.exe",
+   "f": "game-station-v2.0.27-windows-setup.exe",
    "hint": "NSIS 安装 · 桌面快捷方式",
-   "size": 5118692,
-   "url": "release/v2.0.26/game-station-v2.0.26-windows-setup.exe"
+   "size": 5120572,
+   "url": "release/v2.0.27/game-station-v2.0.27-windows-setup.exe"
   },
   {
    "k": "zip",
    "n": "Windows 免安装",
-   "f": "game-station-v2.0.26-windows-portable.zip",
+   "f": "game-station-v2.0.27-windows-portable.zip",
    "hint": "解压即玩 · 免安装",
-   "size": 5403306,
-   "url": "release/v2.0.26/game-station-v2.0.26-windows-portable.zip"
+   "size": 5403475,
+   "url": "release/v2.0.27/game-station-v2.0.27-windows-portable.zip"
   },
   {
    "k": "web",
    "n": "网页版",
-   "f": "game-station-v2.0.26-web.zip",
+   "f": "game-station-v2.0.27-web.zip",
    "hint": "解压后打开 index.html",
-   "size": 5402674,
-   "url": "release/v2.0.26/game-station-v2.0.26-web.zip"
+   "size": 5402843,
+   "url": "release/v2.0.27/game-station-v2.0.27-web.zip"
   }
  ]
 }
