@@ -81,22 +81,19 @@ h1{font:500 30px/1.2 "Songti SC","SimSun",serif;letter-spacing:.16em;margin:12px
 <div class="rule"></div>
 
 <div class="card">
-  <div class="row" style="padding-top:0"><span>本轮规则</span><b>1 款候选 · 挂 10 天 · 到期票高者开发</b></div>
-  <div class="row"><span>本轮候选</span><b id="candName">《电脑病毒模拟器》</b></div>
+  <div class="row" style="padding-top:0"><span>本轮规则</span><b>候选中已立项的不再挂票 · 新候选待公布</b></div>
+  <div class="row"><span>本轮候选</span><b id="candName">暂无（上一款已立项）</b></div>
   <div class="row"><span>我的身份</span><b id="meName">未登录（本机投票）</b></div>
   <div class="row"><span>本轮编号</span><b id="rd">第 1 轮</b><em id="rdSpan">10 天</em></div>
 </div>
 
 <div class="card hero" id="heroCard">
-  <span class="badge" id="statusBadge">投票中</span>
-  <div class="cname" id="cName">《电脑病毒模拟器》</div>
-  <div class="cen">COMPUTER VIRUS SIMULATOR · 未开发</div>
-  <p class="desc" id="cDesc">你写出一支病毒，然后看着它在网络里自己长大。选传播路径、挑宿主、绕杀软、扛舆论，也顺手做解药和疫苗，最后看它到底毁掉多少台机器——或者被人类围剿。</p>
-  <div class="li">病毒编辑器：传播方式（邮件附件、U 盘摆渡、供应链、漏洞蠕虫）、潜伏期、变异率、破坏方式</div>
-  <div class="li">全球地图：按真实城市扩散，网速和人口密度影响传播速度</div>
-  <div class="li">攻防对抗：杀软特征库更新、企业断网隔离、白帽追踪溯源</div>
-  <div class="li">舆论与法律：媒体恐慌、股价波动、被立案追责的结局线</div>
-  <div class="li">另一条路：转型做杀毒厂，用你自己造的毒来卖解药</div>
+  <span class="badge warn" id="statusBadge">候 选 空 缺</span>
+  <div class="cname" id="cName">本 轮 暂 无 候 选</div>
+  <div class="cen">NEXT PROJECT · 待 公 布</div>
+  <p class="desc" id="cDesc">《电脑病毒模拟器》已经在开发中，按规则从投票页撤下：投过它的票不再重复挂，也不会再有第二份同样的候选占位。下一款候选公布后，这里会重新开放投票，还是 1 款挂 10 天、到期按本机票数结算。</p>
+  <div class="li">已立项：《电脑病毒模拟器》 · 研发 · 投放 · 对抗 · 洗白，进度看更新日志</div>
+  <div class="li">投票暂停期间，本页只保留历史结算记录与开发者操作</div>
 
   <div class="bar"><i id="barYes"></i></div>
   <div class="pct"><span id="pYes">支持 0 票</span><span id="pNo">不感兴趣 0 票</span></div>
@@ -148,10 +145,7 @@ h1{font:500 30px/1.2 "Songti SC","SimSun",serif;letter-spacing:.16em;margin:12px
 var KEY='wing.vote.v1';
 var DAY=86400000, ROUND_DAYS=10;
 var DEV_PWD='540888';
-var CAND={
-  k:'virus', n:'《电脑病毒模拟器》', en:'COMPUTER VIRUS SIMULATOR',
-  desc:'你写出一支病毒，然后看着它在网络里自己长大。选传播路径、挑宿主、绕杀软、扛舆论，也顺手做解药和疫苗，最后看它到底毁掉多少台机器——或者被人类围剿。'
-};
+var CAND=null; /* 《电脑病毒模拟器》已立项开发，本轮投票页不再挂它 */
 var V=null;
 
 function $(id){return document.getElementById(id)}
@@ -165,7 +159,7 @@ function read(){
 function write(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function fresh(round){
   var now=Date.now();
-  return {round:round||1,start:now,end:now+ROUND_DAYS*DAY,cand:CAND.k,yes:0,no:0,mine:null,settled:false,result:'',history:[]};
+  return {round:round||1,start:now,end:now+ROUND_DAYS*DAY,cand:(CAND?CAND.k:''),yes:0,no:0,mine:null,settled:false,result:'',history:[]};
 }
 function meName(){
   try{
@@ -187,10 +181,10 @@ function paint(){
   if(!V.settled && left<=0) settle(true);
   V=read();
 
-  $('candName').textContent=CAND.n;
+  $('candName').textContent=CAND?CAND.n:'暂无（上一款已立项）';
   $('meName').textContent=meName();
   $('rd').textContent='第 '+V.round+' 轮';
-  $('cName').textContent=CAND.n;
+  $('cName').textContent=CAND?CAND.n:'本 轮 暂 无 候 选';
 
   var tot=V.yes+V.no, pct= tot? Math.round(V.yes*100/tot):0;
   $('barYes').style.width=(tot? pct:0)+'%';
@@ -198,7 +192,14 @@ function paint(){
   $('pNo').textContent='不感兴趣 '+V.no+' 票';
 
   var badge=$('statusBadge');
-  if(V.settled){
+  if(!CAND){
+    badge.className='badge warn'; badge.textContent='候 选 空 缺';
+    $('bYes').disabled=true; $('bNo').disabled=true;
+    $('bYes').textContent='支 持'; $('bNo').textContent='不 感 兴 趣';
+    $('voteTip').textContent='《电脑病毒模拟器》已立项开发，不再挂在投票页。下一款候选公布后这里重新开放。';
+    $('cdBox').style.display='none';
+  }else if(V.settled){
+    $('cdBox').style.display='';
     badge.className='badge '+(V.result==='pass'?'ok':'warn');
     badge.textContent=(V.result==='pass'?'已立项 · 开发中':'未通过 · 本轮结束');
     $('bYes').disabled=true; $('bNo').disabled=true;
@@ -206,6 +207,7 @@ function paint(){
       ? '本轮已通过，'+CAND.n+'开始开发，进展看更新日志。下一款候选等本轮结束后公布。'
       : '本轮没到半数支持，这一款先押后，下一款候选会重新挂 10 天。');
   }else{
+    $('cdBox').style.display='';
     badge.className='badge'; badge.textContent='投票中';
     $('bYes').disabled=false; $('bNo').disabled=false;
     $('bYes').textContent=(V.mine==='yes'?'已 投 支 持':'支 持');
@@ -216,17 +218,18 @@ function paint(){
   var l=fmtLeft(left);
   $('cdD').textContent=l[0]; $('cdH').textContent=('0'+l[1]).slice(-2);
   $('cdM').textContent=('0'+l[2]).slice(-2); $('cdS').textContent=('0'+l[3]).slice(-2);
-  $('rdSpan').textContent=V.settled?'已结束':'剩 '+Math.max(1,Math.ceil(left/DAY))+' 天';
+  $('rdSpan').textContent=!CAND?'暂停':(V.settled?'已结束':'剩 '+Math.max(1,Math.ceil(left/DAY))+' 天');
 
   var h=V.history||[];
-  if(!h.length){ $('histBox').textContent='还没有结算过。10 天到期后，票数高的那一款自动进入开发。'; }
+  if(!h.length){ $('histBox').textContent='还没有结算过。有候选时 10 天到期、票高者进入开发。'; }
   else{
     $('histBox').innerHTML=h.map(function(x){
-      return '第 '+x.round+' 轮 · '+x.n+' · 支持 '+x.yes+' / 反对 '+x.no+' · '+(x.result==='pass'?'立项开发':'未通过')+' · '+x.at;
+      return '第 '+x.round+' 轮 · '+x.n+' · 支持 '+x.yes+' / 反对 '+x.no+' · '+(x.result==='pass'?'立项开发':(x.result==='empty'?'无候选':'未通过'))+' · '+x.at;
     }).join('<br>');
   }
 }
 function vote(kind){
+  if(!CAND){ toast('本轮没有候选，等下一款公布'); return }
   V=read(); if(!V) { V=fresh(1) }
   if(V.settled){ toast('本轮已经结算了'); return }
   if(V.end<=Date.now()){ settle(true); return }
@@ -246,6 +249,12 @@ function vote(kind){
 function stamp(){ var d=new Date(); return (d.getMonth()+1)+'月'+d.getDate()+'日'}
 function settle(auto){
   V=read(); if(!V) return;
+  if(!CAND){
+    V.settled=true; V.result='empty';
+    V.history=(V.history||[]).concat([{round:V.round,n:'暂无候选',yes:0,no:0,result:'empty',at:stamp()}]);
+    write(V); if(!auto) paint();
+    return;
+  }
   var pass=(V.yes>V.no);
   V.settled=true; V.result=pass?'pass':'fail';
   V.history=(V.history||[]).concat([{round:V.round,n:CAND.n,yes:V.yes,no:V.no,result:V.result,at:stamp()}]);
@@ -270,6 +279,7 @@ $('devSettle').onclick=function(){ if(!confirm('现在结算本轮？')) return;
 $('devReset').onclick=function(){ if(!confirm('重新计时 10 天，票数保留？')) return; reset(false) };
 $('devClear').onclick=function(){ if(!confirm('票数清零并重新计时？')) return; reset(true) };
 $('devPass').onclick=function(){
+  if(!CAND){ toast('本轮没有候选，先等下一款'); return }
   V=read()||fresh(1);
   V.settled=true; V.result='pass';
   V.history=(V.history||[]).concat([{round:V.round,n:CAND.n,yes:V.yes,no:V.no,result:'pass',at:stamp()}]);
