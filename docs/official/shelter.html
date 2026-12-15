@@ -7,22 +7,27 @@
 <style>
 :root{--bg:#0B0B09;--ink:#E9DFC7;--dim:#9C9179;--gold:#C9A96A;--line:rgba(201,169,106,.22);--red:#C4665A;--green:#7FA37A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC",system-ui,sans-serif}
-body{padding:0 0 34px;background:radial-gradient(120% 60% at 50% 0%,#16130D 0%,#0B0B09 60%)}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
-a.back{display:inline-block;margin:14px 0 0;font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 12px}
-h1{font:400 24px/1.3 "Songti SC",serif;letter-spacing:.18em;margin:16px 0 4px}
-.sub{font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+body{padding-bottom:86px}
+a{color:inherit;text-decoration:none}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+h1{font:400 26px/1.4 "Songti SC",Georgia,serif;letter-spacing:.28em;margin:16px 0 4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.back{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:5px 12px;margin-top:14px}
+.sub{font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
 .bar{position:sticky;top:0;z-index:20;background:#0b0b09;box-shadow:0 6px 14px rgba(0,0,0,.5);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;gap:10px;padding:9px 16px;font-size:11.5px;align-items:center;flex-wrap:wrap}
 .bar b{font-weight:500;color:#F3E7CC}
 .bar .t{color:var(--dim);font-size:10.5px;letter-spacing:.06em}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;appearance:none;border:1px solid var(--line);background:none;color:var(--dim);border-radius:16px;padding:5px 11px;font-size:11.5px;letter-spacing:.06em}
+.tabs button.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F5EAD2}
 .card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008))}
 .card h2{font:400 15px/1.4 "Songti SC",serif;letter-spacing:.14em;margin:0 0 10px;color:#EFE4CA}
 .hint{font-size:11.5px;color:var(--dim);line-height:1.7}
 .btn{appearance:none;border:1px solid rgba(201,169,106,.5);background:rgba(201,169,106,.14);color:#F3E7CC;
- font:13px/1 inherit;padding:11px 14px;border-radius:10px;cursor:pointer;letter-spacing:.06em}
+ border-radius:10px;padding:10px 12px;font-size:13px;letter-spacing:.06em;font-family:inherit;cursor:pointer}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
 .btn.danger{border-color:rgba(196,102,90,.55);background:rgba(196,102,90,.12);color:#E7C8C0}
@@ -30,15 +35,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .row{display:flex;gap:9px;flex-wrap:wrap}
 .row>.btn{flex:1 1 130px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;background:none}
+.chip{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;background:none;font-family:inherit}
 .chip.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F5EAD2}
-input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
- background:rgba(255,255,255,.04);color:#F0E5CC;font-size:14px;outline:none}
-input[type=text]:focus{border-color:rgba(201,169,106,.65)}
+input[type=text]{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;
+ color:var(--ink);padding:11px 12px;font-size:14px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:rgba(201,169,106,.6)}
 .stat{display:flex;justify-content:space-between;font-size:12px;margin:2px 0 2px;gap:10px}
-.stat span{color:var(--dim)}
+.stat span{color:var(--dim);flex:0 1 auto}
+.stat b{text-align:right;max-width:66%;font-weight:500}
 .v{color:#F3E7CC}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .kv{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.022);min-width:0}
 .kv i{display:block;font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--dim);margin-bottom:3px}
 .kv b{font-weight:500;font-size:15px;color:#F3E7CC;font-family:Georgia,"Songti SC",serif;word-break:break-all}
@@ -53,7 +60,8 @@ input[type=text]:focus{border-color:rgba(201,169,106,.65)}
 .modal{width:100%;max-width:380px;border:1px solid rgba(201,169,106,.5);border-radius:16px;padding:20px;background:linear-gradient(180deg,#1B1710,#0E0D09);max-height:86vh;overflow:auto}
 .modal h3{font:400 18px/1.3 "Songti SC",serif;letter-spacing:.14em;margin:0 0 8px;color:#F1E5CA}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(20,18,14,.95);
- border:1px solid rgba(201,169,106,.5);color:#EADFC8;padding:9px 14px;border-radius:10px;font-size:12px;opacity:0;transition:.22s;z-index:60;max-width:88vw;text-align:center}
+ border:1px solid rgba(201,169,106,.4);color:#F3E7CC;font-size:12.5px;padding:9px 15px;border-radius:20px;
+ opacity:0;transition:.2s;pointer-events:none;z-index:60;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .tag{display:inline-block;font-size:10px;letter-spacing:.1em;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--dim);margin-right:6px}
 .build{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(201,169,106,.12)}
@@ -70,16 +78,49 @@ input[type=text]:focus{border-color:rgba(201,169,106,.65)}
 .tech .tn i{font-style:normal;display:block;font-size:10.5px;color:var(--dim);line-height:1.55;margin-top:2px}
 .tech .up{font-size:11.5px;padding:8px 10px;border-radius:8px;white-space:nowrap}
 .tech.got .tn b{color:#8FA97F}
-.techbox{max-height:300px;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.techbox{max-height:340px;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
 .goalbar{height:6px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:6px}
 .goalbar i{display:block;height:100%;background:linear-gradient(90deg,#8B6F3E,#DCC290);width:0}
 .bigbtn{width:100%;padding:15px 14px;font-size:14px;letter-spacing:.2em}
 .mono{font-family:Georgia,"Songti SC",serif}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(180deg,rgba(11,11,9,.6),#0b0b09 40%);
+ border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.foot .wrap{display:flex;gap:9px;padding:0}
+.foot .btn{flex:1}
+.flag{width:46px;height:46px;border-radius:50%;border:1px solid rgba(201,169,106,.55);display:flex;align-items:center;
+ justify-content:center;font:400 19px/1 "Songti SC",serif;color:#F1E5CA;letter-spacing:-.04em;flex:0 0 auto;
+ background:radial-gradient(circle at 35% 30%,rgba(201,169,106,.26),rgba(201,169,106,.05))}
+.hd{display:flex;gap:12px;align-items:center}
+.hd .nm{flex:1;min-width:0}
+.hd .nm b{display:block;font:400 16px/1.35 "Songti SC",serif;letter-spacing:.1em;color:#F1E5CA}
+.hd .nm i{font-style:normal;font-size:10.5px;color:var(--dim);display:block;margin-top:3px}
+.bar2{height:5px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:5px}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#7c6640,#C9A96A)}
+.bar2.bad i{background:linear-gradient(90deg,#7a3f38,#C4665A)}
+.bar2.good i{background:linear-gradient(90deg,#4e6b4a,#7FA37A)}
+.res{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;padding:6px 0;border-bottom:1px dashed rgba(201,169,106,.1)}
+.res:last-child{border-bottom:0}
+.res b{font-weight:500;color:#F3E7CC;font-family:Georgia,"Songti SC",serif}
+.res i{font-style:normal;font-size:10.5px;color:var(--dim)}
+canvas{width:100%;height:132px;display:block}
+.dcard{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.dcard .top{display:flex;justify-content:space-between;font-size:12.5px;color:#EFE4CA}
+.dcard .top span{color:var(--dim);font-size:11px}
+.dcard .fx{font-size:10.5px;color:var(--dim);margin-top:3px;line-height:1.5}
+.dip{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:9px}
+.dip .n{display:flex;justify-content:space-between;font-size:13px;color:#EFE4CA}
+.dip .n span{font-size:10.5px;color:var(--dim)}
+.dip .row{margin-top:8px;gap:6px}
+.dip .row .btn{flex:1 1 70px;font-size:11.5px;padding:7px 6px;border-radius:7px}
+.sev{font-size:10.5px;color:var(--dim);text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
 
-<div class="bar"><div class="wrap" id="bar"><span class="t">未开工</span></div></div>
+<div class="bar">
+  <div class="wrap" id="bar"><span class="t">未开工</span></div>
+  <div class="tabs" id="tabs"></div>
+</div>
 
 <div class="wrap">
   <a class="back" href="index.html">← 返回小站</a>
@@ -89,7 +130,7 @@ input[type=text]:focus{border-color:rgba(201,169,106,.65)}
 
   <div id="app"></div>
 
-  <div class="card">
+  <div class="card" id="logCard">
     <h2>年 表</h2>
     <div class="log" id="log"></div>
   </div>
@@ -101,20 +142,25 @@ input[type=text]:focus{border-color:rgba(201,169,106,.65)}
   <p class="hint" style="margin-top:12px">纯数值推演游戏，一切建设与人口都是抽象数字，不对应任何真实工程。数值只为好玩。</p>
 </div>
 
+<div class="foot" id="foot" style="display:none"><div class="wrap">
+  <button class="btn" id="bTurn">推 进 一 月</button>
+  <button class="btn ghost" id="bYear">推 进 一 年</button>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
 'use strict';
-var KEY='wing.shelter.v1';
-var MAXL=10000, MAXA=1e13, MAXC=1e10, MAXB=40;
+var KEY='wing.shelter.v1', PKEY='wing.shelter.plans.v1', BKEY='wing.shelter.best.v1';
+var MAXL=10000, MAXA=1e13, MAXC=1e10, MAXB=40, MAXD=30, MAXM=20, MAXSEV=10;
 var $=function(id){ return document.getElementById(id); };
-function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(function(){ el.classList.remove('on'); },1800); }
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(function(){ el.classList.remove('on'); },1900); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 function rnd(a,b){ return a+Math.random()*(b-a); }
 
-/* 数字缩写 */
+/* 数字 */
 function big(n){
   if(!isFinite(n)) n=0;
   var s=n<0?'-':''; n=Math.abs(n);
@@ -125,6 +171,7 @@ function big(n){
   if(n>=10) return s+n.toFixed(1);
   return s+n.toFixed(2);
 }
+function pnum(n){ return n<100? Math.round(n) : big(n); }
 function ppl(n){ return (n<1e4? Math.round(n).toString() : big(n))+' 人'; }
 function costText(n){ return n<1000? Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',') : big(n); }
 function areaText(m2){
@@ -132,62 +179,135 @@ function areaText(m2){
   return big(m2/1e6)+' km²';
 }
 
+/* ---------- 末日成因 ---------- */
+var CAUSES=[
+  {k:'sun', n:'太阳晚期膨胀', d:'太阳老了，地表常年一百多度，白天出不了门。好在外头晒得狠，太阳能板随便铺。',
+   fx:'供电 +50% · 物资 -12%', mod:{power:1.5, mat:0.88}, tag:'热'},
+  {k:'nuke', n:'核战争', d:'一百万颗弹头把地表犁了一遍，辐射尘遮住太阳三十年。废墟里的旧机器还没烂完。',
+   fx:'人口增长 -45% · 勘探收获 +60%', mod:{grow:0.55, exp:1.6}, tag:'尘'},
+  {k:'nova', n:'超新星爆发', d:'三十光年外那颗星炸了，大气被剥离，地表就是真空。天上只剩一片蓝得发黑的星空。',
+   fx:'物资 -18% · 科技 +18%', mod:{mat:0.82, tech:1.18}, tag:'空'},
+  {k:'zombie', n:'丧尸末日', d:'会走的东西遍地都是。逃进来的人多，但门外的动静从没停过。',
+   fx:'招人便宜 20% · 袭击频繁 · 必须守住闸口', mod:{recruit:0.8, raid:2.4}, tag:'尸'},
+  {k:'rain', n:'暴雨末日', d:'雨下了四十年，海面每年抬一寸，能站的地方越来越少。水到是不缺，缺的是干土。',
+   fx:'面积造价 +15% · 食物 +15%', mod:{areaCost:1.15, food:1.15}, tag:'雨'},
+  {k:'cold', n:'极寒末日', d:'零下七十度，地表冻成一块铁。供暖吃掉不少电力，机器到是凉快得很。',
+   fx:'供暖耗电 +25% · 科技 +12%', mod:{powerUse:1.25, tech:1.12}, tag:'寒'}
+];
 var SITES=[
-  {k:'harbor', name:'废弃港口', note:'旧集装箱码头，堆场里的物资还能翻出来：起步物资 +400', mat:400},
+  {k:'harbor', name:'废弃港口', note:'旧集装箱码头，堆场里的物资还能翻出来：起步建材 +400', mat:400},
   {k:'mountain', name:'山体洞库', note:'天然岩层好掘进：层数造价 -12%', layCut:.12},
   {k:'desert', name:'沙漠腹地', note:'地面太阳能充裕：起步电站多 1 级', gen:1},
   {k:'polar', name:'极地冰盖', note:'低温好散热，机器跑得稳：科技产出 +12%', techMul:1.12},
   {k:'seabed', name:'海底基座', note:'海床平坦好扩：面积造价 -12%', areaCut:.12}
 ];
 
+/* ---------- 科技 ---------- */
 var TECHS=[
   {k:'box', n:'集装箱改造', c:40, d:'把破箱子的骨架重新焊一遍，容量 +25%', e:{cap:1.25}},
-  {k:'farm1', n:'垂直农场', c:120, d:'一层变三层，物资产出 +40%', e:{mat:1.4}},
+  {k:'farm1', n:'垂直农场', c:120, d:'一层变三层，食物 +40%', e:{food:1.4}},
+  {k:'water1', n:'闭路水循环', c:200, d:'水不再靠天，循环率上去了：水 +45%', e:{water:1.45}},
   {k:'air', n:'空气循环', c:300, d:'氧气不再靠钢瓶，士气 +6', e:{morale:6}},
   {k:'mod', n:'模块化舱段', c:900, d:'预制舱段吊装，一切造价 -10%', e:{cost:.9}},
-  {k:'fission', n:'小型裂变堆', c:2500, d:'电力 +60%', e:{power:1.6}},
+  {k:'fission', n:'小型裂变堆', c:2500, d:'供电 +60%', e:{power:1.6}},
   {k:'dig', n:'深层掘进', c:8000, d:'掘进机换代，层数造价 -15%', e:{layCut:.15}},
-  {k:'protein', n:'合成蛋白', c:2.5e4, d:'物资消耗 -25%', e:{use:.75}},
-  {k:'neural', n:'神经协作网', c:8e4, d:'研究员思路互通，科技 +35%', e:{tech:1.35}},
-  {k:'crete', n:'自修复混凝土', c:2.5e5, d:'裂缝自己长回去，造价再 -20%', e:{cost:.8}},
-  {k:'dome', n:'生态穹顶', c:8e5, d:'物资 +60%，士气 +8', e:{mat:1.6, morale:8}},
-  {k:'fusion', n:'聚变堆', c:2.5e6, d:'电力 +120%', e:{power:2.2}},
-  {k:'quantum', n:'量子算力', c:8e6, d:'科技 +60%', e:{tech:1.6}},
-  {k:'clone', n:'人口合成', c:2.5e7, d:'招人花费 -30%，自然增长更快', e:{recruit:.7, grow:1.5}},
-  {k:'holo', n:'全息管理', c:8e7, d:'士气 +10，自动分工更稳', e:{morale:10}},
-  {k:'vault', n:'曲率仓储', c:2e8, d:'物资 +100%', e:{mat:2}}
+  {k:'protein', n:'合成蛋白', c:2.5e4, c2:20, d:'食物消耗 -25%', e:{foodUse:.75}},
+  {k:'neural', n:'神经协作网', c:8e4, c2:40, d:'研究员思路互通，科技 +35%', e:{tech:1.35}},
+  {k:'secnet', n:'防御网', c:2e5, c2:80, d:'外围雷场与射击位：灾害损失 -30%', e:{dis:.7}},
+  {k:'crete', n:'自修复混凝土', c:2.5e5, c2:60, d:'裂缝自己长回去，造价再 -20%', e:{cost:.8}},
+  {k:'dome', n:'生态穹顶', c:8e5, c2:120, d:'食物 +60%，生态 +16，士气 +8', e:{food:1.6, morale:8, eco:16}},
+  {k:'agro', n:'自动化农场', c:2.2e6, c2:180, d:'无人农机昼夜不停：食物 +50%', e:{food:1.5}},
+  {k:'fusion', n:'聚变堆', c:2.5e6, c2:200, d:'供电 +120%', e:{power:2.2}},
+  {k:'nano', n:'纳米装配', c:6e6, c2:260, d:'分子级拼装，一切造价 -18%', e:{cost:.82}},
+  {k:'quantum', n:'量子算力', c:1.2e7, c2:320, d:'科技 +60%', e:{tech:1.6}},
+  {k:'clone', n:'人口合成', c:2.5e7, c2:400, d:'招人花费 -30%，自然增长更快', e:{recruit:.7, grow:1.5}},
+  {k:'gene', n:'基因库', c:6e7, c2:600, d:'容量 +30%，疫病少一半', e:{cap:1.3, plague:.5}},
+  {k:'holo', n:'全息管理', c:8e7, c2:500, d:'士气 +10，自动分工更稳', e:{morale:10}},
+  {k:'shield', n:'地磁护盾', c:1.5e8, c2:800, d:'人为撑起磁层：灾害损失再 -40%', e:{dis:.6}},
+  {k:'vault', n:'曲率仓储', c:2e8, c2:700, d:'物资 +100%，仓储模块效果翻倍', e:{mat:2}},
+  {k:'hive', n:'蜂群施工', c:4e8, c2:1200, d:'工程师被拆成蜂群：自动施工 +70%', e:{bp:1.7}},
+  {k:'ring', n:'轨道环', c:9e8, c2:2000, d:'绕地一圈的居住环，容量 +60%', e:{cap:1.6}},
+  {k:'starcom', n:'深空通信', c:2e9, c2:3000, d:'科技 +20%，星港造价 -25%', e:{tech:1.2, star:.75}}
 ];
+
+/* ---------- 分区 / 模块 / 派系 ---------- */
+var DIST=[
+  {k:'res', n:'居住区', d:'每级容量 +5%，士气更稳', fx:function(l){ return '容量 ×'+(1+0.05*l).toFixed(2); }},
+  {k:'ind', n:'工业区', d:'每级建材产出 +7%', fx:function(l){ return '建材 ×'+(1+0.07*l).toFixed(2); }},
+  {k:'sci', n:'科研区', d:'每级科技产出 +7%', fx:function(l){ return '科技 ×'+(1+0.07*l).toFixed(2); }},
+  {k:'agr', n:'农业区', d:'每级食物 +5%、生态 +1', fx:function(l){ return '食物 ×'+(1+0.05*l).toFixed(2); }},
+  {k:'sec', n:'安保区', d:'每级灾害损失 -2%（最多 -45%）', fx:function(l){ return '减伤 '+Math.min(45,l*2)+'%'; }}
+];
+var MODS=[
+  {k:'eco', n:'生态舱', d:'每座生态 +4、食物 +3%'},
+  {k:'calc', n:'算力中心', d:'每座科技 +8%'},
+  {k:'store', n:'仓储模块', d:'每座建材 +9%'},
+  {k:'def', n:'防御模块', d:'每座灾害减伤 5%、士气 +1'}
+];
+var FACT=[
+  {k:'sci', n:'科研派', d:'多买科技他们会高兴；长期不研究就闹'},
+  {k:'live', n:'生存派', d:'种地、招医、修水管他们就安心'},
+  {k:'exp', n:'扩张派', d:'往上加层、往外摊面积是他们的信条'}
+];
+var BASE={eng:.20, res:.24, farm:.18, guard:.10, medic:.09, maint:.12, expl:.07};
+var PRESETS={
+  bal:{n:'均衡', m:{}},
+  build:{n:'建设优先', m:{eng:1.5, maint:1.25, farm:.9, res:.85, expl:.9}},
+  sci:{n:'科研优先', m:{res:1.55, eng:.85, farm:.95, maint:.95}},
+  self:{n:'自给优先', m:{farm:1.5, medic:1.2, maint:1.1, eng:.9, res:.9}},
+  def:{n:'防御优先', m:{guard:1.8, maint:1.2, medic:1.1, farm:1.05}}
+};
 
 function fresh(){
   return {
-    phase:'setup', name:'一号庇护所', owner:'无名守望者', site:'harbor',
+    phase:'setup', name:'一号庇护所', owner:'无名守望者', site:'harbor', cause:'sun',
+    flag:'庇', slogan:'灯一直亮着',
     year:1, month:1,
     layStep:0, areaStep:0, habStep:0,
     labs:1, farms:1, gens:1,
-    tech:0, mat:900, pop:37, morale:62,
-    bp:0, autoRec:false,
-    techs:[], log:[], hist:[],
-    done:false, ending:null, mile:0, best:null
+    dist:{res:0, ind:0, sci:0, agr:0, sec:0},
+    mods:{eco:0, calc:0, store:0, def:0},
+    tech:0, mat:900, food:420, water:420, chip:0, pop:37, morale:62,
+    bp:0, autoRec:false, policy:'bal',
+    refugee:'open', birth:'normal2',
+    eco:24, sev:1,
+    fac:{sci:50, live:50, exp:50},
+    allies:0, dipCd:0, rep:0,
+    techs:[], log:[], hist:[], exp:[], dips:null,
+    done:false, ending:null, mile:0, star:false, lastDis:''
   };
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.phase) return j; }catch(e){} return null; }
+function load(){ try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.phase){ var f=fresh(); for(var k in f) if(!(k in j)) j[k]=f[k]; return j; } }catch(e){} return null; }
 var S=load();
 
+function causeObj(k){ for(var i=0;i<CAUSES.length;i++) if(CAUSES[i].k===k) return CAUSES[i]; return CAUSES[0]; }
 function siteObj(k){ for(var i=0;i<SITES.length;i++) if(SITES[i].k===k) return SITES[i]; return SITES[0]; }
+function techObj(k){ for(var i=0;i<TECHS.length;i++) if(TECHS[i].k===k) return TECHS[i]; return null; }
 function techGot(k){ return S.techs.indexOf(k)>=0; }
 
-/* 派生数值 */
+/* ---------- 派生 ---------- */
 function D(){
-  var d={cost:1, layCut:0, areaCut:0, tech:1, mat:1, power:1, cap:1, morale:0, use:1, recruit:1, grow:1};
-  var st=siteObj(S.site);
+  var d={cost:1, layCut:0, areaCut:0, tech:1, mat:1, power:1, cap:1, morale:0, food:1, foodUse:1,
+         water:1, recruit:1, grow:1, dis:1, bp:1, exp:1, star:1, plague:1, areaCost:1, powerUse:1, raid:1};
+  var st=siteObj(S.site), ca=causeObj(S.cause);
   if(st.layCut) d.layCut+=st.layCut;
   if(st.areaCut) d.areaCut+=st.areaCut;
   if(st.techMul) d.tech*=st.techMul;
+  if(ca.mod){
+    if(ca.mod.power) d.power*=ca.mod.power;
+    if(ca.mod.mat) d.mat*=ca.mod.mat;
+    if(ca.mod.grow) d.grow*=ca.mod.grow;
+    if(ca.mod.exp) d.exp*=ca.mod.exp;
+    if(ca.mod.tech) d.tech*=ca.mod.tech;
+    if(ca.mod.recruit) d.recruit*=ca.mod.recruit;
+    if(ca.mod.food) d.food*=ca.mod.food;
+    if(ca.mod.areaCost) d.areaCost*=ca.mod.areaCost;
+    if(ca.mod.powerUse) d.powerUse*=ca.mod.powerUse;
+    if(ca.mod.raid) d.raid*=ca.mod.raid;
+  }
   for(var i=0;i<S.techs.length;i++){
-    var t=null;
-    for(var j=0;j<TECHS.length;j++) if(TECHS[j].k===S.techs[i]) t=TECHS[j];
-    if(!t||!t.e) continue;
+    var t=techObj(S.techs[i]); if(!t||!t.e) continue;
     var e=t.e;
     if(e.cost) d.cost*=e.cost;
     if(e.layCut) d.layCut+=e.layCut;
@@ -197,283 +317,827 @@ function D(){
     if(e.power) d.power*=e.power;
     if(e.cap) d.cap*=e.cap;
     if(e.morale) d.morale+=e.morale;
-    if(e.use) d.use*=e.use;
+    if(e.food) d.food*=e.food;
+    if(e.foodUse) d.foodUse*=e.foodUse;
+    if(e.water) d.water*=e.water;
     if(e.recruit) d.recruit*=e.recruit;
     if(e.grow) d.grow*=e.grow;
+    if(e.dis) d.dis*=e.dis;
+    if(e.bp) d.bp*=e.bp;
+    if(e.star) d.star*=e.star;
+    if(e.plague) d.plague*=e.plague;
   }
+  /* 分区 */
+  d.cap*=1+0.05*S.dist.res;
+  d.mat*=1+0.07*S.dist.ind;
+  d.tech*=1+0.07*S.dist.sci;
+  d.food*=1+0.05*S.dist.agr;
+  /* 模块 */
+  d.tech*=1+0.08*S.mods.calc;
+  d.mat*=1+0.09*S.mods.store*(techGot('vault')?2:1);
+  d.food*=1+0.03*S.mods.eco;
+  d.morale+=S.mods.def*1;
+  /* 派系 */
+  if(S.fac.sci>=70) d.tech*=1.12; else if(S.fac.sci<=25) d.tech*=0.85;
+  if(S.fac.live>=70){ d.food*=1.08; d.morale+=3; } else if(S.fac.live<=25){ d.food*=0.92; d.morale-=5; }
+  if(S.fac.exp>=70) d.cost*=0.93; else if(S.fac.exp<=25) d.cost*=1.06;
+  /* 结盟 */
+  if(S.allies) d.morale+=S.allies*1.5;
   return d;
 }
-
-function layers(){ return Math.min(MAXL, Math.round(Math.pow(1.4,S.layStep))); }
+function layers(){ return Math.min(MAXL, Math.max(S.layStep+1, Math.round(Math.pow(1.4,S.layStep)))); }
 function areaM(){ return Math.min(MAXA, 30*Math.pow(1.9,S.areaStep)); }
 function capacity(){ var d=D(); return Math.min(MAXC, 40*Math.pow(1.6,S.habStep)*d.cap); }
-function engineers(){ return Math.floor(S.pop*0.22); }
-function researchers(){ return Math.floor(S.pop*0.34); }
+function shares(){
+  var p=PRESETS[S.policy]||PRESETS.bal, o={}, sum=0, k;
+  for(k in BASE){ o[k]=BASE[k]*(p.m[k]||1); sum+=o[k]; }
+  for(k in o) o[k]=o[k]/sum;
+  return o;
+}
+function workers(){ var sh=shares(), o={}; for(var k in sh) o[k]=Math.floor(S.pop*sh[k]); return o; }
+function engineers(){ return workers().eng; }
+function researchers(){ return workers().res; }
 
-function costL(){ var d=D(); return 25*Math.pow(1.5,S.layStep)*d.cost*(1-d.layCut); }
-function costA(){ var d=D(); return 28*Math.pow(1.45,S.areaStep)*d.cost*(1-d.areaCut); }
+/* 造价 */
+function dCostRate(){ return D().cost; }
+function costL(){ var d=D(); return 25*Math.pow(1.5,S.layStep)*d.cost*(1-d.layCut)*d.areaCost; }
+function costA(){ var d=D(); return 28*Math.pow(1.45,S.areaStep)*d.cost*(1-d.areaCut)*d.areaCost; }
 function costH(){ var d=D(); return 40*Math.pow(1.5,S.habStep)*d.cost; }
 function costLab(){ return 55*Math.pow(1.45,S.labs-1); }
 function costFarm(){ return 70*Math.pow(1.5,S.farms-1); }
 function costGen(){ return 65*Math.pow(1.5,S.gens-1); }
-function recruitCost(){ var cap=capacity(); var batch=Math.max(10,(cap-S.pop)*0.85); return {n:batch, c:batch*0.12*D().recruit}; }
+function costD(k){ return 55*Math.pow(1.6,S.dist[k])*D().cost; }
+function matOf(c){ return c*0.55; }
+function costModTech(k){ return 180*Math.pow(1.6,S.mods[k]); }
+function costModChip(k){ return 12*Math.pow(1.65,S.mods[k]); }
+function costModMat(k){ return 220*Math.pow(1.55,S.mods[k]); }
+function recruitCost(){ var cap=capacity(), d=D(); var batch=Math.max(10,(cap-S.pop)*0.85); return {n:batch, c:batch*0.12*d.recruit, food:batch*0.6}; }
 
-function income(){
-  var d=D();
-  var labT=3.0*Math.pow(1.55,S.labs-1);
-  var supply=12*Math.pow(1.55,S.gens-1)*d.power;
-  var demand=2+S.labs*1.2+S.farms*0.9+Math.log10(1+S.pop)*3;
-  var eff=clamp(supply/Math.max(1,demand),0.3,1);
-  var tech=(researchers()*0.5+labT)*d.tech*eff;
-  var mat=24*Math.pow(1.6,S.farms-1)*d.mat*eff;
-  var use=S.pop*0.0016*d.use;
-  return {tech:tech, mat:mat, use:use, eff:eff};
+/* 产出 */
+function prod(){
+  var d=D(), w=workers(), P=S.pop;
+  var powerSupply=12*Math.pow(1.55,S.gens-1)*d.power;
+  var powerDemand=(2+S.labs*1.2+S.farms*0.9+Math.log10(1+P)*3 + (S.dist.ind+S.dist.sci+S.dist.res)*0.8)*d.powerUse;
+  var eff=clamp(powerSupply/Math.max(1,powerDemand),0.3,1);
+  var ecoF=0.85+S.eco/300;
+  var foodOut=w.farm*2.8*(1+0.22*(S.farms-1))*(1+0.05*S.dist.agr)*d.food*ecoF*eff;
+  var foodUse=P*0.45*d.foodUse;
+  var waterOut=(P*0.55*(1+0.03*(S.gens-1))+w.maint*0.5)*d.water*eff;
+  var waterUse=P*0.5*(S.cause==='cold'?1.25:1);
+  var matOut=(10+(w.eng*0.35+w.maint*0.75)*0.9+S.farms*4+S.dist.ind*4)*d.mat*eff;
+  var chipOut=(w.res*0.02*(1+0.10*(S.labs-1))+S.mods.calc*0.4)*eff;
+  var techOut=(w.res*0.5+3.0*Math.pow(1.55,S.labs-1))*d.tech*eff;
+  return {eff:eff, foodOut:foodOut, foodUse:foodUse, waterOut:waterOut, waterUse:waterUse,
+          matOut:matOut, chipOut:chipOut, techOut:techOut, powerSupply:powerSupply, powerDemand:powerDemand};
 }
 
 /* ---------- 开局 ---------- */
 function renderSetup(){
   var app=$('app');
+  var c=causeObj(S.cause);
   app.innerHTML=
   '<div class="card"><h2>接 手 一 个 集 装 箱</h2>'+
-  '<div class="hint">地面已经待不下去了。你被分到一只锈穿底的旧集装箱，一层、三十平方米、四十个人的位置，账上只有九百单位物资和一台快报废的终端。往后能长成什么样，看你怎么攒。</div>'+
+  '<div class="hint">地面已经待不下去了。你被分到一只锈穿底的旧集装箱：一层、三十平方米、四十个位置，账上九百单位建材、一点口粮和一台快报废的终端。往后能长成什么样，看你怎么攒。</div>'+
   '<div class="stat" style="margin-top:12px"><span>庇护所名</span><span class="hint">最多 12 字</span></div>'+
-  '<input type="text" id="fName" maxlength="12" value="一号庇护所" placeholder="比如：深井七号">'+
+  '<input type="text" id="fName" maxlength="12" value="'+esc(S.name)+'" placeholder="比如：深井七号">'+
   '<div class="stat" style="margin-top:10px"><span>你的称号</span><span class="hint">最多 10 字</span></div>'+
-  '<input type="text" id="fOwner" maxlength="10" value="无名守望者" placeholder="比如：总工程师">'+
-  '<div style="margin-top:14px;font-size:12px;color:var(--dim)">选址</div>'+
-  '<div class="chips" id="siteChips" style="margin-top:7px">'+SITES.map(function(s){
+  '<input type="text" id="fOwner" maxlength="10" value="'+esc(S.owner)+'" placeholder="比如：总工程师">'+
+  '<div class="stat" style="margin-top:10px"><span>旗帜字</span><span class="hint">旗上那一两个字，最多 2 字</span></div>'+
+  '<input type="text" id="fFlag" maxlength="2" value="'+esc(S.flag)+'" placeholder="比如：庇">'+
+  '<div class="stat" style="margin-top:10px"><span>口号</span><span class="hint">最多 14 字</span></div>'+
+  '<input type="text" id="fSlogan" maxlength="14" value="'+esc(S.slogan)+'" placeholder="比如：灯一直亮着">'+
+  '</div>'+
+
+  '<div class="card"><h2>为 什 么 要 建 庇 护 所</h2>'+
+  '<div class="hint">外面发生了什么，决定了这一局难在哪。而且换了成因，灾害、事件、勘探收获都不一样。</div>'+
+  '<div class="chips" id="causeChips" style="margin-top:10px">'+CAUSES.map(function(x){
+     return '<button class="chip'+(x.k===S.cause?' on':'')+'" data-cause="'+x.k+'">'+x.n+'</button>';
+  }).join('')+'</div>'+
+  '<div class="hint" id="causeNote" style="margin-top:10px"></div>'+
+  '</div>'+
+
+  '<div class="card"><h2>选 址</h2>'+
+  '<div class="chips" id="siteChips">'+SITES.map(function(s){
      return '<button class="chip'+(s.k===S.site?' on':'')+'" data-site="'+s.k+'">'+s.name+'</button>';
   }).join('')+'</div>'+
   '<div class="hint" id="siteNote" style="margin-top:8px"></div>'+
   '</div>'+
+
   '<div class="card"><h2>怎 么 玩</h2><div class="hint">'+
-  '三根主轴：<b>层数</b>（1 → 10000 层）、<b>面积</b>（30 m² → 1000 万 km²）、<b>容量</b>（40 人 → 100 亿人），三条全满就算竣工。'+
-  '<br>招人是最划算的投资：人多了才有工程师自动施工、有研究员挣科技点。物资靠农场，电力靠电站，电力不够一切减产。'+
-  '<br>每月一回合，也可以一次推进一年。士气太低人会跑，物资见底会闹饥荒，撑不住就覆灭。'+
+  '三根主轴：<b>层数</b>（1 → 10000 层）、<b>面积</b>（30 m² → 1000 万 km²）、<b>容量</b>（40 人 → 100 亿人），三条全满、人也住满就算竣工。'+
+  '<br>人是最划算的投资：工程师自动施工、研究员挣科技点、农夫管饭、维护工管水和设备、医护压疫病、安保守闸口、勘探员出门找东西。'+
+  '<br>口粮和水是命：断粮会饿死人，断水会闹病。每月一回合，也可以一次推进一年。'+
   '</div></div>'+
+  '<div id="planBox"></div>'+
   '<button class="btn bigbtn" id="bStart">开 工</button>';
+  bindSetup();
+  drawPlans();
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function bindSetup(){
   $('bStart').onclick=function(){
-    S.name=$('fName').value.trim().slice(0,12)||'一号庇护所';
-    S.owner=$('fOwner').value.trim().slice(0,10)||'无名守望者';
-    var st=siteObj(S.site);
+    S.name=($('fName').value||'').trim().slice(0,12)||'一号庇护所';
+    S.owner=($('fOwner').value||'').trim().slice(0,10)||'无名守望者';
+    S.flag=($('fFlag').value||'').trim().slice(0,2)||'庇';
+    S.slogan=($('fSlogan').value||'').trim().slice(0,14)||'灯一直亮着';
+    var st=siteObj(S.site), ca=causeObj(S.cause);
     if(st.mat) S.mat+=st.mat;
     if(st.gen) S.gens+=st.gen;
-    S.phase='run';
+    S.phase='run'; S.tab='home';
     log('在'+st.name+'的旧集装箱里挂牌，'+S.owner+'接手「'+S.name+'」','开工');
-    log('此刻：1 层 · 30 m² · 40 个位置 · 37 个人 · 物资 900','起点');
+    log('地面之上：'+ca.n+'。'+ca.d,'背景');
+    log('此刻：1 层 · 30 m² · 40 个位置 · 37 个人 · 科技点 0','起点');
     save(); renderRun();
   };
+  $('causeChips').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-cause]'); if(!b) return;
+    S.cause=b.getAttribute('data-cause');
+    [].forEach.call($('causeChips').children,function(c){ c.classList.toggle('on',c===b); });
+    $('causeNote').innerHTML=causeNote(S.cause); save();
+  });
   $('siteChips').addEventListener('click',function(ev){
     var b=ev.target.closest('[data-site]'); if(!b) return;
     S.site=b.getAttribute('data-site');
     [].forEach.call($('siteChips').children,function(c){ c.classList.toggle('on',c===b); });
-    $('siteNote').textContent=siteObj(S.site).note;
-    save();
+    $('siteNote').textContent=siteObj(S.site).note; save();
   });
+  $('causeNote').innerHTML=causeNote(S.cause);
   $('siteNote').textContent=siteObj(S.site).note;
 }
+function causeNote(k){
+  var c=causeObj(k);
+  return '<b style="color:#EFE4CA">'+c.n+'</b> · <span style="color:#C9A96A">'+c.fx+'</span><br>'+c.d;
+}
 
-/* ---------- 局内 ---------- */
+/* ---------- 蓝图（只存设置，不存进度） ---------- */
+function getPlans(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'[]'); }catch(e){ return []; } }
+function drawPlans(){
+  var box=$('planBox'); if(!box) return;
+  var ps=getPlans();
+  box.innerHTML='<div class="card"><h2>开 工 蓝 图</h2>'+
+   '<div class="hint">把这次的设置（成因、选址、分工、政策、旗帜、口号）存下来，下次开工一键套用。只存设置，不送进度。</div>'+
+   (ps.length?'<div style="margin-top:9px">'+ps.map(function(p,i){
+      return '<div class="build"><div class="nm"><b>'+esc(p.name)+' · '+causeObj(p.cause).n+' · '+siteObj(p.site).name+'</b><i>'+esc(p.flag)+' · '+esc(p.slogan)+'</i></div>'+
+        '<button class="btn ghost up" data-plan="'+i+'">套 用</button></div>';
+   }).join('')+'</div>':'<div class="hint" style="margin-top:8px">还没有存过蓝图。</div>')+
+   '<div class="row" style="margin-top:10px"><button class="btn ghost" id="bPlanSave">把当前设置存成蓝图</button></div>'+
+   '</div>';
+  var bp=$('bPlanSave'); if(bp) bp.onclick=function(){
+    var ps=getPlans();
+    ps.unshift({name:($('fName').value||'一号庇护所').trim().slice(0,12),cause:S.cause,site:S.site,
+      policy:S.policy,flag:($('fFlag').value||'庇').trim().slice(0,2),slogan:($('fSlogan').value||'').trim().slice(0,14)});
+    ps=ps.slice(0,3);
+    try{ localStorage.setItem(PKEY,JSON.stringify(ps)); }catch(e){}
+    toast('已存成蓝图'); drawPlans();
+  };
+  [].forEach.call(box.querySelectorAll('[data-plan]'),function(b){
+    b.onclick=function(){
+      var p=getPlans()[parseInt(b.getAttribute('data-plan'),10)]; if(!p) return;
+      S.cause=p.cause; S.site=p.site; S.policy=p.policy||'bal'; S.flag=p.flag||'庇'; S.slogan=p.slogan||'';
+      renderSetup(); toast('已套用蓝图');
+    };
+  });
+}
+
+/* ---------- 局内框架 ---------- */
+var TABS=[['home','局势'],['build','建设'],['people','人口'],['tech','科技'],['out','外务'],['dip','外交']];
+function renderTabs(){
+  var t=$('tabs');
+  if(!S||S.phase!=='run'){ t.innerHTML=''; return; }
+  t.innerHTML=TABS.map(function(x){
+    return '<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' class="on"':'')+'>'+x[1]+'</button>';
+  }).join('');
+  [].forEach.call(t.children,function(b){
+    b.onclick=function(){ S.tab=b.getAttribute('data-tab'); save(); renderRun(); };
+  });
+}
 function kv(k,v,sub){ return '<div class="kv"><i>'+k+'</i><b>'+v+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>'; }
-
-function goalPct(cur,max){ return clamp(Math.log(cur)/Math.log(max),0,1); }
+function goalPct(cur,max){ return clamp(Math.log(Math.max(1,cur))/Math.log(max),0,1); }
+function bar(p,cls){ return '<div class="bar2'+(cls?' '+cls:'')+'"><i style="width:'+Math.round(clamp(p,0,1)*100)+'%"></i></div>'; }
 
 function renderRun(){
-  if(!S||S.phase!=='run') return;
+  if(!S||S.phase==='setup') return;
+  if(!S.tab) S.tab='home';
   var app=$('app');
-  var d=D(), inc=income(), cap=capacity();
-  var r=recruitCost();
-  var pL=goalPct(Math.max(1,layers()),MAXL), pA=goalPct(Math.max(1,areaM()),MAXA), pC=goalPct(Math.max(1,cap),MAXC);
-  var all=(pL+pA+pC)/3;
-  app.innerHTML=
-  '<div class="card"><h2>局 势</h2><div class="grid">'+
-  kv('人口', ppl(S.pop), '位置 '+ppl(cap))+
-  kv('科技点', big(S.tech), '每月 +'+big(inc.tech))+
-  kv('物资', big(S.mat), '每月 '+(inc.mat-inc.use>=0?'+':'')+big(inc.mat-inc.use))+
-  kv('士气', Math.round(S.morale), S.morale<35?'人心浮动':'还算稳')+
-  kv('工程师', ppl(engineers()), '自动施工')+
-  kv('研究员', ppl(researchers()), '科技产出')+
-  '</div>'+
-  '<div class="stat" style="margin-top:12px"><span>时间</span><b class="v">第 '+S.year+' 年 '+S.month+' 月</b></div>'+
-  '<div class="stat"><span>电力效率</span><b class="v '+(inc.eff<0.75?'neg':'')+'">'+Math.round(inc.eff*100)+'%</b></div>'+
-  '<div class="stat"><span>施工进度</span><span class="hint">'+Math.round(S.bp)+' / 100 · 由工程师自动推进</span></div>'+
-  '<div class="stat"><span>竣工进度</span><span class="hint">'+Math.round(all*100)+'%</span></div>'+
-  '<div class="goalbar"><i style="width:'+Math.round(all*100)+'%"></i></div>'+
-  '</div>'+
+  if(S.phase==='over'){ renderOver(); return; }
+  if(S.tab==='home') app.innerHTML=tabHome();
+  else if(S.tab==='build') app.innerHTML=tabBuild();
+  else if(S.tab==='people') app.innerHTML=tabPeople();
+  else if(S.tab==='tech') app.innerHTML=tabTech();
+  else if(S.tab==='out') app.innerHTML=tabOut();
+  else if(S.tab==='dip') app.innerHTML=tabDip();
+  bindAll();
+  drawLog(); refreshBar(); renderTabs();
+  $('foot').style.display='flex';
+  $('bTurn').onclick=function(){ turn(1); };
+  $('bYear').onclick=function(){ turn(12); };
+}
 
-  '<div class="card"><h2>三 根 主 轴</h2>'+
-  buildRow('lay','层数', layers()+' / 10000 层', costL(), '加一层', layers()>=MAXL)+
-  buildRow('area','面积', areaText(areaM())+' / 1000 万 km²', costA(), '扩面积', areaM()>=MAXA)+
-  buildRow('hab','容量', ppl(cap)+' / 100 亿人', costH(), '造居住层', cap>=MAXC)+
-  '<div class="hint" style="margin-top:8px">层数往上堆、面积往外摊、居住层往里塞人，三条互相不替代，得一起推。</div>'+
+/* --- 局势 --- */
+function tabHome(){
+  var d=D(), inc=prod(), cap=capacity(), w=workers(), ca=causeObj(S.cause);
+  var pL=goalPct(layers(),MAXL), pA=goalPct(areaM(),MAXA), pC=goalPct(cap,MAXC);
+  var all=(pL+pA+pC)/3;
+  var foodNet=inc.foodOut-inc.foodUse, waterNet=inc.waterOut-inc.waterUse;
+  return '<div class="card"><div class="hd"><div class="flag">'+esc(S.flag)+'</div><div class="nm">'+
+    '<b>'+esc(S.name)+'</b><i>'+esc(S.owner)+' · '+esc(S.slogan)+'</i></div>'+
+    '<div class="tag">'+ca.tag+'</div></div>'+
+    '<div class="hint" style="margin-top:10px">外面：'+ca.n+'。'+ca.fx+'</div>'+
+    '<div class="grid" style="margin-top:12px">'+
+    kv('人口', ppl(S.pop), '位置 '+ppl(cap))+
+    kv('科技点', big(S.tech), '每月 +'+big(inc.techOut))+
+    kv('口粮', big(S.food), (foodNet>=0?'+':'')+big(foodNet)+'/月')+
+    kv('饮水', big(S.water), (waterNet>=0?'+':'')+big(waterNet)+'/月')+
+    kv('建材', big(S.mat), '+'+big(inc.matOut)+'/月')+
+    kv('芯片', big(S.chip), '+'+big(inc.chipOut)+'/月')+
+    '</div>'+
+    '<div class="stat" style="margin-top:12px"><span>时间</span><b class="v">第 '+S.year+' 年 '+S.month+' 月</b></div>'+
+    '<div class="stat"><span>电力效率</span><b class="v '+(inc.eff<0.75?'neg':'')+'">'+Math.round(inc.eff*100)+'%</b></div>'+
+    '<div class="stat"><span>士气</span><b class="v '+(S.morale<35?'neg':'')+'">'+Math.round(S.morale)+'</b></div>'+
+    '<div class="stat"><span>生态</span><b class="v '+(S.eco<30?'neg':'')+'">'+Math.round(S.eco)+' / 100</b></div>'+
+    '<div class="stat"><span>施工进度</span><span class="hint">'+Math.round(S.bp)+' / 100 · 工程师自动补最短板</span></div>'+
+    '<div class="stat"><span>竣工进度</span><span class="hint">'+Math.round(all*100)+'%</span></div>'+
+    '<div class="goalbar"><i style="width:'+Math.round(all*100)+'%"></i></div>'+
+    '<div class="hint" style="margin-top:10px">灾害等级 L'+S.sev+'（每 8 年升一级，越往后越狠）</div>'+
+    '</div>'+
+
+    '<div class="card"><h2>曲 线</h2>'+
+    '<div class="chips" id="chartChips">'+[['pop','人口'],['tech','科技'],['food','口粮'],['mat','建材']].map(function(x){
+       return '<button class="chip'+(S.chart===x[0]?' on':'')+'" data-chart="'+x[0]+'">'+x[1]+'</button>';
+    }).join('')+'</div>'+
+    '<canvas id="chart" width="700" height="264" style="margin-top:10px"></canvas>'+
+    '<div class="hint" id="chartNote"></div></div>'+
+
+    '<div class="card"><h2>分 工</h2><div class="grid3">'+
+    kv('工程师', ppl(w.eng),'施工')+kv('研究员', ppl(w.res),'科技')+kv('农夫', ppl(w.farm),'口粮')+
+    kv('维护工', ppl(w.maint),'水电')+kv('医护', ppl(w.medic),'疫病')+kv('安保', ppl(w.guard),'闸口')+
+    '</div><div class="hint" style="margin-top:8px">还剩 '+ppl(w.expl)+' 名勘探员。换分工在「人口」页。</div></div>'+
+
+    ''; 
+}
+function drawChart(){
+  var cv=$('chart'); if(!cv) return;
+  var dpr=window.devicePixelRatio||1;
+  var W=cv.clientWidth||300, H=132;
+  cv.width=W*dpr; cv.height=H*dpr;
+  var g=cv.getContext('2d'); g.scale(dpr,dpr);
+  g.clearRect(0,0,W,H);
+  var key=S.chart||'pop', hs=S.hist||[];
+  var label={pop:'人口',tech:'科技点',food:'口粮',mat:'建材'}[key];
+  if(hs.length<2){
+    g.fillStyle='#9C9179'; g.font='12px sans-serif'; g.textAlign='center';
+    g.fillText('再推几个月就有曲线了',W/2,H/2); return;
+  }
+  var mx=0,i;
+  for(i=0;i<hs.length;i++) mx=Math.max(mx,hs[i][key]||0);
+  mx=Math.max(mx,1);
+  var padL=8,padR=8,padT=10,padB=16;
+  var x0=padL, x1=W-padR, y0=H-padB, y1=padT;
+  g.strokeStyle='rgba(201,169,106,.16)'; g.lineWidth=1;
+  for(i=0;i<=3;i++){ var yy=y0+(y1-y0)*i/3; g.beginPath(); g.moveTo(x0,yy); g.lineTo(x1,yy); g.stroke(); }
+  g.beginPath();
+  for(i=0;i<hs.length;i++){
+    var px=x0+(x1-x0)*i/(hs.length-1);
+    var py=y0-(y0-y1)*((hs[i][key]||0)/mx);
+    if(i===0) g.moveTo(px,py); else g.lineTo(px,py);
+  }
+  g.strokeStyle='#C9A96A'; g.lineWidth=1.8; g.stroke();
+  var lx=x0+(x1-x0), ly=y0-(y0-y1)*((hs[hs.length-1][key]||0)/mx);
+  g.beginPath(); g.arc(lx,ly,2.6,0,Math.PI*2); g.fillStyle='#E4CBA0'; g.fill();
+  g.fillStyle='#9C9179'; g.font='10px sans-serif'; g.textAlign='left';
+  g.fillText(label+' 最高 '+big(mx), padL+2, padT+2);
+  var note=$('chartNote');
+  if(note){
+    var a=hs[0], b=hs[hs.length-1];
+    var dlt=(b[key]||0)-(a[key]||0);
+    note.innerHTML='共 '+hs.length+' 个月记录 · '+a.y+' 年 '+a.m+' 月 → '+b.y+' 年 '+b.m+' 月 · 变化 '+(dlt>=0?'+':'')+big(dlt);
+  }
+}
+
+/* --- 建设 --- */
+function tabBuild(){
+  var d=D(), cap=capacity();
+  return '<div class="card"><h2>三 根 主 轴</h2>'+
+  rowBuild('lay','层数', layers()+' / 10000 层', costL(), '加一层', layers()>=MAXL)+
+  rowBuild('area','面积', areaText(areaM())+' / 1000 万 km²', costA(), '扩面积', areaM()>=MAXA)+
+  rowBuild('hab','容量', ppl(cap)+' / 100 亿人', costH(), '造居住层', cap>=MAXC)+
+  '<div class="hint" style="margin-top:8px">主轴造价只用科技点。层数往上堆、面积往外摊、居住层往里塞人，三条互相不替代。</div>'+
   '</div>'+
 
   '<div class="card"><h2>配 套</h2>'+
-  buildRow('lab','研究中心 L'+S.labs+(S.labs>=MAXB?'（已满）':''), '科技每月 +'+big(3.0*Math.pow(1.55,S.labs-1)), costLab(), '扩建', S.labs>=MAXB)+
-  buildRow('farm','农场 L'+S.farms+(S.farms>=MAXB?'（已满）':''), '物资每月 +'+big(24*Math.pow(1.6,S.farms-1)), costFarm(), '扩建', S.farms>=MAXB)+
-  buildRow('gen','电站 L'+S.gens+(S.gens>=MAXB?'（已满）':''), '供电 '+big(12*Math.pow(1.55,S.gens-1)*d.power), costGen(), '扩建', S.gens>=MAXB)+
+  rowBuild('lab','研究中心 L'+S.labs+(S.labs>=MAXB?'（已满）':''), '科技 +'+big(3.0*Math.pow(1.55,S.labs-1))+'/月', costLab(), '扩建', S.labs>=MAXB)+
+  rowBuild('farm','农场 L'+S.farms+(S.farms>=MAXB?'（已满）':''), '食物 +'+big(4*S.farms)+' 基础', costFarm(), '扩建', S.farms>=MAXB)+
+  rowBuild('gen','电站 L'+S.gens+(S.gens>=MAXB?'（已满）':''), '供电 '+big(12*Math.pow(1.55,S.gens-1)*d.power), costGen(), '扩建', S.gens>=MAXB)+
+  '<div class="hint" style="margin-top:8px">配套要科技点 + 建材，建材不够先靠工业区或勘探补。</div>'+
   '</div>'+
 
-  '<div class="card"><h2>招 人</h2>'+
-  '<div class="stat"><span>这一批</span><b class="v">+'+ppl(r.n)+' · '+costText(r.c)+' 物资</b></div>'+
-  '<div class="row" style="margin-top:9px">'+
-  '<button class="btn" id="bRec"'+(S.mat<r.c||S.pop>=cap*0.999?' disabled':'')+'>'+(S.pop>=cap*0.999?'位置已满':'招 一 批')+'</button>'+
-  '<button class="btn ghost" id="bAuto">'+(S.autoRec?'自动招人：开':'自动招人：关')+'</button>'+
-  '</div><div class="hint" style="margin-top:8px">每招一批，工程师和研究员都按人口比例跟着长，等于同时加了施工队和研究队。物资不够就先扩农场。</div>'+
-  '</div>'+
+  '<div class="card"><h2>分 区</h2>'+
+  DIST.map(function(x){
+    var l=S.dist[x.k], c=costD(x.k), m=matOf(c), ok=S.tech>=c&&S.mat>=m&&l<MAXD;
+    return '<div class="build"><div class="nm"><b>'+x.n+' · L'+l+(l>=MAXD?'（已满）':'')+'</b>'+
+      '<i>'+x.d+' · <em>'+x.fx(l)+'</em></i></div>'+
+      '<button class="btn ghost up" data-d="'+x.k+'"'+(ok?'':' disabled')+'>'+(l>=MAXD?'已满':'升级 · '+big(c)+' / 建材 '+big(m))+'</button></div>';
+  }).join('')+
+  '<div class="hint" style="margin-top:8px">分区等级最高 30。居住区顶容量上限、科研区和农业区决定产出、安保区压灾害损失。</div></div>'+
 
-  '<div class="card"><h2>科 技</h2><div class="techbox">'+
-  (TECHS.map(function(t){ return techRow(t); }).join(''))+
-  '</div><div class="hint" style="margin-top:6px">列表可上下滑动。越早买降造价的两项，后面每一步都便宜。</div></div>'+
+  '<div class="card"><h2>模 块</h2>'+
+  MODS.map(function(x){
+    var n=S.mods[x.k], ct=costModTech(x.k), cc=costModChip(x.k), cm=costModMat(x.k);
+    var ok=S.tech>=ct&&S.chip>=cc&&S.mat>=cm&&n<MAXM;
+    return '<div class="build"><div class="nm"><b>'+x.n+' ×'+n+(n>=MAXM?'（已满）':'')+'</b><i>'+x.d+'</i></div>'+
+      '<button class="btn ghost up" data-m="'+x.k+'"'+(ok?'':' disabled')+'>'+(n>=MAXM?'已满':'装 1 · '+big(ct)+' / 芯 '+Math.round(cc)+' / 材 '+big(cm))+'</button></div>';
+  }).join('')+
+  '<div class="hint" style="margin-top:8px">芯片只有科研区产出，前中期很紧。生态舱和防御模块对士气和灾害最实在。</div></div>'+
 
-  '<button class="btn bigbtn" id="bTurn">推 进 一 个 月</button>'+
-  '<div class="row" style="margin-top:9px"><button class="btn ghost" id="bYear">推 进 一 年</button></div>'+
-  '<div class="card"><h2>最 近 动 静</h2><div class="log" id="runLog"></div></div>';
-
-  bindBuild(); bindTech(); drawLog(); refreshBar();
-
-  $('bTurn').onclick=function(){ turn(1); };
-  $('bYear').onclick=function(){ turn(12); };
-  $('bRec').onclick=function(){ doRecruit(false); };
-  $('bAuto').onclick=function(){ S.autoRec=!S.autoRec; save(); renderRun(); toast(S.autoRec?'已开启自动招人':'已关闭自动招人'); };
+  '<div class="card"><h2>生 态 与 防 灾</h2>'+
+  '<div class="stat"><span>生态值</span><b class="v">'+Math.round(S.eco)+' / 100</b></div>'+bar(S.eco/100, S.eco<30?'bad':'good')+
+  '<div class="hint" style="margin-top:8px">生态低于 30：士气掉、食物减产；生态高于 80：士气和食物都有加成。生态靠农业区、生态舱、生态穹顶。</div>'+
+  '<div class="stat" style="margin-top:10px"><span>灾害等级</span><b class="v">L'+S.sev+'</b></div>'+
+  '<div class="stat"><span>减伤</span><b class="v">'+Math.round((1-d.dis*Math.max(.55,1-0.02*S.dist.sec))*100)+'%</b></div>'+
+  '<div class="hint" style="margin-top:8px">安保区每级 -2% 灾害损失（上限 -45%），再叠科技里的防御网、地磁护盾。</div></div>'+
+  '<div class="card"><h2>旗 帜</h2>'+
+  '<div class="stat"><span>旗上字</span><span class="hint">最多 2 字</span></div><input type="text" id="fFlag2" maxlength="2" value="'+esc(S.flag)+'">'+
+  '<div class="stat" style="margin-top:10px"><span>口号</span><span class="hint">最多 14 字</span></div><input type="text" id="fSlogan2" maxlength="14" value="'+esc(S.slogan)+'">'+
+  '<div class="row" style="margin-top:10px"><button class="btn ghost" id="bFlag">改 旗 帜</button></div></div>';
 }
-function buildRow(k,name,val,cost,btn,full){
-  var okCost=S.tech>=cost;
+function rowBuild(k,name,val,cost,btn,full){
+  var okCost=S.tech>=cost, m=matOf(cost), okMat=S.mat>=m;
+  var two=(k!=='lay'&&k!=='area'&&k!=='hab');
+  var dis=full||!okCost||(two&&!okMat);
   return '<div class="build"><div class="nm"><b>'+name+'</b><i>'+val+'</i></div>'+
-   '<button class="btn ghost up" data-b="'+k+'"'+(full||!okCost?' disabled':'')+'>'+(full?'已满':btn+' · '+costText(cost))+'</button></div>';
+   '<button class="btn ghost up" data-b="'+k+'"'+(dis?' disabled':'')+'>'+
+   (full?'已满':btn+' · '+costText(cost)+(two?' / 建材 '+big(m):''))+'</button></div>';
+}
+function tabPeople(){
+  var w=workers(), r=recruitCost(), cap=capacity();
+  return '<div class="card"><h2>招 人</h2>'+
+  '<div class="stat"><span>这一批</span><b class="v">+'+ppl(r.n)+' · 口粮 '+big(r.food)+' · 建材 '+costText(r.c)+'</b></div>'+
+  '<div class="row" style="margin-top:9px">'+
+  '<button class="btn" id="bRec"'+(S.mat<r.c||S.food<r.food||S.pop>=cap*0.999?' disabled':'')+'>'+(S.pop>=cap*0.999?'位置已满':'招 一 批')+'</button>'+
+  '<button class="btn ghost" id="bAuto">'+(S.autoRec?'自动招人：开':'自动招人：关')+'</button></div>'+
+  '<div class="hint" style="margin-top:8px">每招一批，七个工种按分工比例一起长。位置满了先造居住层或升居住区。</div></div>'+
+
+  '<div class="card"><h2>分 工 偏 向</h2>'+
+  '<div class="chips" id="polChips">'+Object.keys(PRESETS).map(function(k){
+     return '<button class="chip'+(S.policy===k?' on':'')+'" data-pol="'+k+'">'+PRESETS[k].n+'</button>';
+  }).join('')+'</div>'+
+  '<div class="grid3" style="margin-top:12px">'+
+  kv('工程师', ppl(w.eng), Math.round(shares().eng*100)+'%')+
+  kv('研究员', ppl(w.res), Math.round(shares().res*100)+'%')+
+  kv('农夫', ppl(w.farm), Math.round(shares().farm*100)+'%')+
+  kv('维护工', ppl(w.maint), Math.round(shares().maint*100)+'%')+
+  kv('医护', ppl(w.medic), Math.round(shares().medic*100)+'%')+
+  kv('安保', ppl(w.guard), Math.round(shares().guard*100)+'%')+
+  '</div><div class="stat" style="margin-top:8px"><span>勘探员</span><b class="v">'+ppl(w.expl)+' · '+Math.round(shares().expl*100)+'%</b></div>'+
+  '<div class="hint" style="margin-top:8px">换偏向会立刻重排人手，产出当月就变。</div></div>'+
+
+  '<div class="card"><h2>人 口 政 策</h2>'+
+  '<div style="font-size:12px;color:var(--dim);margin-bottom:6px">闸口</div>'+
+  '<div class="chips" id="refChips">'+
+  [['open','敞开收人'],['screen','筛选'],['close','封闭']].map(function(x){
+     return '<button class="chip'+(S.refuge===x[0]?' on':'')+'" data-ref="'+x[0]+'">'+x[1]+'</button>';
+  }).join('')+'</div>'+
+  '<div class="hint" style="margin-top:8px">敞开：难民潮进人多、士气略降、疫病风险上升。封闭：来人一律拒之门外，士气更稳但人口涨得慢。</div>'+
+  '<div style="font-size:12px;color:var(--dim);margin:12px 0 6px">生育</div>'+
+  '<div class="chips" id="birthChips">'+
+  [['more','鼓励生育'],['normal2','自然'],['less','节制']].map(function(x){
+     return '<button class="chip'+(S.birth===x[0]?' on':'')+'" data-birth="'+x[0]+'">'+x[1]+'</button>';
+  }).join('')+'</div>'+
+  '<div class="hint" style="margin-top:8px">鼓励：增长 ×1.6、口粮压力更大。节制：增长 ×0.6、口粮宽裕。</div></div>'+
+
+  '<div class="card"><h2>派 系</h2>'+
+  FACT.map(function(f){
+    var v=Math.round(S.fac[f.k]);
+    return '<div class="dcard"><div class="top"><b>'+f.n+'</b><span>'+v+' / 100</span></div>'+bar(v/100, v>=70?'good':(v<=25?'bad':''))+
+    '<div class="fx">'+f.d+(v>=70?' · <span style="color:#7FA37A">情绪高涨，加成已生效</span>':(v<=25?' · <span style="color:#C4665A">正在闹，产出受损</span>':''))+'</div></div>';
+  }).join('')+
+  '<div class="row"><button class="btn ghost" id="bCalm">安 抚 一 轮（建材 '+big(calmCost())+'）</button></div>'+
+  '<div class="hint" style="margin-top:8px">加层、扩面积喂扩张派；买科技喂科研派；种地招医喂生存派。喂不到的那一派会慢慢冷下去。</div></div>';
+}
+function calmCost(){ return 300*(1+S.year*0.6); }
+function tabTech(){
+  return '<div class="card"><h2>科 技</h2><div class="stat"><span>科技点</span><b class="v">'+big(S.tech)+'</b></div>'+
+  '<div class="stat"><span>芯片</span><b class="v">'+big(S.chip)+'</b></div>'+
+  '<div class="techbox" style="margin-top:9px">'+
+  TECHS.map(function(t){ return techRow(t); }).join('')+
+  '</div><div class="hint" style="margin-top:6px">越早买降造价的几项，后面每一步都便宜。后期科技要芯片，芯片靠科研区。</div></div>';
 }
 function techRow(t){
-  var got=techGot(t.k), ok=S.tech>=t.c;
+  var got=techGot(t.k), ok=S.tech>=t.c, okc=!t.c2||S.chip>=t.c2;
+  var price=big(t.c)+(t.c2?' + 芯 '+Math.round(t.c2):'');
   return '<div class="tech'+(got?' got':'')+'"><div class="tn"><b>'+t.n+'</b><i>'+t.d+'</i></div>'+
-   (got?'<button class="btn ghost up" disabled>已掌握</button>':'<button class="btn ghost up" data-t="'+t.k+'"'+(ok?'':' disabled')+'>'+costText(t.c)+'</button>')+'</div>';
+   (got?'<button class="btn ghost up" disabled>已掌握</button>':'<button class="btn ghost up" data-t="'+t.k+'"'+((ok&&okc)?'':' disabled')+'>'+price+'</button>')+'</div>';
 }
-function bindBuild(){
+function tabOut(){
+  var w=workers(), pend=S.exp||[];
+  return '<div class="card"><h2>地 表 勘 探</h2>'+
+  '<div class="hint">派勘探员上地面翻废墟：能带回建材、口粮、芯片和旧世界图纸，也可能折人。地面越毒，收获越怪。</div>'+
+  '<div class="stat" style="margin-top:10px"><span>可用勘探员</span><b class="v">'+ppl(w.expl)+'</b></div>'+
+  '<div class="stat"><span>一队成本</span><b class="v">口粮 60 · 建材 120</b></div>'+
+  '<div class="row" style="margin-top:9px"><button class="btn" id="bExp"'+(w.expl<4||S.food<60||S.mat<120?' disabled':'')+'>派 一 队 出 门</button></div>'+
+  (w.expl<4?'<div class="hint" style="margin-top:6px">勘探员太少（至少 4 个），去「人口」页换分工。</div>':'')+
+  (pend.length?'<div style="margin-top:12px">'+pend.map(function(e){
+     return '<div class="dcard"><div class="top"><b>'+e.n+'</b><span>还有 '+Math.max(0,e.ret-(S.monthAbs||0))+' 个月回</span></div></div>';
+  }).join('')+'</div>':'')+
+  '</div>'+
+
+  '<div class="card"><h2>灾 害 与 事 件</h2>'+
+  '<div class="stat"><span>当前灾害等级</span><b class="v">L'+S.sev+'</b></div>'+
+  '<div class="stat"><span>上一次</span><span class="hint">'+(S.lastDis||'还没出过大事')+'</span></div>'+
+  '<div class="hint" style="margin-top:8px">灾害等级每 8 年升一级，强度跟着涨。安保区、维护工、防御网、地磁护盾都能压住它。'+
+  '不同成因的灾害不一样：热浪、辐射尘、真空风暴、尸潮、洪水、极寒。'+
+  '</div></div>'+
+
+  '<div class="card"><h2>他 们 的 庇 护 所</h2>'+
+  '<div class="hint">地面上的其他避难所，态度、实力都不同。谈生意、结盟、或者直接上门要东西。</div>'+
+  '<div class="row" style="margin-top:9px"><button class="btn ghost" id="bDips">'+((S.dips&&S.dips.length)?'刷新名单':'扫描附近信号')+'</button></div></div>';
+}
+function tabDip(){
+  var list=S.dips||[];
+  if(!list.length) return '<div class="card"><h2>外 交</h2><div class="hint">还没找到别的庇护所。去「外务」页扫描一下附近信号。</div></div>';
+  return '<div class="card"><h2>外 交</h2>'+
+  '<div class="stat"><span>盟友</span><b class="v">'+S.allies+' 家</b></div>'+
+  '<div class="stat"><span>下次可行动</span><span class="hint">'+(S.dipCd>0?S.dipCd+' 个月后':'随时')+'</span></div>'+
+  list.map(function(x,i){
+    var att=Math.round(x.att);
+    return '<div class="dip"><div class="n"><b>'+esc(x.n)+'</b><span>实力 '+x.pow+' · 态度 '+att+'</span></div>'+
+    bar(att/100, att>=60?'good':(att<=25?'bad':''))+
+    '<div class="row">'+
+    '<button class="btn ghost" data-dip="trade" data-i="'+i+'"'+(S.dipCd>0||S.mat<300?' disabled':'')+'>贸易</button>'+
+    '<button class="btn ghost" data-dip="ally" data-i="'+i+'"'+(S.dipCd>0||x.att<55||x.ally?' disabled':'')+'>结盟</button>'+
+    '<button class="btn ghost" data-dip="raid" data-i="'+i+'"'+(S.dipCd>0?' disabled':'')+'>施压</button>'+
+    '</div>'+(x.ally?'<div class="hint" style="margin-top:6px">已结盟</div>':'')+'</div>';
+  }).join('')+
+  '<div class="hint">贸易：给建材换科技点和技术线索；结盟：态度 55 以上可谈，盟友加士气和防御；施压：抢物资，态度暴跌，可能折人。</div></div>';
+}
+
+/* ---------- 绑定 ---------- */
+function bindAll(){
   [].forEach.call(document.querySelectorAll('[data-b]'),function(b){
     b.onclick=function(){ doBuild(b.getAttribute('data-b')); };
   });
-}
-function bindTech(){
   [].forEach.call(document.querySelectorAll('[data-t]'),function(b){
     b.onclick=function(){ buyTech(b.getAttribute('data-t')); };
   });
+  [].forEach.call(document.querySelectorAll('[data-d]'),function(b){
+    b.onclick=function(){ doDistrict(b.getAttribute('data-d')); };
+  });
+  [].forEach.call(document.querySelectorAll('[data-m]'),function(b){
+    b.onclick=function(){ doModule(b.getAttribute('data-m')); };
+  });
+  var e;
+  if(e=$('bRec')) e.onclick=function(){ doRecruit(false); };
+  if(e=$('bAuto')) e.onclick=function(){ S.autoRec=!S.autoRec; save(); renderRun(); toast(S.autoRec?'已开启自动招人':'已关闭自动招人'); };
+  if(e=$('polChips')) e.onclick=function(ev){
+    var b=ev.target.closest('[data-pol]'); if(!b) return;
+    S.policy=b.getAttribute('data-pol'); save(); renderRun();
+  };
+  if(e=$('refChips')) e.onclick=function(ev){
+    var b=ev.target.closest('[data-ref]'); if(!b) return;
+    S.refuge=b.getAttribute('data-ref'); save(); renderRun();
+  };
+  if(e=$('birthChips')) e.onclick=function(ev){
+    var b=ev.target.closest('[data-birth]'); if(!b) return;
+    S.birth=b.getAttribute('data-birth'); save(); renderRun();
+  };
+  if(e=$('bCalm')) e.onclick=function(){
+    var c=calmCost();
+    if(S.mat<c){ toast('建材不够，要 '+big(c)); return; }
+    S.mat-=c;
+    S.fac.sci=clamp(S.fac.sci+7,0,100); S.fac.live=clamp(S.fac.live+7,0,100); S.fac.exp=clamp(S.fac.exp+7,0,100);
+    log('把三派的人请到一张桌上吃了顿饭，气顺了些','安抚');
+    save(); renderRun();
+  };
+  if(e=$('bFlag')) e.onclick=function(){
+    S.flag=($('fFlag2').value||'').trim().slice(0,2)||'庇';
+    S.slogan=($('fSlogan2').value||'').trim().slice(0,14)||'灯一直亮着';
+    save(); renderRun(); toast('旗帜已换');
+  };
+  if(e=$('bExp')) e.onclick=doExp;
+  if(e=$('bDips')) e.onclick=doScan;
+  [].forEach.call(document.querySelectorAll('[data-dip]'),function(b){
+    b.onclick=function(){ doDip(b.getAttribute('data-dip'), parseInt(b.getAttribute('data-i'),10)); };
+  });
+  if(e=$('chartChips')) e.onclick=function(ev){
+    var b=ev.target.closest('[data-chart]'); if(!b) return;
+    S.chart=b.getAttribute('data-chart'); save(); renderRun();
+  };
+  if($('chart')) drawChart();
 }
 
 /* ---------- 操作 ---------- */
 function doBuild(k){
   if(S.phase!=='run') return;
-  var c=0,label='';
-  if(k==='lay'){ c=costL(); label='第 '+(layers()+1)+' 层'; }
-  else if(k==='area'){ c=costA(); label='面积扩到 '+areaText(Math.min(MAXA,areaM()*1.9)); }
-  else if(k==='hab'){ c=costH(); label='容量扩到 '+ppl(Math.min(MAXC,capacity()*1.6)); }
+  var c=0,label='',two=true,m=0;
+  if(k==='lay'){ c=costL(); label='第 '+(layers()+1)+' 层'; two=false; }
+  else if(k==='area'){ c=costA(); label='面积扩到 '+areaText(Math.min(MAXA,areaM()*1.9)); two=false; }
+  else if(k==='hab'){ c=costH(); label='容量扩到 '+ppl(Math.min(MAXC,capacity()*1.6)); two=false; }
   else if(k==='lab'){ if(S.labs>=MAXB){ toast('研究中心已经到顶 L'+MAXB); return; } c=costLab(); label='研究中心 L'+(S.labs+1); }
   else if(k==='farm'){ if(S.farms>=MAXB){ toast('农场已经到顶 L'+MAXB); return; } c=costFarm(); label='农场 L'+(S.farms+1); }
   else if(k==='gen'){ if(S.gens>=MAXB){ toast('电站已经到顶 L'+MAXB); return; } c=costGen(); label='电站 L'+(S.gens+1); }
+  if(two) m=matOf(c);
   if(S.tech<c){ toast('科技点不够，要 '+costText(c)); return; }
-  S.tech-=c;
-  if(k==='lay') S.layStep++;
-  else if(k==='area') S.areaStep++;
-  else if(k==='hab') S.habStep++;
-  else if(k==='lab') S.labs++;
-  else if(k==='farm') S.farms++;
-  else if(k==='gen') S.gens++;
-  log('建成'+label+'，花了 '+big(c)+' 科技点','建造');
-  checkMile(true);
-  save(); renderRun();
+  if(two&&S.mat<m){ toast('建材不够，要 '+big(m)); return; }
+  S.tech-=c; if(two) S.mat-=m;
+  if(k==='lay'){ S.layStep++; S.fac.exp=clamp(S.fac.exp+1.5,0,100); S.fac.live=clamp(S.fac.live-0.4,0,100); }
+  else if(k==='area'){ S.areaStep++; S.fac.exp=clamp(S.fac.exp+1.2,0,100); }
+  else if(k==='hab'){ S.habStep++; S.fac.exp=clamp(S.fac.exp+1,0,100); }
+  else if(k==='lab'){ S.labs++; S.fac.sci=clamp(S.fac.sci+1,0,100); }
+  else if(k==='farm'){ S.farms++; S.fac.live=clamp(S.fac.live+1.2,0,100); }
+  else if(k==='gen'){ S.gens++; S.fac.live=clamp(S.fac.live+0.8,0,100); }
+  log('建成'+label+'，花了 '+big(c)+' 科技点'+(two?'、'+big(m)+' 建材':''),'建造');
+  checkMile(true); save(); renderRun();
 }
 function buyTech(k){
-  var t=null;
-  for(var i=0;i<TECHS.length;i++) if(TECHS[i].k===k) t=TECHS[i];
+  var t=techObj(k);
   if(!t||techGot(k)) return;
   if(S.tech<t.c){ toast('科技点不够，要 '+costText(t.c)); return; }
-  S.tech-=t.c; S.techs.push(k);
+  if(t.c2&&S.chip<t.c2){ toast('芯片不够，要 '+Math.round(t.c2)); return; }
+  S.tech-=t.c; if(t.c2) S.chip-=t.c2;
+  S.techs.push(k);
+  S.fac.sci=clamp(S.fac.sci+3,0,100);
+  if(k==='dome') S.eco=clamp(S.eco+16,0,100);
   log('掌握「'+t.n+'」：'+t.d,'科技');
   save(); renderRun(); toast('已掌握 '+t.n);
+}
+function doDistrict(k){
+  var l=S.dist[k], c=costD(k), m=matOf(c);
+  if(l>=MAXD){ toast('已经到顶 L'+MAXD); return; }
+  if(S.tech<c||S.mat<m){ toast('要 '+big(c)+' 科技点、'+big(m)+' 建材'); return; }
+  S.tech-=c; S.mat-=m; S.dist[k]++;
+  var nm=''; for(var i=0;i<DIST.length;i++) if(DIST[i].k===k) nm=DIST[i].n;
+  if(k==='agr') S.eco=clamp(S.eco+1,0,100);
+  if(k==='sci') S.fac.sci=clamp(S.fac.sci+1.5,0,100);
+  if(k==='agr'||k==='res') S.fac.live=clamp(S.fac.live+1,0,100);
+  if(k==='ind') S.fac.exp=clamp(S.fac.exp+0.6,0,100);
+  log(nm+'扩到 L'+S.dist[k],'建设');
+  save(); renderRun();
+}
+function doModule(k){
+  var n=S.mods[k], ct=costModTech(k), cc=costModChip(k), cm=costModMat(k);
+  if(n>=MAXM){ toast('已经装到 '+MAXM+' 座'); return; }
+  if(S.tech<ct||S.chip<cc||S.mat<cm){ toast('材料不够：'+big(ct)+' 科技 / '+Math.round(cc)+' 芯片 / '+big(cm)+' 建材'); return; }
+  S.tech-=ct; S.chip-=cc; S.mat-=cm; S.mods[k]++;
+  if(k==='eco') S.eco=clamp(S.eco+4,0,100);
+  var nm=''; for(var i=0;i<MODS.length;i++) if(MODS[i].k===k) nm=MODS[i].n;
+  log('装了第 '+S.mods[k]+' 座'+nm,'建造');
+  save(); renderRun();
 }
 function doRecruit(autoMode){
   var r=recruitCost(), cap=capacity();
   if(S.pop>=cap*0.999){ if(!autoMode) toast('位置满了，先造居住层'); return false; }
-  if(S.mat<r.c){ if(!autoMode) toast('物资不够，要 '+costText(r.c)); return false; }
-  S.mat-=r.c;
-  S.pop=Math.min(cap,S.pop+r.n);
-  if(!autoMode){ log('招进来 '+big(r.n)+' 人，队伍扩到 '+big(S.pop)+' 人','招人'); save(); renderRun(); }
+  if(S.mat<r.c||S.food<r.food){ if(!autoMode) toast('建材或口粮不够'); return false; }
+  S.mat-=r.c; S.food-=r.food; S.pop=Math.min(cap,S.pop+r.n);
+  if(!autoMode){ log('招进来 '+pnum(r.n)+' 人，队伍扩到 '+ppl(S.pop),'招人'); save(); renderRun(); }
   return true;
+}
+function doExp(){
+  var w=workers();
+  if(w.expl<4){ toast('勘探员至少 4 个'); return; }
+  if(S.food<60||S.mat<120){ toast('口粮或建材不够'); return; }
+  S.food-=60; S.mat-=120;
+  var ca=causeObj(S.cause), dur=Math.round(rnd(3,7));
+  S.exp.push({n:'第 '+((S.exp.length||0)+1)+' 支勘探队', ret:(S.monthAbs||0)+dur, dur:dur});
+  log('一支 '+dur+' 个月的勘探队出门了，目标：'+ca.n+'之后的废墟','勘探');
+  S.fac.exp=clamp(S.fac.exp+2,0,100);
+  save(); renderRun(); toast('勘探队出发');
+}
+function doScan(){
+  if(S.dipCd>0){ toast('还要等 '+S.dipCd+' 个月'); return; }
+  var names=['铁砧','灰烬谷','深蓝三号','第七码头','北纬四十','蜂窝','钟摆','灯塔','长夜','石窟'];
+  var out=[], used={};
+  for(var i=0;i<4;i++){
+    var n=pick(names); var g=0;
+    while(used[n]&&g++<20) n=pick(names);
+    used[n]=1;
+    out.push({n:n+'庇护所', att:Math.round(rnd(28,72)), pow:Math.round(rnd(2,9)), ally:false});
+  }
+  S.dips=out;
+  log('扫到 '+out.length+' 家邻近庇护所的信号','外交');
+  save(); renderRun(); toast('名单已更新');
+}
+function doDip(kind,i){
+  if(S.dipCd>0){ toast('这个月已经动过了'); return; }
+  var x=(S.dips||[])[i]; if(!x) return;
+  if(kind==='trade'){
+    if(S.mat<300){ toast('建材不够 300'); return; }
+    S.mat-=300;
+    var g=(60+40*S.labs)*(0.6+x.att/100);
+    S.tech+=g; x.att=clamp(x.att+8,0,100);
+    log('和'+x.n+'换了批旧零件，科技点 +'+big(g),'贸易');
+  }else if(kind==='ally'){
+    if(x.att<55){ toast('态度不够，再处处'); return; }
+    x.ally=true; S.allies++;
+    S.morale=clamp(S.morale+4,0,100); x.att=clamp(x.att+6,0,100);
+    log('和'+x.n+'结盟，闸口多了一道外援','外交');
+  }else{
+    var loot=(260+220*S.labs)*(0.8+x.pow/20);
+    var risk=x.pow*0.006*D().raid;
+    S.mat+=loot; S.food+=loot*0.4;
+    x.att=clamp(x.att-38,0,100);
+    S.fac.exp=clamp(S.fac.exp+2,0,100); S.fac.live=clamp(S.fac.live-1.5,0,100);
+    if(Math.random()<risk){
+      var lose=S.pop*rnd(0.01,0.035);
+      S.pop=Math.max(1,S.pop-lose); S.morale=clamp(S.morale-6,0,100);
+      log('上门要东西，'+x.n+'还了手，折了 '+big(lose)+' 个人','冲突');
+    }else{
+      log('从'+x.n+'搬回 '+big(loot)+' 建材和一批口粮','冲突');
+    }
+  }
+  S.dipCd=1;
+  save(); renderRun();
 }
 
 /* ---------- 回合 ---------- */
 function turn(n){
   if(S.phase!=='run'||S.done) return;
-  for(var i=0;i<n;i++){
-    oneTurn();
-    if(S.done) break;
-  }
+  for(var i=0;i<n;i++){ oneTurn(); if(S.done) break; }
   save();
   if(S.done) renderOver(); else renderRun();
 }
 function oneTurn(){
   S.month++;
   if(S.month>12){ S.month=1; S.year++; }
-  var d=D(), inc=income(), cap=capacity();
+  S.monthAbs=S.monthAbs||0; S.monthAbs++;
+  var d=D(), inc=prod(), cap=capacity();
 
-  S.tech+=inc.tech;
-  S.mat+=inc.mat-inc.use;
+  S.tech+=inc.techOut;
+  S.food=Math.max(0,S.food+inc.foodOut-inc.foodUse);
+  S.water=Math.max(0,S.water+inc.waterOut-inc.waterUse);
+  S.mat+=inc.matOut; S.chip+=inc.chipOut;
+
+  /* 断粮断水 */
+  if(S.food<=0){
+    var starve=Math.max(1,S.pop*0.02);
+    S.pop=Math.max(1,S.pop-starve); S.morale=clamp(S.morale-7,0,100);
+    if(Math.random()<0.5) log('仓里见底，走了 '+pnum(starve)+' 个人','饥荒');
+  }
+  if(S.water<=0){
+    S.morale=clamp(S.morale-5,0,100);
+    if(Math.random()<0.35){ var sick=S.pop*rnd(0.01,0.03)*d.plague; S.pop=Math.max(1,S.pop-sick); log('水管干了，疫病跟着来，走了 '+pnum(sick)+' 人','疫病'); }
+  }
 
   /* 自然增长 */
-  if(S.mat>0 && S.pop<cap){
-    S.pop=Math.min(cap,S.pop+(cap-S.pop)*0.05*(S.morale/100)*d.grow);
+  var bm=S.birth==='more'?1.6:(S.birth==='less'?0.6:1);
+  if(S.food>inc.foodUse*2 && S.water>0 && S.pop<cap){
+    S.pop=Math.min(cap,S.pop+(cap-S.pop)*0.05*(S.morale/100)*d.grow*bm);
   }
   /* 自动招人 */
   if(S.autoRec && S.pop<cap*0.98){
     var r=recruitCost();
-    if(S.mat>r.c+inc.use) doRecruit(true);
+    if(S.mat>r.c*1.2 && S.food>r.food*1.5) doRecruit(true);
   }
   /* 工程师自动施工 */
-  S.bp += 2+8*Math.log10(1+engineers());
+  S.bp+=(3+10*Math.log10(1+engineers()))*d.bp;
   var guard=0;
-  while(S.bp>=100 && guard<200){
+  while(S.bp>=100 && guard<300){
     guard++;
     var opts=[];
-    if(layers()<MAXL) opts.push(['lay',goalPct(Math.max(1,layers()),MAXL)]);
-    if(areaM()<MAXA) opts.push(['area',goalPct(Math.max(1,areaM()),MAXA)]);
-    if(cap<MAXC) opts.push(['hab',goalPct(Math.max(1,cap),MAXC)]);
+    if(layers()<MAXL) opts.push(['lay',goalPct(layers(),MAXL)]);
+    if(areaM()<MAXA) opts.push(['area',goalPct(areaM(),MAXA)]);
+    if(cap<MAXC) opts.push(['hab',goalPct(cap,MAXC)]);
     if(!opts.length){ S.bp=0; break; }
     opts.sort(function(a,b){ return a[1]-b[1]; });
     var k=opts[0][0];
     if(k==='lay') S.layStep++; else if(k==='area') S.areaStep++; else S.habStep++;
-    S.bp-=100;
-    cap=capacity();
+    S.bp-=100; cap=capacity();
   }
 
   /* 士气 */
-  var target=58+(S.mat>inc.use*2?6:-20)+(inc.eff-0.7)*20-(S.pop>cap*0.99?8:0)+d.morale;
+  var ecoMor=S.eco<30?-6:(S.eco>80?5:0);
+  var target=56+(S.food>inc.foodUse*2?6:-22)+(S.water>inc.waterUse*2?3:-10)+(inc.eff-0.7)*20
+    +(S.pop>cap*0.99?-8:0)+d.morale+ecoMor;
   S.morale=clamp(S.morale+(target-S.morale)*0.12,0,100);
+
+  /* 生态 */
+  var ecoTarget=clamp(20+5*S.dist.agr+4*S.mods.eco+(techGot('dome')?16:0),0,100);
+  S.eco+=(ecoTarget-S.eco)*0.10;
+
+  /* 派系自然回落 */
+  ['sci','live','exp'].forEach(function(k){
+    if(S.fac[k]>50) S.fac[k]=clamp(S.fac[k]-0.35,0,100);
+    else if(S.fac[k]<50) S.fac[k]=clamp(S.fac[k]+0.25,0,100);
+  });
+
+  /* 勘探返回 */
+  if(S.exp&&S.exp.length){
+    for(var i=S.exp.length-1;i>=0;i--){
+      if(S.monthAbs>=S.exp[i].ret){ expReturn(S.exp[i]); S.exp.splice(i,1); }
+    }
+  }
+  if(S.dipCd>0) S.dipCd--;
 
   checkMile(false);
   if(Math.random()<0.45) fireEvent();
+  if(Math.random()<0.22||S.month===1) fireDisaster();
 
-  S.hist.push({y:S.year,m:S.month,pop:S.pop,tech:S.tech});
-  if(S.hist.length>120) S.hist.shift();
+  var h={y:S.year, m:S.month, pop:S.pop, tech:S.tech, food:S.food, mat:S.mat};
+  S.hist.push(h);
+  if(S.hist.length>160) S.hist.shift();
   checkEnd();
 }
+function expReturn(e){
+  var ca=causeObj(S.cause), d=D();
+  var luck=Math.random();
+  if(luck<0.22){
+    var lose=S.pop*rnd(0.02,0.06);
+    S.pop=Math.max(1,S.pop-lose);
+    log(e.n+'只回来一半人，其余没消息（-'+pnum(lose)+' 人）','勘探');
+    S.morale=clamp(S.morale-5,0,100);
+    return;
+  }
+  var mat=(400+300*S.labs)*rnd(0.7,1.5)*d.exp;
+  var food=mat*0.7, chip=(8+6*S.labs)*rnd(0.6,1.4)*d.exp, tech=(120+90*S.labs)*rnd(0.7,1.4)*d.exp;
+  S.mat+=mat; S.food+=food; S.chip+=chip; S.tech+=tech;
+  var msg=e.n+'回来了：建材 +'+big(mat)+'、口粮 +'+big(food)+'、芯片 +'+Math.round(chip)+'、科技 +'+big(tech);
+  if(luck>0.86){
+    var add=Math.min(capacity()-S.pop,Math.max(20,S.pop*0.04));
+    if(add>0){ S.pop+=add; msg+='，还带回 '+pnum(add)+' 个幸存者'; }
+  }
+  log(msg,'勘探');
+}
 
-/* ---------- 事件 ---------- */
+/* ---------- 事件 / 灾害 ---------- */
 var EVENTS=[
-  {w:9,n:'沙暴封门',f:function(){ var l=S.mat*0.08; S.mat=Math.max(0,S.mat-l); log('地面沙暴刮了半个月，外运通道断了，物资少了 '+big(l),'灾情'); }},
-  {w:8,n:'难民潮',f:function(){ var cap=capacity(); var add=Math.min(cap-S.pop, Math.max(12,S.pop*0.08)); if(add>0){ S.pop+=add; S.morale=clamp(S.morale-3,0,100); log('闸口外来了 '+big(add)+' 个人，放进来了，也挤了','人口'); } else log('闸口外有人敲门，里面实在没位置','人口'); }},
-  {w:7,n:'设备故障',f:function(){ S.tech=Math.max(0,S.tech*0.96); log('主循环风机卡死，修了两周，科技点掉了一截','故障'); }},
-  {w:7,n:'旧世界遗物',f:function(){ var g=rnd(40,120)*(1+S.labs*0.15); S.tech+=g; log('施工队挖出一间没塌的机房，拆出 '+big(g)+' 科技点','收获'); }},
-  {w:6,n:'疫病',f:function(){ var l=S.pop*rnd(0.02,0.05); S.pop=Math.max(1,S.pop-l); S.morale=clamp(S.morale-6,0,100); log('通风管里带进了病，走了 '+big(l)+' 个人','灾情'); }},
-  {w:6,n:'地热井',f:function(){ S.gens+=1; log('钻到一条地热缝，白捡一座电站','收获'); }},
-  {w:5,n:'黑市交易',f:function(){ var g=S.mat*0.15; S.mat+=g; S.tech=Math.max(0,S.tech-g*0.02); log('用一批物资换了点旧零件，账上多 '+big(g)+' 物资','贸易'); }},
+  {w:9,n:'沙暴封门',f:function(){ var l=S.mat*0.08; S.mat=Math.max(0,S.mat-l); log('地面沙暴刮了半个月，外运通道断了，建材少了 '+big(l),'灾情'); }},
+  {w:8,n:'难民潮',f:function(){
+    if(S.refuge==='close'){ log('闸口外有人敲门，按政策没开','人口'); S.morale=clamp(S.morale-2,0,100); return; }
+    var cap=capacity(), add=Math.min(cap-S.pop, Math.max(12,S.pop*0.08)*(S.refuge==='open'?1.4:1));
+    if(add>0){ S.pop+=add; S.morale=clamp(S.morale-(S.refuge==='open'?4:1),0,100);
+      log('闸口外来了 '+pnum(add)+' 个人，放进来了，也挤了','人口');
+      if(S.refuge==='open'&&Math.random()<0.25){ var s=S.pop*0.01; S.pop-=s; log('人堆里带着病，走了 '+big(s)+' 人','疫病'); }
+    } else log('闸口外有人敲门，里面实在没位置','人口');
+  }},
+  {w:7,n:'设备故障',f:function(){ var k=1-0.25*clamp(workers().maint/Math.max(1,S.pop*0.12),0,1); S.tech=Math.max(0,S.tech*0.96*(1+k*0.2)); log('主循环风机卡死，修了两周，科技点掉了一截','故障'); }},
+  {w:7,n:'旧世界遗物',f:function(){ var g=rnd(40,120)*(1+S.labs*0.15)*D().exp; S.tech+=g; log('施工队挖出一间没塌的机房，拆出 '+big(g)+' 科技点','收获'); }},
+  {w:6,n:'疫病',f:function(){ var d=D(); var l=S.pop*rnd(0.02,0.05)*d.plague*(1-0.25*clamp(workers().medic/Math.max(1,S.pop*0.09),0,1)); S.pop=Math.max(1,S.pop-l); S.morale=clamp(S.morale-6,0,100); log('通风管里带进了病，走了 '+pnum(l)+' 个人','灾情'); }},
+  {w:5,n:'地热井',f:function(){ S.gens+=1; log('钻到一条地热缝，白捡一座电站','收获'); }},
+  {w:5,n:'黑市交易',f:function(){ var g=S.mat*0.15; S.mat+=g; log('用一批旧零件换了物资，账上多 '+big(g)+' 建材','贸易'); }},
   {w:5,n:'结构应力',f:function(){ if(layers()>3){ S.layStep=Math.max(0,S.layStep-1); log('高层有一段墙鼓包，拆掉回填，少了一层','事故'); } else log('墙体渗水，暂时还扛得住','事故'); }},
-  {w:4,n:'新生儿潮',f:function(){ var cap=capacity(); var add=Math.min(cap-S.pop,Math.max(6,S.pop*0.05)); if(add>0){ S.pop+=add; log('这一年出生了 '+big(add)+' 个孩子，士气涨了点','人口'); S.morale=clamp(S.morale+5,0,100); } }},
-  {w:4,n:'外来工程师',f:function(){ S.tech+=30*S.labs; log('一队流亡工程师带着图纸来投，科技点 +'+big(30*S.labs),'人才'); }},
+  {w:4,n:'新生儿潮',f:function(){ var cap=capacity(); var add=Math.min(cap-S.pop,Math.max(8,S.pop*0.05)); if(add>0){ S.pop+=add; S.morale=clamp(S.morale+5,0,100); log('这一年出生了 '+pnum(add)+' 个孩子','人口'); } }},
+  {w:4,n:'外来工程师',f:function(){ S.tech+=30*S.labs; S.fac.sci=clamp(S.fac.sci+1,0,100); log('一队流亡工程师带着图纸来投，科技点 +'+big(30*S.labs),'人才'); }},
   {w:3,n:'断电夜',f:function(){ S.morale=clamp(S.morale-8,0,100); log('主母线烧了，全所黑了三天，人心有点散','故障'); }},
-  {w:3,n:'地表信号',f:function(){ S.tech+=rnd(80,260); log('收到一段来路不明的广播，破译出一批参数','线索'); }}
+  {w:3,n:'地表信号',f:function(){ S.tech+=rnd(80,260); log('收到一段来路不明的广播，破译出一批参数','线索'); }},
+  {w:3,n:'派系施压',f:function(){
+    var k='sci', lo=100;
+    ['sci','live','exp'].forEach(function(x){ if(S.fac[x]<lo){ lo=S.fac[x]; k=x; } });
+    var nm={sci:'科研派',live:'生存派',exp:'扩张派'}[k];
+    S.fac[k]=clamp(S.fac[k]-6,0,100);
+    log(nm+'在食堂里拍桌子，说这日子不是这么过的','派系');
+  }},
+  {w:3,n:'管道爆裂',f:function(){ S.water=Math.max(0,S.water*0.75); log('一段主水管爆了，饮水少了两成','故障'); }}
 ];
 function fireEvent(){
   var tot=0,i; for(i=0;i<EVENTS.length;i++) tot+=EVENTS[i].w;
   var r=Math.random()*tot, acc=0;
   for(i=0;i<EVENTS.length;i++){ acc+=EVENTS[i].w; if(r<=acc){ EVENTS[i].f(); return; } }
+}
+var DIS={
+  sun:[['热浪倒灌','循环系统超载，跑了些人'],['冷却塔炸裂','科技点与建材同时损失']],
+  nuke:[['辐射尘沉降','人口慢性损耗，士气下滑'],['污染水层','饮水被污染']],
+  nova:[['真空风暴','外层结构被削，少一层'],['宇宙线爆发','芯片和电子设备烧了一批']],
+  zombie:[['尸潮撞门','闸口被撞，折人丢物资'],['内部感染','有人被咬，紧急隔离']],
+  rain:[['洪水灌入','低层被淹，损失建材'],['地基沉降','结构受损，面积缩水']],
+  cold:[['极寒冻裂','管道冻裂，水与士气双降'],['供暖崩溃','电力效率暴跌']]
+};
+function fireDisaster(){
+  var ca=causeObj(S.cause), d=D();
+  var pool=DIS[ca.k]||DIS.sun, one=pick(pool);
+  var sev=1+0.22*(S.sev-1);
+  var mit=clamp(d.dis*Math.max(0.55,1-0.02*S.dist.sec),0.15,1);
+  var guardF=1-0.2*clamp(workers().guard/Math.max(1,S.pop*0.10),0,1);
+  var hit=sev*mit*guardF;
+  S.lastDis=S.year+' 年 '+S.month+' 月 · '+one[0]+'（L'+S.sev+'）';
+  var kind=S.cause;
+  if(kind==='zombie'){
+    var lose=S.pop*rnd(0.01,0.04)*hit*d.raid;
+    S.pop=Math.max(1,S.pop-lose);
+    S.morale=clamp(S.morale-5*hit,0,100);
+    log(one[0]+'：'+one[1]+'，走了 '+pnum(lose)+' 人','灾害');
+  }else if(kind==='cold'){
+    S.water=Math.max(0,S.water*(1-0.18*hit));
+    S.morale=clamp(S.morale-5*hit,0,100);
+    log(one[0]+'：'+one[1],'灾害');
+  }else if(kind==='rain'){
+    var l=S.mat*0.14*hit; S.mat-=l;
+    if(layers()>3&&Math.random()<0.4) S.areaStep=Math.max(0,S.areaStep-1);
+    log(one[0]+'：'+one[1]+'，建材 -'+big(l),'灾害');
+  }else if(kind==='nova'){
+    S.chip=Math.max(0,S.chip*(1-0.35*hit));
+    if(layers()>3&&Math.random()<0.35) S.layStep=Math.max(0,S.layStep-1);
+    log(one[0]+'：'+one[1],'灾害');
+  }else if(kind==='nuke'){
+    var p=S.pop*0.02*hit; S.pop=Math.max(1,S.pop-p);
+    S.water=Math.max(0,S.water*(1-0.2*hit));
+    S.morale=clamp(S.morale-6*hit,0,100);
+    log(one[0]+'：'+one[1]+'，走了 '+pnum(p)+' 人','灾害');
+  }else{
+    S.tech=Math.max(0,S.tech*(1-0.12*hit));
+    S.morale=clamp(S.morale-4*hit,0,100);
+    log(one[0]+'：'+one[1]+'，科技点损失一截','灾害');
+  }
+  /* 灾害等级随年份涨 */
+  S.sev=Math.min(MAXSEV,1+Math.floor(S.year/8));
 }
 
 /* ---------- 里程碑 ---------- */
@@ -481,6 +1145,7 @@ var MILES=[
   {t:'人口突破 1000', c:function(){ return S.pop>=1000; }},
   {t:'层数到 10 层', c:function(){ return layers()>=10; }},
   {t:'面积超过 1 km²', c:function(){ return areaM()>=1e6; }},
+  {t:'生态值到 60', c:function(){ return S.eco>=60; }},
   {t:'人口突破 100 万', c:function(){ return S.pop>=1e6; }},
   {t:'层数到 100 层', c:function(){ return layers()>=100; }},
   {t:'面积超过 1 万 km²', c:function(){ return areaM()>=1e10; }},
@@ -493,9 +1158,9 @@ var MILES=[
   {t:'面积到 1000 万 km²', c:function(){ return areaM()>=MAXA; }},
   {t:'容量到 100 亿人', c:function(){ return capacity()>=MAXC; }}
 ];
-function checkMile(loud){
+function checkMile(){
   for(var i=0;i<MILES.length;i++){
-    if(S.mile<=i && MILES[i].c()){ S.mile=i+1; log('里程碑：'+MILES[i].t,'里程碑'); }
+    if(S.mile<=i && MILES[i].c()){ S.mile=i+1; log(MILES[i].t,'里程碑'); }
   }
 }
 
@@ -507,68 +1172,89 @@ function checkEnd(){
 }
 var ENDINGS={
   done:{t:'万 层 落 成', d:'一百亿人住进了一千层又一千层的格子，面积铺满一千万平方公里。地面是什么样已经没人记得，但灯一直亮着。', col:'pos'},
-  fall:{t:'庇 护 所 覆 灭', d:'人走光了、灯灭了，集装箱又变回一只锈穿底的铁箱子。后来的人只在年表里看到过它的名字。', col:'neg'}
+  fall:{t:'庇 护 所 覆 灭', d:'人走光了、灯灭了，集装箱又变回一只锈穿底的铁箱子。后来的人只在年表里看到过它的名字。', col:'neg'},
+  star:{t:'星 海 方 舟', d:'一万层之上又接了一段轨道环，第一艘殖民船点火那天，全所的人都抬头看。庇护所不再只是躲的地方，它开始往外长。', col:'pos'}
 };
 function endGame(k){
   S.done=true; S.ending=k; S.phase='over';
-  log('结局：'+ENDINGS[k].t,'结局');
-  var rec={name:S.name,owner:S.owner,year:S.year,pop:Math.round(S.pop),lay:layers(),area:areaM(),cap:Math.round(capacity()),ending:k,at:Date.now()};
+  log(ENDINGS[k].t,'结局');
+  var rec={name:S.name,owner:S.owner,year:S.year,pop:Math.round(S.pop),lay:layers(),area:areaM(),cap:Math.round(capacity()),ending:k,cause:S.cause,at:Date.now()};
   try{
-    var best=JSON.parse(localStorage.getItem('wing.shelter.best.v1')||'null');
-    if(!best || rec.year<best.year || (rec.year===best.year && rec.pop>best.pop)) localStorage.setItem('wing.shelter.best.v1',JSON.stringify(rec));
+    var best=JSON.parse(localStorage.getItem(BKEY)||'null');
+    if(!best || rec.year<best.year || (rec.year===best.year && rec.pop>best.pop)) localStorage.setItem(BKEY,JSON.stringify(rec));
   }catch(e){}
   save();
 }
 function renderOver(){
   var end=ENDINGS[S.ending]||ENDINGS.done;
-  var best=null; try{ best=JSON.parse(localStorage.getItem('wing.shelter.best.v1')||'null'); }catch(e){}
+  var best=null; try{ best=JSON.parse(localStorage.getItem(BKEY)||'null'); }catch(e){}
   var app=$('app');
+  var canStar=S.ending==='done'&&!S.star;
   app.innerHTML=
   '<div class="card center"><div class="tag">结 局</div><h2 style="margin-top:8px">'+end.t+'</h2>'+
   '<div class="hint" style="margin:10px 0 14px">'+end.d+'</div>'+
   '<div class="grid" style="text-align:left">'+
-  kv('用时', S.year+' 年','')+kv('人口', ppl(S.pop),'')+
-  kv('层数', layers()+' 层','')+kv('面积', areaText(areaM()),'')+
-  kv('容量', ppl(capacity()),'')+kv('士气', Math.round(S.morale),'')+
+  kv('成因', causeObj(S.cause).n,'')+kv('用时', S.year+' 年 '+S.month+' 月','')+
+  kv('人口', ppl(S.pop),'')+kv('层数', layers()+' 层','')+
+  kv('面积', areaText(areaM()),'')+kv('容量', ppl(capacity()),'')+
   '</div></div>'+
-  (best?'<div class="card"><h2>本 机 最 佳</h2><div class="stat"><span>'+best.name+' · '+best.owner+'</span><b class="v">'+best.year+' 年</b></div><div class="hint">'+big(best.pop)+' 人 · '+best.lay+' 层 · '+areaText(best.area)+'</div></div>':'')+
+  (canStar?'<div class="card"><h2>星 港</h2><div class="hint">门开了，但故事不用在这里结束。一万层之上还能再接一段轨道环，把第一艘殖民船送出去。</div>'+
+   '<div class="stat" style="margin-top:9px"><span>造价</span><b class="v">科技 '+big(starCost())+' · 建材 '+big(S.mat*0.25)+'</b></div>'+
+   '<div class="row" style="margin-top:9px"><button class="btn" id="bStar">建 星 港</button></div></div>':'')+
+  (best?'<div class="card"><h2>本 机 最 佳</h2><div class="stat"><span>'+esc(best.name)+' · '+esc(best.owner)+'</span><b class="v">'+best.year+' 年</b></div><div class="hint">'+big(best.pop)+' 人 · '+best.lay+' 层 · '+areaText(best.area)+' · '+causeObj(best.cause||'sun').n+'</div></div>':'')+
   '<div class="card"><h2>复 盘</h2><div class="hint">'+reviewText()+'</div></div>'+
+
   '<div class="row"><button class="btn" id="bAgain">再 来 一 局</button></div>';
   $('bAgain').onclick=function(){ resetAll(); };
-  drawLog(); refreshBar();
+  if(canStar) $('bStar').onclick=function(){
+    var c=starCost(), m=S.mat*0.25;
+    if(S.tech<c||S.mat<m){ toast('资源不够，先把这一局再攒一攒'); return; }
+    S.tech-=c; S.mat-=m; S.star=true; S.ending='star';
+    log('星港点火，第一艘殖民船离港','星港');
+    save(); renderOver();
+  };
+  drawLog(); refreshBar(); renderTabs();
+  $('foot').style.display='none';
 }
+function starCost(){ return Math.max(2e5, S.tech*0.35*D().star); }
 function reviewText(){
-  if(S.ending==='fall') return '这一局崩在人口或士气：物资见底时人先跑，人跑了工程师和研究员一起少，科技也就停了。下次记得让农场永远领先一步，物资留出三个月的余量，士气别跌进 30。';
-  return '走到竣工的关键是节奏：先用招人把工程师堆起来（自动施工会替你补最短板），农场跟着人口走、电站跟着设施走，科技点别攒着，早买「模块化舱段」「自修复混凝土」这类降造价的，后期每一步都便宜两成。';
+  if(S.ending==='fall') return '这一局崩在命脉上：口粮或饮水一旦见底，人先跑、士气再塌，工程师和研究员一起少，科技也就停了。下次让农场和循环水永远领先人口一步，仓里留三个月余量，士气别跌进 30。';
+  if(S.ending==='star') return '从集装箱到轨道环：前期靠招人堆工程师自动施工，中期靠分区和模块把产出顶起来，后期靠派系加成和盟友把造价压下来。星港那一步只是顺手。';
+  return '走到竣工的关键是节奏：先用招人把工程师堆起来（自动施工会替你补最短板），农场跟着人口走、电站跟着设施走，科技点别攒着，早买「模块化舱段」「自修复混凝土」「纳米装配」这类降造价的，后期每一步都便宜两成。';
 }
 
 /* ---------- 日志 / 顶栏 ---------- */
 function log(t,kind){
   S.log.unshift({t:t,k:kind||'',y:S.year,m:S.month});
-  if(S.log.length>80) S.log.pop();
+  if(S.log.length>90) S.log.pop();
 }
 function drawLog(){
-  var el=$('log'); if(!el) return;
-  if(!S||!S.log.length){ el.innerHTML='<div class="hint">还没有记录。</div>'; return; }
-  el.innerHTML=S.log.map(function(x){
-    return '<div><span class="hint">'+x.y+'·'+x.m+'</span> '+(x.k?'<b>'+x.k+'</b> ':'')+x.t+'</div>';
-  }).join('');
+  var els=[$('log'),$('runLog')];
+  els.forEach(function(el){
+    if(!el) return;
+    if(!S||!S.log.length){ el.innerHTML='<div class="hint">还没有记录。</div>'; return; }
+    el.innerHTML=S.log.slice(0,50).map(function(x){
+      return '<div><span class="hint">'+x.y+'·'+x.m+'</span> '+(x.k?'<b>'+x.k+'</b> ':'')+x.t+'</div>';
+    }).join('');
+  });
 }
 function refreshBar(){
   var bar=$('bar');
-  if(!S||S.phase==='setup'){ bar.innerHTML='<span class="t">未开工</span>'; return; }
+  if(!S||S.phase==='setup'){ bar.innerHTML='<span class="t">未开工</span>'; $('tabs').innerHTML=''; $('foot').style.display='none'; return; }
   bar.innerHTML='<span class="t">'+S.year+' 年 '+S.month+' 月</span>'+
    '<span class="t">人口 <b>'+(S.pop<1e4?Math.round(S.pop):big(S.pop))+'</b></span>'+
    '<span class="t">层 <b>'+layers()+'</b></span>'+
    '<span class="t">面积 <b>'+areaText(areaM())+'</b></span>'+
    '<span class="t">科技 <b>'+big(S.tech)+'</b></span>'+
    '<span class="t">'+(S.phase==='over'?'已结束':'士气 '+Math.round(S.morale))+'</span>';
+  renderTabs();
 }
 
 /* ---------- 入口 ---------- */
 function resetAll(){
   try{ localStorage.removeItem(KEY); }catch(e){}
   S=fresh(); S.phase='setup';
+  $('foot').style.display='none';
   renderSetup(); drawLog(); refreshBar();
 }
 $('bSave').onclick=function(){ if(!S||S.phase==='setup'){ toast('先开工再存'); return; } save(); toast('已存到本机'); };
@@ -577,6 +1263,7 @@ $('bReset').onclick=function(){
   if(!confirm('重开一局？当前进度会清掉')) return;
   resetAll();
 };
+window.addEventListener('resize',function(){ if($('chart')) drawChart(); });
 
 if(S && S.phase && S.phase!=='setup'){
   if(S.done){ renderOver(); } else { renderRun(); }
@@ -586,7 +1273,8 @@ if(S && S.phase && S.phase!=='setup'){
   renderSetup(); drawLog(); refreshBar();
 }
 window.__shelter={ get S(){ return S; }, turn:turn, build:doBuild, tech:buyTech, rec:doRecruit,
-  reset:resetAll, cap:capacity, layers:layers, area:areaM, income:income, costL:costL, costA:costA, costH:costH };
+  dist:doDistrict, mod:doModule, exp:doExp, dip:doDip, scan:doScan, calm:function(){ var c=calmCost(); S.mat-=c; S.fac.sci+=8; S.fac.live+=8; S.fac.exp+=8; save(); renderRun(); },
+  reset:resetAll, cap:capacity, layers:layers, area:areaM, income:prod, workers:workers, costs:{L:costL,A:costA,H:costH,lab:costLab,farm:costFarm,gen:costGen}, D:D };
 })();
 </script>
 </body>
