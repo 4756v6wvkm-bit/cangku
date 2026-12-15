@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>做饭模拟器 · 游戏小站</title>
+<meta name="theme-color" content="#0A0908">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/cook.png">
+<style>
+:root{
+  --bg:#fdf3e7; --card:#fffdf8; --ink:#3a2c26; --sub:#8b7566;
+  --line:#f0e0cd; --accent:#e4553b; --accent2:#f2803f; --yolk:#f6b23c; --green:#4f9d69;
+  --shadow:0 8px 26px rgba(168,116,72,.13);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  background:
+    radial-gradient(900px 480px at 10% -12%, #ffe6c9 0%, rgba(255,230,201,0) 62%),
+    radial-gradient(760px 420px at 92% -6%, #ffd9df 0%, rgba(255,217,223,0) 58%),
+    var(--bg);
+}
+.app{max-width:1080px;margin:0 auto;padding:16px 14px 64px}
+
+/* ---------- 顶部 ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{font-size:34px;line-height:1;filter:drop-shadow(0 5px 9px rgba(228,85,59,.28))}
+.brand h1{margin:0;font-size:21px;font-weight:900;letter-spacing:.5px}
+.brand p{margin:3px 0 0;font-size:12px;color:var(--sub)}
+.modes{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.modes button{border:0;background:transparent;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit;transition:.2s}
+.modes button.on{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 4px 12px rgba(228,85,59,.35)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:14px;align-items:start}
+.grid>*{min-width:0}
+.col-main{min-width:0}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:.3px}
+.hint{font-size:11.5px;color:var(--sub)}
+.mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;color:#a1714f;font-family:inherit;cursor:pointer}
+
+/* ---------- 菜谱 ---------- */
+.recipes{display:flex;flex-wrap:wrap;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+@media(max-width:880px){.recipes{flex-wrap:nowrap}}
+.recipes::-webkit-scrollbar{display:none}
+.rchip{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;transition:.18s;white-space:nowrap}
+.rchip .e{font-size:16px;line-height:1}
+.rchip.on{border-color:var(--accent);background:#fff3ee;box-shadow:0 4px 12px rgba(228,85,59,.16);color:#b83c26}
+.rd{background:#fff8f0;border-radius:16px;padding:12px;border:1px dashed #f1d9bf}
+.rd-top{display:flex;gap:10px;align-items:flex-start}
+.rd-top .big{font-size:28px;line-height:1.1}
+.rd-top h3{margin:0;font-size:16px;font-weight:900}
+.rd-desc{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.5}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#8a6f5b;margin-top:5px}
+.tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.need-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.need{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;font-size:12px}
+.need .nm{font-weight:700;white-space:nowrap}
+.need .bar{height:7px;background:#f0e4d6;border-radius:99px;overflow:hidden}
+.need .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--yolk),var(--accent));transition:width .3s}
+.need .st{font-size:11px;color:var(--sub);white-space:nowrap}
+.need .st.ok{color:#2f7a4c;font-weight:800}
+.need .st.bad{color:#d13a22;font-weight:800}
+.subhead{font-size:11.5px;font-weight:800;color:#a1714f;margin:14px 0 6px;letter-spacing:.5px}
+.season-list{display:flex;flex-wrap:wrap;gap:6px}
+.schip{font-size:11px;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#8a7565}
+.schip.ok{background:#eaf6ee;border-color:#bfe3cb;color:#2f7a4c;font-weight:700}
+.schip.over{background:#fdeaea;border-color:#f6c3c3;color:#c1371f;font-weight:700}
+.steps{margin:4px 0 0;padding-left:17px;font-size:11.5px;color:#6d5b4e;line-height:1.8}
+.steps li{margin-bottom:1px}
+.best{font-size:11px;color:#a1714f;margin-top:10px}
+
+/* ---------- 厨房 ---------- */
+.stove{position:relative;height:150px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#5a463c,#35271f 62%,#241a15);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.stove::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(#2b1f19,#1b1310)}
+.burner{position:absolute;width:126px;height:126px;border-radius:50%;background:radial-gradient(circle,#150f0d 0 38%,#2c201a 39% 58%,#201713 59%);box-shadow:inset 0 0 0 2px #3c2c23,0 0 30px rgba(0,0,0,.55);z-index:1}
+.pot{position:relative;font-size:62px;line-height:1;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));transition:transform .3s;z-index:2}
+.stove.hot .pot{animation:shake .3s infinite alternate}
+.flames{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:3px;opacity:0;transition:.3s;filter:blur(.3px)}
+.stove.hot .flames{opacity:1;animation:flicker .4s infinite alternate}
+.steam{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:16px;opacity:0;transition:.4s}
+.stove.hot .steam{opacity:.55}
+.steam i{width:7px;height:7px;border-radius:50%;background:#fff;animation:rise 1.8s infinite}
+.steam i:nth-child(2){animation-delay:.6s}
+.steam i:nth-child(3){animation-delay:1.2s}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:.8}100%{transform:translateY(-46px) scale(1.9);opacity:0}}
+@keyframes flicker{from{transform:translateX(-50%) scale(.94)}to{transform:translateX(-50%) scale(1.08)}}
+@keyframes shake{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2.5deg) translateY(-2px)}}
+
+.state-line{margin:9px 0 0;font-size:11.5px;color:var(--sub);text-align:center}
+
+.bowl{display:flex;flex-wrap:wrap;gap:8px;min-height:78px;padding:10px;border-radius:16px;border:1.5px dashed #edd7bf;background:#fffaf2;margin-top:12px;align-content:flex-start}
+.bowl .empty{font-size:12px;color:#b6a294;margin:auto;text-align:center;line-height:1.7}
+.bchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 5px 4px 8px;font-size:12px;box-shadow:0 2px 6px rgba(168,116,72,.08);animation:pop .2s ease}
+.bchip .e{font-size:14px;line-height:1}
+.bchip .nm{font-weight:700;white-space:nowrap}
+.bchip .amt{display:inline-flex;align-items:center;gap:1px;background:#fdf3e7;border-radius:8px;padding:1px}
+.bchip .amt button{border:0;background:#fff;width:19px;height:19px;border-radius:6px;font-size:13px;line-height:1;color:#a1714f;cursor:pointer;font-family:inherit;padding:0}
+.bchip .amt span{min-width:40px;text-align:center;font-size:11px;color:#7c6553;font-variant-numeric:tabular-nums}
+.bchip .del{border:0;background:transparent;color:#c9b2a0;font-size:14px;cursor:pointer;padding:0 2px;line-height:1}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+
+.flavors{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;min-height:20px}
+.fchip{font-size:10.5px;padding:2px 8px;border-radius:999px;background:#f6ecdf;color:#8a6f5b;font-weight:600}
+.fchip:first-child{background:#fdf0e4;color:#b3713f}
+
+.actions{display:flex;gap:9px;margin-top:12px}
+.btn{border:0;font-family:inherit;font-weight:800;border-radius:14px;cursor:pointer;transition:.16s}
+.btn.primary{flex:1;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:15px;box-shadow:0 8px 18px rgba(228,85,59,.28);letter-spacing:.5px}
+.btn.primary:active{transform:translateY(1px) scale(.995)}
+.btn.ghost{padding:14px 14px;background:#fff;border:1px solid var(--line);color:var(--sub);font-size:12.5px}
+
+/* ---------- 食材柜 ---------- */
+.pantry{position:sticky;top:14px;margin-bottom:0}
+@media(max-width:880px){.pantry{position:static}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;color:var(--sub);font-family:inherit;cursor:pointer;transition:.16s}
+.tab.on{background:#3a2c26;color:#fff;border-color:#3a2c26}
+.inggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:560px;overflow-y:auto;padding:2px}
+@media(max-width:880px){.inggrid{max-height:none}}
+@media(max-width:400px){.inggrid{grid-template-columns:repeat(3,1fr)}}
+.ing{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-family:inherit;transition:.15s}
+.ing:active{transform:scale(.94)}
+.ing:hover{border-color:#f0b89b;box-shadow:0 5px 14px rgba(228,85,59,.13)}
+.ing .ico{font-size:20px;line-height:1}
+.ing .badge{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}
+.ing .nm{font-size:11px;color:#5d4a3d;font-weight:600;white-space:nowrap}
+.ing .dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* ---------- 遮罩 / 弹窗 ---------- */
+.overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(45,29,21,.55);backdrop-filter:blur(5px)}
+.overlay.show{display:flex;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{position:relative;width:min(440px,100%);max-height:92vh;overflow-y:auto;background:#fffdf8;border-radius:26px;padding:20px;box-shadow:0 26px 70px rgba(0,0,0,.32)}
+.modal h2{margin:0 0 4px;font-size:17px;font-weight:900;text-align:center}
+.modal .mhint{margin:0;font-size:11.5px;color:var(--sub);text-align:center;line-height:1.6}
+.ground{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;font-size:11.5px;color:#a1714f;font-weight:700}
+.firebar{position:relative;height:32px;border-radius:99px;margin:18px 0 12px;
+  background:linear-gradient(90deg,#a8c9e6,#f7d986 38%,#f0894a 70%,#c1341c);
+  border:2px solid #fff;box-shadow:inset 0 2px 9px rgba(0,0,0,.18),0 3px 10px rgba(168,116,72,.18)}
+.zone{position:absolute;top:0;bottom:0;border-radius:99px;background:rgba(60,190,120,.5);border:2px solid rgba(255,255,255,.85);transition:left .2s,width .2s}
+.needle{position:absolute;top:-8px;height:44px;width:6px;border-radius:5px;background:#fff;box-shadow:0 0 0 2px rgba(58,44,38,.85),0 5px 12px rgba(0,0,0,.35);transform:translateX(-3px)}
+.needle::before{content:'';position:absolute;left:50%;top:-7px;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateX(-50%);box-shadow:0 0 0 2px rgba(58,44,38,.85)}
+.gfeedback{min-height:22px;text-align:center;font-size:12.5px;font-weight:800;color:#a1714f;margin:4px 0 12px}
+.gfeedback.good{color:#2f8f5b}
+.gfeedback.mid{color:#c98a1f}
+.gfeedback.bad{color:#c1371f}
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#eddfcf;display:block}
+.dots i.ok{background:var(--accent)}
+.dots i.now{background:var(--yolk);box-shadow:0 0 0 3px #fdf0dc}
+.flipbtn{width:100%;padding:15px;border:0;border-radius:16px;font-family:inherit;font-size:16px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(135deg,#f0913f,#df4a2c);box-shadow:0 10px 22px rgba(223,74,44,.32);letter-spacing:1px}
+.flipbtn:active{transform:scale(.985)}
+
+/* ---------- 结果 ---------- */
+.rlabel{text-align:center;font-size:11px;font-weight:800;letter-spacing:3px;color:#c08a5e}
+.plate{width:136px;height:136px;border-radius:50%;margin:8px auto 6px;display:flex;align-items:center;justify-content:center;gap:2px;
+  background:radial-gradient(circle at 38% 32%,#fff,#f6eddf 62%,#e7d9c5);
+  box-shadow:inset 0 0 0 9px #fff,inset 0 0 0 11px #f2e6d6,0 12px 28px rgba(140,95,60,.22)}
+.plate span{font-size:32px;line-height:1;filter:drop-shadow(0 3px 4px rgba(120,80,50,.18))}
+.dishname{text-align:center;font-size:21px;font-weight:900;margin:2px 0 2px;line-height:1.25}
+.gradetxt{text-align:center;font-size:11.5px;color:#a1714f;font-weight:700}
+.stars{text-align:center;font-size:25px;letter-spacing:5px;color:#f6b23c;margin:6px 0 0;line-height:1}
+.stars .off{color:#e8dccd}
+.scoreline{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:2px 0 10px}
+.scoreline b{font-size:38px;font-weight:900;color:var(--accent);line-height:1;letter-spacing:-1px}
+.scoreline span{font-size:12px;color:var(--sub);font-weight:700}
+.bars{background:#fff8f0;border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:56px 1fr 44px;gap:8px;align-items:center;font-size:11.5px;color:#7c6553}
+.brow .b{height:8px;border-radius:99px;background:#f0e4d6;overflow:hidden}
+.brow .b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f6c26a,#e4553b);transition:width .6s ease}
+.brow .v{text-align:right;font-weight:800;color:#5d4a3d;font-variant-numeric:tabular-nums}
+.comments{margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.comments p{margin:0;font-size:12px;line-height:1.65;color:#6d5b4e;background:#fff;border:1px solid #f4e7d8;border-radius:10px;padding:7px 10px}
+.rbtns{display:flex;gap:9px;margin-top:14px}
+.rbtns .btn.primary{padding:13px;font-size:14px}
+.rbtns .btn.ghost{padding:13px 12px;font-size:12.5px}
+.copyline{text-align:center;margin-top:10px}
+.copyline button{border:0;background:transparent;color:#b08d72;font-size:11.5px;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.close{position:absolute;top:12px;right:14px;border:0;background:#f6ecdf;color:#a1714f;width:28px;height:28px;border-radius:50%;font-size:13px;cursor:pointer;font-family:inherit;line-height:1}
+
+/* ---------- 提示 ---------- */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:rgba(58,44,38,.94);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:999px;z-index:120;opacity:0;pointer-events:none;transition:.24s;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tipcard{display:none;background:linear-gradient(135deg,#fff7ec,#ffeede);border:1px solid #f5dcc0}
+body.free .tipcard{display:block}
+body.free #recipePanel{display:none}
+.tipcard h2{margin:0 0 6px;font-size:15px;font-weight:900}
+.tipcard p{margin:0;font-size:12px;line-height:1.75;color:#8a6f5b}
+
+/* ============ 游戏小站 · 暗色皮肤 ============ */
+:root{
+  --bg:#0A0908; --card:#100E0B; --ink:#E9DFC7; --sub:#9C9179;
+  --line:rgba(201,169,106,.20); --accent:#C9A96A; --accent2:#D8B87C;
+  --yolk:#E0A94C; --green:#79A98B; --shadow:0 10px 26px rgba(0,0,0,.35);
+}
+body{max-width:560px;margin:0 auto;padding:14px 14px 40px;
+  background:radial-gradient(120% 60% at 50% -10%,#1A1712,#0C0B09 55%,#070706 100%);
+  color:var(--ink);
+  font:400 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh}
+.app{max-width:none;margin:0;padding:0}
+h1{font-family:Georgia,"Songti SC",serif;font-size:20px;letter-spacing:.3em;font-weight:400;margin:14px 0 2px;color:#F2E5C8}
+.sub{font-size:9px;letter-spacing:.26em;color:#8E8574}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.5),transparent);margin:10px 0 12px}
+.wex{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(201,169,106,.36);
+  background:rgba(10,9,7,.7);color:#D8CBAF;border-radius:14px;padding:5px 11px;font-size:11px;font-family:inherit;cursor:pointer}
+
+.modes{display:flex;background:transparent;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;box-shadow:none;margin:2px 0 12px}
+.modes button{flex:1;border-radius:0;color:#8E8574;letter-spacing:.16em;font-size:12px;padding:10px}
+.modes button.on{background:linear-gradient(180deg,rgba(201,169,106,.26),rgba(201,169,106,.09));color:#F0E3C4;box-shadow:none}
+
+.grid{grid-template-columns:minmax(0,1fr);gap:0}
+.card{background:linear-gradient(160deg,rgba(201,169,106,.07),rgba(0,0,0,.32));border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.35);padding:13px 13px 14px;margin-bottom:12px}
+.card-head h2{font-size:10.5px;letter-spacing:.2em;color:#C8B48D;font-weight:400}
+.hint{font-size:9.5px;letter-spacing:.08em;color:#7A7264}
+.mini{background:rgba(0,0,0,.3);border-color:rgba(201,169,106,.28);color:#C9B78F;letter-spacing:.06em}
+
+.recipes{flex-wrap:nowrap;padding:2px 0 4px}
+.rchip{background:rgba(0,0,0,.25);border-color:rgba(201,169,106,.22);color:#C8B996;font-size:12px;font-weight:400}
+.rchip.on{background:rgba(201,169,106,.16);border-color:rgba(201,169,106,.7);color:#F3E6C8;box-shadow:none}
+
+.rd{background:rgba(0,0,0,.24);border:1px solid rgba(201,169,106,.14)}
+.rd-top h3{color:#EADDC0;font-weight:400;letter-spacing:.06em}
+.rd-desc{color:#8E8574}
+.tag{background:rgba(255,255,255,.04);border-color:rgba(201,169,106,.16);color:#A99B7E}
+.best{color:#9C8A66}
+.subhead{color:#C0A970;letter-spacing:.12em}
+.need .nm{color:#DCCDAE;font-weight:400}
+.need .bar{background:rgba(255,255,255,.07)}
+.need .bar i{background:linear-gradient(90deg,#7C6437,#D8B87C)}
+.need .st{color:#8E8574}
+.need .st.ok{color:#7FB795}
+.need .st.bad{color:#D9705F}
+.schip{background:rgba(255,255,255,.03);border-color:rgba(201,169,106,.18);color:#A99B7E}
+.schip.ok{background:rgba(90,160,120,.14);border-color:rgba(120,190,150,.38);color:#8CC6A3}
+.schip.over{background:rgba(190,80,60,.14);border-color:rgba(200,90,70,.42);color:#E08A78}
+.steps{color:#A79C85}
+
+.stove{background:radial-gradient(90% 120% at 50% 0%,#1A1610,#0B0907 72%);border:1px solid rgba(201,169,106,.12);height:146px}
+.burner{background:radial-gradient(circle,#0D0A08 0 38%,#231C14 39% 58%,#171310 59%);
+  box-shadow:inset 0 0 0 2px rgba(201,169,106,.16),0 0 28px rgba(0,0,0,.6)}
+.state-line{color:#7A7264}
+.bowl{background:rgba(0,0,0,.24);border-color:rgba(201,169,106,.18)}
+.bowl .empty{color:#6F6758}
+.bchip{background:#171310;border-color:rgba(201,169,106,.2);box-shadow:none}
+.bchip .nm{color:#DECFB0;font-weight:400}
+.bchip .amt{background:rgba(255,255,255,.06)}
+.bchip .amt button{background:rgba(255,255,255,.08);color:#C9B78F}
+.bchip .amt span{color:#A99B7E}
+.bchip .del{color:#7A6A55}
+.fchip{background:rgba(201,169,106,.1);border:1px solid rgba(201,169,106,.14);color:#B9A87F}
+.btn.primary{background:linear-gradient(135deg,#D9B87C,#BE9752);color:#14100B;
+  box-shadow:0 8px 20px rgba(201,169,106,.18);letter-spacing:.18em;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid rgba(201,169,106,.24);color:#A99B7E;letter-spacing:.12em}
+
+.pantry{position:static;margin-bottom:0}
+.inggrid{max-height:none;grid-template-columns:repeat(4,1fr)}
+.ing{background:rgba(255,255,255,.03);border-color:rgba(201,169,106,.16)}
+.ing:hover{border-color:rgba(201,169,106,.45);box-shadow:0 5px 14px rgba(0,0,0,.3)}
+.ing .nm{color:#CDBF9F}
+.tab{background:rgba(0,0,0,.25);border-color:rgba(201,169,106,.2);color:#A99B7E}
+.tab.on{background:rgba(201,169,106,.18);border-color:rgba(201,169,106,.6);color:#F0E3C4}
+.tabs{padding-bottom:10px}
+
+.overlay{background:rgba(5,4,3,.74)}
+.modal{background:#13100C;border:1px solid rgba(201,169,106,.26);box-shadow:0 26px 70px rgba(0,0,0,.7)}
+.modal h2{color:#EFE2C4;letter-spacing:.18em;font-weight:400}
+.mhint{color:#8E8574}
+.ground{color:#9C8A66}
+.firebar{border-color:rgba(201,169,106,.3)}
+.gfeedback{color:#C9B78F}
+.gfeedback.good{color:#8CC6A3} .gfeedback.mid{color:#D8B87C} .gfeedback.bad{color:#D9705F}
+.dots i{background:rgba(255,255,255,.1)}
+.dots i.ok{background:#8C6F3F}
+.dots i.now{background:#C9A96A;box-shadow:0 0 0 3px rgba(201,169,106,.2)}
+.flipbtn{background:linear-gradient(135deg,#D9B87C,#BE9752);color:#14100B;
+  box-shadow:0 10px 24px rgba(201,169,106,.2);letter-spacing:.16em}
+
+.rlabel{color:#9C8A66}
+.plate{background:radial-gradient(circle at 38% 32%,#2B2318,#17130E 66%,#0E0B08);
+  box-shadow:inset 0 0 0 9px rgba(201,169,106,.06),inset 0 0 0 11px rgba(201,169,106,.2),0 12px 30px rgba(0,0,0,.55)}
+.dishname{color:#F3E6C8;letter-spacing:.1em;font-weight:400}
+.gradetxt{color:#9C8A66}
+.stars{color:#D8B87C} .stars .off{color:#3A3226}
+.scoreline b{color:#E3C489} .scoreline span{color:#8E8574}
+.bars{background:rgba(0,0,0,.26)}
+.brow{color:#A99B7E}
+.brow .b{background:rgba(255,255,255,.07)}
+.brow .b i{background:linear-gradient(90deg,#7C6437,#D8B87C)}
+.brow .v{color:#D8C9A6}
+.comments p{background:rgba(255,255,255,.03);border-color:rgba(201,169,106,.14);color:#B7AA8C}
+.close{background:rgba(255,255,255,.06);color:#A99B7E}
+.copyline button{color:#8C7C60}
+.toast{background:rgba(20,16,11,.96);border:1px solid rgba(201,169,106,.3);color:#E9DFC7;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.tipcard{background:linear-gradient(160deg,rgba(201,169,106,.13),rgba(0,0,0,.3));border-color:rgba(201,169,106,.26)}
+.tipcard h2{color:#E9D9B6;letter-spacing:.14em}
+.tipcard p{color:#A2947A}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <button class="wex" type="button" onclick="wingExit()">← 退出</button>
+  <h1>做 饭 模 拟 器</h1>
+  <div class="sub">COOKING SIM · 9 道菜谱 · 44 种食材</div>
+  <div class="rule"></div>
+  <div class="modes">
+    <button class="on" data-mode="recipe">菜谱挑战</button>
+    <button data-mode="free">自由创作</button>
+  </div>
+
+  <div class="grid">
+    <div class="col-main">
+      <section class="card" id="recipePanel">
+        <div class="card-head">
+          <h2>今 日 菜 谱</h2>
+          <button class="mini" id="randomBtn">🎲 随机一道</button>
+        </div>
+        <div class="recipes" id="recipeList"></div>
+        <div id="recipeDetail"></div>
+      </section>
+
+      <section class="card tipcard" id="freeTip">
+        <h2>🎨 自由创作</h2>
+        <p>没有菜谱也没关系：食材柜里随便点，调料放多少你说了算。点「开火烹饪」后，会替你起个菜名、打个分，再毒舌点评两句。</p>
+      </section>
+
+      <section class="card kitchen">
+        <div class="card-head">
+          <h2 id="bowlCount">料 理 碗</h2>
+          <span class="hint">点食材加进来，再调用量</span>
+        </div>
+        <div class="stove" id="stove">
+          <div class="burner"></div>
+          <div class="steam"><i></i><i></i><i></i></div>
+          <div class="pot" id="pot">🍳</div>
+          <div class="flames">🔥🔥🔥</div>
+        </div>
+        <p class="state-line" id="cookState">灶台已就绪，先备菜吧。</p>
+        <div class="bowl" id="bowl"></div>
+        <div class="flavors" id="flavors"></div>
+        <div class="actions">
+          <button class="btn primary" id="cookBtn">🔥 开火烹饪</button>
+          <button class="btn ghost" id="clearBtn">倒掉重来</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card pantry">
+      <div class="card-head">
+        <h2>食 材 柜</h2>
+        <span class="hint" id="pantryHint">调味按「勺」计</span>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="inggrid" id="ingGrid"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== 火候小游戏 ===== -->
+<div class="overlay" id="gameOverlay">
+  <div class="modal">
+    <h2 id="gameTitle">火候挑战</h2>
+    <p class="mhint" id="gameHint">指针滑到绿色区域时点按钮，三轮定胜负</p>
+    <div class="ground" id="gameRound">第 1 / 3 轮</div>
+    <div class="firebar">
+      <div class="zone" id="zone"></div>
+      <div class="needle" id="needle"></div>
+    </div>
+    <div class="gfeedback" id="gameFeedback"></div>
+    <div class="dots" id="roundDots"></div>
+    <button class="flipbtn" id="flipBtn">🥄 翻炒！</button>
+  </div>
+</div>
+
+<!-- ===== 出锅结果 ===== -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <button class="close" data-act="close">✕</button>
+    <div id="resultBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 食材数据 ==================== */
+const ING = [
+  // 蔬菜
+  {id:'tomato',name:'番茄',emoji:'🍅',cat:'veg',unit:'g',step:50,def:150},
+  {id:'potato',name:'土豆',emoji:'🥔',cat:'veg',unit:'g',step:50,def:150},
+  {id:'greenpepper',name:'青椒',emoji:'🫑',cat:'veg',unit:'g',step:30,def:100},
+  {id:'onion',name:'洋葱',emoji:'🧅',cat:'veg',unit:'个',step:1,def:1},
+  {id:'carrot',name:'胡萝卜',emoji:'🥕',cat:'veg',unit:'g',step:30,def:100},
+  {id:'cabbage',name:'白菜',emoji:'🥬',cat:'veg',unit:'g',step:50,def:150},
+  {id:'mushroom',name:'蘑菇',emoji:'🍄',cat:'veg',unit:'g',step:30,def:100},
+  {id:'eggplant',name:'茄子',emoji:'🍆',cat:'veg',unit:'g',step:50,def:150},
+  {id:'cucumber',name:'黄瓜',emoji:'🥒',cat:'veg',unit:'g',step:50,def:100},
+  {id:'broccoli',name:'西兰花',emoji:'🥦',cat:'veg',unit:'g',step:50,def:200},
+  {id:'sprout',name:'豆芽',emoji:'🌱',cat:'veg',unit:'g',step:50,def:150},
+  {id:'tofu',name:'豆腐',cat:'veg',unit:'g',step:50,def:200},
+  {id:'corn',name:'玉米',emoji:'🌽',cat:'veg',unit:'根',step:1,def:1},
+  {id:'pumpkin',name:'南瓜',emoji:'🎃',cat:'veg',unit:'g',step:50,def:150},
+  // 肉蛋
+  {id:'egg',name:'鸡蛋',emoji:'🥚',cat:'meat',unit:'个',step:1,def:2},
+  {id:'pork',name:'猪肉',emoji:'🥩',cat:'meat',unit:'g',step:50,def:200},
+  {id:'beef',name:'牛肉',emoji:'🍖',cat:'meat',unit:'g',step:50,def:200},
+  {id:'wing',name:'鸡翅',emoji:'🍗',cat:'meat',unit:'个',step:1,def:6},
+  {id:'chicken',name:'鸡胸肉',emoji:'🐔',cat:'meat',unit:'g',step:50,def:200},
+  {id:'shrimp',name:'虾',emoji:'🦐',cat:'meat',unit:'g',step:50,def:150},
+  {id:'fish',name:'鱼',emoji:'🐟',cat:'meat',unit:'条',step:1,def:1},
+  {id:'bacon',name:'培根',emoji:'🥓',cat:'meat',unit:'片',step:1,def:3},
+  {id:'sausage',name:'香肠',emoji:'🌭',cat:'meat',unit:'根',step:1,def:2},
+  // 主食
+  {id:'rice',name:'米饭',emoji:'🍚',cat:'staple',unit:'g',step:50,def:200},
+  {id:'noodle',name:'面条',emoji:'🍜',cat:'staple',unit:'g',step:50,def:150},
+  {id:'flour',name:'面粉',emoji:'🌾',cat:'staple',unit:'g',step:50,def:100},
+  {id:'ricecake',name:'年糕',emoji:'🍡',cat:'staple',unit:'g',step:50,def:150},
+  {id:'bread',name:'面包',emoji:'🍞',cat:'staple',unit:'片',step:1,def:2},
+  // 水果
+  {id:'apple',name:'苹果',emoji:'🍎',cat:'fruit',unit:'个',step:1,def:1},
+  {id:'banana',name:'香蕉',emoji:'🍌',cat:'fruit',unit:'根',step:1,def:1},
+  {id:'strawberry',name:'草莓',emoji:'🍓',cat:'fruit',unit:'g',step:50,def:100},
+  {id:'pineapple',name:'菠萝',emoji:'🍍',cat:'fruit',unit:'g',step:50,def:150},
+  {id:'lemon',name:'柠檬',emoji:'🍋',cat:'fruit',unit:'个',step:1,def:1},
+  {id:'orange',name:'橙子',emoji:'🍊',cat:'fruit',unit:'个',step:1,def:1},
+  // 调味
+  {id:'salt',name:'盐',emoji:'🧂',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'sugar',name:'糖',emoji:'🍬',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'soy',name:'生抽',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'dark',name:'老抽',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'vinegar',name:'香醋',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'oyster',name:'蚝油',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'wine',name:'料酒',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'chili',name:'辣椒',emoji:'🌶️',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'sichuan',name:'花椒',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'garlic',name:'蒜',emoji:'🧄',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'ginger',name:'姜',emoji:'🫚',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'scallion',name:'葱',emoji:'🌿',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'whitepepper',name:'胡椒',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'cumin',name:'孜然',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'sesame',name:'香油',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'starch',name:'淀粉',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'msg',name:'鸡精',cat:'season',unit:'勺',step:0.5,def:0.5},
+  {id:'douban',name:'豆瓣酱',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'ketchup',name:'番茄酱',emoji:'🥫',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'honey',name:'蜂蜜',emoji:'🍯',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'curry',name:'咖喱',emoji:'🍛',cat:'season',unit:'勺',step:0.5,def:2},
+  {id:'milk',name:'牛奶',emoji:'🥛',cat:'season',unit:'ml',step:50,def:100},
+  {id:'butter',name:'黄油',emoji:'🧈',cat:'season',unit:'勺',step:0.5,def:1},
+  {id:'cheese',name:'芝士',emoji:'🧀',cat:'season',unit:'片',step:1,def:2},
+  {id:'saladd',name:'沙拉酱',cat:'season',unit:'勺',step:0.5,def:2},
+  {id:'cola',name:'可乐',emoji:'🥤',cat:'season',unit:'ml',step:50,def:200}
+];
+
+const RECIPES = [
+  {
+    id:'tomato-egg', name:'番茄炒蛋', emoji:'🍅', diff:'入门', time:'10 分钟',
+    desc:'酸甜咸鲜，全靠一撮盐和半勺糖拿捏。',
+    need:[{id:'tomato',amount:200,w:1.3},{id:'egg',amount:3,w:1.3},{id:'scallion',amount:0.5,w:0.4}],
+    season:[{id:'salt',min:0.5,max:1.5},{id:'sugar',min:0,max:1},{id:'soy',min:0,max:1}],
+    steps:['番茄切小块，鸡蛋打散加一小撮盐','热锅凉油，倒蛋液炒到刚凝固就盛出','下番茄中火炒到出红汁','鸡蛋回锅，加盐和一点糖翻匀','撒葱花，出锅'],
+    tip:'番茄先炒出汁，鸡蛋才不会被泡软。'
+  },
+  {
+    id:'pepper-pork', name:'青椒肉丝', emoji:'🫑', diff:'入门', time:'15 分钟',
+    desc:'肉丝要嫩，青椒要脆，火要大。',
+    need:[{id:'pork',amount:200,w:1.3},{id:'greenpepper',amount:120,w:1.1}],
+    season:[{id:'garlic',min:0.5,max:1.5},{id:'soy',min:1,max:2},{id:'salt',min:0.5,max:1.5},{id:'starch',min:0.5,max:1}],
+    steps:['猪肉切丝，加生抽和淀粉抓匀腌 10 分钟','青椒去籽切丝','热油把肉丝滑散，变色就盛出','爆香蒜末，下青椒大火炒 1 分钟','肉丝回锅，加盐翻匀出锅'],
+    tip:'肉丝一定要先滑油盛出，最后再回锅。'
+  },
+  {
+    id:'fried-rice', name:'蛋炒饭', emoji:'🍚', diff:'入门', time:'12 分钟',
+    desc:'隔夜饭最好，粒粒分明才算合格。',
+    need:[{id:'rice',amount:250,w:1.4},{id:'egg',amount:2,w:1.1},{id:'carrot',amount:50,w:0.4}],
+    season:[{id:'salt',min:0.5,max:1.5},{id:'soy',min:0,max:1},{id:'whitepepper',min:0,max:0.5}],
+    steps:['米饭提前拨散，别让它结块','鸡蛋打散，胡萝卜切小丁','热油炒蛋，用铲子划散','下米饭大火翻炒到粒粒分开','加盐、生抽、胡椒，撒葱花出锅'],
+    tip:'米饭下锅前用手抓散，是粒粒分明的关键。'
+  },
+  {
+    id:'garlic-broccoli', name:'蒜蓉西兰花', emoji:'🥦', diff:'简单', time:'10 分钟',
+    desc:'焯水 30 秒，颜色才翠绿。',
+    need:[{id:'broccoli',amount:250,w:1.4}],
+    season:[{id:'garlic',min:1.5,max:3},{id:'salt',min:0.5,max:1.5},{id:'oyster',min:0,max:1}],
+    steps:['西兰花掰成小朵，淡盐水泡 5 分钟','水开加一点盐，焯 30 秒捞出','蒜切末，量要够才香','热油爆香蒜末','下西兰花大火快炒，加盐和蚝油'],
+    tip:'焯水后过一下凉水，口感更脆。'
+  },
+  {
+    id:'mapo-tofu', name:'麻婆豆腐', emoji:'🌶️', diff:'进阶', time:'20 分钟',
+    desc:'麻、辣、烫、嫩，缺一不可。',
+    need:[{id:'tofu',amount:300,w:1.4},{id:'pork',amount:100,w:0.9}],
+    season:[{id:'douban',min:1,max:2},{id:'sichuan',min:0.5,max:1},{id:'chili',min:0,max:1},{id:'garlic',min:0.5,max:1},{id:'starch',min:0.5,max:1},{id:'salt',min:0,max:1}],
+    steps:['豆腐切块，淡盐水泡 5 分钟去豆腥','肉末下锅炒散，炒到微微焦香','下豆瓣酱炒出红油，加蒜末','加水烧开，下豆腐小火煮 3 分钟','淀粉水分两次勾芡，撒花椒粉出锅'],
+    tip:'豆瓣酱本身很咸，盐最后尝过再加。'
+  },
+  {
+    id:'cola-wings', name:'可乐鸡翅', emoji:'🍗', diff:'简单', time:'25 分钟',
+    desc:'可乐里的糖分收汁，颜色自然发亮。',
+    need:[{id:'wing',amount:8,w:1.5}],
+    season:[{id:'cola',min:150,max:250},{id:'soy',min:1,max:2},{id:'ginger',min:0.5,max:1},{id:'wine',min:0.5,max:1}],
+    steps:['鸡翅两面划刀，冷水下锅焯水','热锅少油，鸡翅煎到两面金黄','加姜片、料酒、生抽','倒入可乐到没过一半，大火烧开','转小火焖 15 分钟，大火收汁'],
+    tip:'收汁时要不停翻动，糖分容易糊锅。'
+  },
+  {
+    id:'curry-rice', name:'咖喱鸡饭', emoji:'🍛', diff:'简单', time:'30 分钟',
+    desc:'土豆炖到边缘化开，汤汁才够浓。',
+    need:[{id:'chicken',amount:200,w:1.2},{id:'potato',amount:150,w:1},{id:'carrot',amount:100,w:0.7},{id:'onion',amount:1,w:0.7},{id:'rice',amount:200,w:1}],
+    season:[{id:'curry',min:2,max:3},{id:'salt',min:0.5,max:1},{id:'milk',min:0,max:100}],
+    steps:['鸡肉切块，土豆胡萝卜切滚刀块','洋葱炒软，下鸡肉煎到变色','加土豆胡萝卜翻炒一分钟','加水没过食材，煮 12 分钟','关小火化开咖喱，浇在米饭上'],
+    tip:'咖喱块一定要关小火再放，不然容易糊底。'
+  },
+  {
+    id:'sweet-sour-pork', name:'菠萝咕噜肉', emoji:'🍍', diff:'进阶', time:'25 分钟',
+    desc:'酸甜挂汁，菠萝最后放才不会烂。',
+    need:[{id:'pork',amount:200,w:1.3},{id:'pineapple',amount:150,w:1},{id:'greenpepper',amount:60,w:0.6}],
+    season:[{id:'ketchup',min:2,max:3},{id:'sugar',min:1,max:2},{id:'vinegar',min:0.5,max:1.5},{id:'starch',min:0.5,max:1},{id:'salt',min:0,max:0.5}],
+    steps:['猪肉切块，加盐和淀粉抓匀','下油锅炸到金黄酥脆，捞出沥油','番茄酱、糖、醋调成碗汁','蒜末爆香，倒碗汁煮到冒大泡','下肉块、菠萝、青椒翻匀裹汁'],
+    tip:'碗汁冒大泡再下料，挂汁才亮。'
+  },
+  {
+    id:'fruit-salad', name:'缤纷水果沙拉', emoji:'🍓', diff:'零难度', time:'8 分钟',
+    desc:'不用开火，但沙拉酱和蜂蜜的比例照样重要。',
+    noFire:true,
+    need:[{id:'apple',amount:1,w:1.1},{id:'banana',amount:1,w:1},{id:'strawberry',amount:100,w:1},{id:'pineapple',amount:60,w:0.6}],
+    season:[{id:'saladd',min:2,max:3},{id:'honey',min:0.5,max:1.5}],
+    steps:['水果洗净切块，香蕉最后切','全部放进大碗','挤一点柠檬汁防止氧化','淋沙拉酱和蜂蜜，轻轻拌匀','冷藏 10 分钟更好吃'],
+    tip:'沙拉酱别一次倒完，边拌边加最好控制。'
+  }
+];
+
+/* ==================== 基础工具 ==================== */
+const MAP = {};
+ING.forEach(i => MAP[i.id] = i);
+const get = id => MAP[id] || {id:id,name:'未知',cat:'veg',unit:'g',step:1};
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const round1 = v => Math.round(v*10)/10;
+const CAT_COLOR = {veg:'#5f9e6e', meat:'#d76a5a', staple:'#c9924a', fruit:'#d9628c', season:'#8a7cc4'};
+const TABS = [{k:'veg',n:'蔬菜'},{k:'meat',n:'肉蛋'},{k:'staple',n:'主食'},{k:'fruit',n:'水果'},{k:'season',n:'调味'}];
+
+function fmt(v, unit){
+  const n = round1(v);
+  return (Number.isInteger(n) ? n : n.toFixed(1)) + unit;
+}
+
+/* ==================== 状态 ==================== */
+const state = {mode:'recipe', recipeId:'tomato-egg', bowl:[], tab:'veg'};
+let lastResult = null;
+
+const amountMap = () => {
+  const m = {};
+  state.bowl.forEach(b => { m[b.id] = round1((m[b.id]||0) + b.amount); });
+  return m;
+};
+const currentRecipe = () => RECIPES.find(r => r.id === state.recipeId) || null;
+
+function saveBest(key, score){
+  try{
+    const all = JSON.parse(localStorage.getItem('wing.cook.v1') || '{}');
+    if(!all[key] || score > all[key]){ all[key] = score; localStorage.setItem('wing.cook.v1', JSON.stringify(all)); }
+  }catch(e){}
+}
+function getBest(key){
+  try{ return (JSON.parse(localStorage.getItem('wing.cook.v1') || '{}'))[key] || 0; }catch(e){ return 0; }
+}
+
+/* ==================== 渲染 ==================== */
+function renderRecipes(){
+  $('#recipeList').innerHTML = RECIPES.map(r =>
+    `<button class="rchip ${r.id===state.recipeId?'on':''}" data-recipe="${r.id}"><span class="e">${r.emoji}</span>${r.name}</button>`
+  ).join('');
+}
+
+function renderDetail(){
+  const rec = currentRecipe();
+  const box = $('#recipeDetail');
+  if(!rec){ box.innerHTML = ''; return; }
+  const amt = amountMap();
+  const best = getBest('r:' + rec.id);
+
+  const needs = rec.need.map(n => {
+    const ing = get(n.id);
+    const cur = amt[n.id] || 0;
+    const pct = clamp(cur / n.amount * 100, 0, 100);
+    let st;
+    if(cur === 0) st = '<span class="st">还没放</span>';
+    else if(cur >= n.amount*0.85 && cur <= n.amount*1.2) st = '<span class="st ok">刚好</span>';
+    else if(cur < n.amount) st = `<span class="st">还差 ${fmt(n.amount-cur, ing.unit)}</span>`;
+    else st = `<span class="st bad">多了 ${fmt(cur-n.amount, ing.unit)}</span>`;
+    return `<div class="need"><span class="nm">${ing.emoji||''}${ing.name}</span><span class="bar"><i style="width:${pct}%"></i></span>${st}</div>`;
+  }).join('');
+
+  const seasons = rec.season.map(s => {
+    const ing = get(s.id);
+    const cur = amt[s.id] || 0;
+    let cls = '';
+    if(cur >= s.min && cur <= s.max) cls = 'ok';
+    else if(cur > s.max) cls = 'over';
+    const range = s.min === 0 ? `≤${fmt(s.max, ing.unit)}` : `${fmt(s.min, ing.unit)}~${fmt(s.max, ing.unit)}`;
+    const now = cur > 0 ? ` · 已加 ${fmt(cur, ing.unit)}` : '';
+    return `<span class="schip ${cls}">${ing.name} ${range}${now}</span>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="rd">
+      <div class="rd-top">
+        <span class="big">${rec.emoji}</span>
+        <div>
+          <h3>${rec.name}</h3>
+          <p class="rd-desc">${rec.desc}</p>
+          <div class="tags"><span class="tag">${rec.diff}</span><span class="tag">约 ${rec.time}</span><span class="tag">${rec.need.length + rec.season.length} 样配料</span></div>
+        </div>
+      </div>
+      <div class="subhead">主料用量</div>
+      <div class="need-list">${needs}</div>
+      <div class="subhead">调味参考</div>
+      <div class="season-list">${seasons}</div>
+      <div class="subhead">做法</div>
+      <ol class="steps">${rec.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <div class="best">💡 ${rec.tip}${best?`　|　你的最佳：${best} 分`:''}</div>
+    </div>`;
+}
+
+function renderTabs(){
+  $('#tabs').innerHTML = TABS.map(t =>
+    `<button class="tab ${t.k===state.tab?'on':''}" data-tab="${t.k}">${t.n}</button>`
+  ).join('');
+}
+
+function renderGrid(){
+  const rec = currentRecipe();
+  const needIds = new Set();
+  if(state.mode === 'recipe' && rec){
+    rec.need.forEach(n => needIds.add(n.id));
+    rec.season.forEach(s => needIds.add(s.id));
+  }
+  const list = ING.filter(i => i.cat === state.tab);
+  $('#ingGrid').innerHTML = list.map(i => {
+    const ico = i.emoji
+      ? `<span class="ico">${i.emoji}</span>`
+      : `<span class="badge" style="background:${CAT_COLOR[i.cat]}">${i.name[0]}</span>`;
+    return `<button class="ing" data-ing="${i.id}">${needIds.has(i.id)?'<i class="dot"></i>':''}${ico}<span class="nm">${i.name}</span></button>`;
+  }).join('');
+}
+
+function renderBowl(){
+  const bowl = $('#bowl');
+  if(!state.bowl.length){
+    bowl.innerHTML = `<div class="empty">🍽️ 料理碗还是空的<br><span style="font-size:11px">从食材柜里点一点，加进来</span></div>`;
+  }else{
+    bowl.innerHTML = state.bowl.map(b => {
+      const ing = get(b.id);
+      const ico = ing.emoji
+        ? `<span class="e">${ing.emoji}</span>`
+        : `<span class="badge" style="background:${CAT_COLOR[ing.cat]};width:18px;height:18px;font-size:10px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900">${ing.name[0]}</span>`;
+      return `<div class="bchip">${ico}<span class="nm">${ing.name}</span>
+        <span class="amt"><button data-dec="${b.id}" aria-label="减少">−</button><span>${fmt(b.amount, ing.unit)}</span><button data-inc="${b.id}" aria-label="增加">+</button></span>
+        <button class="del" data-del="${b.id}" aria-label="移除">×</button></div>`;
+    }).join('');
+  }
+  $('#bowlCount').textContent = state.bowl.length ? `料理碗 · ${state.bowl.length} 种` : '料理碗';
+  renderFlavors();
+}
+
+function renderFlavors(){
+  const amt = amountMap();
+  const tags = [];
+  if(!state.bowl.length){ $('#flavors').innerHTML = ''; return; }
+  if((amt.salt||0) > 2.5) tags.push('偏咸');
+  if((amt.sugar||0) + (amt.honey||0)*0.8 > 1.5) tags.push('带甜');
+  if((amt.chili||0) + (amt.sichuan||0) > 0.5) tags.push('有辣味');
+  if((amt.vinegar||0) > 0.5) tags.push('微酸');
+  if((amt.soy||0) + (amt.oyster||0) + (amt.douban||0) > 1) tags.push('咸鲜');
+  if((amt.curry||0) > 0.5) tags.push('咖喱香');
+  if((amt.milk||0) > 0 || (amt.cheese||0) > 0) tags.push('奶香');
+  if((amt.cumin||0) > 0.3) tags.push('孜然味');
+  if(!tags.length) tags.push('还没调味');
+  $('#flavors').innerHTML = tags.map(t => `<span class="fchip">${t}</span>`).join('');
+}
+
+function refresh(){ renderBowl(); renderDetail(); }
+
+/* ==================== 食材操作 ==================== */
+function addIng(id){
+  const ing = get(id);
+  const rec = currentRecipe();
+  let amount = ing.def;
+
+  if(state.mode === 'recipe' && rec){
+    const need = rec.need.find(n => n.id === id);
+    const sea = rec.season.find(s => s.id === id);
+    if(need) amount = need.amount;
+    else if(sea) amount = Math.max(ing.step, round1((sea.min + sea.max)/2));
+  }
+
+  const found = state.bowl.find(b => b.id === id);
+  if(found){
+    found.amount = round1(found.amount + ing.step);
+    toast(`又加了一点 ${ing.name} · ${fmt(found.amount, ing.unit)}`);
+  }else{
+    state.bowl.push({id:id, amount:amount});
+    toast(`已加入 ${ing.name} ${fmt(amount, ing.unit)}`);
+  }
+  refresh();
+}
+
+function changeAmount(id, dir){
+  const b = state.bowl.find(x => x.id === id);
+  if(!b) return;
+  const ing = get(id);
+  b.amount = round1(b.amount + dir * ing.step);
+  if(b.amount < ing.step * 0.5){ removeIng(id); return; }
+  refresh();
+}
+
+function removeIng(id){
+  const ing = get(id);
+  state.bowl = state.bowl.filter(b => b.id !== id);
+  toast(`把 ${ing.name} 拿了出来`);
+  refresh();
+}
+
+/* ==================== 评分 ==================== */
+function judgeRecipe(rec, heat){
+  const amt = amountMap();
+  const missing = [], extras = [];
+  let got = 0, wt = 0;
+
+  rec.need.forEach(n => {
+    const w = n.w || 1; wt += w;
+    const cur = amt[n.id] || 0;
+    let r = 0;
+    if(cur === 0){ missing.push(n.id); r = 0; }
+    else if(cur < n.amount) r = 0.4 + 0.6 * (cur / n.amount);
+    else r = Math.max(0.55, 1 - (cur - n.amount) / (n.amount * 2));
+    got += r * w;
+  });
+
+  let ing = wt ? got / wt * 40 : 0;
+
+  state.bowl.forEach(b => {
+    if(get(b.id).cat === 'season') return;
+    if(!rec.need.some(n => n.id === b.id)) extras.push(b.id);
+  });
+  ing -= Math.min(6, extras.length * 2);
+
+  let ok = 0;
+  rec.season.forEach(s => {
+    const cur = amt[s.id] || 0;
+    let r;
+    if(cur >= s.min && cur <= s.max) r = 1;
+    else if(cur < s.min) r = s.min > 0 ? Math.max(0, cur / s.min * 0.7) : 1;
+    else r = Math.max(0, 1 - (cur - s.max) / (s.max > 0 ? s.max * 1.5 : 1));
+    ok += r;
+  });
+  let sea = rec.season.length ? ok / rec.season.length * 30 : 30;
+  const salt = amt.salt || 0;
+  if(salt > 3.5) sea -= (salt - 3.5) * 4;
+
+  ing = clamp(ing, 0, 40);
+  sea = clamp(sea, 0, 30);
+  return {ing:ing, sea:sea, heat:heat, total:Math.round(ing+sea+heat), missing:missing, extras:extras.length, salt:salt};
+}
+
+function judgeFree(heat){
+  const amt = amountMap();
+  const foods = state.bowl.filter(b => get(b.id).cat !== 'season');
+  const seasons = state.bowl.filter(b => get(b.id).cat === 'season');
+  const n = foods.length;
+  const cats = new Set(foods.map(f => get(f.id).cat)).size;
+
+  const table = {0:0,1:10,2:18,3:26,4:32,5:34,6:35,7:36,8:32,9:28,10:26};
+  let ing = n in table ? table[n] : 20;
+  if(cats >= 3) ing += 4;
+  if(cats >= 4) ing += 2;
+  ing = clamp(ing, 0, 40);
+
+  const sn = seasons.length;
+  let sea = sn===0?10 : sn===1?18 : sn===2?26 : sn===3?30 : sn===4?28 : sn===5?26 : sn<=7?18 : 10;
+  const salt = amt.salt || 0;
+  const sugar = (amt.sugar||0) + (amt.honey||0)*0.8;
+  const spicy = (amt.chili||0) + (amt.sichuan||0);
+  if(salt > 3.5) sea -= (salt - 3.5) * 4;
+  if(sugar > 5) sea -= (sugar - 5) * 3;
+  if(spicy > 6) sea -= (spicy - 6) * 2;
+  sea = clamp(sea, 0, 40);
+
+  return {ing:ing, sea:sea, heat:heat, total:Math.round(ing+sea+heat), foods:n, cats:cats, missing:[], extras:0, salt:salt};
+}
+
+function flavorPrefix(amt){
+  if((amt.chili||0) >= 1 && (amt.sichuan||0) >= 0.5) return '麻辣';
+  if((amt.curry||0) >= 1) return '咖喱';
+  if((amt.cumin||0) >= 0.5) return '孜然';
+  if((amt.sugar||0) >= 0.5 && (amt.vinegar||0) >= 0.5) return '糖醋';
+  if((amt.honey||0) >= 0.5) return '蜜汁';
+  if((amt.chili||0) >= 1) return '香辣';
+  if((amt.garlic||0) >= 1.5) return '蒜香';
+  if((amt.dark||0) >= 0.5 && (amt.sugar||0) >= 0.5) return '红烧';
+  if((amt.milk||0) >= 50 || (amt.cheese||0) >= 1 || (amt.butter||0) >= 0.5) return '奶香';
+  if((amt.saladd||0) >= 1) return '清爽';
+  if((amt.ketchup||0) >= 1) return '茄汁';
+  return '';
+}
+
+function makeFreeName(total){
+  const foods = state.bowl.filter(b => get(b.id).cat !== 'season');
+  if(!foods.length) return '神秘调料汤';
+  const amt = amountMap();
+  const fl = flavorPrefix(amt);
+  const has = id => foods.some(f => f.id === id);
+  const cats = new Set(foods.map(f => get(f.id).cat));
+  let base = '';
+
+  if([...cats].every(c => c === 'fruit')){
+    base = fl ? fl + '水果沙拉' : '缤纷水果沙拉';
+  }else if(has('rice') && foods.length > 1){
+    base = (fl || '家常') + '炒饭';
+  }else if(has('noodle')){
+    base = (fl || '家常') + '拌面';
+  }else if(has('flour')){
+    base = (fl || '香煎') + '小饼';
+  }else if(has('ricecake')){
+    base = (fl || '家常') + '炒年糕';
+  }else{
+    const pri = {meat:3, staple:2.2, veg:1.6, fruit:1.2};
+    const main = foods.slice().sort((a,b) => (pri[get(b.id).cat]||1) - (pri[get(a.id).cat]||1))[0];
+    const cat = get(main.id).cat;
+    const pre = fl || (cat === 'veg' ? '清炒' : cat === 'fruit' ? '鲜果' : '家常');
+    base = pre + get(main.id).name;
+  }
+  return total < 42 ? '黑暗料理·' + base : base;
+}
+
+function buildComments(d, isRecipe, rec){
+  const amt = amountMap();
+  const c = [];
+  const salt = amt.salt || 0;
+
+  if(salt > 3) c.push('🧂 盐放多了，咸得能腌咸菜');
+  else if(salt < 0.4) c.push('🥄 盐几乎没放，味道有点寡淡');
+  if((amt.sugar||0) + (amt.honey||0) > 4) c.push('🍬 甜度爆表，这已经算甜品了');
+  if((amt.chili||0) + (amt.sichuan||0) > 5) c.push('🌶️ 辣到冒汗，眼泪在眼眶里打转');
+  if((amt.vinegar||0) > 3) c.push('🍋 酸得人眉头一皱');
+  if((amt.soy||0) + (amt.dark||0) > 4) c.push('🫗 酱油下手太重，颜色发黑');
+  if((amt.msg||0) > 2) c.push('🥄 鸡精有点多，鲜得不太自然');
+
+  if(d.heat >= 26) c.push('🔥 火候拿捏得刚好，锅气十足');
+  else if(d.heat <= 12) c.push('💨 火候差了点，有的地方夹生、有的地方焦了');
+
+  if(isRecipe){
+    if(d.missing.length) c.push('🤔 少了' + d.missing.map(id => '「' + get(id).name + '」').join('') + '，总觉得不是那个味儿');
+    if(d.extras) c.push('➕ 多出来的配料有点抢戏');
+  }else{
+    if(d.foods <= 1) c.push('🥣 只有一样主要食材，略显孤单');
+    else if(d.foods >= 9) c.push('🧺 食材放太多了，锅里快装不下');
+    if(d.cats >= 3) c.push('🌈 荤素果搭配得挺有想法');
+  }
+
+  if(d.total >= 88) c.push('👏 挑不出毛病，直接端上桌');
+  else if(d.total >= 74) c.push('😋 味道相当可以，家里人要有口福了');
+  else if(d.total >= 58) c.push('🙂 中规中矩的一盘，能吃');
+  if(!c.length) c.push('🤨 说不上好吃，也说不上难吃');
+
+  return c.slice(0, 5);
+}
+
+function gradeOf(t){
+  if(t >= 90) return '米其林三星水准';
+  if(t >= 80) return '大厨水准';
+  if(t >= 65) return '家常好味';
+  if(t >= 50) return '能吃，但别发朋友圈';
+  if(t >= 35) return '厨房新手翻车现场';
+  return '这盘菜，狗都不吃';
+}
+
+/* ==================== 火候小游戏 ==================== */
+const G = {raf:0, pos:0, dir:1, speed:44, zoneW:26, zoneC:60, round:0, scores:[], locked:false, on:false, last:0, noFire:false, pending:0};
+
+function gameLoop(t){
+  if(!G.on) return;
+  if(!G.last) G.last = t;
+  const dt = Math.min(0.05, (t - G.last) / 1000);
+  G.last = t;
+  if(!G.locked){
+    G.pos += G.dir * G.speed * dt;
+    if(G.pos >= 100){ G.pos = 100; G.dir = -1; }
+    if(G.pos <= 0){ G.pos = 0; G.dir = 1; }
+    $('#needle').style.left = G.pos + '%';
+  }
+  G.raf = requestAnimationFrame(gameLoop);
+}
+
+function openGame(){
+  if(!state.bowl.length){ toast('碗还是空的，先加点食材吧'); return; }
+  const rec = state.mode === 'recipe' ? currentRecipe() : null;
+  G.noFire = !!(rec && rec.noFire);
+
+  $('#gameTitle').textContent = G.noFire ? '拌匀挑战' : '火候挑战';
+  $('#gameHint').textContent = G.noFire ? '指针滑到绿色区域时点按钮，拌得均匀才好吃' : '指针滑到绿色区域时点按钮，三轮定胜负';
+  $('#flipBtn').textContent = G.noFire ? '🥄 拌匀！' : '🥄 翻炒！';
+  $('#pot').textContent = G.noFire ? '🥗' : '🍳';
+
+  $('#cookState').textContent = G.noFire ? '正在拌匀，手别抖…' : '油温上来了，锅在冒烟…';
+  $('#stove').classList.add('hot');
+
+  G.round = 0; G.scores = []; G.on = true; G.locked = false; G.last = 0;
+  $('#gameOverlay').classList.add('show');
+  $('#gameFeedback').textContent = '';
+  $('#gameFeedback').className = 'gfeedback';
+  $('#roundDots').innerHTML = '';
+  newRound();
+  G.raf = requestAnimationFrame(gameLoop);
+}
+
+function newRound(){
+  G.round++;
+  const conf = [{w:26,s:42},{w:20,s:58},{w:16,s:76}][G.round-1];
+  if(!conf){ finishGame(); return; }
+  G.zoneW = conf.w;
+  G.speed = conf.s;
+  G.zoneC = 30 + Math.random() * 40;
+  const z = $('#zone');
+  z.style.left = (G.zoneC - G.zoneW/2) + '%';
+  z.style.width = G.zoneW + '%';
+  G.locked = false;
+  G.dir = Math.random() < 0.5 ? 1 : -1;
+  G.pos = clamp(G.zoneC + (Math.random() < 0.5 ? -28 : 28), 0, 100);
+  $('#gameRound').textContent = '第 ' + G.round + ' / 3 轮';
+  $('#gameFeedback').textContent = G.noFire ? '盯准绿色，拌！' : '盯准绿色，下手！';
+  $('#gameFeedback').className = 'gfeedback';
+  renderDots();
+}
+
+function renderDots(){
+  let html = '';
+  for(let i = 0; i < 3; i++){
+    let cls = '';
+    if(i < G.scores.length) cls = 'ok';
+    else if(i === G.round - 1) cls = 'now';
+    html += `<i class="${cls}"></i>`;
+  }
+  $('#roundDots').innerHTML = html;
+}
+
+function flip(){
+  if(!G.on || G.locked) return;
+  G.locked = true;
+  const err = Math.abs(G.pos - G.zoneC);
+  const half = G.zoneW / 2;
+  let sc, txt, cls;
+
+  if(err <= half * 0.4){ sc = 10; txt = (G.noFire?'拌得漂亮':'完美！锅气十足') + ' +10'; cls = 'good'; }
+  else if(err <= half){ sc = 8; txt = '不错，节奏对了 +8'; cls = 'good'; }
+  else if(err <= half * 1.9){ sc = 5; txt = '慢了半拍，有一点点糊 +5'; cls = 'mid'; }
+  else if(G.pos < 12){ sc = 2; txt = (G.noFire?'手太重，压烂了':'火太小，还没热透') + ' +2'; cls = 'bad'; }
+  else if(G.pos > 88){ sc = 1; txt = '糊了！一股焦味 +1'; cls = 'bad'; }
+  else { sc = 3; txt = '火候不太对 +3'; cls = 'bad'; }
+
+  G.scores.push(sc);
+  $('#gameFeedback').textContent = txt;
+  $('#gameFeedback').className = 'gfeedback ' + cls;
+  renderDots();
+
+  G.pending = setTimeout(() => {
+    if(G.round < 3) newRound();
+    else finishGame();
+  }, 760);
+}
+
+function finishGame(){
+  G.on = false;
+  G.locked = true;
+  cancelAnimationFrame(G.raf);
+  G.last = 0;
+  clearTimeout(G.pending);
+  $('#gameOverlay').classList.remove('show');
+  const heat = G.scores.reduce((a,b) => a + b, 0);
+  setTimeout(() => showResult(heat), 120);
+}
+
+/* ==================== 结果 ==================== */
+function showResult(heat){
+  const isRecipe = state.mode === 'recipe';
+  const rec = currentRecipe();
+  let d, name, sub, key;
+
+  if(isRecipe && rec){
+    d = judgeRecipe(rec, heat);
+    name = rec.name;
+    sub = '菜谱挑战 · ' + rec.diff;
+    key = 'r:' + rec.id;
+  }else{
+    d = judgeFree(heat);
+    name = makeFreeName(d.total);
+    sub = '自由创作 · ' + d.foods + ' 种食材 · ' + d.cats + ' 类';
+    key = 'free';
+  }
+
+  saveBest(key, d.total);
+  const best = getBest(key);
+  const stars = d.total >= 88 ? 5 : d.total >= 74 ? 4 : d.total >= 58 ? 3 : d.total >= 42 ? 2 : 1;
+  const comments = buildComments(d, isRecipe && !!rec, rec);
+
+  const foods = state.bowl.filter(b => get(b.id).cat !== 'season')
+    .sort((a,b) => b.amount - a.amount).slice(0, 3);
+  const plateEmoji = foods.length
+    ? foods.map(f => get(f.id).emoji || '🍲').join('')
+    : '🥣';
+
+  const starHtml = '★'.repeat(stars) + `<span class="off">${'★'.repeat(5-stars)}</span>`;
+  const bar = (label, val, max) =>
+    `<div class="brow"><span>${label}</span><span class="b"><i style="width:${clamp(val/max*100,0,100)}%"></i></span><span class="v">${Math.round(val)}/${max}</span></div>`;
+
+  $('#resultBody').innerHTML = `
+    <div class="rlabel">出 锅 啦</div>
+    <div class="plate"><span>${plateEmoji}</span></div>
+    <h2 class="dishname">${name}</h2>
+    <div class="gradetxt">${gradeOf(d.total)} · ${sub}${best ? ' · 最佳 ' + best : ''}</div>
+    <div class="stars">${starHtml}</div>
+    <div class="scoreline"><b>${d.total}</b><span>分</span></div>
+    <div class="bars">
+      ${bar('食材', d.ing, 40)}
+      ${bar('调味', d.sea, 30)}
+      ${bar('火候', d.heat, 30)}
+    </div>
+    <div class="comments">${comments.map(c => `<p>${c}</p>`).join('')}</div>
+    <div class="rbtns">
+      <button class="btn primary" data-act="replay">🔄 再做一次</button>
+      <button class="btn ghost" data-act="next">🍽️ 换一道</button>
+    </div>
+    <div class="copyline"><button data-act="copy">📋 复制这段食评</button></div>`;
+
+  lastResult = {
+    name: name,
+    score: d.total,
+    stars: stars,
+    comments: comments
+  };
+
+  $('#resultOverlay').classList.add('show');
+  $('#stove').classList.remove('hot');
+  $('#cookState').textContent = '这盘菜完成啦，评分 ' + d.total + ' 分。';
+  $('#pot').textContent = '🍽️';
+}
+
+function resetKitchen(){
+  state.bowl = [];
+  $('#stove').classList.remove('hot');
+  $('#pot').textContent = '🍳';
+  $('#cookState').textContent = '灶台已就绪，先备菜吧。';
+  refresh();
+  renderGrid();
+}
+
+/* ==================== 交互绑定 ==================== */
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+document.addEventListener('click', e => {
+  const modeBtn = e.target.closest('[data-mode]');
+  if(modeBtn){
+    state.mode = modeBtn.dataset.mode;
+    document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+    document.body.classList.toggle('free', state.mode === 'free');
+    refresh();
+    renderGrid();
+    return;
+  }
+
+  const rBtn = e.target.closest('[data-recipe]');
+  if(rBtn){
+    state.recipeId = rBtn.dataset.recipe;
+    state.bowl = [];
+    renderRecipes();
+    refresh();
+    renderGrid();
+    return;
+  }
+
+  const tabBtn = e.target.closest('[data-tab]');
+  if(tabBtn){
+    state.tab = tabBtn.dataset.tab;
+    renderTabs();
+    renderGrid();
+    return;
+  }
+
+  const ingBtn = e.target.closest('[data-ing]');
+  if(ingBtn){ addIng(ingBtn.dataset.ing); return; }
+
+  const inc = e.target.closest('[data-inc]');
+  if(inc){ changeAmount(inc.dataset.inc, 1); return; }
+
+  const dec = e.target.closest('[data-dec]');
+  if(dec){ changeAmount(dec.dataset.dec, -1); return; }
+
+  const del = e.target.closest('[data-del]');
+  if(del){ removeIng(del.dataset.del); return; }
+
+  const act = e.target.closest('[data-act]');
+  if(act){
+    const a = act.dataset.act;
+    if(a === 'replay'){
+      $('#resultOverlay').classList.remove('show');
+      setTimeout(openGame, 160);
+    }else if(a === 'next'){
+      $('#resultOverlay').classList.remove('show');
+      resetKitchen();
+      if(state.mode === 'recipe'){
+        const others = RECIPES.filter(r => r.id !== state.recipeId);
+        state.recipeId = others[Math.floor(Math.random() * others.length)].id;
+        renderRecipes();
+        renderDetail();
+      }else{
+        randomFill();
+      }
+    }else if(a === 'close'){
+      $('#resultOverlay').classList.remove('show');
+    }else if(a === 'copy'){
+      copyResult();
+    }
+  }
+});
+
+function copyResult(){
+  if(!lastResult) return;
+  const txt = `${lastResult.name}｜${lastResult.score} 分 ${'★'.repeat(lastResult.stars)}${'☆'.repeat(5-lastResult.stars)}\n` +
+    lastResult.comments.join('\n') + '\n—— 来自《做饭模拟器》';
+  const done = () => toast('食评已复制');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  }else{
+    fallbackCopy(txt, done);
+  }
+}
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，手动选一下吧'); }
+  document.body.removeChild(ta);
+}
+
+function randomFill(){
+  const foods = ING.filter(i => i.cat !== 'season');
+  const seasons = ING.filter(i => i.cat === 'season');
+  const picked = new Set();
+  let guard = 0;
+  while(picked.size < 3 && guard++ < 60){
+    const f = foods[Math.floor(Math.random() * foods.length)];
+    state.bowl.push({id:f.id, amount:f.def});
+    picked.add(f.id);
+  }
+  guard = 0;
+  const sp = new Set();
+  while(sp.size < 2 && guard++ < 60){
+    const s = seasons[Math.floor(Math.random() * seasons.length)];
+    if(picked.has(s.id)) continue;
+    state.bowl.push({id:s.id, amount:s.def});
+    sp.add(s.id);
+  }
+  refresh();
+  toast('随机配了一份食材，敢不敢直接开火？');
+}
+
+$('#cookBtn').addEventListener('click', openGame);
+$('#clearBtn').addEventListener('click', () => {
+  if(!state.bowl.length){ toast('碗本来就是空的'); return; }
+  resetKitchen();
+  toast('锅碗洗干净了');
+});
+$('#flipBtn').addEventListener('click', flip);
+$('#randomBtn').addEventListener('click', () => {
+  const others = RECIPES.filter(r => r.id !== state.recipeId);
+  state.recipeId = others[Math.floor(Math.random() * others.length)].id;
+  state.bowl = [];
+  renderRecipes();
+  refresh();
+  renderGrid();
+});
+
+document.addEventListener('keydown', e => {
+  if(e.code === 'Space' && G.on && !G.locked){
+    e.preventDefault();
+    flip();
+  }
+});
+
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => {
+    if(e.target === ov && ov.id === 'resultOverlay'){
+      ov.classList.remove('show');
+    }
+  });
+});
+
+function wingExit(){ if(history.length>1) history.back(); else location.href='index.html'; }
+
+/* ==================== 启动 ==================== */
+renderTabs();
+renderRecipes();
+renderDetail();
+renderBowl();
+renderGrid();
+</script>
+</body>
+</html>
