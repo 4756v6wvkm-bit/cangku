@@ -150,6 +150,22 @@ input[type=range]{width:100%;accent-color:#C9A96A;background:transparent}
   </div>
 
   <div class="card">
+    <h2>模板与节拍器</h2>
+    <div class="chips" id="tplChips">
+      <button class="chip" type="button" data-tpl="heart">心跳</button>
+      <button class="chip" type="button" data-tpl="march">进行曲</button>
+      <button class="chip" type="button" data-tpl="folk">古风五声</button>
+      <button class="chip" type="button" data-tpl="lull">摇篮曲</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="bMetro">节拍器：关</button>
+      <button class="btn ghost" id="bTempoDn">速度 -10</button>
+      <button class="btn ghost" id="bTempoUp">速度 +10</button>
+    </div>
+    <div class="hint" style="margin-top:8px">模板会替换当前声部的音符，套完可以接着改；节拍器按当前速度打拍，每小节第一拍加重音。</div>
+  </div>
+
+  <div class="card">
     <h2>乐谱</h2>
     <div class="tabs" id="viewTabs">
       <button class="tab on" data-view="jianpu">简谱</button>
@@ -1453,6 +1469,71 @@ $('bParse').onclick=function(){
   if(n){ toast('录入 '+n+' 个音符'); $('quick').value=''; } else toast('没认出音符，看看规则');
 };
 $('bDemo').onclick=function(){ setNotes(demoScore()); refresh(); toast('《小星星》已载入'); };
+/* ---------- 模板商店 / 节拍器 ---------- */
+function tn(p,o,l,dot,rest){ return {p:p,oct:o||0,acc:0,len:l||1,dot:!!dot,rest:!!rest}; }
+var TPL={
+  heart:{n:'心跳', bpm:72, notes:[
+    tn(1,-1,0.5),tn(1,-1,0.5,false,true),tn(1,-1,0.5),tn(1,-1,0.5,false,true),
+    tn(1,-1,0.5),tn(1,-1,0.5,false,true),tn(1,-1,0.5),tn(1,-1,0.5,false,true),
+    tn(1,-1,0.5),tn(1,-1,0.5,false,true),tn(1,-1,1,true,true)
+  ]},
+  march:{n:'进行曲', bpm:112, notes:[
+    tn(1,0,1),tn(1,0,1),tn(5,0,1),tn(5,0,1),
+    tn(6,0,1),tn(6,0,1),tn(5,0,2),
+    tn(4,0,1),tn(4,0,1),tn(3,0,1),tn(3,0,1),
+    tn(2,0,1),tn(2,0,1),tn(1,0,2)
+  ]},
+  folk:{n:'古风五声', bpm:76, notes:[
+    tn(6,0,1),tn(5,0,1),tn(3,0,1),tn(5,0,1),
+    tn(6,0,1),tn(5,0,1),tn(3,0,2),
+    tn(2,0,1),tn(3,0,1),tn(5,0,1),tn(6,0,1),
+    tn(5,0,1),tn(3,0,1),tn(2,0,1),tn(1,0,3)
+  ]},
+  lull:{n:'摇篮曲', bpm:64, notes:[
+    tn(3,0,1),tn(3,0,1),tn(5,0,2),
+    tn(3,0,1),tn(3,0,1),tn(5,0,2),
+    tn(3,0,1),tn(5,0,1),tn(1,1,1),tn(7,0,1),
+    tn(6,0,1),tn(6,0,1),tn(5,0,2)
+  ]}
+};
+$('tplChips').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-tpl]'); if(!b) return;
+  var t=TPL[b.getAttribute('data-tpl')]; if(!t) return;
+  pushUndo();
+  setNotes(t.notes.map(function(n){ return {p:n.p,oct:n.oct,acc:n.acc,len:n.len,dot:n.dot,rest:n.rest}; }));
+  if(S.tempo!==t.bpm){ S.tempo=t.bpm; var el=$('tempo'); if(el) el.value=t.bpm; var vt=$('vtempo'); if(vt) vt.textContent=t.bpm; }
+  save(); refresh(); toast('已套用模板：'+t.n);
+});
+
+/* 节拍器 */
+var MET={on:false,timer:0,ctx:null,beat:0};
+function metClick(accent){
+  try{
+    var C=MET.ctx||(MET.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    if(C.state==='suspended') C.resume();
+    var o=C.createOscillator(), g=C.createGain();
+    o.type='square'; o.frequency.value=accent?1400:900;
+    g.gain.setValueAtTime(0.0001,C.currentTime);
+    g.gain.exponentialRampToValueAtTime(accent?0.22:0.12,C.currentTime+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001,C.currentTime+0.07);
+    o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime+0.09);
+  }catch(e){}
+}
+function metTick(){
+  var bpb=S.bpb||4;
+  metClick(MET.beat%bpb===0);
+  MET.beat++;
+  MET.timer=setTimeout(metTick, 60000/Math.max(30,S.tempo));
+}
+function metToggle(){
+  MET.on=!MET.on;
+  if(MET.on){ MET.beat=0; metTick(); $('bMetro').textContent='节拍器：开'; toast('节拍器 '+S.tempo+' BPM'); }
+  else { clearTimeout(MET.timer); $('bMetro').textContent='节拍器：关'; toast('节拍器已关'); }
+}
+$('bMetro').onclick=metToggle;
+$('bTempoDn').onclick=function(){ S.tempo=Math.max(40,(S.tempo||90)-10); var e=$('tempo'); if(e) e.value=S.tempo; $('vtempo').textContent=S.tempo; save(); draw(); toast('速度 '+S.tempo+' BPM'); };
+$('bTempoUp').onclick=function(){ S.tempo=Math.min(200,(S.tempo||90)+10); var e=$('tempo'); if(e) e.value=S.tempo; $('vtempo').textContent=S.tempo; save(); draw(); toast('速度 '+S.tempo+' BPM'); };
+
 $('bDemoEns').onclick=function(){
   var mel=demoScore();
   var barLen=S.bpb||4, total=0, bars=0;
