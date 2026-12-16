@@ -81,8 +81,8 @@ h1{font:500 30px/1.2 "Songti SC","SimSun",serif;letter-spacing:.16em;margin:12px
 <div class="rule"></div>
 
 <div class="card">
-  <div class="row" style="padding-top:0"><span>本轮规则</span><b>候选中已立项的不再挂票 · 新候选待公布</b></div>
-  <div class="row"><span>本轮候选</span><b id="candName">暂无（上一款已立项）</b></div>
+  <div class="row" style="padding-top:0"><span>本轮规则</span><b>1 款候选挂 10 天 · 到期按本机票数结算</b></div>
+  <div class="row"><span>本轮候选</span><b id="candName">城市灾变模拟器</b></div>
   <div class="row"><span>我的身份</span><b id="meName">未登录（本机投票）</b></div>
   <div class="row"><span>本轮编号</span><b id="rd">第 1 轮</b><em id="rdSpan">10 天</em></div>
 </div>
@@ -91,7 +91,7 @@ h1{font:500 30px/1.2 "Songti SC","SimSun",serif;letter-spacing:.16em;margin:12px
   <span class="badge warn" id="statusBadge">候 选 空 缺</span>
   <div class="cname" id="cName">本 轮 暂 无 候 选</div>
   <div class="cen">NEXT PROJECT · 待 公 布</div>
-  <p class="desc" id="cDesc">《电脑病毒模拟器》已经在开发中，按规则从投票页撤下：投过它的票不再重复挂，也不会再有第二份同样的候选占位。下一款候选公布后，这里会重新开放投票，还是 1 款挂 10 天、到期按本机票数结算。</p>
+  <p class="desc" id="cDesc">这一轮挂的是《城市灾变模拟器》：你是一座千万人口城市的应急总指挥。开局选城市类型（沿海、内陆平原、山城、老工业城），灾害从地震、台风、暴雨内涝、火灾、化工泄漏到电网崩溃逐级加码；要调度消防、医院、警力、抢修队，管避难所容量、物资库存、谣言和舆情，还要在灾后重建与下次灾害之间做取舍。10 天到期，支持票高于反对票就进开发。</p>
   <div class="li">已立项：《电脑病毒模拟器》 · 研发 · 投放 · 对抗 · 洗白，进度看更新日志</div>
   <div class="li">投票暂停期间，本页只保留历史结算记录与开发者操作</div>
 
@@ -145,7 +145,7 @@ h1{font:500 30px/1.2 "Songti SC","SimSun",serif;letter-spacing:.16em;margin:12px
 var KEY='wing.vote.v1';
 var DAY=86400000, ROUND_DAYS=10;
 var DEV_PWD='540888';
-var CAND=null; /* 《电脑病毒模拟器》已立项开发，本轮投票页不再挂它 */
+var CAND={k:'citydisaster', n:'城市灾变模拟器'}; /* 第 2 轮候选：城市灾变模拟器，挂 10 天 */
 var V=null;
 
 function $(id){return document.getElementById(id)}
@@ -176,6 +176,7 @@ function fmtLeft(ms){
 function paint(){
   V=read();
   if(!V){ V=fresh(1); write(V); }
+  if(CAND && V.cand!==CAND.k){ var hist=V.history||[]; V=fresh((V.round||1)+1); V.history=hist; write(V); }
   var left=V.end-Date.now();
   /* 到期自动结算 */
   if(!V.settled && left<=0) settle(true);
