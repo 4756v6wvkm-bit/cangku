@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>更新日志 · 游戏小站</title>
+<style>
+:root{--bg:#0A0A08;--gold:#C9A96A;--text:#E8DCC2;--dim:#8C8168;--g1:#121110;--g2:#0A0A08;--g3:#080807}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% 0%,var(--g1) 0%,var(--g2) 58%,var(--g3) 100%);
+ color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+.page{max-width:560px;margin:0 auto;padding:18px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px;border-bottom:1px solid rgba(201,169,106,.22)}
+.top b{font-size:13px;letter-spacing:.22em;font-weight:500}
+.top span{font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+h1{font-size:16px;font-weight:500;letter-spacing:.18em;margin:22px 0 4px}
+.sub{font-size:11px;color:var(--dim);letter-spacing:.06em;margin-bottom:18px}
+.ver{border:1px solid rgba(201,169,106,.22);border-radius:14px;padding:14px 15px;margin-bottom:14px;
+ background:linear-gradient(180deg,rgba(201,169,106,.06),rgba(201,169,106,.015))}
+.ver h2{margin:0 0 3px;font-size:13.5px;font-weight:500;letter-spacing:.1em;color:var(--gold)}
+.ver h2 em{font-style:normal;font-size:10px;color:var(--dim);margin-left:8px;letter-spacing:.06em}
+.ver ul{margin:9px 0 0;padding-left:16px}
+.ver li{font-size:12px;line-height:1.85;color:#D8CBB0}
+.ver li b{color:var(--gold);font-weight:500}
+.ver li i{font-style:normal;color:var(--dim);font-size:11px}
+.back{display:block;text-align:center;margin:22px auto 0;padding:12px;border:1px solid rgba(201,169,106,.4);border-radius:12px;
+ color:var(--gold);text-decoration:none;font-size:12px;letter-spacing:.18em;max-width:260px}
+.foot{text-align:center;font-size:10px;color:var(--dim);margin-top:18px;line-height:1.9;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><b>游 戏 小 站</b><span id="verTag">v2.0.36</span></div>
+  <h1>更 新 日 志</h1>
+  <div class="sub">只写确实改了什么；每个版本都能覆盖安装，存档不丢。</div>
+
+  <div class="ver">
+    <h2>v2.0.36<em>2026-12-16</em></h2>
+    <ul>
+      <li><b>庇护所模拟器</b>：新增居民健康与六项设施（水厂、空气站、医疗舱、武库、休眠舱、生态森林），健康低会有人在岗缺勤、甚至病亡；竣工时生态、士气、健康都达标会触发第三结局「灯火复兴」。</li>
+      <li><b>投票页</b>：《电脑病毒模拟器》已立项撤下，这一轮挂《城市灾变模拟器》，还是 10 天、一台设备一票。</li>
+      <li><b>乐谱</b>：新增模板商店（心跳、进行曲、古风五声、摇篮曲）与节拍器，速度可以 ±10 微调。</li>
+      <li><b>函数模拟器</b>：参数动画——参数缓慢推上去再退回来，沿途留 7 条浅色轨迹，看得清参数怎么改变图像。</li>
+      <li><b>电脑病毒模拟器</b>：开局可选病毒类型（勒索型、蠕虫型、潜伏木马、挖矿型），扩散、收益、热度、隐蔽、初始感染各不相同。</li>
+      <li><b>高铁模拟器</b>：车队有车况，越高速磨损越快；车况低于 60% 运力打折、低于 30% 停运，可以单组检修或全部检修；每三年一个客流高峰年，需求上浮 18%。</li>
+      <li><b>短播电台</b>：新增自定义播报，贴进来的稿子按当前音高和语速读出来。</li>
+      <li><b>机场经营</b>：每月重掷天气（大风、降雨、大雾、降雪、台风），压坪容量、添延误、伤口碑，顶栏显示当月天气。</li>
+      <li><b>配色</b>：新增「深空」「锈红」两套。</li>
+      <li><b>其他</b>：新增本页更新日志，首页与应用内都能点开。</li>
+    </ul>
+  </div>
+
+  <div class="ver">
+    <h2>v2.0.35<em>庇护所整版重做</em></h2>
+    <ul>
+      <li>庇护所模拟器换掉旧玩法：六种末日成因、五分区各 30 级、四模块各 20 座、七工种与五种分工偏向、四资源、地表勘探、四家邻近庇护所外交、灾害分级、生态值、三派系，以及「星港 → 星海方舟」结局。</li>
+      <li>配套：人口曲线、旗帜口号、开工蓝图只存设置，存档自动写本机。</li>
+    </ul>
+  </div>
+
+  <div class="ver">
+    <h2>v2.0.34<em>乐谱与音源</em></h2>
+    <ul>
+      <li>乐谱改用采样音源，支持多声部、多乐器合奏；全音符、二分、四分、八分、十六分与附点都按真实时值发音。</li>
+      <li>片段选择后可删除、变休止、复制、升降半音、升降八度、时值翻倍减半；可导出 WAV / MP3 / 乐谱图片。</li>
+    </ul>
+  </div>
+
+  <div class="ver">
+    <h2>v2.0.33<em>新应用</em></h2>
+    <ul>
+      <li>上线《函数模拟器》：一次、二次、反比例、三次、指数、对数、三角、绝对值、幂函数模板，填数就出图，也能自己写表达式。</li>
+      <li>上线《乐谱》与《庇护所模拟器》初版。</li>
+    </ul>
+  </div>
+
+  <div class="ver">
+    <h2>v2.0.32<em>高铁模拟器</em></h2>
+    <ul>
+      <li>选年代、选初始城市、在地图上规划站点与线路，自己给线路和车型取名，最高时速自定；车队支持自动建造（每年一组）与批量配属；可导出自己的官网。</li>
+    </ul>
+  </div>
+
+  <a class="back" href="index.html">返 回 首 页</a>
+  <div class="foot">v2.0.36 · 六端同一份代码<br>存档只写本机，覆盖安装不丢</div>
+</div>
+<script>
+(function(){
+  var PAL={gold:{c:'#C9A96A',g1:'#121110',g2:'#0A0A08',g3:'#080807'},
+    cyan:{c:'#2DBECD',g1:'#121110',g2:'#0A0A08',g3:'#080807'},
+    verm:{c:'#D7654A',g1:'#121110',g2:'#0A0A08',g3:'#080807'},
+    violet:{c:'#9669DC',g1:'#121110',g2:'#0A0A08',g3:'#080807'},
+    mono:{c:'#A9A494',g1:'#17170F',g2:'#0D0D0A',g3:'#080807'},
+    light:{c:'#8A6E2F',g1:'#F6F1E3',g2:'#FBF7EC',g3:'#FDFBF4'},
+    night:{c:'#6E93B8',g1:'#0F1518',g2:'#090E11',g3:'#070B0D'},
+    copper:{c:'#C98A5A',g1:'#1A110D',g2:'#120C09',g3:'#0C0806'},
+    deep:{c:'#7FA6D8',g1:'#101A2B',g2:'#0A1220',g3:'#060B14'},
+    rust:{c:'#C4665A',g1:'#1C120E',g2:'#120C09',g3:'#0A0705'}};
+  var k='gold';
+  try{ var v=localStorage.getItem('wing.palette'); if(PAL[v]) k=v; }catch(e){}
+  var c=PAL[k], r=document.documentElement;
+  r.style.setProperty('--gold',c.c); r.style.setProperty('--g1',c.g1);
+  r.style.setProperty('--g2',c.g2); r.style.setProperty('--g3',c.g3);
+  if(k==='light'){ document.body.style.color='#2A2723'; document.body.className='light'; }
+  if(k==='mono'){ r.style.filter='saturate(.5)'; }
+})();
+</script>
+</body>
+</html>
