@@ -123,7 +123,7 @@ select option{background:#17140F;color:#E7DECB}
 <body>
 <button class="wex" type="button" onclick="wingExit()">← 退出</button>
 <h1>机场经营</h1>
-<div class="sub">AIRPORT TYCOON · <span id="ymTxt">1950 年 1 月</span> · <span id="eraTxt">喷气时代</span><button type="button" id="bReset" style="border:0;background:none;color:#7E7561;font:inherit;font-size:9.5px;letter-spacing:.1em;margin-left:8px;cursor:pointer">重新开局</button></div>
+<div class="sub">AIRPORT TYCOON · <span id="ymTxt">1950 年 1 月</span> · <span id="eraTxt">喷气时代</span> · <span id="wxTxt">晴到多云</span><button type="button" id="bReset" style="border:0;background:none;color:#7E7561;font:inherit;font-size:9.5px;letter-spacing:.1em;margin-left:8px;cursor:pointer">重新开局</button></div>
 <div class="rule"></div>
 
 <div class="res">
@@ -452,6 +452,8 @@ function paint(){
   var tot=0, tpax=0, tprof=0;
   S.ap.forEach(function(a){ var m=apModel(a); tpax+=m.pax; tprof+=m.profit; });
   document.getElementById('ymTxt').textContent=S.year+' 年 '+S.month+' 月';
+  var wt=document.getElementById('wxTxt');
+  if(wt) wt.textContent=wxNow().n;
   document.getElementById('eraTxt').textContent=eraNow().name;
   document.getElementById('rCash').textContent=money(S.cash);
   document.getElementById('rRep').textContent=Math.round(S.rep);
@@ -768,10 +770,41 @@ function buy(k,apId){
 }
 
 /* ============ 推进 ============ */
+var WXS=[
+ {k:'clear',n:'晴到多云',cap:1,delay:0,rep:0},
+ {k:'wind',n:'大风侧风',cap:0.9,delay:0.04,rep:-0.02},
+ {k:'rain',n:'连续降雨',cap:0.92,delay:0.05,rep:-0.03},
+ {k:'fog',n:'低能见度大雾',cap:0.84,delay:0.08,rep:-0.06},
+ {k:'snow',n:'降雪除冰',cap:0.8,delay:0.1,rep:-0.08},
+ {k:'typhoon',n:'台风过境',cap:0.62,delay:0.22,rep:-0.16}
+];
+function rollWx(mon){
+ var r=Math.random(), stormy=(mon>=7&&mon<=9);
+ if(stormy && r<0.10) return WXS[5];
+ if(mon===12||mon===1||mon===2){ if(r<0.12) return WXS[4]; }
+ if(r<0.10) return WXS[3];
+ if(r<0.20) return WXS[2];
+ if(r<0.32) return WXS[1];
+ return WXS[0];
+}
+function wxNow(){ return S.wx||WXS[0]; }
+
 function tick(months){
   var i;
   for(i=0;i<months;i++){
     var monthProfit=0, monthPax=0;
+    /* 天气：每月重掷，直接压运力、添延误、伤口碑 */
+    var wx=rollWx(S.month);
+    S.wx=wx;
+    if(wx.k!=='clear'){
+      var cuts=[];
+      S.ap.forEach(function(a){ cuts.push(a); });
+      var loss=0;
+      cuts.forEach(function(a){ var m=apModel(a); loss+=m.pax*(1-wx.cap)*1.2; });
+      S.cash-=Math.round(loss*0.35);
+      S.rep=Math.max(0,S.rep+wx.rep);
+      logAdd('本月天气：'+wx.n+'，全网站坪容量降到 '+Math.round(wx.cap*100)+'%，延误率攀升'+(loss>0?('，收入减少约 '+n0(Math.round(loss*0.35))+' 万'):''), wx.cap<0.7?'bad':'');
+    }
     S.ap.forEach(function(a){
       var m=apModel(a);
       monthProfit+=m.profit; monthPax+=m.pax;
