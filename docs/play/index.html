@@ -496,6 +496,16 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div style="text-align:center;font-size:10px;color:#6F6754;margin-top:7px;letter-spacing:.06em">候选中已立项的下架 · 新候选挂 10 天</div>
   </div>
 
+  <div class="votebar" style="max-width:500px;margin:10px auto 2px">
+    <a href="changelog.html" data-go="changelog.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px 16px;border-radius:14px;border:1px solid rgba(201,169,106,.28);
+      background:linear-gradient(180deg,rgba(201,169,106,.07),rgba(201,169,106,.02));color:#D8CBB0;text-decoration:none;
+      font-size:12px;letter-spacing:.12em">
+      <span>更 新 日 志 · v2.0.36</span>
+      <em style="font-style:normal;font-size:10.5px;color:#C9A96A;letter-spacing:.06em">这一版改了什么 ›</em>
+    </a>
+  </div>
+
   <div class="eggzone" id="eggZone">
     <div class="eggcue">继 续 往 下 滑 · · ·</div>
     <div class="eggcue" style="top:auto;bottom:7vh;animation-delay:1.2s">· · ·</div>
@@ -620,7 +630,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     mono:   { n:'素墨', c:'#A9A494', g1:'#17170F', g2:'#0D0D0A', g3:'#080807' },
     light:  { n:'晨光', c:'#8A6E2F', g1:'#F6F1E3', g2:'#FBF7EC', g3:'#FDFBF4' },
     night:  { n:'夜青', c:'#6E93B8', g1:'#0F1518', g2:'#090E11', g3:'#070B0D' },
-    copper: { n:'暖铜', c:'#C98A5A', g1:'#1A110D', g2:'#120C09', g3:'#0C0806' }
+    copper: { n:'暖铜', c:'#C98A5A', g1:'#1A110D', g2:'#120C09', g3:'#0C0806' },
+    deep:   { n:'深空', c:'#7FA6D8', g1:'#101A2B', g2:'#0A1220', g3:'#060B14' },
+    rust:   { n:'锈红', c:'#C4665A', g1:'#1C120E', g2:'#120C09', g3:'#0A0705' }
   };
   function palKey(){ var k; try{ k=localStorage.getItem('wing.palette'); }catch(e){} return PAL[k]?k:'gold'; }
   function apply(p){
@@ -723,7 +735,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         '<button class="sc-b" id="scManage" style="margin-top:8px">应用管理 <em>删除 / 恢复 / 昵称</em></button>' +
         '<div class="sc-r"><span>开发者模式<em>统一控制台 · 全站存档 / 资源 / 航空参数</em></span><button class="sc-t" id="scDev">进入</button></div>' +
         '<button class="sc-b" id="scReload" style="margin-top:8px">刷新页面</button>' +
-        '<div class="sc-f">游戏小站 v2.0.35 · 点图标进入，进度自动保存</div>' +
+        '<div class="sc-f">游戏小站 v2.0.36 · 点图标进入，进度自动保存</div>' +
         '</div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('on'); });
