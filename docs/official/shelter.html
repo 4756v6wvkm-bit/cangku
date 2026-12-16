@@ -244,6 +244,17 @@ var MODS=[
   {k:'store', n:'仓储模块', d:'每座建材 +9%'},
   {k:'def', n:'防御模块', d:'每座灾害减伤 5%、士气 +1'}
 ];
+
+/* 设施（细分） */
+var FACS=[
+  {k:'water', n:'水厂', d:'每级饮水 +12%', fx:function(l){ return '饮水 ×'+(1+0.12*l).toFixed(2); }},
+  {k:'air', n:'空气站', d:'每级士气 +1.5、健康 +1', fx:function(l){ return '士气 +'+(1.5*l).toFixed(1); }},
+  {k:'med', n:'医疗舱', d:'每级健康 +2、疫病损失 -4%', fx:function(l){ return '健康 +'+(2*l).toFixed(0); }},
+  {k:'arm', n:'武库', d:'每级袭击与灾害损失 -4%', fx:function(l){ return '减伤 '+(l*4)+'%'; }},
+  {k:'pod', n:'休眠舱', d:'每级容量 +3%', fx:function(l){ return '容量 ×'+(1+0.03*l).toFixed(2); }},
+  {k:'forest', n:'生态森林', d:'每级生态 +3、食物 +2%', fx:function(l){ return '生态 +'+(l*3)+' · 食物 ×'+(1+0.02*l).toFixed(2); }}
+];
+
 var FACT=[
   {k:'sci', n:'科研派', d:'多买科技他们会高兴；长期不研究就闹'},
   {k:'live', n:'生存派', d:'种地、招医、修水管他们就安心'},
@@ -267,6 +278,7 @@ function fresh(){
     labs:1, farms:1, gens:1,
     dist:{res:0, ind:0, sci:0, agr:0, sec:0},
     mods:{eco:0, calc:0, store:0, def:0},
+    fac2:{water:0, air:0, med:0, arm:0, pod:0, forest:0}, health:78,
     tech:0, mat:900, food:420, water:420, chip:0, pop:37, morale:62,
     bp:0, autoRec:false, policy:'bal',
     refugee:'open', birth:'normal2',
@@ -341,6 +353,16 @@ function D(){
   if(S.fac.sci>=70) d.tech*=1.12; else if(S.fac.sci<=25) d.tech*=0.85;
   if(S.fac.live>=70){ d.food*=1.08; d.morale+=3; } else if(S.fac.live<=25){ d.food*=0.92; d.morale-=5; }
   if(S.fac.exp>=70) d.cost*=0.93; else if(S.fac.exp<=25) d.cost*=1.06;
+  /* 设施 */
+  var F=S.fac2||{};
+  d.water*=1+0.12*(F.water||0);
+  d.morale+=(F.air||0)*1.5;
+  d.cap*=1+0.03*(F.pod||0);
+  d.dis*=Math.max(0.35,1-0.04*(F.arm||0));
+  d.food*=1+0.02*(F.forest||0);
+  d.health=(F.air||0)*1+(F.med||0)*2;
+  /* 健康影响产出 */
+  d.hf=0.78+clamp(S.health,0,100)/455;
   /* 结盟 */
   if(S.allies) d.morale+=S.allies*1.5;
   return d;
@@ -354,7 +376,7 @@ function shares(){
   for(k in o) o[k]=o[k]/sum;
   return o;
 }
-function workers(){ var sh=shares(), o={}; for(var k in sh) o[k]=Math.floor(S.pop*sh[k]); return o; }
+function workers(){ var sh=shares(), o={}; var sick=0.12*(1-clamp(S.health,0,100)/100); for(var k in sh) o[k]=Math.floor(S.pop*sh[k]*(1-sick)); return o; }
 function engineers(){ return workers().eng; }
 function researchers(){ return workers().res; }
 
@@ -371,6 +393,8 @@ function matOf(c){ return c*0.55; }
 function costModTech(k){ return 180*Math.pow(1.6,S.mods[k]); }
 function costModChip(k){ return 12*Math.pow(1.65,S.mods[k]); }
 function costModMat(k){ return 220*Math.pow(1.55,S.mods[k]); }
+function costFac(k){ return 90*Math.pow(1.6,(S.fac2||{})[k]||0)*D().cost; }
+function facChip(k){ var l=(S.fac2||{})[k]||0; return l>=10? Math.round((l-9)*12) : 0; }
 function recruitCost(){ var cap=capacity(), d=D(); var batch=Math.max(10,(cap-S.pop)*0.85); return {n:batch, c:batch*0.12*d.recruit, food:batch*0.6}; }
 
 /* 产出 */
@@ -379,7 +403,7 @@ function prod(){
   var powerSupply=12*Math.pow(1.55,S.gens-1)*d.power;
   var powerDemand=(2+S.labs*1.2+S.farms*0.9+Math.log10(1+P)*3 + (S.dist.ind+S.dist.sci+S.dist.res)*0.8)*d.powerUse;
   var eff=clamp(powerSupply/Math.max(1,powerDemand),0.3,1);
-  var ecoF=0.85+S.eco/300;
+  var ecoF=(0.85+S.eco/300)*d.hf;
   var foodOut=w.farm*2.8*(1+0.22*(S.farms-1))*(1+0.05*S.dist.agr)*d.food*ecoF*eff;
   var foodUse=P*0.45*d.foodUse;
   var waterOut=(P*0.55*(1+0.03*(S.gens-1))+w.maint*0.5)*d.water*eff;
@@ -554,6 +578,7 @@ function tabHome(){
     '<div class="stat" style="margin-top:12px"><span>时间</span><b class="v">第 '+S.year+' 年 '+S.month+' 月</b></div>'+
     '<div class="stat"><span>电力效率</span><b class="v '+(inc.eff<0.75?'neg':'')+'">'+Math.round(inc.eff*100)+'%</b></div>'+
     '<div class="stat"><span>士气</span><b class="v '+(S.morale<35?'neg':'')+'">'+Math.round(S.morale)+'</b></div>'+
+    '<div class="stat"><span>居民健康</span><b class="v '+(S.health<45?'neg':'')+'">'+Math.round(S.health)+' / 100</b></div>'+
     '<div class="stat"><span>生态</span><b class="v '+(S.eco<30?'neg':'')+'">'+Math.round(S.eco)+' / 100</b></div>'+
     '<div class="stat"><span>施工进度</span><span class="hint">'+Math.round(S.bp)+' / 100 · 工程师自动补最短板</span></div>'+
     '<div class="stat"><span>竣工进度</span><span class="hint">'+Math.round(all*100)+'%</span></div>'+
@@ -648,6 +673,17 @@ function tabBuild(){
       '<button class="btn ghost up" data-m="'+x.k+'"'+(ok?'':' disabled')+'>'+(n>=MAXM?'已满':'装 1 · '+big(ct)+' / 芯 '+Math.round(cc)+' / 材 '+big(cm))+'</button></div>';
   }).join('')+
   '<div class="hint" style="margin-top:8px">芯片只有科研区产出，前中期很紧。生态舱和防御模块对士气和灾害最实在。</div></div>'+
+
+  '<div class="card"><h2>设 施</h2>'+
+  FACS.map(function(x){
+    var l=(S.fac2||{})[x.k]||0, c=costFac(x.k), m=matOf(c)*1.2, cc=facChip(x.k);
+    var ok=S.tech>=c&&S.mat>=m&&S.chip>=cc&&l<20;
+    return '<div class="build"><div class="nm"><b>'+x.n+' · L'+l+(l>=20?'（已满）':'')+'</b>'+
+      '<i>'+x.d+' · <em>'+x.fx(l)+'</em></i></div>'+
+      '<button class="btn ghost up" data-f="'+x.k+'"'+(ok?'':' disabled')+'>'+
+      (l>=20?'已满':'升 1 · '+big(c)+' / 材 '+big(m)+(cc?' / 芯 '+cc:''))+'</button></div>';
+  }).join('')+
+  '<div class="hint" style="margin-top:8px">设施最高 20 级。医疗舱和空气站直接决定居民健康，健康低会让在岗人数变少、产量整体下滑。</div></div>'+
 
   '<div class="card"><h2>生 态 与 防 灾</h2>'+
   '<div class="stat"><span>生态值</span><b class="v">'+Math.round(S.eco)+' / 100</b></div>'+bar(S.eco/100, S.eco<30?'bad':'good')+
@@ -785,6 +821,9 @@ function bindAll(){
   [].forEach.call(document.querySelectorAll('[data-m]'),function(b){
     b.onclick=function(){ doModule(b.getAttribute('data-m')); };
   });
+  [].forEach.call(document.querySelectorAll('[data-f]'),function(b){
+    b.onclick=function(){ doFac(b.getAttribute('data-f')); };
+  });
   var e;
   if(e=$('bRec')) e.onclick=function(){ doRecruit(false); };
   if(e=$('bAuto')) e.onclick=function(){ S.autoRec=!S.autoRec; save(); renderRun(); toast(S.autoRec?'已开启自动招人':'已关闭自动招人'); };
@@ -881,6 +920,19 @@ function doModule(k){
   if(k==='eco') S.eco=clamp(S.eco+4,0,100);
   var nm=''; for(var i=0;i<MODS.length;i++) if(MODS[i].k===k) nm=MODS[i].n;
   log('装了第 '+S.mods[k]+' 座'+nm,'建造');
+  save(); renderRun();
+}
+function doFac(k){
+  S.fac2=S.fac2||{water:0,air:0,med:0,arm:0,pod:0,forest:0};
+  var l=S.fac2[k]||0, c=costFac(k), m=matOf(c)*1.2, cc=facChip(k);
+  if(l>=20){ toast('设施已经到顶 L20'); return; }
+  if(S.tech<c||S.mat<m||S.chip<cc){ toast('材料不够：'+big(c)+' 科技 / '+big(m)+' 建材'+(cc?' / '+cc+' 芯片':'')); return; }
+  S.tech-=c; S.mat-=m; if(cc) S.chip-=cc; S.fac2[k]=l+1;
+  if(k==='air') S.health=clamp(S.health+1,0,100);
+  if(k==='med') S.health=clamp(S.health+2,0,100);
+  if(k==='forest') S.eco=clamp(S.eco+3,0,100);
+  var nm=''; for(var i=0;i<FACS.length;i++) if(FACS[i].k===k) nm=FACS[i].n;
+  log(nm+'升到 L'+(l+1),'建设');
   save(); renderRun();
 }
 function doRecruit(autoMode){
@@ -1008,6 +1060,15 @@ function oneTurn(){
   var target=56+(S.food>inc.foodUse*2?6:-22)+(S.water>inc.waterUse*2?3:-10)+(inc.eff-0.7)*20
     +(S.pop>cap*0.99?-8:0)+d.morale+ecoMor;
   S.morale=clamp(S.morale+(target-S.morale)*0.12,0,100);
+
+  /* 居民健康：医疗舱、空气站、生态拉上限；断水、疫病、灾害压低 */
+  var F=S.fac2||{}, hTarget=64+(F.med||0)*2.2+(F.air||0)*1+(S.eco>60?6:0)+(S.water>inc.waterUse*2?5:-14)+(S.food>inc.foodUse*2?4:-10);
+  S.health=clamp(S.health+(clamp(hTarget,5,98)-S.health)*0.10,0,100);
+  if(S.health<40&&Math.random()<0.35){
+    var ill=S.pop*rnd(0.004,0.014);
+    S.pop=Math.max(1,S.pop-ill);
+    log('医疗舱排满了，'+pnum(ill)+' 个人没撑住','健康');
+  }
 
   /* 生态 */
   var ecoTarget=clamp(20+5*S.dist.agr+4*S.mods.eco+(techGot('dome')?16:0),0,100);
@@ -1167,10 +1228,11 @@ function checkMile(){
 /* ---------- 结局 ---------- */
 function checkEnd(){
   if(S.done) return;
-  if(layers()>=MAXL && areaM()>=MAXA && capacity()>=MAXC && S.pop>=MAXC*0.999){ endGame('done'); return; }
+  if(layers()>=MAXL && areaM()>=MAXA && capacity()>=MAXC && S.pop>=MAXC*0.999){ endGame((S.eco>=70&&S.morale>=65&&S.health>=65)?'revive':'done'); return; }
   if(S.pop<8 || S.morale<=1){ endGame('fall'); return; }
 }
 var ENDINGS={
+  revive:{t:'灯 火 复 兴', d:'一万层不是终点。生态森林从地下一直长到最上层，孩子第一次看见不是灯的光。这一夜所有分区同时开了窗，风是甜的。', col:'pos'},
   done:{t:'万 层 落 成', d:'一百亿人住进了一千层又一千层的格子，面积铺满一千万平方公里。地面是什么样已经没人记得，但灯一直亮着。', col:'pos'},
   fall:{t:'庇 护 所 覆 灭', d:'人走光了、灯灭了，集装箱又变回一只锈穿底的铁箱子。后来的人只在年表里看到过它的名字。', col:'neg'},
   star:{t:'星 海 方 舟', d:'一万层之上又接了一段轨道环，第一艘殖民船点火那天，全所的人都抬头看。庇护所不再只是躲的地方，它开始往外长。', col:'pos'}
@@ -1189,14 +1251,14 @@ function renderOver(){
   var end=ENDINGS[S.ending]||ENDINGS.done;
   var best=null; try{ best=JSON.parse(localStorage.getItem(BKEY)||'null'); }catch(e){}
   var app=$('app');
-  var canStar=S.ending==='done'&&!S.star;
+  var canStar=(S.ending==='done'||S.ending==='revive')&&!S.star;
   app.innerHTML=
   '<div class="card center"><div class="tag">结 局</div><h2 style="margin-top:8px">'+end.t+'</h2>'+
   '<div class="hint" style="margin:10px 0 14px">'+end.d+'</div>'+
   '<div class="grid" style="text-align:left">'+
   kv('成因', causeObj(S.cause).n,'')+kv('用时', S.year+' 年 '+S.month+' 月','')+
   kv('人口', ppl(S.pop),'')+kv('层数', layers()+' 层','')+
-  kv('面积', areaText(areaM()),'')+kv('容量', ppl(capacity()),'')+
+  kv('面积', areaText(areaM()),'')+kv('容量', ppl(capacity()),'')+kv('健康', Math.round(S.health||0),'')+
   '</div></div>'+
   (canStar?'<div class="card"><h2>星 港</h2><div class="hint">门开了，但故事不用在这里结束。一万层之上还能再接一段轨道环，把第一艘殖民船送出去。</div>'+
    '<div class="stat" style="margin-top:9px"><span>造价</span><b class="v">科技 '+big(starCost())+' · 建材 '+big(S.mat*0.25)+'</b></div>'+
@@ -1219,6 +1281,7 @@ function renderOver(){
 function starCost(){ return Math.max(2e5, S.tech*0.35*D().star); }
 function reviewText(){
   if(S.ending==='fall') return '这一局崩在命脉上：口粮或饮水一旦见底，人先跑、士气再塌，工程师和研究员一起少，科技也就停了。下次让农场和循环水永远领先人口一步，仓里留三个月余量，士气别跌进 30。';
+  if(S.ending==='revive') return '这一局不只活下来了：生态压过 70、士气和健康都过 65，竣工时判定成「灯火复兴」。前期靠招人和农场撑命脉，中期把医疗舱和空气站顶起来，后期生态森林一铺，健康自己就上去了。';
   if(S.ending==='star') return '从集装箱到轨道环：前期靠招人堆工程师自动施工，中期靠分区和模块把产出顶起来，后期靠派系加成和盟友把造价压下来。星港那一步只是顺手。';
   return '走到竣工的关键是节奏：先用招人把工程师堆起来（自动施工会替你补最短板），农场跟着人口走、电站跟着设施走，科技点别攒着，早买「模块化舱段」「自修复混凝土」「纳米装配」这类降造价的，后期每一步都便宜两成。';
 }
@@ -1246,7 +1309,7 @@ function refreshBar(){
    '<span class="t">层 <b>'+layers()+'</b></span>'+
    '<span class="t">面积 <b>'+areaText(areaM())+'</b></span>'+
    '<span class="t">科技 <b>'+big(S.tech)+'</b></span>'+
-   '<span class="t">'+(S.phase==='over'?'已结束':'士气 '+Math.round(S.morale))+'</span>';
+   '<span class="t">'+(S.phase==='over'?'已结束':'士气 '+Math.round(S.morale)+' · 健康 '+Math.round(S.health||0))+'</span>';
   renderTabs();
 }
 
