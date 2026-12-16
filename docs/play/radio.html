@@ -143,6 +143,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 </div>
 
 <div class="box">
+  <div class="bh"><h2>自 定 义 播 报</h2><span id="ttsCnt">0 字</span></div>
+  <textarea id="ttsIn" rows="4" placeholder="把要播的内容贴进来：新闻稿、天气预报、自己的稿子都行，点下面按钮就按当前音高和语速读出来。" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.03);border:1px solid rgba(201,169,106,.32);border-radius:10px;color:inherit;font:inherit;font-size:13px;line-height:1.6;padding:10px;resize:vertical"></textarea>
+  <div class="row" style="margin-top:9px">
+    <button class="mini" id="bTts">朗 读 这 段</button>
+    <button class="mini" id="bTtsStop">停 止</button>
+    <button class="mini" id="bTtsPitch">换个音高</button>
+    <button class="mini" id="bTtsRate">换个语速</button>
+  </div>
+  <div class="hint" style="margin-top:8px">音高与语速跟上面的电台语音是同一套设置；这段播报不会写进转写文稿，也不会消耗电台信号。</div>
+</div>
+
+<div class="box">
   <div class="bh"><h2>电 台 指 南</h2><span id="hDisc">已发现 0 / 0</span></div>
   <div class="guide" id="guide"></div>
 </div>
@@ -1037,6 +1049,22 @@ $('bSub').onclick=function(){
 $('bSub').classList.toggle('act',S.subs);
 if(!S.subs)$('subs').style.display='none';
 $('bClr').onclick=function(){S.log=[];renderSubs();save();toast('文稿已清空')};
+$('ttsIn').addEventListener('input',function(){ $('ttsCnt').textContent=this.value.length+' 字'; });
+$('bTts').onclick=function(){
+  var t=$('ttsIn').value.trim();
+  if(!t){ toast('先写点要播的内容'); return; }
+  if(t.length>1200) t=t.slice(0,1200);
+  var st=lockStn||(nearest().s||STN[1]);
+  speak(t, st.k);
+  toast('开始播报 · '+t.length+' 字');
+};
+$('bTtsStop').onclick=function(){
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  toast('已停止播报');
+};
+$('bTtsPitch').onclick=function(){ cyclePitch(); };
+$('bTtsRate').onclick=function(){ cycleRate(); };
+
 $('guide').addEventListener('click',function(e){
   var el=e.target.closest?e.target.closest('.gd'):null; if(!el)return;
   var f=parseFloat(el.getAttribute('data-f'));
