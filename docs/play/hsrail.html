@@ -176,7 +176,10 @@ function trainCost(vmax,cars,style){
   return Math.round(cars*per*STYLE[style].cost);
 }
 function trips(vmax){ return Math.round(vmax/30); }
-function capacity(train){ return train.cars*65*trips(train.vmax)*365/10000*STYLE[train.style].cap; }
+function hfac(t){ var h=(t.h==null?100:t.h); return h<30?0:(h<60?0.82:1); }
+function capacity(train){ return train.cars*65*trips(train.vmax)*365/10000*STYLE[train.style].cap*hfac(train); }
+function hTxt(t){ var h=Math.round(t.h==null?100:t.h); return h>=85?'良好':(h>=60?'有磨损':(h>=30?'需检修':'已停运')); }
+function fixCost(t){ var h=(t.h==null?100:t.h); return Math.max(30, Math.round((100-h)*t.cost/2400)); }
 function rank(km){
   if(km>=5000) return '全国路网';
   if(km>=2500) return '干线网络';
@@ -237,7 +240,8 @@ function settle(){
     ts.forEach(function(t){ cap+=capacity(t); cars+=t.cars; });
     var w=city(L.a).w+city(L.b).w;
     var decay=1/(1+L.km/1200);
-    var demand=w*10*e.d*decay*(0.72+S.rep/100*0.55);
+    var peak=(S.year%3===0)?1.18:1;   /* 每三年一个春运/暑运强年 */
+    var demand=w*10*e.d*decay*(0.72+S.rep/100*0.55)*peak;
     var dCap=Math.min(demand,cap);
     var rev=dCap*L.km*e.fare;
     var op=L.km*3+ts.reduce(function(a,t){ return a+t.cost*0.06; },0);
@@ -256,6 +260,21 @@ function settle(){
   else if(r<0.44){ S.rep=Math.max(0,S.rep-6); ev='设备故障导致大面积晚点，口碑下滑'; }
   else if(r<0.52){ S.rep=Math.min(100,S.rep+7); ev='准点率与车厢体验被媒体点赞，口碑上扬'; }
   else if(r<0.58){ var t2=Math.round(rnd(400,1600)); cost+=t2; ev='线路检修，维保费用 '+money(t2); }
+
+  /* 车况衰减：越高速磨损越快，低车况会拖口碑 */
+  var faulty=[];
+  S.trains.forEach(function(t){
+    var h=(t.h==null?100:t.h);
+    if(h<=0) return;
+    h-= (1.6 + t.vmax/150) + rnd(0,2.4);
+    if(h<0) h=0;
+    t.h=Math.round(h);
+    if(t.h<60) faulty.push(t.n);
+  });
+  if(faulty.length){
+    var worst=faulty.slice(0,2).join('、');
+    ev=(ev?ev+'；':'')+faulty.length+' 组车况低于 60%（'+worst+(faulty.length>2?' 等':'')+'），运力打折'+(faulty.length!==S.trains.length?'':'·全线吃紧');
+  }
 
   var profit=inc-cost;
   S.money+=profit; S.pax+=paxAll;
@@ -547,12 +566,14 @@ function panelTrain(){
     var pn=!!(S.pick&&S.pick[t.id]);
     return '<div class="item"><div class="hd"><b>'+esc(t.n)+'</b><em>'+t.vmax+' km/h · '+t.cars+' 节</em></div>'
       +'<div class="kv">年运力 <b>'+num(cap)+' 万</b> · 内装 <b>'+STYLE[t.style].n+'</b> · 造价 <b>'+money(t.cost)+'</b><br>'
+      +'车况 <b'+(t.h==null||t.h>=60?'':' style="color:#D7654A"')+'>'+hTxt(t)+' '+(t.h==null?100:Math.round(t.h))+'%</b>'+(t.h!=null&&t.h<60?'（运力打折'+(t.h<30?'·已停运':'')+'）':'')+'<br>'
       +'配属：'+(L?esc(L.name):'<span style="color:#8A7E68">闲置</span>')+' · 自动建造 '+(t.auto?'<b class="pos">已开启（每年 1 组）</b>':'<span style="color:#8A7E68">关闭</span>')+'</div>'
       +'<div class="row" style="margin-top:8px">'
       +'<button class="btn ghost'+(pn?' on':'')+'" data-pick="'+t.id+'" style="flex:0 0 104px;font-size:12px;padding:9px 6px">'+(pn?'✓ 已选中':'参 与 批 量')+'</button>'
       +'<button class="btn ghost" data-auto="'+t.id+'" style="flex:0 0 118px;font-size:12px;padding:9px 6px">'+(t.auto?'关闭自动建造':'开启自动建造')+'</button>'
       +'<button class="btn ghost" data-astr="'+t.id+'" style="flex:1;font-size:12px;padding:9px 6px">改配属</button>'
       +'<button class="btn ghost" data-tren="'+t.id+'" style="flex:1;font-size:12px;padding:9px 6px">改名</button>'
+      +'<button class="btn ghost" data-fix="'+t.id+'" style="flex:1;font-size:12px;padding:9px 6px">检修 '+money(fixCost(t))+'</button>'
       +'</div></div>';
   }).join('')||'<p class="hint">还没有动车组。下面造第一组。</p>';
   var lineOpts=S.lines.map(function(L){ return '<option value="'+L.id+'">'+esc(L.name)+'（'+L.km+' km）</option>'; }).join('');
@@ -570,6 +591,7 @@ function panelTrain(){
     +'<div class="row" style="margin-top:8px">'
     +'<button class="chip" id="pickAll">全 选</button>'
     +'<button class="chip" id="pickNone">清 空</button>'
+    +'<button class="chip" id="fixAll">全 部 检 修</button>'
     +'</div>'
     +(S.lines.length
       ?'<div class="stat" style="margin-top:10px"><span>配 属 到</span></div><select id="pickLine">'+lineOpts+'<option value="">转为闲置</option></select>'
@@ -688,6 +710,28 @@ function bind(){
       save(); render();
     };
   });
+  document.querySelectorAll('[data-fix]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-fix');
+      var t=S.trains.filter(function(x){ return x.id===id; })[0]; if(!t) return;
+      var c=fixCost(t);
+      if(S.money<c){ toast('账上不够 '+money(c)+' 的检修费'); return; }
+      S.money-=c; t.h=100;
+      log('把 '+t.n+' 送进检修库，花了 '+money(c),'good');
+      save(); render(); toast(t.n+' 检修完成，车况回到 100%');
+    };
+  });
+  var fa=$('fixAll');
+  if(fa) fa.onclick=function(){
+    var need=0, n=0;
+    S.trains.forEach(function(t){ if((t.h==null?100:t.h)<100){ need+=fixCost(t); n++; } });
+    if(!n){ toast('全部车况都是满的'); return; }
+    if(S.money<need){ toast('全部检修要 '+money(need)+'，账上不够'); return; }
+    S.money-=need;
+    S.trains.forEach(function(t){ t.h=100; });
+    log('车队 '+n+' 组车集中入厂检修，支出 '+money(need),'good');
+    save(); render(); toast('已检修 '+n+' 组，支出 '+money(need));
+  };
   var pa=$('pickAll'); if(pa) pa.onclick=function(){ S.pick={}; S.trains.forEach(function(t){ S.pick[t.id]=1; }); save(); render(); };
   var pn2=$('pickNone'); if(pn2) pn2.onclick=function(){ S.pick={}; save(); render(); };
   var bb=$('bBatch'); if(bb) bb.onclick=function(){
