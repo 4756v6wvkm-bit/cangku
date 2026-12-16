@@ -103,6 +103,11 @@ td.neg{color:#C4665A}
       <button class="btn ghost" id="bFit">复位视窗</button>
       <button class="btn ghost" id="bGrid">网格 开</button>
     </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" id="bAnim">参数动画</button>
+      <button class="btn ghost" id="bTrail">幽灵轨迹：开</button>
+    </div>
+    <div class="hint" style="margin-top:8px">参数动画把当前模板的第一个参数从原值慢慢推到 +2 再退回，沿途留 7 条浅色轨迹，看得清参数怎么改变图像；自定义表达式没有参数，动画按钮会提示换模板。</div>
   </div>
 
   <div class="card">
@@ -335,6 +340,13 @@ function tickLabel(v,step){
   return fnum(v,d);
 }
 
+var TRAIL=[], trailOn=true, ANIM={on:false,raf:0};
+var N2=Math.max(240,Math.round((typeof W==='number'&&W?W:600)*0.9));
+function stopAnim(){
+  ANIM.on=false; try{ cancelAnimationFrame(ANIM.raf); }catch(e){}
+  var b=$('bAnim'); if(b) b.textContent='参数动画';
+  rebuild(); refresh();
+}
 function draw(){
   if(!W||!H) fitCanvas();
   ctx.clearRect(0,0,W,H);
@@ -377,6 +389,26 @@ function draw(){
 
   if(!F){ ctx.fillStyle='#C4665A'; ctx.font='13px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText('表达式有误，检查一下上面的写法',W/2,H/2); return; }
+
+  // 幽灵轨迹
+  if(TRAIL.length){
+    ctx.save();
+    for(var ti=0;ti<TRAIL.length;ti++){
+      var tf=TRAIL[ti], al=0.045+0.05*(ti+1)/TRAIL.length;
+      ctx.beginPath();
+      var pv=null;
+      for(var j=0;j<=N2;j++){
+        var tx=(j/N2)*W, xv2=invX(tx), yv2;
+        try{ yv2=tf(xv2); }catch(e){ yv2=NaN; }
+        if(!isFinite(yv2)||Math.abs(yv2)>1e8){ pv=null; continue; }
+        var ty=Y(yv2);
+        if(pv===null) ctx.moveTo(tx,ty); else if(Math.abs(ty-pv)>H*1.2) ctx.moveTo(tx,ty); else ctx.lineTo(tx,ty);
+        pv=ty;
+      }
+      ctx.strokeStyle='rgba(217,188,126,'+al.toFixed(3)+')'; ctx.lineWidth=1.3; ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   // 曲线
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -610,6 +642,37 @@ function renderAll(){
   renderTab();
 }
 function refresh(){ rebuild(); draw(); renderAna(); renderTab(); save(); }
+
+$('bAnim').onclick=function(){
+  if(ANIM.on){ stopAnim(); toast('动画已停'); return; }
+  var t=TPL.filter(function(x){ return x.k===S.tpl; })[0];
+  if(!t||!t.p||!t.p.length){ toast('自定义表达式没有参数，换一个有参数的模板'); return; }
+  var p=t.p[0], P=S.params[S.tpl]||{};
+  var v0=+(P[p.k]!==undefined?P[p.k]:p.v);
+  var span=(p.s>=1?2:1);
+  var d0=performance.now(), dur=2600, lastSample=-1;
+  ANIM.on=true; $('bAnim').textContent='停止动画';
+  TRAIL=[];
+  function frame(){
+    if(!ANIM.on) return;
+    var el=(performance.now()-d0)/dur;
+    var tri=el<0.5? el/0.5 : (1-(el-0.5)/0.5);
+    P[p.k]=+(v0+span*tri).toFixed(3);
+    rebuild(); draw();
+    var inp=document.querySelector('input[data-p="'+p.k+'"]');
+    if(inp) inp.value=P[p.k];
+    if(el-lastSample>0.085){ lastSample=el; TRAIL.push(F); if(TRAIL.length>7) TRAIL.shift(); }
+    if(el<1){ ANIM.raf=requestAnimationFrame(frame); }
+    else { P[p.k]=v0; stopAnim(); toast('动画结束，参数已复位'); }
+  }
+  rebuild(); frame();
+};
+$('bTrail').onclick=function(){
+  trailOn=!trailOn;
+  if(!trailOn) TRAIL=[];
+  $('bTrail').textContent='幽灵轨迹：'+(trailOn?'开':'关');
+  draw(); toast(trailOn?'轨迹已开':'轨迹已关');
+};
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click',function(ev){
