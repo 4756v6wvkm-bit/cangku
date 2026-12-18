@@ -2,8 +2,8 @@
    联网时读取 release/latest.json，发现更高版本就提示，点一下跳官网页。 */
 (function () {
   if (window.__wingUpd) return; window.__wingUpd = 1;
-  var CUR = '2.0.36';
-  var CODE = 236;
+  var CUR = '2.0.37';
+  var CODE = 237;
   var SITE = 'https://4756v6wvkm-bit.github.io/cangku/official/';
   var K = 'wing.upd.skip';
   var SRC = [
