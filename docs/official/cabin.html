@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>空乘模拟器 · 游戏小站</title>
+<style>
+:root{--bg:#0B0B09;--ink:#E9DFC7;--dim:#9C9179;--gold:#C9A96A;--line:rgba(201,169,106,.22);--red:#C4665A;--green:#7FA37A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC",system-ui,sans-serif}
+body{padding:0 0 34px;background:radial-gradient(120% 60% at 50% 0%,#17140E 0%,#0B0B09 60%)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+a.back{display:inline-block;margin:14px 0 0;font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+h1{font:400 24px/1.3 "Songti SC",serif;letter-spacing:.18em;margin:16px 0 4px}
+.sub{font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.bar{position:sticky;top:0;z-index:20;background:#0b0b09;box-shadow:0 6px 14px rgba(0,0,0,.5);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:10px;padding:9px 16px;font-size:11.5px;align-items:center;flex-wrap:wrap}
+.bar b{font-weight:500;color:#F3E7CC}
+.bar .t{color:var(--dim);font-size:10.5px;letter-spacing:.06em}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008))}
+.card h2{font:400 15px/1.4 "Songti SC",serif;letter-spacing:.14em;margin:0 0 10px;color:#EFE4CA}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.7}
+.btn{appearance:none;border:1px solid rgba(201,169,106,.5);background:rgba(201,169,106,.14);color:#F3E7CC;
+ font:13px/1 inherit;padding:11px 14px;border-radius:10px;cursor:pointer;letter-spacing:.06em}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.big{width:100%;padding:13px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>.btn{flex:1 1 130px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;background:none}
+.chip.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.16);color:#F5EAD2}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(255,255,255,.04);color:#F0E5CC;font-size:14px;outline:none}
+input[type=text]:focus{border-color:rgba(201,169,106,.65)}
+.stat{display:flex;justify-content:space-between;font-size:12px;margin:2px 0}
+.stat span{color:var(--dim)}
+.v{color:#F3E7CC}
+.log{max-height:220px;overflow:auto;font-size:12px;line-height:1.8;color:#C9BEAA}
+.log div{border-bottom:1px dashed rgba(201,169,106,.12);padding:3px 0}
+.log b{color:var(--gold);font-weight:500}
+.big{font:400 30px/1.1 "Songti SC",serif;color:#F4E8CE}
+.neg{color:var(--red)}
+.pos{color:var(--green)}
+.center{text-align:center}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(20,18,14,.95);
+ border:1px solid rgba(201,169,106,.5);color:#EADFC8;padding:9px 14px;border-radius:10px;font-size:12px;opacity:0;transition:.22s;z-index:60;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--dim);margin-right:6px}
+.abar{height:6px;border-radius:4px;background:rgba(255,255,255,.055);overflow:hidden;margin:3px 0 9px}
+.abar i{display:block;height:100%;background:linear-gradient(90deg,#8E6F35,#C9A96A);transition:width .3s}
+.abar.hp i{background:linear-gradient(90deg,#7A5A57,#C4665A)}
+.abar.fat i{background:linear-gradient(90deg,#4F5F4C,#7FA37A)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.evtext{font-size:13.5px;line-height:1.85;color:#EADCBF;min-height:42px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(255,255,255,.02);color:var(--ink);font-size:12.8px;line-height:1.6;cursor:pointer;font-family:inherit}
+.opt:active{border-color:rgba(201,169,106,.7)}
+.opt em{font-style:normal;color:var(--dim);font-size:11px;display:block;margin-top:3px}
+.opt:disabled{opacity:.4}
+.resbox{border:1px solid rgba(201,169,106,.3);border-radius:10px;padding:11px 12px;background:rgba(201,169,106,.05);
+ font-size:12.5px;line-height:1.8;color:#E6D9BC;margin:4px 0 10px}
+.qrule{font-size:12.5px;line-height:1.8;color:#E8DBBE;margin:4px 0 10px}
+.qopt{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+ background:rgba(255,255,255,.02);color:var(--ink);font-size:12.8px;cursor:pointer;font-family:inherit}
+.qopt.ok{border-color:rgba(127,163,122,.8);background:rgba(127,163,122,.14)}
+.qopt.bad{border-color:rgba(196,102,90,.8);background:rgba(196,102,90,.12)}
+.medal{border:1px solid rgba(201,169,106,.45);border-radius:14px;padding:16px;text-align:center;
+ background:linear-gradient(180deg,rgba(201,169,106,.1),rgba(201,169,106,.02))}
+.medal b{display:block;font:400 19px/1.4 "Songti SC",serif;letter-spacing:.16em;color:#F4E8CE;margin:2px 0 6px}
+.medal em{font-style:normal;font-size:11px;color:var(--dim);letter-spacing:.1em}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap" id="bar"></div></div>
+
+<div class="wrap">
+  <a class="back" href="index.html">← 返回小站</a>
+  <h1>空 乘 模 拟 器</h1>
+  <div class="sub">CABIN CREW · 学员 · 乘务长 · 退休</div>
+  <hr>
+
+  <div id="app"></div>
+
+  <div class="card">
+    <h2>年 表</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="row" style="margin-top:6px">
+    <button class="btn ghost" id="bSave">手 动 存 档</button>
+    <button class="btn ghost" id="bReset">重 开 一 局</button>
+  </div>
+  <p class="hint" style="margin-top:12px">自动存档在本机，退出再进接着飞。机型、规章与薪资都是模型推演，不对应任何一家真实航司。</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wing.cabin.v1', BKEY='wing.cabin.best.v1';
+var $=function(id){ return document.getElementById(id); };
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._h); el._h=setTimeout(function(){ el.classList.remove('on'); },1900); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function money(n){ n=Math.round(n||0); if(Math.abs(n)>=10000) return (n/10000).toFixed(1)+' 万'; return n+' 元'; }
+function nm(n){ return (Math.round(n*10)/10).toString(); }
+
+/* ---------------- 数据 ---------------- */
+var RANKS=[
+ {t:'乘务学员', sal:0, hours:0, req:{}, note:'还在培训期，没正式上岗'},
+ {t:'经济舱乘务员', sal:6500, hours:0, req:{}, note:'后舱主力，一个航班两三百位旅客'},
+ {t:'公务舱乘务员', sal:9200, hours:300, req:{svc:38,lang:30}, note:'前舱服务，客人的名字要记得住'},
+ {t:'区域乘务长', sal:12500, hours:800, req:{svc:48,safety:50}, note:'管一个舱段，也带几个新人'},
+ {t:'乘务长（宽体）', sal:16000, hours:1500, req:{svc:58,safety:62,lang:45}, note:'双通道宽体，整个客舱交给你'},
+ {t:'客舱经理', sal:20500, hours:2300, req:{mind:62,rep:58,safety:70}, note:'客舱事务一把抓，地面也归你协调'},
+ {t:'乘务教员', sal:24000, hours:3000, req:{svc:72,safety:74,lang:52}, note:'带飞、带班、写教案、盯考核'},
+ {t:'客舱总监', sal:28000, hours:3600, req:{rep:70,mind:72,svc:80}, note:'管整支客舱队伍和所有基地'}
+];
+
+var BASES=[
+ {k:'cq', n:'重庆', cost:0.85, intl:0.8, note:'内陆枢纽，国际线少一些，生活成本低'},
+ {k:'sh', n:'上海', cost:1.30, intl:1.25, note:'两场运行，国际线最多，房租也最贵'},
+ {k:'bj', n:'北京', cost:1.25, intl:1.15, note:'大枢纽，航线全，竞争也最狠'},
+ {k:'gz', n:'广州', cost:1.10, intl:1.0, note:'南向门户，东南亚线密集'},
+ {k:'cd', n:'成都', cost:0.90, intl:0.9, note:'西南中心，气候舒服，节奏慢一点'},
+ {k:'km', n:'昆明', cost:0.80, intl:0.75, note:'高原基地，支线与高原航线多'}
+];
+
+var ERAS=[
+ {k:'1998', year:1998, wage:0.72, n:'1998 年入职', note:'机型老旧，客舱还是纸质记录，工资不高但升得快'},
+ {k:'2008', year:2008, wage:1.0, n:'2008 年入职', note:'宽体机开始多起来，国际线扩张，规章越来越细'},
+ {k:'2018', year:2018, wage:1.32, n:'2018 年入职', note:'电子飞行包、客舱 WiFi，服务与安全并重'},
+ {k:'2026', year:2026, wage:1.6, n:'2026 年入职', note:'新机型多、旅客要求高，人手一直紧张'}
+];
+
+var ROUTES=[
+ {k:'dom',  n:'国内短线', hours:5.5, fat:9,  pay:1.0,  rep:.4, note:'两三段起落，旅客不多，但一天要站很久'},
+ {k:'domL', n:'国内长线', hours:8,   fat:12, pay:1.2,  rep:.6, note:'跨两三个时区，餐食要发两轮'},
+ {k:'red',  n:'红眼夜航', hours:4,   fat:15, pay:1.15, rep:.2, note:'凌晨两点落地，第二天还有备份班'},
+ {k:'intl', n:'国际长途', hours:12.5,fat:20, pay:1.9,  rep:1.0, req:{lang:40}, note:'十几个小时，外语和耐心都得够'},
+ {k:'vip',  n:'专机包机', hours:6,   fat:13, pay:1.7,  rep:1.6, req:{svc:55}, note:'名单提前三天给你，一个细节都不能错'}
+];
+
+var COURSES=[
+ {k:'emg', n:'应急撤离复训', cost:1200, eff:{safety:6}, note:'滑梯、舱门、撤离口令，练到闭眼都会'},
+ {k:'svcT',n:'服务礼仪与酒水', cost:900,  eff:{svc:5,image:3}, note:'餐具顺序、酒水搭配、说话的轻重'},
+ {k:'eng', n:'航空英语强化', cost:1500, eff:{lang:7}, note:'客舱广播、医疗求助、转机问询'},
+ {k:'med', n:'机上急救', cost:1100, eff:{safety:3,svc:2,mind:1}, note:'CPR、AED、氧气与常见急症'},
+ {k:'fit', n:'体能与形体', cost:600,  eff:{body:6,image:2}, note:'核心力量与体态，长航线靠这个撑'},
+ {k:'mnd', n:'冲突处置与心理韧性', cost:1000, eff:{mind:6,svc:1}, note:'怎么把一场争吵按下去'}
+];
+
+var EVENTS=[
+ {id:'sick', tag:'医疗', w:10, text:'平飞后不久，38C 的中年男乘客按住胸口，脸色发白，同行的人开始喊人。',
+  opts:[
+   {t:'立即取氧气瓶、广播找医生、记录发病时间与处置过程', eff:{safety:3,rep:1,fatigue:4}, res:'机长收到报告后决定加速落地，医生旅客到场协助。落地时人已经缓过来，家属一路道谢。'},
+   {t:'先倒一杯温水，让他靠着休息观察一会儿', eff:{err:2,rep:-2,safety:-1}, res:'十几分钟后症状加重，你才真正慌了。虽然最后没出事，但记录被写了进去。'},
+   {t:'先报告乘务长，再按手册分工处置', eff:{safety:2,rep:2,mind:1}, req:{safety:45}, res:'乘务长盯现场、你负责氧气与记录，配合得很顺。客舱里没人乱，事后复盘被拿来当范例。'}
+  ]},
+ {id:'turb', tag:'颠簸', w:9, text:'毫无预兆的晴空颠簸，餐车在过道里晃了一下，几个没系安全带的旅客被抛起来。',
+  opts:[
+   {t:'立刻广播并逐排检查安全带，先固定餐车', eff:{safety:3,rep:1,fatigue:4}, res:'广播压住了尖叫，餐车锁死。只有一位旅客额头擦伤，处置得当。'},
+   {t:'先把自己固定好，再喊话让旅客抓牢', eff:{safety:2,mind:1,fatigue:3}, res:'你没摔倒，才有余力去扶别人。事后机长在讲评里提了一句。'},
+   {t:'餐还没发完，先抓紧发完这几排', eff:{err:1,rep:-1,safety:-2}, res:'热饮泼了一地，一位旅客手背烫红。投诉单第二天就到了客舱部。'}
+  ]},
+ {id:'drunk', tag:'旅客', w:8, text:'一位旅客已经喝到说话打结，非要再要一瓶酒，邻座开始往别处挪。',
+  opts:[
+   {t:'停止供酒，换到后排空位，全程留意', eff:{svc:2,mind:2,rep:1}, res:'你陪着聊了十分钟，他居然睡着了。落地时还跟你道了歉。'},
+   {t:'报告机长，申请按程序约束', eff:{safety:2,rep:.5,mind:1}, res:'机长同意记录，地面警察在廊桥等着。流程没错，只是机上气氛紧了一阵。'},
+   {t:'当众警告他再闹就报警', eff:{rep:-1,svc:-1,mind:1}, res:'他安静了，但整舱旅客都记住了这场对峙。'}
+  ]},
+ {id:'baby', tag:'服务', w:8, text:'婴儿哭了快一个小时，邻座旅客按了三次呼唤铃。',
+  opts:[
+   {t:'帮忙冲奶、找玩具、把母子调到后排空位', eff:{svc:3,rep:1,fatigue:3}, res:'孩子终于睡了，邻座旅客也不好意思地笑了笑。',},
+   {t:'给邻座换到前面的空位，先解决投诉', eff:{svc:2,rep:.5}, res:'投诉消了，但带孩子的妈妈看起来有点委屈。'},
+   {t:'提醒家长“管一下孩子”', eff:{rep:-1,svc:-1}, res:'家长红了眼，旁边有人小声说这乘务员不会说话。'}
+  ]},
+ {id:'foreign', tag:'外语', w:7, cond:function(){ return S.attrs.lang>=20; }, text:'一位外籍旅客拿着转机牌，语速很快地问下一段登机口和行李要不要重提。',
+  opts:[
+   {t:'用英语确认航班号、登机口和行李直挂', eff:{lang:2,svc:1,rep:1}, req:{lang:35}, res:'你把信息写在卡片上，他连说了三遍谢谢。邻座旅客也在看你。'},
+   {t:'找会英语的同事过来帮忙', eff:{svc:1}, res:'问题解决了，只是多花了五分钟。'},
+   {t:'用手势比划，指指前面', eff:{lang:-1,rep:-.5}, res:'他似懂非懂地走了，你也不太确定他会不会走错。'}
+  ]},
+ {id:'meal', tag:'服务', w:7, text:'配餐少了 12 份，后舱还剩二十多位旅客没拿到。',
+  opts:[
+   {t:'先保特殊餐、儿童和老人，其余致歉并登记补偿', eff:{svc:2,rep:1}, res:'没人吵起来。落地后地面按名单补了代金券。'},
+   {t:'平均分，谁先到谁拿', eff:{rep:-1,svc:-1}, res:'最后几排什么都没拿到，投诉单写得很具体。'},
+   {t:'上报并自掏腰包买点心和饮料补上', eff:{rep:2,svc:1,money:-260}, res:'你自己花了 260 块，但后舱那一片气氛完全不一样了。'}
+  ]},
+ {id:'upgrade', tag:'服务', w:5, cond:function(){ return S.rank>=2; }, text:'一位金卡旅客要求升到前面空着的座位，但按规章那段是机组休息位。',
+  opts:[
+   {t:'解释政策，送一份小礼，记下他的偏好', eff:{svc:1,mind:1}, res:'他没再坚持，还夸你说话得体。'},
+   {t:'破例让他坐过去，反正没人', eff:{err:2,rep:1}, res:'落地后被查到座位不符，写了一份情况说明。'},
+   {t:'直接说“不行”，转身走开', eff:{rep:-1}, res:'他在评价里写了一句“态度冷淡”。'}
+  ]},
+ {id:'smoke', tag:'安全', w:6, text:'洗手间方向飘来焦味，一位旅客的充电宝正在冒烟。',
+  opts:[
+   {t:'按程序处置：灭火器、断电、报告机长、全程监控', eff:{safety:4,rep:2,fatigue:5}, res:'火苗在十几秒内压下去，机长决定继续飞。落地后你被叫去做了复盘。'},
+   {t:'先把设备收走放到后舱，再报告', eff:{safety:1,err:1}, res:'设备在转移途中又冒了一次烟，幸好没伤人。'}
+  ]},
+ {id:'photo', tag:'服务', w:5, text:'一位旅客举着手机拍你，说要发到网上“看看某航乘务员”。',
+  opts:[
+   {t:'礼貌说明工作期间不便拍摄，请他配合', eff:{image:1,mind:1}, res:'他收起手机，还说了句“辛苦了”。'},
+   {t:'笑着配合合影，顺手介绍了安全须知', eff:{rep:1,image:1}, res:'照片发出去后评论还不错，但也有人挑你的站姿。'},
+   {t:'伸手挡镜头，语气很硬', eff:{rep:-1}, res:'视频还是发出去了，标题不太好看。'}
+  ]},
+ {id:'passport', tag:'服务', w:5, text:'落地后一位旅客发现护照不见了，急得在廊桥口翻包。',
+  opts:[
+   {t:'带他回机舱逐排找，同时联系地面失物招领', eff:{svc:2,rep:1,fatigue:3}, res:'护照卡在座椅缝里找到了。他非要给你写表扬信。'},
+   {t:'告诉他去失物招领登记，你先下机', eff:{svc:.5}, res:'流程没错，但他一个人在廊桥口站了很久。'}
+  ]},
+ {id:'backup', tag:'排班', w:6, text:'落地前机长问：明天备份班缺人，你能不能顶一个？',
+  opts:[
+   {t:'顶上，反正这个月还没休', eff:{fatigue:12,money:900,rep:.5}, res:'第二天连飞两段，回家倒头就睡。排班表上记了你一笔。'},
+   {t:'说明已经连续超时，按规章申请换人', eff:{mind:1,rep:-.5,fatigue:2}, req:{mind:35}, res:'排班员不太高兴，但规章站在你这边。'},
+   {t:'找个同事换班，自己出点补贴', eff:{mind:1,money:-300,fatigue:2}, res:'同事答应了，你掏了 300 块，皆大欢喜。'}
+  ]},
+ {id:'newbie', tag:'带飞', w:5, cond:function(){ return S.rank>=3; }, text:'带飞的新人在舱门预位检查时漏了一项，滑梯手柄的位置不对。',
+  opts:[
+   {t:'立刻纠正，让她自己复述一遍交叉检查流程', eff:{safety:3,rep:1}, res:'她脸都红了，但后来每次检查都特别仔细。'},
+   {t:'私下提醒一句，别当众说她', eff:{svc:1,mind:1}, res:'她感激你保了面子，但下次还是差点漏。'},
+   {t:'写进带飞记录，交给教员', eff:{rep:1.5,safety:1}, res:'教员找她谈了一次。她后来跟你说，虽然难受，但记住了。'}
+  ]},
+ {id:'wine', tag:'服务', w:4, cond:function(){ return S.rank>=2; }, text:'前舱客人投诉香槟温度不对，要求换一瓶。',
+  opts:[
+   {t:'道歉，重新冰镇并换一套杯具', eff:{svc:2,rep:1}, res:'他喝了一口，点点头。后来在评价里点了你的名字。'},
+   {t:'解释机上条件有限，请他理解', eff:{rep:-1}, res:'他没再说什么，但那顿饭吃得很安静。'},
+   {t:'送一份甜品券并记下偏好', eff:{rep:1.5,money:-150}, res:'他笑着说下次还坐你们的航班。'}
+  ]},
+ {id:'altitude', tag:'高原', w:4, cond:function(){ return S.base==='km'||S.base==='cd'; }, text:'高原机场起飞后，一位老年旅客头晕、嘴唇发紫。',
+  opts:[
+   {t:'立即给氧，报告机长，持续观察血氧', eff:{safety:2,rep:1,fatigue:3}, res:'吸氧十分钟后脸色转好。落地后家属一直握着你的手。'},
+   {t:'让她深呼吸、喝点热水', eff:{err:1,safety:-1}, res:'症状没有缓解，最后还是用了氧气，但慢了半拍。'}
+  ]},
+ {id:'press', tag:'口碑', w:4, cond:function(){ return S.rep>=45; }, text:'一位自称做自媒体的旅客全程在记录你的服务。',
+  opts:[
+   {t:'照标准流程做，不多不少', eff:{rep:2,svc:1}, res:'他后来写了一篇挺正面的体验文，还提到“这班的乘务员很稳”。'},
+   {t:'刻意表现，反复过去搭话', eff:{rep:-1,svc:.5}, res:'镜头里显得有点用力，评论区也这么说。'}
+  ]},
+ {id:'evac', tag:'应急', w:3, cond:function(){ return S.attrs.safety>=60; }, text:'落地时一侧发动机异常，机长决定做预防性撤离。舱门打开，滑梯充气。',
+  opts:[
+   {t:'大声口令、按 90 秒标准组织撤离，最后确认客舱', eff:{safety:5,rep:3,fatigue:10}, res:'九十秒内人全下去了。你最后一个离开，脚踝崴了一下，但没人受伤。'},
+   {t:'先帮旅客把行李递下去', eff:{err:3,safety:-3,rep:-2}, res:'滑梯被行李划破，撤离慢了近一分钟。调查报告写得很长。'}
+  ]},
+ {id:'cpr', tag:'医疗', w:3, cond:function(){ return S.attrs.safety>=55; }, text:'一位旅客突然倒地，没有反应，呼吸微弱。',
+  opts:[
+   {t:'立即 CPR + AED，广播找医生并记录', eff:{safety:4,rep:4,mind:2,fatigue:8}, res:'除颤一次后恢复了心跳。落地送医，后来家属专程来道谢。'},
+   {t:'等机场医生，先把他放平', eff:{rep:-1,safety:-1}, res:'时间被浪费了，虽然人救回来了，但你清楚那几分钟意味着什么。'}
+  ]},
+ {id:'friend', tag:'同事', w:5, text:'同组的同事因为家里出事，想跟你换一个长航线。',
+  opts:[
+   {t:'答应换班，帮她顶下这一段', eff:{rep:1,fatigue:6,mind:1}, res:'她红着眼说了谢谢。后来你需要调班时，她第一个站出来。'},
+   {t:'说明自己也很累，婉拒', eff:{rep:-.5,mind:-1}, res:'她没再说什么，但组里的气氛冷了一阵。'}
+  ]}
+];
+
+var YEAR_EVENTS=[
+ {w:8, t:'公司引进新机型，组织改装培训', eff:{safety:2,svc:1}, log:'改装培训上了两周，新机型的舱门和面板跟你熟悉的完全不一样。'},
+ {w:7, t:'行业进入淡季，航班量压缩', eff:{money:-6000,mind:-1}, log:'航班量砍了两成，收入跟着少了一块，备份班却更多了。'},
+ {w:6, t:'年度体检：颈椎和腰椎都有劳损', eff:{health:-4,body:-2}, log:'体检报告上写着“建议减少长航线”，你看了看排班表，笑了一下。'},
+ {w:6, t:'被评为当季“服务之星”', eff:{rep:3,money:2000}, log:'季度大会上念了你的名字，奖金两千，还有一张证书。'},
+ {w:5, t:'家里老人住院，需要一笔钱', eff:{money:-9000,mind:-2}, log:'你把攒下的钱转了过去，那几个月几乎不买任何东西。'},
+ {w:5, t:'同批入职的同事辞职去了外航', eff:{mind:-1,rep:1}, log:'她走之前说“你适合留下来”。你看着她拉走行李箱，心里有点空。'},
+ {w:5, t:'新开一条国际航线，开始选拔乘务组', eff:{lang:2,rep:1}, log:'你报了名，英语测试过了线，进了候选名单。'},
+ {w:4, t:'全行业安全整顿，规章考试加严', eff:{safety:3,fatigue:4}, log:'连续两周的规章考试与实操抽查，人人自危。'},
+ {w:4, t:'工资普调 5%', eff:{wage:1}, log:'工资条上的数字动了一点，房贷那栏终于不那么刺眼。'},
+ {w:3, t:'一次航班上的处置被写进公司案例', eff:{rep:4,safety:1}, log:'教员在课堂上放了那段处置流程，没说是谁，但组里都知道是你。'}
+];
+
+var QUESTIONS=[
+ {q:'客舱释压、氧气面罩自动脱落后，乘务员第一步应该做什么？', o:['先给自己戴好面罩，再协助旅客','先去帮儿童和老人戴','立即取灭火瓶待命'], k:0},
+ {q:'起飞和落地阶段，乘务员在乘务员座椅上应该？', o:['系好安全带并固定肩带','只系腰带，方便起身','可以不系，随时观察客舱'], k:0},
+ {q:'应急撤离时，对旅客的第一句口令通常是？', o:['“一个接一个，不要带行李！”','“请大家排队下机”','“先让孩子下”'], k:0},
+ {q:'有准备的迫降前，“防冲撞姿势”的目的是？', o:['减少头部与四肢的二次撞击','方便快速起身','让旅客保持清醒'], k:0},
+ {q:'民航应急撤离中，通常要求在多少秒内完成撤离？', o:['90 秒','3 分钟','5 分钟'], k:0},
+ {q:'客舱内电器类火情，首选的灭火剂是？', o:['卤代烷（Halon）灭火器','直接泼水','用毛毯捂盖即可'], k:0},
+ {q:'舱门滑梯预位/解除预位，正确的做法是？', o:['双人交叉检查并口头确认','自己检查一遍就行','落地后再统一检查'], k:0},
+ {q:'给婴儿使用安全带时，正确方式是？', o:['与成人安全带串联，抱在成人怀里','单独占一个座位系好','放在地板上铺毯子'], k:0},
+ {q:'旅客突发心脏骤停，最关键的处置是？', o:['立即 CPR 并使用 AED','先喂水喂药','等地面医生上机'], k:0},
+ {q:'客舱出现烟雾，判断来源时不应？', o:['直接打开可疑舱门或盖板','用手背触摸门板温度','闻气味并观察颜色'], k:0},
+ {q:'关于“静默驾驶舱/静默客舱”阶段，正确的是？', o:['关键飞行阶段不做与安全无关的服务','可以正常售卖免税品','可以接受旅客合影'], k:0},
+ {q:'发现旅客在洗手间吸烟，正确处置是？', o:['立即制止、检查烟头并报告机长','先记录，落地再说','只要没着火就不必报告'], k:0},
+ {q:'机上急救箱和 AED 的使用原则是？', o:['按培训流程使用，并全程记录时间与措施','只有医生才能打开','可以先给旅客自行使用'], k:0},
+ {q:'紧急撤离时，旅客坚持带行李，你应该？', o:['坚决制止，必要时夺下行李','让他带着，别耽误时间','帮他一起拿下去'], k:0},
+ {q:'关于客舱服务车推行，正确的是？', o:['车头朝前、刹车随时可锁，过道有人时先停','越快越好，减少占道','停在过道中间再去后舱'], k:0},
+ {q:'发生严重颠簸时，乘务员首要任务是？', o:['就近固定自己，再广播提醒旅客','先收回所有餐车','先去检查旅客'], k:0},
+ {q:'旅客要求在起降阶段使用充电宝给手机充电，应该？', o:['说明规定并请其停止使用','只要不冒烟就默许','让他去洗手间充'], k:0},
+ {q:'机上出现醉酒滋事旅客，比较合适的顺序是？', o:['安抚—控制酒水—报告机长—必要时约束','直接上手约束','先在客舱公开警告'], k:0},
+ {q:'关于特殊餐食发放，正确的是？', o:['按名单核对，先发特殊餐与儿童餐','按座位从前到后发','谁先要就给谁'], k:0},
+ {q:'应急撤离后，乘务员集合旅客的地点通常是？', o:['远离飞机的上风口集合点','飞机机翼下方','廊桥口'], k:0}
+];
+
+/* ---------------- 状态 ---------------- */
+var S=null;
+function fresh(){
+ return {
+  phase:'setup', name:'', base:'cq', era:'2008',
+  age:21, year:2008, seg:0, flights:0, hours:0, rank:0,
+  money:6000, earned:0, spent:0, wageMul:1,
+  attrs:{body:32,svc:30,safety:30,lang:22,image:30,mind:32},
+  rep:40, fatigue:0, health:92, err:0,
+  train:{emg:0,svcT:0,eng:0}, certs:[], courseCount:0,
+  log:[], q:[], cur:null, lastRes:null, exam:null,
+  flight:null, done:false, end:null, cooldown:0, retireAsk:false
+ };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.phase) return j; }catch(e){} return null; }
+function bestRec(){ try{ return JSON.parse(localStorage.getItem(BKEY)||'null'); }catch(e){ return null; } }
+function saveBest(r){ try{ localStorage.setItem(BKEY, JSON.stringify(r)); }catch(e){} }
+
+function baseObj(k){ for(var i=0;i<BASES.length;i++) if(BASES[i].k===k) return BASES[i]; return BASES[0]; }
+function eraObj(k){ for(var i=0;i<ERAS.length;i++) if(ERAS[i].k===k) return ERAS[i]; return ERAS[1]; }
+function routeOf(k){ for(var i=0;i<ROUTES.length;i++) if(ROUTES[i].k===k) return ROUTES[i]; return ROUTES[0]; }
+function rankNow(){ return RANKS[S.rank]||RANKS[0]; }
+function nextRank(){ return RANKS[S.rank+1]||null; }
+
+function addLog(t,k){
+ S.log.unshift({t:t, k:k||'', a:S.age});
+ if(S.log.length>90) S.log.pop();
+}
+function applyEff(eff){
+ if(!eff) return;
+ for(var k in eff){
+  var v=eff[k];
+  if(k==='money'){ S.money+=v; if(v>0) S.earned+=v; else S.spent-=v; }
+  else if(k==='fatigue'){ S.fatigue=clamp(S.fatigue+v,0,100); }
+  else if(k==='health'){ S.health=clamp(S.health+v,0,100); }
+  else if(k==='rep'){ S.rep=clamp(S.rep+v,0,100); }
+  else if(k==='err'){ S.err+=v; }
+  else if(k==='wage'){ S.wageMul*=1.05; }
+  else if(k==='hours'){ S.hours+=v; }
+  else if(k==='age'){ S.age+=v; }
+  else if(S.attrs[k]!==undefined){ S.attrs[k]=clamp(S.attrs[k]+v,0,100); }
+ }
+}
+
+/* ---------------- 计算 ---------------- */
+function attrName(k){
+ return ({body:'体质',svc:'服务',safety:'应急',lang:'外语',image:'仪态',mind:'心理',rep:'声誉',health:'健康',fatigue:'疲劳'})[k]||k;
+}
+function yearSpend(){
+ var b=baseObj(S.base), e=eraObj(S.era);
+ return Math.round((15000 + 12000*b.cost) * (0.8 + e.wage*0.35));
+}
+function segPay(r){
+ var rk=rankNow();
+ var v=(rk.sal + r.hours*62) * r.pay * S.wageMul;
+ if(r.k==='intl') v*=baseObj(S.base).intl;
+ return Math.round(v);
+}
+function reqTxt(req){
+ var out=[];
+ for(var a in req) out.push(attrName(a)+' ≥ '+req[a]);
+ return out.join('、');
+}
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* ---------------- 时间 ---------------- */
+function tickTime(){
+ S.seg++;
+ if(S.seg>=12){ S.seg=0; S.age++; S.year++; yearly(); }
+}
+function yearly(){
+ if(S.done) return;
+ var h=-(S.age>38?2:1)-(S.fatigue>65?2:0)+(S.attrs.body>60?1:0);
+ S.health=clamp(S.health+h,0,100);
+ S.fatigue=clamp(S.fatigue-24,0,100);
+ var sp=yearSpend();
+ S.money-=sp; S.spent+=sp;
+ addLog('第 '+S.age+' 年：一年开支 '+money(sp)+'，'+(h<0?'体检报告多了两行':'身体还扛得住'),'生活');
+ if(Math.random()<0.6){
+  var y=pick(YEAR_EVENTS);
+  applyEff(y.eff);
+  addLog(y.t+'：'+y.log,'年度');
+ }
+ if(S.cooldown>0) S.cooldown--;
+ if(S.health<32){
+  S.fatigue=clamp(S.fatigue-30,0,100); S.health=clamp(S.health+14,0,100);
+  addLog('体检不合格，被停飞一个月强制休养','健康');
+ }
+ if(S.age>=55){ endGame(); }
+}
+
+/* ---------------- 流程 ---------------- */
+function beginTrain(){
+ var v=$('fName')?$('fName').value.trim().slice(0,10):'';
+ S.name=v||'林小满';
+ var e=eraObj(S.era); S.year=e.year; S.wageMul=e.wage;
+ S.phase='train';
+ addLog('报到：'+S.name+' · 基地 '+baseObj(S.base).n+' · '+e.n,'入职');
+ save(); render();
+}
+function doTrain(k){
+ if(S.train[k]) return;
+ S.train[k]=1;
+ var nmTxt={emg:'应急设备与舱门操作',svcT:'服务礼仪与广播',eng:'客舱英语 100 句'}[k]||k;
+ addLog(nmTxt,'培训');
+ toast('已修：'+nmTxt);
+ save(); render();
+}
+function trainReady(){ return !!(S.train.emg&&S.train.svcT&&S.train.eng); }
+
+function startFlight(k){
+ if(S.cur||S.exam||S.done) return;
+ var r=routeOf(k);
+ if(r.req){
+  for(var a in r.req){ if(S.attrs[a]<r.req[a]){ toast('这段需要 '+attrName(a)+' ≥ '+r.req[a]+'，先把底子补上'); return; } }
+ }
+ if(S.fatigue>=88){ toast('疲劳 '+Math.round(S.fatigue)+'，先休假再飞'); return; }
+ S.flight={k:k};
+ S.q=buildQueue(r);
+ S.cur=null;
+ addLog(r.n+'：'+r.hours+' 小时','执飞');
+ nextEvent();
+}
+function buildQueue(r){
+ var pool=EVENTS.filter(function(e){ return !e.cond||e.cond(); });
+ var n=(r.hours>=10?2:1)+(Math.random()<0.32?1:0);
+ var q=[], bag=pool.slice();
+ while(n>0&&bag.length){
+  var tot=0,i;
+  for(i=0;i<bag.length;i++) tot+=bag[i].w;
+  var rr=Math.random()*tot, acc=0, idx=0;
+  for(i=0;i<bag.length;i++){ acc+=bag[i].w; if(rr<=acc){ idx=i; break; } }
+  q.push(bag[idx].id); bag.splice(idx,1); n--;
+ }
+ return q;
+}
+function eventById(id){ for(var i=0;i<EVENTS.length;i++) if(EVENTS[i].id===id) return EVENTS[i]; return null; }
+function nextEvent(){
+ if(S.q&&S.q.length){ S.cur={id:S.q.shift(), res:null}; render(); }
+ else settleFlight();
+}
+function resolveOpt(i){
+ if(!S.cur||S.cur.res) return;
+ var ev=eventById(S.cur.id); if(!ev) return;
+ var o=ev.opts[i]; if(!o) return;
+ if(o.req){
+  for(var a in o.req){ if(S.attrs[a]<o.req[a]){ toast('需要 '+attrName(a)+' ≥ '+o.req[a]); return; } }
+ }
+ applyEff(o.eff);
+ S.cur.res=o.res;
+ addLog('【'+ev.tag+'】'+o.res,'机上');
+ save(); render();
+}
+function settleFlight(){
+ if(!S.flight) return;
+ var r=routeOf(S.flight.k);
+ var pay=segPay(r);
+ S.money+=pay; S.earned+=pay;
+ S.hours+=r.hours; S.flights++;
+ S.fatigue=clamp(S.fatigue + r.fat*1.15*(1-S.attrs.body/260),0,100);
+ S.rep=clamp(S.rep + r.rep*0.6,0,100);
+ S.attrs.svc=clamp(S.attrs.svc+0.5,0,100);
+ S.attrs.safety=clamp(S.attrs.safety+0.3,0,100);
+ if(S.rank>=3) S.attrs.mind=clamp(S.attrs.mind+0.2,0,100);
+ S.flight=null;
+ addLog('落地结算：'+r.n+'，到账 '+money(pay)+'，累计 '+Math.round(S.hours)+' 小时','结算');
+ tickTime();
+ save(); render();
+ toast('本段到账 '+money(pay));
+}
+
+function doCourse(k){
+ var c=null,i;
+ for(i=0;i<COURSES.length;i++) if(COURSES[i].k===k) c=COURSES[i];
+ if(!c||S.done) return;
+ if(S.money<c.cost){ toast('钱不够，先飞两段'); return; }
+ var eff={money:-c.cost, fatigue:3};
+ for(var a in c.eff) eff[a]=c.eff[a];
+ applyEff(eff);
+ S.courseCount++;
+ var parts=[];
+ for(var b in c.eff) parts.push(attrName(b)+' +'+c.eff[b]);
+ addLog('参加「'+c.n+'」：'+parts.join('、'),'培训');
+ toast(c.n+' 完成');
+ tickTime(); save(); render();
+}
+function doRest(){
+ if(S.done) return;
+ var cost=Math.round(2400*baseObj(S.base).cost);
+ if(S.money<cost){ toast('账上不够 '+money(cost)+'，先飞两段'); return; }
+ S.money-=cost; S.spent+=cost;
+ S.fatigue=clamp(S.fatigue-46,0,100);
+ S.health=clamp(S.health+7,0,100);
+ S.rep=clamp(S.rep+0.5,0,100);
+ addLog('休假一周，花了 '+money(cost)+'，睡到自然醒','休整');
+ tickTime(); save(); render();
+ toast('疲劳 -46，健康 +7');
+}
+
+function promoCheck(){
+ var nr=nextRank();
+ if(!nr) return {ok:false, why:'已经是最高职级'};
+ if(S.cooldown>0) return {ok:false, why:'上次没过，还要等 '+S.cooldown+' 年'};
+ if(S.hours<nr.hours) return {ok:false, why:'飞行小时 '+Math.round(S.hours)+' / '+nr.hours};
+ for(var a in nr.req){
+  var v=(a==='rep'?S.rep:S.attrs[a]);
+  if(v<nr.req[a]) return {ok:false, why:attrName(a)+' '+Math.round(v)+' / '+nr.req[a]};
+ }
+ return {ok:true};
+}
+function startExam(kind){
+ var need=(kind==='init')?4:4;
+ var qs=[], bag=QUESTIONS.slice();
+ for(var i=0;i<need;i++){
+  var idx=Math.floor(Math.random()*bag.length);
+  qs.push(bag.splice(idx,1)[0]);
+ }
+ qs=qs.map(function(q){
+  var arr=q.o.map(function(t,i){ return {t:t, ok:i===q.k}; });
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; }
+  return {q:q.q, o:arr};
+ });
+ S.exam={kind:kind, qs:qs, i:0, right:0, pass:3, picked:-1};
+ render();
+}
+function answerQ(i){
+ var ex=S.exam; if(!ex||ex.picked>=0) return;
+ ex.picked=i;
+ if(ex.qs[ex.i].o[i].ok) ex.right++;
+ render();
+ setTimeout(function(){ if(S.exam) advanceExam(); }, 1000);
+}
+function advanceExam(){
+ var ex=S.exam; if(!ex) return;
+ ex.i++; ex.picked=-1;
+ if(ex.i>=ex.qs.length){ finishExam(); return; }
+ render();
+}
+function finishExam(){
+ var ex=S.exam; S.exam=null;
+ if(!ex) return;
+ if(ex.kind==='init'){
+  if(ex.right>=ex.pass){
+   S.rank=1; S.phase='run';
+   addLog('初始考核通过（'+ex.right+'/'+ex.qs.length+'），正式成为经济舱乘务员','入职');
+   toast('通过！正式上岗');
+  }else{
+   addLog('初始考核没过（'+ex.right+'/'+ex.qs.length+'），回去再练一轮','考核');
+   toast('没过，回培训页再考');
+  }
+ }else{
+  if(ex.right>=ex.pass){
+   var nr=nextRank();
+   S.rank++;
+   S.rep=clamp(S.rep+2,0,100);
+   addLog('晋升考核通过（'+ex.right+'/'+ex.qs.length+'），升任'+nr.t,'晋升');
+   toast('晋升：'+nr.t);
+  }else{
+   S.cooldown=1; S.rep=clamp(S.rep-2,0,100);
+   addLog('晋升考核没过（'+ex.right+'/'+ex.qs.length+'），要等一年再考','考核');
+   toast('没过，记一次');
+  }
+  tickTime();
+ }
+ save(); render();
+}
+function askRetire(){
+ if(S.done) return;
+ if(S.rank<3){ toast('至少做到乘务长再谈退休'); return; }
+ if(!S.retireAsk){ S.retireAsk=true; toast('再点一次确认退休，退休后这局就结束了'); render(); return; }
+ endGame();
+}
+function endGame(){
+ if(S.done) return;
+ S.done=true; S.phase='over';
+ var title='平稳落地的老乘务';
+ if(S.err>=5) title='争议不断的老乘务';
+ else if(S.err===0&&S.rep>=82) title='金牌乘务长';
+ else if(S.rep>=68) title='资深乘务长';
+ S.title=title;
+ addLog('退休：'+title+'，'+Math.round(S.hours)+' 小时、'+S.flights+' 个航段、记过 '+S.err+' 次','结局');
+ var rec={name:S.name, title:title, rank:rankNow().t, hours:Math.round(S.hours), flights:S.flights,
+  rep:Math.round(S.rep), err:S.err, money:Math.round(S.money), age:S.age, at:Date.now()};
+ var b=bestRec();
+ if(!b||rec.hours>b.hours) saveBest(rec);
+ save();
+ render();
+}
+
+/* ---------------- 视图 ---------------- */
+function bars(){
+ var A=S.attrs, list=[
+  ['体质',A.body],['服务',A.svc],['应急',A.safety],['外语',A.lang],['仪态',A.image],['心理',A.mind],['声誉',S.rep]
+ ];
+ var h='<div class="grid2">';
+ list.forEach(function(x){
+  h+='<div><div class="stat"><span>'+x[0]+'</span><b class="v">'+Math.round(x[1])+'</b></div><div class="abar"><i style="width:'+Math.round(x[1])+'%"></i></div></div>';
+ });
+ h+='</div>';
+ h+='<div class="stat" style="margin-top:4px"><span>健康</span><b class="v">'+Math.round(S.health)+'</b></div><div class="abar hp"><i style="width:'+Math.round(S.health)+'%"></i></div>';
+ h+='<div class="stat"><span>疲劳</span><b class="v">'+Math.round(S.fatigue)+'</b></div><div class="abar fat"><i style="width:'+Math.round(S.fatigue)+'%"></i></div>';
+ return h;
+}
+function viewSetup(){
+ var b='', e='';
+ BASES.forEach(function(x){ b+='<button class="chip'+(S.base===x.k?' on':'')+'" data-base="'+x.k+'">'+x.n+'</button>'; });
+ ERAS.forEach(function(x){ e+='<button class="chip'+(S.era===x.k?' on':'')+'" data-era="'+x.k+'">'+x.n+'</button>'; });
+ var bb=baseObj(S.base), ee=eraObj(S.era);
+ return '<div class="card"><h2>报 到</h2>'+
+  '<div class="stat"><span>姓名</span><span class="hint">最多 10 字</span></div>'+
+  '<input type="text" id="fName" maxlength="10" value="'+esc(S.name||'')+'" placeholder="比如：林小满">'+
+  '<div class="stat" style="margin-top:12px"><span>基地</span><span class="hint" id="baseNote">'+bb.note+'</span></div>'+
+  '<div class="chips" id="baseChips">'+b+'</div>'+
+  '<div class="stat" style="margin-top:12px"><span>入职年份</span><span class="hint" id="eraNote">'+ee.note+'</span></div>'+
+  '<div class="chips" id="eraChips">'+e+'</div>'+
+  '<div class="hint" style="margin-top:12px">21 岁入职，55 岁退休。一个航段算一个月，一年 12 段；中途可以休假、培训、晋升，也可以提前退休。</div>'+
+  '</div>'+
+  '<button class="btn big" id="bBegin">开 始 培 训</button>';
+}
+function viewTrain(){
+ var C=[
+  ['emg','应急设备与舱门操作','舱门、滑梯、灭火瓶、氧气系统，闭着眼也要摸对'],
+  ['svcT','服务礼仪与广播','托盘怎么端、广播怎么念、眼神放在哪'],
+  ['eng','客舱英语 100 句','迎客、餐食、转机、医疗求助']
+ ];
+ var done=0, h='';
+ C.forEach(function(c){
+  var ok=!!S.train[c[0]]; if(ok) done++;
+  h+='<div class="card"><h2>'+(ok?'已 修':'待 修')+' · '+c[1]+'</h2><div class="hint">'+c[2]+'</div>'+
+   '<div class="row" style="margin-top:10px">'+
+   (ok?'<button class="btn ghost" disabled>已完成</button>':'<button class="btn" data-tr="'+c[0]+'">去 上 这 门 课</button>')+
+   '</div></div>';
+ });
+ var ready=done===3;
+ h+='<div class="card"><h2>初始考核</h2><div class="hint">四道题，答对三题通过。没过可以再考，培训内容不会清空。</div>'+
+  '<button class="btn big" id="bInitExam" '+(ready?'':'disabled')+'>'+(ready?'参 加 考 核':'先修完三门课')+'</button></div>';
+ return h;
+}
+function viewExam(){
+ var ex=S.exam, q=ex.qs[ex.i];
+ var h='<div class="card"><h2>'+(ex.kind==='init'?'初 始 考 核':'晋 升 考 核')+'</h2>'+
+  '<div class="stat"><span>第 '+(ex.i+1)+' / '+ex.qs.length+' 题</span><span>已答对 '+ex.right+'</span></div>'+
+  '<div class="qrule">'+q.q+'</div>';
+ q.o.forEach(function(o,i){
+  var cls='qopt';
+  if(ex.picked>=0){ if(o.ok) cls+=' ok'; else if(i===ex.picked) cls+=' bad'; }
+  h+='<button class="'+cls+'" data-ans="'+i+'">'+o.t+'</button>';
+ });
+ h+='<div class="hint" style="margin-top:6px">答对 '+ex.pass+' 题算通过，答完自动进下一题。</div></div>';
+ return h;
+}
+function viewEvent(){
+ var ev=eventById(S.cur.id);
+ var h='<div class="card"><h2>机 上 · '+ev.tag+'</h2><div class="evtext">'+ev.text+'</div>';
+ if(S.cur.res){
+  h+='<div class="resbox">'+S.cur.res+'</div><button class="btn big" id="bNextEv">继 续</button>';
+ }else{
+  ev.opts.forEach(function(o,i){
+   var dis='';
+   if(o.req){ for(var a in o.req){ if(S.attrs[a]<o.req[a]) dis=' disabled'; } }
+   h+='<button class="opt" data-opt="'+i+'"'+dis+'>'+o.t+'<em>'+(o.req?('需要 '+reqTxt(o.req)):'')+'</em></button>';
+  });
+ }
+ h+='<div class="hint" style="margin-top:8px">这段飞行还没结束，处理完才落地结算。</div></div>';
+ return h;
+}
+function viewRun(){
+ if(S.exam) return viewExam();
+ if(S.cur) return viewEvent();
+
+ var h='';
+ /* 执飞 */
+ h+='<div class="card"><h2>今 天 飞 哪 一 段</h2>';
+ ROUTES.forEach(function(r){
+  var dis='', why='';
+  if(r.req){ for(var a in r.req){ if(S.attrs[a]<r.req[a]){ dis=' disabled'; why=attrName(a)+' '+Math.round(S.attrs[a])+'/'+r.req[a]; } } }
+  if(S.fatigue>=88){ dis=' disabled'; why='疲劳过高'; }
+  h+='<button class="opt" data-fly="'+r.k+'"'+dis+'>'+
+   '<b style="color:#F1E5CA;font-weight:500">'+r.n+'</b><span style="float:right;color:#C9A96A;font-size:12px">'+money(segPay(r))+'</span>'+
+   '<em>'+r.hours+' 小时 · 疲劳 +'+Math.round(r.fat*1.15*(1-S.attrs.body/260))+' · '+r.note+(why?(' · 条件不足：'+why):'')+'</em></button>';
+ });
+ h+='<div class="hint" style="margin-top:8px">一段算一个月。飞满 12 段过一年：扣生活费、长一岁、可能碰上年度事件。</div></div>';
+
+ /* 地面 */
+ h+='<div class="card"><h2>地 面 时 间</h2>';
+ COURSES.forEach(function(c){
+  var eff=[]; for(var a in c.eff) eff.push(attrName(a)+' +'+c.eff[a]);
+  h+='<button class="opt" data-course="'+c.k+'"'+(S.money<c.cost?' disabled':'')+'>'+
+   '<b style="color:#F1E5CA;font-weight:500">'+c.n+'</b><span style="float:right;color:#C9A96A;font-size:12px">'+money(c.cost)+'</span>'+
+   '<em>'+c.note+' · '+eff.join('、')+' · 占用一个月</em></button>';
+ });
+ var restCost=Math.round(2400*baseObj(S.base).cost);
+ h+='<button class="opt" data-rest="1"'+(S.money<restCost?' disabled':'')+'>'+
+  '<b style="color:#F1E5CA;font-weight:500">休假一周</b><span style="float:right;color:#C9A96A;font-size:12px">'+money(restCost)+'</span>'+
+  '<em>疲劳 -46、健康 +7，占一个月</em></button>';
+ h+='</div>';
+
+ /* 属性 */
+ h+='<div class="card"><h2>身 体 与 手 上 功 夫</h2>'+bars()+
+  '<div class="stat" style="margin-top:8px"><span>累计飞行</span><b class="v">'+Math.round(S.hours)+' 小时 · '+S.flights+' 段</b></div>'+
+  '<div class="stat"><span>年资</span><b class="v">'+S.year+' 年 · 本年第 '+(S.seg+1)+' 段</b></div>'+
+  '<div class="stat"><span>安全差错</span><b class="v">'+S.err+' 次</b></div>'+
+  '<div class="stat"><span>存款</span><b class="v">'+money(S.money)+'</b></div></div>';
+
+ /* 晋升 */
+ var nr=nextRank(), pc=promoCheck();
+ h+='<div class="card"><h2>职 级</h2>'+
+  '<div class="stat"><span>现在</span><b class="v">'+rankNow().t+'</b></div>'+
+  '<div class="hint">'+rankNow().note+'</div>';
+ if(nr){
+  var cond=[];
+  cond.push('飞行 '+Math.round(S.hours)+'/'+nr.hours+' 小时');
+  for(var a in nr.req){ var v=(a==='rep'?S.rep:S.attrs[a]); cond.push(attrName(a)+' '+Math.round(v)+'/'+nr.req[a]); }
+  h+='<div class="stat" style="margin-top:10px"><span>下一职级</span><b class="v">'+nr.t+'</b></div>'+
+   '<div class="hint">'+cond.join(' · ')+'</div>'+
+   '<button class="btn" style="width:100%;margin-top:10px" id="bPromo"'+(pc.ok?'':' disabled')+'>'+
+   (pc.ok?'申 请 晋 升 考 核':'条件未满足'+(pc.why?'（'+pc.why+'）':''))+'</button>';
+ }else{
+  h+='<div class="hint" style="margin-top:8px">已经是最高职级，剩下的就是飞、带人、等退休。</div>';
+ }
+ h+='<button class="btn ghost" style="width:100%;margin-top:9px" id="bRetire">'+(S.retireAsk?'再点一次确认退休':'办 理 退 休')+'</button>'+
+  '<div class="hint" style="margin-top:6px">退休后本局结束，会按职级、小时、声誉和差错给一个称号。</div></div>';
+ return h;
+}
+function viewOver(){
+ var rec=bestRec();
+ var h='<div class="medal"><em>退 休 纪 念</em><b>'+esc(S.title||'老乘务')+'</b>'+
+  '<div class="hint">'+esc(S.name)+' · 最终职级 '+rankNow().t+' · '+S.age+' 岁退役</div></div>';
+ h+='<div class="card"><h2>一 生 账 本</h2>'+
+  '<div class="stat"><span>飞行小时</span><b class="v">'+Math.round(S.hours)+' 小时</b></div>'+
+  '<div class="stat"><span>航段</span><b class="v">'+S.flights+' 段</b></div>'+
+  '<div class="stat"><span>最终声誉</span><b class="v">'+Math.round(S.rep)+'</b></div>'+
+  '<div class="stat"><span>安全差错</span><b class="v">'+S.err+' 次</b></div>'+
+  '<div class="stat"><span>存款</span><b class="v">'+money(S.money)+'</b></div>'+
+  '<div class="stat"><span>累计收入 / 支出</span><b class="v">'+money(S.earned)+' / '+money(S.spent)+'</b></div></div>';
+ if(rec){
+  h+='<div class="card"><h2>本 机 最 佳</h2><div class="stat"><span>'+esc(rec.name)+' · '+esc(rec.title)+'</span><b class="v">'+rec.hours+' 小时</b></div>'+
+   '<div class="hint">'+esc(rec.rank)+' · 声誉 '+rec.rep+' · 差错 '+rec.err+' 次</div></div>';
+ }
+ h+='<button class="btn big" id="bAgain">再 飞 一 世</button>';
+ return h;
+}
+
+/* ---------------- 绑定 ---------------- */
+function renderLog(){
+ var box=$('log');
+ if(!box) return;
+ if(!S||!S.log||!S.log.length){ box.innerHTML='<div class="hint">还没有记录。报到之后，每一段飞行都会写在这里。</div>'; return; }
+ box.innerHTML=S.log.slice(0,50).map(function(x){
+  return '<div>'+(x.k?'<b>'+x.k+'</b> ':'')+esc(x.t)+'</div>';
+ }).join('');
+}
+function renderBar(){
+ var bar=$('bar');
+ if(!S||S.phase==='setup'){
+  bar.innerHTML='<b>空 乘 模 拟 器</b><span class="t">学员 · 乘务长 · 退休</span>';
+  return;
+ }
+ bar.innerHTML='<b>'+esc(S.name)+'</b><span class="t">'+rankNow().t+'</span>'+
+  '<span class="t">'+S.age+' 岁 · '+S.year+' 年</span>'+'<span class="t">'+Math.round(S.hours)+' 小时</span>'+
+  '<span class="t">存款 '+money(S.money)+'</span>'+
+  '<span class="t">疲劳 '+Math.round(S.fatigue)+'</span>';
+}
+function render(){
+ if(!S) return;
+ save();
+ renderBar();
+ renderLog();
+ var app=$('app');
+ if(S.exam){ app.innerHTML=viewExam(); bindRun(); }
+ else if(S.phase==='setup'){ app.innerHTML=viewSetup(); bindSetup(); }
+ else if(S.phase==='train'){ app.innerHTML=viewTrain(); bindTrain(); }
+ else if(S.phase==='over'){ app.innerHTML=viewOver(); bindOver(); }
+ else { app.innerHTML=viewRun(); bindRun(); }
+}
+function bindSetup(){
+ $('baseChips').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-base]'); if(!b) return;
+  S.base=b.getAttribute('data-base');
+  [].forEach.call(this.children,function(c){ c.classList.toggle('on', c===b); });
+  $('baseNote').textContent=baseObj(S.base).note;
+  save();
+ });
+ $('eraChips').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-era]'); if(!b) return;
+  S.era=b.getAttribute('data-era');
+  [].forEach.call(this.children,function(c){ c.classList.toggle('on', c===b); });
+  $('eraNote').textContent=eraObj(S.era).note;
+  save();
+ });
+ $('bBegin').onclick=beginTrain;
+}
+function bindTrain(){
+ [].forEach.call(document.querySelectorAll('[data-tr]'),function(b){
+  b.onclick=function(){ doTrain(b.getAttribute('data-tr')); };
+ });
+ var bi=$('bInitExam');
+ if(bi) bi.onclick=function(){ startExam('init'); };
+}
+function bindRun(){
+ [].forEach.call(document.querySelectorAll('[data-ans]'),function(b){
+  b.onclick=function(){ answerQ(parseInt(b.getAttribute('data-ans'),10)); };
+ });
+ [].forEach.call(document.querySelectorAll('[data-fly]'),function(b){
+  b.onclick=function(){ startFlight(b.getAttribute('data-fly')); };
+ });
+ [].forEach.call(document.querySelectorAll('[data-course]'),function(b){
+  b.onclick=function(){ doCourse(b.getAttribute('data-course')); };
+ });
+ var rest=document.querySelector('[data-rest]');
+ if(rest) rest.onclick=doRest;
+ [].forEach.call(document.querySelectorAll('[data-opt]'),function(b){
+  b.onclick=function(){ resolveOpt(parseInt(b.getAttribute('data-opt'),10)); };
+ });
+ var ne=$('bNextEv');
+ if(ne) ne.onclick=function(){ S.cur=null; nextEvent(); };
+ var bp=$('bPromo');
+ if(bp) bp.onclick=function(){ if(promoCheck().ok) startExam('promo'); };
+ var br=$('bRetire');
+ if(br) br.onclick=askRetire;
+}
+function bindOver(){
+ var ba=$('bAgain');
+ if(ba) ba.onclick=function(){
+  var nm=S.name;
+  S=fresh(); S.name=nm; S.phase='setup';
+  save(); render();
+ };
+}
+
+/* ---------------- 启动 ---------------- */
+S=load();
+if(!S||!S.phase){ S=fresh(); }
+render();
+
+$('bSave').onclick=function(){ save(); toast('已存档'); };
+$('bReset').onclick=function(){
+ if(!S||S.phase==='setup'){ toast('还没开局'); return; }
+ if(S._resetAsk){ 
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S=fresh(); S._resetAsk=0; save(); render(); toast('已重开');
+ }else{
+  S._resetAsk=1; toast('再点一次「重开一局」确认，当前进度会清掉');
+ }
+};
+})();
+</script>
+</body>
+</html>
